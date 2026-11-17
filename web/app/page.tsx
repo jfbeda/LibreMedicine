@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { getCurrentUser, START_PATH } from "@/lib/auth/user";
+import { DISCLAIMER } from "@/lib/disclaimer";
 
 const steps = [
   { title: "Write", text: "Anyone can add a question on a topic they know well. It goes straight into the bank." },
@@ -47,6 +48,7 @@ export default function Home() {
           </Suspense>
           <Link href="/manifesto">Read the manifesto →</Link>
         </div>
+        <p className="small muted disclaimer">{DISCLAIMER}</p>
       </section>
 
       <section aria-labelledby="how-it-works">

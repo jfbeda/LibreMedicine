@@ -331,7 +331,7 @@ Goal: a small, invite-only beta. Code changes are tasks below; steps only the ow
   Add a public `/privacy` page (add it to `isPublicPath` with tests) in plain English: what's stored (email, username, answers, ratings, difficulty votes, error reports, questions and edits, uploaded images), why, where (Supabase, in the region the owner chose), what's public (questions, edit history names, totals), how long it's kept, and how to ask for a copy or deletion. The contact address comes from a `NEXT_PUBLIC_CONTACT_EMAIL` setting (placeholder in `.env.example`; add to BLOCKERS.md for the owner to set). Make no legal claims beyond what the site actually does. Link it from the footer, the login/sign-up page and the Account page.
   Done when: the page renders logged out, links work, tests pass, and the owner step is in BLOCKERS.md.
 
-- [ ] **17.2 Community-written disclaimer**
+- [x] **17.2 Community-written disclaimer**
   Say clearly, on the landing page, in the footer and once on each question page (small, not a banner), that questions are written and edited by the community, may contain errors, and are a study aid, not clinical advice. Keep it short and consistent everywhere.
   Done when: the wording appears in all three places and build, lint and tests pass.
 

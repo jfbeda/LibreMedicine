@@ -857,3 +857,8 @@ label.option:hover {
 .image-upload {
   margin-top: 0.75rem;
 }
+
+.disclaimer {
+  margin-top: 1rem;
+  max-width: 40rem;
+}

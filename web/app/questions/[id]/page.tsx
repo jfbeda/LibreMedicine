@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Paragraphs } from "@/components/Paragraphs";
+import { DISCLAIMER } from "@/lib/disclaimer";
 import { getAllQuestions, getQuestion } from "@/lib/questions/data";
 import { nextInTopic, topicsOf } from "@/lib/questions/topics";
 import { optionEntries } from "@/lib/questions/types";
@@ -62,6 +63,7 @@ export default async function QuestionPage({ params }: { params: Params }) {
       </Suspense>
 
       <div className="reading stack">
+        <p className="small muted">{DISCLAIMER}</p>
         <p className="row small">
           <Link href={`/questions/${q.id}/edit`}>Edit this question</Link>
           <Link href={`/questions/${q.id}/history`}>History</Link>
