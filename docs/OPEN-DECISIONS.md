@@ -54,6 +54,9 @@ These were chosen as sensible starting points while building. Each lives in one 
 | Measured difficulty shown after | 20 people's first answers | `web/lib/difficulty/elo.ts` |
 | "How hard was this?" asked | while under 20 answers, about 1 in 3 times | `web/lib/difficulty/elo.ts` |
 | Out of rotation at | open reports from 3 different people | `web/lib/moderation/flags.ts` |
-| Flagged as low-rated at | 20+ ratings averaging under about 2.6★ | `web/lib/moderation/flags.ts` |
+| Shown less often in practice | 10+ ratings averaging under about 2.6★ (a quarter of the usual weight) | `web/lib/quality/ranking.ts` |
+| Hidden from practice and lists | 20+ ratings averaging under 2★ (admins can keep it visible) | `web/lib/quality/ranking.ts` |
+| New questions rank as | middle (score 0.5) until 3 ratings | `web/lib/quality/ranking.ts` |
+| Saves per person per hour | 30 | `supabase/migrations/0009_open_bank.sql` |
 
 **Recommendation:** keep these until there's real usage, then look at the numbers in the review queue and adjust.

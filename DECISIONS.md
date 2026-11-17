@@ -138,3 +138,11 @@ All recorded 2026-11-17. Each is **provisional, owner to confirm**. Options and 
   - **History:** `/questions/[id]/history` lists versions with editor name (or "A user"), date and summary, and admins get "Restore this version" (saved as a new version, so nothing is lost). Every question page links to Edit and History.
   - **Database checks:** `rls_check.sql` (0009 section) covers versioning, privacy of editor ids, the rate limit, revert and hide.
   - **Trade-off:** the edit page shows the answer and explanation. Why: anyone editing needs the whole question; the bank is public anyway.
+- 2026-11-17 (16.4) Progressive downvoting (thresholds in `web/lib/quality/ranking.ts`, also in OPEN-DECISIONS):
+  - **Shown less:** 10+ ratings averaging under 0.4 on the 0-1 scale (about 2.6★) gives a quarter of the usual weight in a weighted random shuffle.
+  - **Hidden:** 20+ ratings averaging under 0.25 (2★) removes the question from practice and topic lists. A direct link explains why and offers "Improve it".
+  - **Ranking:** topic lists and "bank order" practice sort by the Wilson lower bound. Questions with fewer than 3 ratings rank in the middle (0.5), so new ones get seen.
+  - **Out of rotation:** open reports from 3 different people still take a question out.
+  - **Admin override:** "Keep visible" (`question_moderation` table, migration 0010).
+  - **Data:** rating totals, open-report counts and overrides are public (totals only), read without a login in a cached function tagged `quality`, which rating, reporting and moderation actions refresh. That keeps topic pages static while ranking them. The old "low-rated: worth rewriting" flag (13.4) is replaced by the "shown less" list on the Moderation page, so there's one set of thresholds.
+  - Why: the owner wants poor questions to "get progressively downvoted"; the stages give a question a chance to be fixed before it disappears.

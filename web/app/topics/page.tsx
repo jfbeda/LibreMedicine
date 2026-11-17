@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { getAllQuestions } from "@/lib/questions/data";
+import { getListedQuestions } from "@/lib/questions/data";
 import { topicSummaries } from "@/lib/questions/topics";
 import { TopicCardProgress } from "./TopicCardProgress";
 
 export const metadata: Metadata = { title: "Topics · LibreMedicine" };
 
 export default async function TopicsPage() {
-  const topics = topicSummaries(await getAllQuestions());
+  const topics = topicSummaries((await getListedQuestions()).questions);
 
   return (
     <main className="container wide">

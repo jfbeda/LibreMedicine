@@ -1,7 +1,7 @@
 /**
  * Database types for supabase-js, in the format `supabase gen types typescript` produces.
  *
- * Written by hand to match supabase/migrations/0001 to 0009, because generating needs
+ * Written by hand to match supabase/migrations/0001 to 0010, because generating needs
  * the owner's Supabase credentials. Once you have them, replace this file with the real
  * output: `npm run db:types` (see docs/SETUP-local-database.md). Keep it in step with
  * every new migration until then.
@@ -225,6 +225,24 @@ export type Database = {
           summary?: string | null;
         };
         Update: { summary?: string | null };
+        Relationships: [];
+      };
+      question_moderation: {
+        Row: {
+          question_id: string;
+          keep_visible: boolean;
+          note: string | null;
+          updated_by: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          question_id: string;
+          keep_visible?: boolean;
+          note?: string | null;
+          updated_by?: string | null;
+          updated_at?: string;
+        };
+        Update: { keep_visible?: boolean; note?: string | null; updated_by?: string | null; updated_at?: string };
         Relationships: [];
       };
     };

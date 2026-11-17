@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getMyRole } from "@/lib/auth/user";
-import { shouldFlagForRetirement, WITHDRAW_AT_REPORTERS } from "@/lib/moderation/flags";
+import { WITHDRAW_AT_REPORTERS } from "@/lib/moderation/flags";
 import { getOpenReports } from "@/lib/moderation/reports";
-import { getWithdrawnIds } from "@/lib/moderation/status";
-import { getRatingStats } from "@/lib/quality/data";
+import { getCommunityQuality } from "@/lib/quality/community";
 import { getAllQuestions } from "@/lib/questions/data";
 import { REPORT_REASONS } from "@/lib/reports/report";
+import { KeepVisibleButton } from "./KeepVisibleButton";
 import { ReportResolver } from "./ReportResolver";
 
 export const metadata: Metadata = { title: "Moderation · LibreMedicine" };
@@ -22,22 +22,24 @@ function preview(stem: string, max = 90): string {
 async function Moderation() {
   if ((await getMyRole()) !== "admin") return <p className="notice">This page is for admins.</p>;
 
-  const [reports, questions, withdrawn, ratings] = await Promise.all([
+  const [reports, questions, community] = await Promise.all([
     getOpenReports(),
     getAllQuestions(),
-    getWithdrawnIds(),
-    getRatingStats(),
+    getCommunityQuality(),
   ]);
+  const { ratings, withdrawn } = community;
   const byId = new Map(questions.map((q) => [q.id, q]));
   const withdrawnQuestions = questions.filter((q) => withdrawn.has(q.id));
-  const lowRated = questions.filter((q) => shouldFlagForRetirement(ratings.get(q.id)));
+  const hiddenByRatings = questions.filter((q) => community.visibility(q.id) === "hidden");
+  const shownLess = questions.filter((q) => community.visibility(q.id) === "less");
+  const keptVisible = questions.filter((q) => community.keepVisible.has(q.id));
   const reasonLabel = (v: string) => REPORT_REASONS.find((r) => r.value === v)?.label ?? v;
 
   return (
     <div className="stack">
       <p className="muted small reading">
         Questions go straight into the bank and anyone can improve them. This page is for what needs a person: error
-        reports, questions taken out of rotation, and questions that stay low-rated.
+        reports, questions taken out of rotation, and questions sinking through low ratings.
       </p>
 
       {withdrawnQuestions.length > 0 && (
@@ -85,21 +87,57 @@ async function Moderation() {
         )}
       </section>
 
-      {lowRated.length > 0 && (
-        <section aria-labelledby="low-rated">
-          <h2 id="low-rated">Low-rated: worth rewriting ({lowRated.length})</h2>
+      {hiddenByRatings.length > 0 && (
+        <section aria-labelledby="hidden">
+          <h2 id="hidden">Hidden by low ratings ({hiddenByRatings.length})</h2>
           <ul className="history">
-            {lowRated.map((q) => {
+            {hiddenByRatings.map((q) => {
               const r = ratings.get(q.id)!;
               return (
                 <li key={q.id} className="row spread">
-                  <Link href={`/questions/${q.id}`}>{preview(q.stem, 70)}</Link>
-                  <span className="muted small">
-                    {r.meanStars.toFixed(1)}★ from {r.count} ratings
+                  <Link href={`/questions/${q.id}`}>{preview(q.stem, 60)}</Link>
+                  <span className="row small">
+                    <span className="muted">
+                      {r.meanStars.toFixed(1)}★ from {r.count}
+                    </span>
+                    <KeepVisibleButton questionId={q.id} keep />
                   </span>
                 </li>
               );
             })}
+          </ul>
+        </section>
+      )}
+
+      {shownLess.length > 0 && (
+        <section aria-labelledby="less">
+          <h2 id="less">Shown less often: worth rewriting ({shownLess.length})</h2>
+          <ul className="history">
+            {shownLess.map((q) => {
+              const r = ratings.get(q.id)!;
+              return (
+                <li key={q.id} className="row spread">
+                  <Link href={`/questions/${q.id}/edit`}>{preview(q.stem, 70)}</Link>
+                  <span className="muted small">
+                    {r.meanStars.toFixed(1)}★ from {r.count}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      {keptVisible.length > 0 && (
+        <section aria-labelledby="kept">
+          <h2 id="kept">Kept visible by an admin ({keptVisible.length})</h2>
+          <ul className="history">
+            {keptVisible.map((q) => (
+              <li key={q.id} className="row spread">
+                <Link href={`/questions/${q.id}`}>{preview(q.stem, 70)}</Link>
+                <KeepVisibleButton questionId={q.id} keep={false} />
+              </li>
+            ))}
           </ul>
         </section>
       )}

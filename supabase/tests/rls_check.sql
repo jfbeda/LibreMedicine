@@ -7,8 +7,9 @@
 --   0005_submissions.sql: authors see and edit their own; only reviewers review
 --   0006_reports.sql: reporters see their own; only reviewers resolve
 --   0007_trust.sql: first accepted question credits a contributor; trust totals are admin-only
---   0008_rereview.sql: open-report counts are per distinct person and need sign-in
+--   0008_rereview.sql: open-report counts are per distinct person
 --   0009_open_bank.sql: anyone signed in can save and edit; versions, privacy, rate limit, admin revert and hide
+--   0010_community_quality.sql: rating totals public; keep-visible overrides are admin-only
 -- Run it after every migration has been run.
 --
 -- How to run: paste the whole file into the Supabase SQL Editor and click Run.
@@ -321,12 +322,7 @@ begin
     if sqlerrm like 'FAIL:%' then raise; end if;
   end;
 
-  begin
-    perform 1 from public.question_rating_stats() limit 1;
-    raise exception 'FAIL: a logged-out visitor can call question_rating_stats()';
-  exception when others then
-    if sqlerrm like 'FAIL:%' then raise; end if;
-  end;
+  -- (question_rating_stats() is opened to logged-out visitors in 0010; totals only.)
 end $$;
 
 reset role;
@@ -763,15 +759,7 @@ end $$;
 reset role;
 set local role anon;
 
-do $$
-begin
-  begin
-    perform 1 from public.question_open_reports() limit 1;
-    raise exception 'FAIL: a logged-out visitor can call question_open_reports()';
-  exception when others then
-    if sqlerrm like 'FAIL:%' then raise; end if;
-  end;
-end $$;
+-- (question_open_reports() is opened to logged-out visitors in 0010; counts only.)
 
 reset role;
 
@@ -899,6 +887,56 @@ begin
   begin
     perform public.save_question('rls-check-bank-003', '{"id": "rls-check-bank-003"}');
     raise exception 'FAIL: a logged-out visitor saved a question';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+end $$;
+
+reset role;
+
+-- ===========================================================================
+-- Community quality (0010_community_quality.sql).
+-- ===========================================================================
+
+set local role authenticated;
+
+do $$
+begin
+  -- D (not an admin) cannot set an override.
+  perform set_config('request.jwt.claims',
+    '{"sub":"44444444-4444-4444-4444-444444444444","role":"authenticated"}', true);
+  begin
+    insert into public.question_moderation (question_id, keep_visible) values ('rls-check-question-001', true);
+    raise exception 'FAIL: a non-admin set a moderation override';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+
+  -- A (admin) can.
+  perform set_config('request.jwt.claims',
+    '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+  insert into public.question_moderation (question_id, keep_visible, updated_by)
+  values ('rls-check-question-001', true, '11111111-1111-1111-1111-111111111111');
+end $$;
+
+-- Logged-out visitors can read rating totals, report counts and overrides, but not write.
+reset role;
+set local role anon;
+
+do $$
+begin
+  if not exists (select 1 from public.question_rating_stats() where question_id = 'rls-check-question-001') then
+    raise exception 'FAIL: a logged-out visitor cannot read rating totals';
+  end if;
+  if not exists (select 1 from public.question_open_reports() where question_id = 'rls-check-question-003') then
+    raise exception 'FAIL: a logged-out visitor cannot read open-report counts';
+  end if;
+  if not exists (select 1 from public.question_moderation where question_id = 'rls-check-question-001') then
+    raise exception 'FAIL: a logged-out visitor cannot read moderation overrides';
+  end if;
+  begin
+    update public.question_moderation set keep_visible = false where question_id = 'rls-check-question-001';
+    raise exception 'FAIL: a logged-out visitor changed an override';
   exception when others then
     if sqlerrm like 'FAIL:%' then raise; end if;
   end;

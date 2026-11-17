@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { QUALITY_TAG } from "@/lib/quality/community";
 import { getCurrentUser, getMyRole } from "@/lib/auth/user";
 import { createClient } from "@/lib/supabase/server";
 
@@ -24,6 +25,23 @@ export async function resolveReport(
     .eq("id", reportId)
     .eq("status", "open");
   if (error || !count) return { ok: false, error: "The report couldn't be updated. It may already be closed." };
+  updateTag(QUALITY_TAG);
   revalidatePath("/moderation");
   return { ok: true, message: input.outcome === "resolved" ? "Marked as fixed." : "Dismissed." };
+}
+
+/** Admins stop (or allow again) low ratings from hiding a question. */
+export async function setKeepVisible(questionId: string, keep: boolean): Promise<ModerationResult> {
+  const me = await getCurrentUser();
+  if (!me || (await getMyRole()) !== "admin") return { ok: false, error: "Only admins can do this." };
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(questionId)) return { ok: false, error: "That isn't a valid question id." };
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("question_moderation")
+    .upsert({ question_id: questionId, keep_visible: keep, updated_by: me.id, updated_at: new Date().toISOString() });
+  if (error) return { ok: false, error: "The change couldn't be saved." };
+  updateTag(QUALITY_TAG);
+  revalidatePath("/moderation");
+  return { ok: true, message: keep ? "It will stay visible." : "Ratings can hide it again." };
 }

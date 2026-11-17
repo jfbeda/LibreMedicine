@@ -299,7 +299,7 @@ The owner's new direction: questions go straight into the bank. Bad questions ge
   Signed-in users can edit any question (stem, options, answer, explanation, references, tags). Every edit is saved as a new version with who made it and when; anyone can see the history and an admin can revert. Edits go live immediately. Add basic rate limits to slow vandalism.
   Done when: edit, history and revert work, RLS migration and SQL checks cover them, and all checks pass.
 
-- [ ] **16.4 Progressive downvoting**
+- [x] **16.4 Progressive downvoting**
   Use ratings (and error-report flags) so poor questions sink: rank practice and topic lists by quality, show low-ranked questions less often, and hide questions that stay very low after enough ratings (with a way for admins to restore them). Pure ranking functions with tests first. Log the thresholds in DECISIONS.md.
   Done when: ranking and hiding rules are tested, used in practice selection and topic lists, and all checks pass.
 

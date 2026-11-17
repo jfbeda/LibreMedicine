@@ -1,5 +1,7 @@
 "use server";
 
+import { updateTag } from "next/cache";
+import { QUALITY_TAG } from "@/lib/quality/community";
 import { getCurrentUser } from "@/lib/auth/user";
 import { checkAnswer, type AnswerReveal } from "@/lib/questions/answer";
 import { getAllQuestions, getQuestion } from "@/lib/questions/data";
@@ -97,6 +99,7 @@ export async function rateQuestion(
       console.error("Could not save rating:", error.message);
       return { ok: false, error: "Your rating couldn't be saved. Please try again later." };
     }
+    updateTag(QUALITY_TAG);
     return { ok: true };
   } catch (error) {
     console.error("Could not save rating:", error);
@@ -148,6 +151,7 @@ export async function reportError(questionId: string, input: ReportInput): Promi
       console.error("Could not save report:", error.message);
       return { ok: false, problems: ["Your report couldn't be saved right now. Please try again later."] };
     }
+    updateTag(QUALITY_TAG);
     return { ok: true };
   } catch (error) {
     console.error("Could not save report:", error);
