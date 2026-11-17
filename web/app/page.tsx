@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { getCurrentUser, START_PATH } from "@/lib/auth/user";
 
 const steps = [
   { title: "Submit", text: "Anyone can write a question on a topic they know well." },
@@ -6,6 +8,23 @@ const steps = [
   { title: "Answer", text: "Practise by topic and learn from a full explanation of every option." },
   { title: "Rate", text: "Your answers and ratings measure difficulty and rank the best questions." },
 ];
+
+/**
+ * The main button: "Start questions" when signed in, "Log in or sign up" otherwise.
+ * Reads the session, so it streams in behind Suspense and the rest of the page stays static.
+ */
+async function HomeAction() {
+  const user = await getCurrentUser();
+  return user ? (
+    <Link href={START_PATH} className="button button-large">
+      Start questions
+    </Link>
+  ) : (
+    <Link href="/login" className="button">
+      Log in or sign up
+    </Link>
+  );
+}
 
 export default function Home() {
   return (
@@ -17,9 +36,9 @@ export default function Home() {
           licensed, so it stays free for good.
         </p>
         <div className="row">
-          <Link href="/login" className="button">
-            Log in or sign up
-          </Link>
+          <Suspense fallback={<span className="button-placeholder" aria-hidden="true" />}>
+            <HomeAction />
+          </Suspense>
           <Link href="/manifesto">Read the manifesto →</Link>
         </div>
       </section>
@@ -35,7 +54,6 @@ export default function Home() {
           ))}
         </ol>
       </section>
-
     </main>
   );
 }

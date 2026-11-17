@@ -444,3 +444,15 @@ label.option {
     border-color: #ff8a80;
   }
 }
+
+.button-large {
+  font-size: 1.15rem;
+  padding: 0.8rem 1.5rem;
+}
+
+/* Holds the space of the main button while the session is read. */
+.button-placeholder {
+  display: inline-block;
+  width: 10rem;
+  height: 2.75rem;
+}

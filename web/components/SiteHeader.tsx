@@ -1,19 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { signOut } from "@/app/login/actions";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { createClient } from "@/lib/supabase/server";
-
-async function getUserEmail(): Promise<string | null> {
-  if (!isSupabaseConfigured()) return null;
-  try {
-    const supabase = await createClient();
-    const { data } = await supabase.auth.getUser();
-    return data.user?.email ?? null;
-  } catch {
-    return null;
-  }
-}
+import { getCurrentUser } from "@/lib/auth/user";
 
 function LoginLink() {
   return (
@@ -25,13 +13,13 @@ function LoginLink() {
 
 /** Reads the session cookie, so it streams in behind a Suspense boundary. */
 async function AuthStatus() {
-  const email = await getUserEmail();
-  if (!email) return <LoginLink />;
+  const user = await getCurrentUser();
+  if (!user) return <LoginLink />;
 
   return (
     <form action={signOut} className="row">
       <Link href="/topics">Topics</Link>
-      <span className="muted small">{email}</span>
+      {user.email && <span className="muted small">{user.email}</span>}
       <button type="submit" className="button button-secondary">
         Sign out
       </button>

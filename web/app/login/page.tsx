@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { safeNextPath } from "@/lib/auth/redirect";
+import { START_PATH } from "@/lib/auth/routes";
 import { LoginForm } from "./LoginForm";
 
 export const metadata: Metadata = { title: "Log in · LibreMedicine" };
@@ -12,7 +13,8 @@ const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v
 /** Reads ?next= and ?error= (request data), so it renders inside a Suspense boundary. */
 async function LoginFormWithParams({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
-  return <LoginForm next={safeNextPath(first(params.next))} initialError={first(params.error)} />;
+  const next = first(params.next);
+  return <LoginForm next={next ? safeNextPath(next) : START_PATH} initialError={first(params.error)} />;
 }
 
 export default function LoginPage({ searchParams }: { searchParams: SearchParams }) {
@@ -20,7 +22,7 @@ export default function LoginPage({ searchParams }: { searchParams: SearchParams
     <main className="container narrow">
       <h1>Log in or create an account</h1>
       <p className="muted">Use your email and a password, or your Google account.</p>
-      <Suspense fallback={<LoginForm next="/" />}>
+      <Suspense fallback={<LoginForm next={START_PATH} />}>
         <LoginFormWithParams searchParams={searchParams} />
       </Suspense>
     </main>

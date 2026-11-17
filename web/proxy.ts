@@ -1,12 +1,15 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isPublicPath } from "@/lib/auth/public-paths";
+import { safeNextPath } from "@/lib/auth/redirect";
+import { START_PATH } from "@/lib/auth/routes";
 import { getSupabaseEnv, isSupabaseConfigured } from "@/lib/supabase/env";
 
 /**
  * Runs before every page request (Next.js 16 "proxy", formerly "middleware").
  * 1. Refreshes the Supabase session cookie so Server Components see a fresh login.
  * 2. Sends logged-out visitors on non-public paths to /login?next=<where they were going>.
+ * 3. Sends signed-in users who open /login straight on (to ?next= or the questions).
  *
  * This is an optimistic check for a better experience. Real protection of data
  * comes from row level security in the database.
@@ -37,6 +40,15 @@ export async function proxy(request: NextRequest) {
   }
 
   const { pathname, search } = request.nextUrl;
+
+  if (loggedIn && (pathname === "/login" || pathname === "/login/")) {
+    const next = request.nextUrl.searchParams.get("next");
+    const target = new URL(next ? safeNextPath(next) : START_PATH, request.url);
+    const redirect = NextResponse.redirect(target);
+    for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
+    return redirect;
+  }
+
   if (!loggedIn && !isPublicPath(pathname)) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("next", `${pathname}${search}`);
