@@ -269,7 +269,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   `docs/SETUP-vercel.md`: beginner-friendly steps to deploy `web/` to Vercel (root directory, env vars, production redirect URLs in Supabase, Google redirect). Deploying is an owner step. Note that public launch still needs clinician review of the questions (CLAUDE.md).
   Done when: the guide exists and BLOCKERS.md mentions the owner step.
 
-- [ ] **14.5 Open decisions brief**
+- [x] **14.5 Open decisions brief**
   `docs/OPEN-DECISIONS.md`: each open question in PLAN.md (next exam or country, MIT vs AGPL, reviewer bootstrap) and each "provisional, owner to confirm" item in DECISIONS.md, with options and a recommendation. Add to BLOCKERS.md.
   Done when: every open item is listed with a recommendation.
 
