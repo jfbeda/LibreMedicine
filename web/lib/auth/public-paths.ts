@@ -1,0 +1,40 @@
+/**
+ * Route rules: which paths a logged-out visitor may see.
+ *
+ * Public:  "/", "/manifesto", "/login", and "/auth" plus anything under it ("/auth/callback").
+ * Blocked: everything else, including look-alikes such as "/manifesto/x", "/login-evil"
+ *          and "/authors". Matching is exact and case-sensitive, like Next.js routes.
+ *
+ * Kept as a small pure function so it can be unit tested (task 5.6).
+ */
+
+/** Paths that are public only as an exact match (a trailing slash is allowed). */
+const EXACT_PUBLIC_PATHS = ["/", "/manifesto", "/login"];
+
+/** Paths that are public along with everything beneath them. */
+const PUBLIC_PREFIXES = ["/auth"];
+
+export function isPublicPath(pathname: string): boolean {
+  if (!pathname.startsWith("/")) return false;
+
+  // Refuse anything with dot segments ("/auth/../topics", also percent-encoded),
+  // so a prefix match can never be used to reach a private page.
+  const segments = pathname.split("/");
+  for (const segment of segments) {
+    let decoded: string;
+    try {
+      decoded = decodeURIComponent(segment);
+    } catch {
+      return false; // malformed encoding
+    }
+    if (decoded === "." || decoded === ".." || decoded.includes("/") || decoded.includes("\\")) {
+      return false;
+    }
+  }
+
+  // Treat "/login/" the same as "/login" (but keep "/" as is).
+  const path = pathname.length > 1 && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
+
+  if (EXACT_PUBLIC_PATHS.includes(path)) return true;
+  return PUBLIC_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+}
