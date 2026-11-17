@@ -65,7 +65,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   At least 3 distinct conditions, mixed difficulty. At least one should test a safe prescribing decision.
   Done when: 5 more files (20 total) and the validator passes.
 
-- [ ] **2.5 Create the review pack for the human clinician**
+- [x] **2.5 Create the review pack for the human clinician**
   Create `docs/clinical-review-checklist.md` (what a reviewer must check: factual accuracy against current UK guidance, one clearly best answer, plausible distractors, explanation correct, references real, no copied wording, difficulty sensible). Create `docs/seed-questions.md`: a table of all 20 questions (id, topic, location, difficulty estimate, references present yes/no) and a reminder that none are reviewed.
   Done when: both files exist and the table lists all 20 questions.
 
