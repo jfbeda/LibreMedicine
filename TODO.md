@@ -247,7 +247,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   Reviewer status can be earned through accepted submissions and accurate error reports, on top of the owner's allowlist (D5). Admins can promote and demote people from the app.
   Done when: rules are pure functions with tests, and build passes.
 
-- [ ] **13.4 Automatic re-review**
+- [x] **13.4 Automatic re-review**
   Questions past a set age since `last_reviewed` go back to the review queue. Error reports above a threshold take a question out of rotation until re-reviewed. Questions that stay low-rated after many ratings are flagged for rewrite or removal. Log the thresholds chosen in DECISIONS.md.
   Done when: rules are pure functions with tests, and build passes.
 

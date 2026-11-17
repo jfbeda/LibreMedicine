@@ -1,5 +1,6 @@
-# Why LibreMedicine
+# What is LibreMedicine
 
+Hey there! My name is Jack Beda
 Practice questions are one of the main ways medical students learn and prepare for exams. Working through a well-written vignette, committing to an answer and reading why you were right or wrong teaches clinical reasoning in a way few other methods match. Yet good question banks usually sit behind a subscription, and students pay again for each exam and each year.
 
 We think there is another way: a question bank that is free, open and written by the people who use it.

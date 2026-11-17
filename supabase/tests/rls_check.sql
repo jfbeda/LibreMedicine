@@ -7,6 +7,7 @@
 --   0005_submissions.sql: authors see and edit their own; only reviewers review
 --   0006_reports.sql: reporters see their own; only reviewers resolve
 --   0007_trust.sql: first accepted question credits a contributor; trust totals are admin-only
+--   0008_rereview.sql: open-report counts are per distinct person and need sign-in
 -- Run it after every migration has been run.
 --
 -- How to run: paste the whole file into the Supabase SQL Editor and click Run.
@@ -722,6 +723,50 @@ begin
   begin
     perform 1 from public.user_trust_stats() limit 1;
     raise exception 'FAIL: a non-admin read trust totals';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+end $$;
+
+reset role;
+
+-- ===========================================================================
+-- Re-review (0008_rereview.sql): two reports from B on one question, one from D,
+-- counts as 2 different people.
+-- ===========================================================================
+
+set local role authenticated;
+
+do $$
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+end $$;
+insert into public.reports (question_id, reason, details) values ('rls-check-question-003', 'other', 'First report from B.');
+insert into public.reports (question_id, reason, details) values ('rls-check-question-003', 'other', 'Second report from B.');
+
+do $$
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"44444444-4444-4444-4444-444444444444","role":"authenticated"}', true);
+end $$;
+insert into public.reports (question_id, reason, details) values ('rls-check-question-003', 'unclear', 'A report from D.');
+
+do $$
+begin
+  if (select reporters from public.question_open_reports() where question_id = 'rls-check-question-003') <> 2 then
+    raise exception 'FAIL: question_open_reports() did not count distinct people';
+  end if;
+end $$;
+
+reset role;
+set local role anon;
+
+do $$
+begin
+  begin
+    perform 1 from public.question_open_reports() limit 1;
+    raise exception 'FAIL: a logged-out visitor can call question_open_reports()';
   exception when others then
     if sqlerrm like 'FAIL:%' then raise; end if;
   end;

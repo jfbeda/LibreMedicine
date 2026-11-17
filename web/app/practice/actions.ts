@@ -9,6 +9,7 @@ import { decodeSession, sessionQuery } from "@/lib/practice/session";
 import { getMyAttempts } from "@/lib/progress/data";
 import { latestAttempts } from "@/lib/progress/summary";
 import { getRatingStats } from "@/lib/quality/data";
+import { getWithdrawnIds } from "@/lib/review/status";
 import { getAllQuestions } from "@/lib/questions/data";
 import { TOPICS } from "@/lib/questions/topics";
 
@@ -31,7 +32,9 @@ export async function startPractice(_prev: PracticeFormState, formData: FormData
     TOPICS.map((t) => t.tag),
   );
 
-  const questions = await getAllQuestions();
+  // Questions out of rotation after several error reports are never practised.
+  const withdrawn = await getWithdrawnIds();
+  const questions = (await getAllQuestions()).filter((q) => !withdrawn.has(q.id));
   const needsAttempts = options.filter === "unanswered" || options.filter === "wrong";
   const [mine, ratingStats, difficulty] = await Promise.all([
     needsAttempts ? getMyAttempts() : Promise.resolve(null),
