@@ -1,0 +1,89 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+import { getMyRole } from "@/lib/auth/user";
+import { getQuestion } from "@/lib/questions/data";
+import type { Question } from "@/lib/questions/types";
+import { createClient } from "@/lib/supabase/server";
+import { RevertButton } from "./RevertButton";
+
+export const metadata: Metadata = { title: "Question history · LibreMedicine" };
+
+type Params = Promise<{ id: string }>;
+
+const dateFormat = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Europe/London",
+});
+
+function preview(text: string, max = 160): string {
+  const flat = text.replace(/\s+/g, " ").trim();
+  return flat.length <= max ? flat : `${flat.slice(0, max).replace(/\s+\S*$/, "")}…`;
+}
+
+async function History({ params }: { params: Params }) {
+  const { id } = await params;
+  const question = await getQuestion(id);
+  const supabase = await createClient();
+  const [{ data, error }, role] = await Promise.all([supabase.rpc("question_history", { p_id: id }), getMyRole()]);
+
+  if (error) {
+    return (
+      <p className="notice">The history can&apos;t be loaded right now. The database may still need setting up.</p>
+    );
+  }
+
+  return (
+    <div className="stack">
+      <p className="small">
+        {question && <Link href={`/questions/${id}`}>← Back to the question</Link>}
+        {question && " · "}
+        {question && <Link href={`/questions/${id}/edit`}>Edit</Link>}
+      </p>
+      {!data || data.length === 0 ? (
+        <p className="muted">No edits yet. {question ? "This is the original version from the question files." : ""}</p>
+      ) : (
+        <ol className="question-list">
+          {data.map((v, i) => {
+            const content = v.content as unknown as Question;
+            return (
+              <li key={v.version} className="card stack">
+                <div className="row spread small">
+                  <strong>
+                    Version {v.version}
+                    {i === 0 && " (current)"}
+                  </strong>
+                  <span className="muted">
+                    {v.editor_name} · {dateFormat.format(new Date(v.created_at))}
+                  </span>
+                </div>
+                {v.summary && <p className="submission-stem">{v.summary}</p>}
+                <details>
+                  <summary className="small">Show this version</summary>
+                  <p className="small">{preview(content.stem ?? "")}</p>
+                  <p className="small muted">Answer: {content.answer}</p>
+                </details>
+                {role === "admin" && i > 0 && <RevertButton questionId={id} version={v.version} />}
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </div>
+  );
+}
+
+export default function QuestionHistoryPage({ params }: { params: Params }) {
+  return (
+    <main className="container">
+      <h1>Question history</h1>
+      <Suspense fallback={<p className="muted">Loading…</p>}>
+        <History params={params} />
+      </Suspense>
+    </main>
+  );
+}

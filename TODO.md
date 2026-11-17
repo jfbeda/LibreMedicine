@@ -295,7 +295,7 @@ The owner's new direction: questions go straight into the bank. Bad questions ge
   A question written on the site is live immediately for everyone: store it in the database and show it alongside the file-based questions everywhere (practice, topics, question pages, progress, search by id). Keep the repository in sync by exporting site questions to `questions/` (a pull request through the GitHub API, or a script the owner runs), so the bank stays forkable. Log the design in DECISIONS.md.
   Done when: a newly written question appears in practice and topic pages without a rebuild, tests cover merging the two sources, and all checks pass.
 
-- [ ] **16.3 Anyone can edit a question, with history**
+- [x] **16.3 Anyone can edit a question, with history**
   Signed-in users can edit any question (stem, options, answer, explanation, references, tags). Every edit is saved as a new version with who made it and when; anyone can see the history and an admin can revert. Edits go live immediately. Add basic rate limits to slow vandalism.
   Done when: edit, history and revert work, RLS migration and SQL checks cover them, and all checks pass.
 

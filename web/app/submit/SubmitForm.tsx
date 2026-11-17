@@ -5,7 +5,10 @@ import { useMemo, useState, useTransition } from "react";
 import { Paragraphs } from "@/components/Paragraphs";
 import { OPTION_LETTERS, type OptionLetter } from "@/lib/questions/types";
 import { submissionProblems, type SubmissionInput } from "@/lib/submissions/build";
-import { submitQuestion } from "./actions";
+import { editQuestion, submitQuestion } from "./actions";
+
+const EDIT_CONFIRMATION =
+  "My changes are my own work, not copied or reworded from any question bank, textbook or past paper. I release them under the Creative Commons Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0).";
 
 const CONFIRMATION =
   "This question is my own original work. It is not copied or reworded from any question bank, textbook or past paper. I release it under the Creative Commons Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0).";
@@ -18,11 +21,16 @@ const emptyReference = { title: "", publisher: "", year: "", url: "" };
 export function SubmitForm({
   topics,
   initial,
+  editQuestionId,
 }: {
   topics: { tag: string; label: string }[];
   /** Starting values (used when editing). */
   initial?: SubmissionInput;
+  /** When set, the form edits this existing question instead of adding a new one. */
+  editQuestionId?: string;
 }) {
+  const editing = Boolean(editQuestionId);
+  const [summary, setSummary] = useState("");
   const [input, setInput] = useState<SubmissionInput>(
     initial ?? {
       topic: "",
@@ -69,18 +77,25 @@ export function SubmitForm({
       <div className="stack">
         <p role="status" className="notice notice-correct">
           <strong>
-            <span aria-hidden="true">✓ </span>Thank you.
+            <span aria-hidden="true">✓ </span>
+            {editing ? "Changes saved." : "Thank you."}
           </strong>{" "}
-          Your question is now in the bank.
+          {editing ? "The new version is live." : "Your question is now in the bank."}
         </p>
         <p className="row">
           <Link href={`/questions/${submittedId}`} className="button">
-            See your question
+            {editing ? "See the question" : "See your question"}
           </Link>
-          <button type="button" className="button button-secondary" onClick={() => window.location.reload()}>
-            Write another question
-          </button>
-          <Link href="/my-questions">My questions</Link>
+          {editing ? (
+            <Link href={`/questions/${submittedId}/history`}>View history</Link>
+          ) : (
+            <>
+              <button type="button" className="button button-secondary" onClick={() => window.location.reload()}>
+                Write another question
+              </button>
+              <Link href="/my-questions">My questions</Link>
+            </>
+          )}
         </p>
       </div>
     );
@@ -99,7 +114,9 @@ export function SubmitForm({
           setServerProblems([]);
           if (problems.length) return;
           startTransition(async () => {
-            const result = await submitQuestion(input);
+            const result = editQuestionId
+              ? await editQuestion(editQuestionId, input, summary)
+              : await submitQuestion(input);
             if (result.ok) setSubmittedId(result.questionId);
             else setServerProblems(result.problems);
           });
@@ -128,7 +145,7 @@ export function SubmitForm({
           </div>
         </fieldset>
 
-        <fieldset>
+        <fieldset id="section-stem">
           <legend>Question</legend>
           <label className="field">
             <span>
@@ -166,7 +183,7 @@ export function SubmitForm({
           </div>
         </fieldset>
 
-        <fieldset>
+        <fieldset id="section-explanation">
           <legend>Explanation</legend>
           <label className="field">
             <span>
@@ -266,21 +283,36 @@ export function SubmitForm({
         </fieldset>
 
         <fieldset>
-          <legend>Credit and licence</legend>
+          <legend>{editing ? "Your edit" : "Credit and licence"}</legend>
           <div className="stack">
-            <label className="field">
-              <span>
-                Credit me as <span className="muted small">(shown publicly with the question)</span>
-              </span>
-              <input value={input.author} onChange={(e) => set("author", e.target.value)} autoComplete="name" />
-            </label>
+            {editing ? (
+              <>
+                <p className="small muted">Written by {input.author}. Your edit is recorded in the history.</p>
+                <label className="field">
+                  <span>What did you change?</span>
+                  <input
+                    value={summary}
+                    onChange={(e) => setSummary(e.target.value)}
+                    maxLength={300}
+                    placeholder="e.g. Updated to the current guideline; fixed a typo in option C"
+                  />
+                </label>
+              </>
+            ) : (
+              <label className="field">
+                <span>
+                  Credit me as <span className="muted small">(shown publicly with the question)</span>
+                </span>
+                <input value={input.author} onChange={(e) => set("author", e.target.value)} autoComplete="name" />
+              </label>
+            )}
             <label className="row confirm">
               <input
                 type="checkbox"
                 checked={input.originalWork}
                 onChange={(e) => set("originalWork", e.target.checked)}
               />
-              <span>{CONFIRMATION}</span>
+              <span>{editing ? EDIT_CONFIRMATION : CONFIRMATION}</span>
             </label>
           </div>
         </fieldset>
@@ -297,7 +329,7 @@ export function SubmitForm({
         ) : null}
 
         <button type="submit" className="button button-large" disabled={pending}>
-          {pending ? "Saving…" : "Add to the bank"}
+          {pending ? "Saving…" : editing ? "Save changes" : "Add to the bank"}
         </button>
       </form>
 
