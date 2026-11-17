@@ -5,6 +5,7 @@
 --   0003_ratings.sql: ratings are private, one per person per question, totals only
 --   0004_difficulty.sql: difficulty votes are private; shared data is pseudonymous or totals
 --   0005_submissions.sql: authors see and edit their own; only reviewers review
+--   0006_reports.sql: reporters see their own; only reviewers resolve
 -- Run it after every migration has been run.
 --
 -- How to run: paste the whole file into the Supabase SQL Editor and click Run.
@@ -587,6 +588,97 @@ begin
   begin
     perform 1 from public.submissions limit 1;
     raise exception 'FAIL: a logged-out visitor can read submissions';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+end $$;
+
+reset role;
+
+-- ===========================================================================
+-- Reports (0006_reports.sql). B is a plain user, C a reviewer, D a stranger.
+-- ===========================================================================
+
+set local role authenticated;
+
+do $$
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+end $$;
+
+-- B reports an error; trying to pre-resolve it is overridden.
+insert into public.reports (question_id, reason, details, status, resolution_note)
+values ('rls-check-question-001', 'answer_wrong', 'The guideline changed last year.', 'resolved', 'self-resolved');
+
+do $$
+declare
+  r record;
+begin
+  select * into r from public.reports where question_id = 'rls-check-question-001';
+  if r.status <> 'open' or r.resolution_note is not null then
+    raise exception 'FAIL: a new report was not forced to open';
+  end if;
+
+  -- Too-short details are refused.
+  begin
+    insert into public.reports (question_id, reason, details) values ('rls-check-question-001', 'other', 'bad');
+    raise exception 'FAIL: a report with almost no details was accepted';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+
+  -- B cannot resolve it.
+  update public.reports set status = 'dismissed' where question_id = 'rls-check-question-001';
+  if found then
+    raise exception 'FAIL: a reporter resolved their own report';
+  end if;
+end $$;
+
+-- D cannot see B's report.
+do $$
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"44444444-4444-4444-4444-444444444444","role":"authenticated"}', true);
+  if (select count(*) from public.reports where question_id = 'rls-check-question-001') <> 0 then
+    raise exception 'FAIL: a user can see someone else''s report';
+  end if;
+end $$;
+
+-- C (reviewer) sees it and resolves it, but cannot rewrite what was reported.
+do $$
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', true);
+  if (select count(*) from public.reports where question_id = 'rls-check-question-001') <> 1 then
+    raise exception 'FAIL: a reviewer cannot see a report';
+  end if;
+
+  update public.reports
+  set status = 'resolved', resolution_note = 'Fixed in the question file',
+      resolved_by = '33333333-3333-3333-3333-333333333333'
+  where question_id = 'rls-check-question-001';
+  if not found then
+    raise exception 'FAIL: a reviewer could not resolve a report';
+  end if;
+
+  begin
+    update public.reports set details = 'rewritten by reviewer' where question_id = 'rls-check-question-001';
+    raise exception 'FAIL: a reviewer rewrote a report';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+end $$;
+
+-- Logged-out visitors get nothing.
+reset role;
+set local role anon;
+
+do $$
+begin
+  begin
+    perform 1 from public.reports limit 1;
+    raise exception 'FAIL: a logged-out visitor can read reports';
   exception when others then
     if sqlerrm like 'FAIL:%' then raise; end if;
   end;

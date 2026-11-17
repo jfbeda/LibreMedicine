@@ -6,6 +6,7 @@ import { getAllQuestions, getQuestion } from "@/lib/questions/data";
 import { difficultyDisplay, shouldAskDifficulty } from "@/lib/difficulty/elo";
 import { getDifficultyData } from "@/lib/difficulty/data";
 import { parseRating, shouldAskForRating } from "@/lib/quality/prompt";
+import { parseReport, type ReportInput } from "@/lib/reports/report";
 import { createClient } from "@/lib/supabase/server";
 
 export type SubmitAnswerResult =
@@ -124,5 +125,32 @@ export async function voteDifficulty(questionId: string, level: number): Promise
   } catch (error) {
     console.error("Could not save difficulty vote:", error);
     return { ok: false, error: "Your answer couldn't be saved. Please try again later." };
+  }
+}
+
+export type ReportResult = { ok: true } | { ok: false; problems: string[] };
+
+/** Saves an error report for a question; it appears in the review queue. */
+export async function reportError(questionId: string, input: ReportInput): Promise<ReportResult> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, problems: ["Please log in again to report an error."] };
+
+  const question = await getQuestion(questionId);
+  if (!question) return { ok: false, problems: ["That question no longer exists."] };
+
+  const parsed = parseReport(input);
+  if (!parsed.ok) return parsed;
+
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.from("reports").insert({ question_id: question.id, ...parsed.report });
+    if (error) {
+      console.error("Could not save report:", error.message);
+      return { ok: false, problems: ["Your report couldn't be saved right now. Please try again later."] };
+    }
+    return { ok: true };
+  } catch (error) {
+    console.error("Could not save report:", error);
+    return { ok: false, problems: ["Your report couldn't be saved right now. Please try again later."] };
   }
 }

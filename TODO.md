@@ -235,7 +235,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
 
 ### Phase 13: Review and quality control
 
-- [ ] **13.1 Report an error**
+- [x] **13.1 Report an error**
   A "Report an error" button on every question asks for a reason and, ideally, a source. Reports go into a `reports` table (RLS) and appear in the review queue.
   Done when: build passes and the migration is commented.
 
