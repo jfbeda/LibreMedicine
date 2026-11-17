@@ -52,6 +52,13 @@ def test_template_is_skipped(tmp_path):
     assert vq.validate_dir(qdir) == {}
 
 
+def test_licence_and_readme_are_skipped(tmp_path):
+    root = Path(__file__).resolve().parents[2]
+    qdir = make_dir(tmp_path, root / "questions" / "LICENSE.md")
+    (qdir / "README.md").write_text("# Not a question\n", encoding="utf-8")
+    assert vq.validate_dir(qdir) == {}
+
+
 def test_valid_question_with_reference_and_date(tmp_path):
     text = VALID.read_text().replace(
         "references: []",

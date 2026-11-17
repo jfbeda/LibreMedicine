@@ -12,7 +12,7 @@ The machine-readable version of this spec is [`schema/question.schema.json`](../
 ## File naming
 
 - The filename is the question's `id` plus `.md`, for example `questions/cardio-af-rate-control-001.md`.
-- Files whose names start with `_` (such as `_template.md`) are ignored by the validator.
+- Files whose names start with `_` (such as `_template.md`) are ignored by the validator, as are `LICENSE.md` and `README.md`.
 
 ## Fields
 

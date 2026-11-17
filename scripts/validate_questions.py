@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Validate LibreMedicine question files.
 
-Checks every questions/*.md (except files starting with "_") against
+Checks every questions/*.md (except files starting with "_", and
+LICENSE.md / README.md) against
 schema/question.schema.json plus extra rules the schema cannot express:
 
   - the filename (without .md) equals the id
@@ -30,6 +31,8 @@ from jsonschema import Draft202012Validator, FormatChecker
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_QUESTIONS_DIR = ROOT / "questions"
 SCHEMA_PATH = ROOT / "schema" / "question.schema.json"
+# Markdown files in questions/ that are documentation, not questions.
+NON_QUESTION_FILES = {"LICENSE.md", "README.md"}
 
 
 class FrontMatterError(ValueError):
@@ -122,7 +125,7 @@ def validate_dir(questions_dir: Path) -> dict[str, list[str]]:
     seen_ids: dict[str, str] = {}
 
     for path in sorted(questions_dir.glob("*.md")):
-        if path.name.startswith("_"):
+        if path.name.startswith("_") or path.name in NON_QUESTION_FILES:
             continue
         try:
             data = parse_front_matter(path.read_text(encoding="utf-8"))

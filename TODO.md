@@ -79,7 +79,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   Cover: how to write a question with the template, run the validator, what makes a question good, the originality rules (own work only; never copy or reword paid banks or textbooks), the contributor confirmation wording (original, released under CC BY-SA 4.0), how review works, and how errors are reported.
   Done when: file exists, links resolve, and the steps match `docs/question-format.md`.
 
-- [ ] **3.3 Add licence files**
+- [x] **3.3 Add licence files**
   Add `LICENSE` (MIT text, provisional, copyright line "LibreMedicine contributors"). Add `questions/LICENSE.md` stating questions are CC BY-SA 4.0, with a link to the official Creative Commons legal text (do not retype the legal code from memory). Add a "Licences" section to README explaining the split and that the code licence is still to be confirmed.
   Done when: all three exist and README explains them.
 

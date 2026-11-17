@@ -85,7 +85,15 @@ Accuracy depends on review, and the project is too early to have a track record.
 
 ## Licences
 
-Questions are planned to be released under **CC BY-SA 4.0** and the code under **MIT**. The code licence is provisional and still to be confirmed by the project owner (see [DECISIONS.md](DECISIONS.md)).
+LibreMedicine uses two licences, because questions and code are different kinds of work:
+
+| What | Licence | File |
+| --- | --- | --- |
+| Questions (`questions/*.md`) | Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0) | [questions/LICENSE.md](questions/LICENSE.md) |
+| Code (scripts, schema, app) | MIT, **provisional** | [LICENSE](LICENSE) |
+
+- **Questions, CC BY-SA 4.0:** anyone may copy and adapt the questions, but must credit the authors and keep anything they build from them under the same open licence. This keeps the bank open for good.
+- **Code, MIT:** a simple, permissive licence. It is **not final**: the project owner still needs to choose between MIT and AGPL. AGPL would also require anyone running a modified copy as a website to share their changes. See [PLAN.md](PLAN.md) and [DECISIONS.md](DECISIONS.md).
 
 ## Contributing
 
