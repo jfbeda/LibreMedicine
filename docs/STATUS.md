@@ -47,7 +47,6 @@ Built but not yet tried live:
 | **Clinical review of all 20 questions** | Nothing is publishable before it; `paeds-pyloric-stenosis-001` also needs a reference | [question-quality-checklist.md](question-quality-checklist.md), or the review queue on the site |
 | **Email template change** | Makes confirmation links work on any device | Step 3.4 of [SETUP-supabase.md](SETUP-supabase.md) |
 | **Google sign-in** | "Continue with Google" isn't set up yet | Step 4 of [SETUP-supabase.md](SETUP-supabase.md) |
-| **GitHub token** (optional) | Lets accepted questions become pull requests automatically | [SETUP-github.md](SETUP-github.md) |
 | **Deploy** | The site isn't online | [SETUP-vercel.md](SETUP-vercel.md) |
 | **Generated database types** (optional) | Replace the hand-written types file | [SETUP-local-database.md](SETUP-local-database.md) |
 | **Decisions** | Code licence (MIT vs AGPL), reviewer selection, next exam and more | [OPEN-DECISIONS.md](OPEN-DECISIONS.md) |

@@ -11,8 +11,8 @@ export default function SubmitPage() {
       <h1>Write a question</h1>
       <div className="reading">
         <p className="muted">
-          Write a single-best-answer question in your own words. A reviewer checks every question before it&apos;s
-          marked reviewed.
+          Write a single-best-answer question in your own words. It goes straight into the bank, and anyone can improve
+          it later.
         </p>
         <details className="tips">
           <summary>Tips for a good question</summary>

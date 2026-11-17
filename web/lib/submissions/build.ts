@@ -106,7 +106,6 @@ export function buildQuestion(input: SubmissionInput, id: string): Question {
   return {
     id,
     format_version: 1,
-    status: "draft-needs-clinical-review",
     stem: input.stem.trim(),
     options,
     answer: input.answer as OptionLetter,
@@ -118,7 +117,6 @@ export function buildQuestion(input: SubmissionInput, id: string): Question {
     references,
     author: input.author.trim(),
     original_work: true,
-    last_reviewed: null,
   };
 }
 
