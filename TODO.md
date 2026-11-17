@@ -283,6 +283,42 @@ All questions here must be written from scratch by you, in a single-best-answer 
   Re-read PLAN.md and add any new follow-up work as plain bullets in the Parked section below, NOT as `- [ ]` lines. Then tick this task.
   Done when: Parked section is updated.
 
+### Phase 16: Open bank: no review step, community editing and voting (owner requests, 17 Nov 2026)
+
+The owner's new direction: questions go straight into the bank. Bad questions get fixed by people editing them, or sink as they're downvoted. There is no review step.
+
+- [ ] **16.1 Record the new model and remove the review step**
+  Update PLAN.md, DECISIONS.md and the design docs: no reviewed/unreviewed distinction, no clinical sign-off gate, quality comes from community edits and ratings. Remove the "Reviewed / Not reviewed" tags, the accept/reject/request-changes flow, "Mark as clinically reviewed", the review-due and contributor/reviewer trust logic, and the parts of the review queue and admin pages that only serve them. Decide and log what stays: error reports probably become flags that count against a question, and an admin/moderator role probably stays for abuse and spam. The `status` and `last_reviewed` fields in question files: make them optional in the schema and validator (keep existing files valid). Note: `.claude/CLAUDE.md` still says every question must carry `status: draft-needs-clinical-review` and nothing is publishable before clinician review; only the owner can change that file, so log it in BLOCKERS.md and keep following it for any question Claude writes until it changes.
+  Done when: no review-gate UI or logic remains (grep), the docs describe the new model, and all checks pass.
+
+- [ ] **16.2 Questions go straight into the bank**
+  A question written on the site is live immediately for everyone: store it in the database and show it alongside the file-based questions everywhere (practice, topics, question pages, progress, search by id). Keep the repository in sync by exporting site questions to `questions/` (a pull request through the GitHub API, or a script the owner runs), so the bank stays forkable. Log the design in DECISIONS.md.
+  Done when: a newly written question appears in practice and topic pages without a rebuild, tests cover merging the two sources, and all checks pass.
+
+- [ ] **16.3 Anyone can edit a question, with history**
+  Signed-in users can edit any question (stem, options, answer, explanation, references, tags). Every edit is saved as a new version with who made it and when; anyone can see the history and an admin can revert. Edits go live immediately. Add basic rate limits to slow vandalism.
+  Done when: edit, history and revert work, RLS migration and SQL checks cover them, and all checks pass.
+
+- [ ] **16.4 Progressive downvoting**
+  Use ratings (and error-report flags) so poor questions sink: rank practice and topic lists by quality, show low-ranked questions less often, and hide questions that stay very low after enough ratings (with a way for admins to restore them). Pure ranking functions with tests first. Log the thresholds in DECISIONS.md.
+  Done when: ranking and hiding rules are tested, used in practice selection and topic lists, and all checks pass.
+
+- [ ] **16.5 Write a question: optional fields and anonymous posting**
+  In the Write a question form: "Main topic" can be left unselected (the question keeps its other tags; if it has none at all, tag it `general`); "Exam" and "Location" can be left unselected (update the schema and validator so they're optional). Replace "Credit me as" with a choice: "Credit my username" or "Post anonymously". Add a username setting to the profile (the `display_name` column) so there's a username to credit.
+  Done when: each optional field can be left empty and still saves, anonymous questions show no name, the schema change is covered by validator tests, and all checks pass.
+
+- [ ] **16.6 Options shown in alphabetical order**
+  Show every question's options sorted alphabetically by their text (letters A to E assigned after sorting, with the correct answer kept), and add a note to the Write a question form saying options will be shown in alphabetical order. Decide and log whether existing question files are re-lettered or sorted only when displayed.
+  Done when: tests show the answer stays correct after sorting, the form shows the note, and all checks pass.
+
+- [ ] **16.7 Edit right after answering**
+  After finishing a question, show an "Edit question" button. In the rating panel, put an "Edit question" link beside "The question was unclear" and an "Edit explanation" link beside "The explanation wasn't helpful", each opening the editor from 16.3 at the right section.
+  Done when: the links open the editor at the right place, and build, lint and tests pass.
+
+- [ ] **16.8 Check everything and add tasks that remain**
+  Run every check, update docs/STATUS.md, README.md and CONTRIBUTING.md for the new model, then add any follow-up work as plain bullets in Parked (NOT as `- [ ]` lines). Then tick this task.
+  Done when: all checks pass (or failures are in BLOCKERS.md) and Parked is updated.
+
 ## Parked (not active: do not start these)
 
 When you are ready for the next stage, change a bullet to `- [ ]`.
