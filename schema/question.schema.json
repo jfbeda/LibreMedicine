@@ -7,7 +7,6 @@
   "required": [
     "id",
     "format_version",
-    "status",
     "stem",
     "options",
     "answer",
@@ -18,8 +17,7 @@
     "difficulty_estimate",
     "references",
     "author",
-    "original_work",
-    "last_reviewed"
+    "original_work"
   ],
   "properties": {
     "id": {

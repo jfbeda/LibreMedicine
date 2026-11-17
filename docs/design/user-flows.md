@@ -1,5 +1,7 @@
 # User flows
 
+> **Updated 17 November 2026:** the review step has been removed at the owner's request. Questions go straight into the bank, anyone signed in can edit them, and poor questions sink through ratings and error reports (see [PLAN.md](../../PLAN.md)). Sections below that describe reviewers, review labels or a review queue are kept as a record of the earlier design and no longer apply; the review queue is replaced by an admin Moderation page for error reports.
+
 _Last updated: 17 November 2026._
 
 Three core flows for the first release, matching [PLAN.md](../../PLAN.md) and the screens in [screens.md](screens.md). Unreviewed questions are hidden unless the user opts in (provisional decision D4 in [DECISIONS.md](../../DECISIONS.md)).
@@ -35,46 +37,32 @@ flowchart TD
     S -- no --> V
 ```
 
-## 2. Submitting a question through to publication
+## 2. Writing a question
 
-Questions live as files in the repo; the web form opens a pull request so contributors never need git (PLAN.md, "Content model"). A question only reaches users as reviewed after a trusted reviewer approves it.
+Questions written on the site go straight into the bank (PLAN.md, "Content model").
 
 ```mermaid
 flowchart TD
-    A["Signed-in user opens /submit"] --> B["Fills in stem, options, answer, explanation, tags, location, exam, difficulty, references"]
-    B --> C["Ticks contributor confirmation: original work, CC BY-SA 4.0"]
-    C --> D["Submit"]
-    D --> E{"Passes validator rules?"}
-    E -- no --> F["Field errors shown"] --> B
-    E -- yes --> G["Server opens a pull request with the new question file (status: draft-needs-clinical-review)"]
-    G --> H["Appears in /review as NEW SUBMISSION"]
-    H --> I["Reviewer (not the author) works through the clinical review checklist"]
-    I --> J{"Decision"}
-    J -- "Request changes" --> K["Author notified with comments"] --> B
-    J -- "Approve" --> L["status: reviewed, last_reviewed: today"]
-    L --> M["Pull request merged"]
-    M --> N["Live: shown as Reviewed; author credited as contributor"]
-    N --> O["Users answer and rate; difficulty and quality scores update"]
+    A["Signed-in user opens /submit"] --> B["Writes stem, options, answer, explanation, references"]
+    B --> C{"Checks pass? (shared JSON Schema and plain-language rules)"}
+    C -- no --> B
+    C -- yes --> D["Saved and live at once"]
+    D --> E["Appears in practice and topic lists"]
+    D --> F["Copied into questions/ in the repository so the bank stays forkable"]
 ```
 
-## 3. Reporting an error through to re-review
-
-An error report, or a review date that has become too old, sends a question back to the queue (PLAN.md, "Quality" and "Medical accuracy and review").
+## 3. Fixing a mistake
 
 ```mermaid
 flowchart TD
-    A["User on /questions/[id] after answering"] --> B["Clicks Report an error"]
-    B --> C["Gives a reason and, ideally, a source"]
-    C --> D["Report saved, linked to question and user"]
-    S["Scheduled check: last_reviewed older than the set age"] --> E
-    D --> E["Question appears in /review as ERROR REPORT or REVIEW OUT OF DATE"]
-    E --> F{"Serious enough to pull now?"}
-    F -- yes --> G["Reviewer withdraws it from rotation"] --> H
-    F -- no --> H["Reviewer checks reports against current guidance and the checklist"]
-    H --> I{"Outcome"}
-    I -- "No error found" --> J["Report closed; last_reviewed updated"] --> L
-    I -- "Error confirmed" --> K["Fix made via pull request; re-reviewed"]
-    K --> L["Back in rotation as Reviewed, new last_reviewed date"]
-    J --> M["Reporter told the outcome"]
-    K --> M
+    A["User answers a question"] --> B{"Something wrong?"}
+    B -- "I can fix it" --> C["Edit the question (saved as a new version with history)"]
+    C --> D["Live at once; admins can revert"]
+    B -- "I'm not sure" --> E["Report an error (reason, details, source)"]
+    E --> F{"Open reports from 3+ different people?"}
+    F -- yes --> G["Out of rotation until fixed"]
+    F -- no --> H["Stays live; shown on the Moderation page"]
+    G --> C
+    A --> I["Rates the question"]
+    I --> J["Low ratings: shown less often, then hidden"]
 ```

@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { REPORT_REASONS } from "@/lib/reports/report";
 import { reportError } from "./actions";
 
-/** "Report an error" button that opens a short form. Reports go to the review queue. */
+/** "Report an error" button that opens a short form. Reports flag the question for moderators and other users. */
 export function ReportError({ questionId }: { questionId: string }) {
   const [open, setOpen] = useState(false);
   const [done, setDone] = useState(false);
@@ -17,7 +17,7 @@ export function ReportError({ questionId }: { questionId: string }) {
   if (done) {
     return (
       <p role="status" className="muted">
-        Thanks for reporting this. A reviewer will look at it.
+        Thanks for reporting this. It flags the question so it can be fixed.
       </p>
     );
   }

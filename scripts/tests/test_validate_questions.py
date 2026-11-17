@@ -118,3 +118,13 @@ def test_command_line_exit_code(tmp_path):
     )
     assert result.returncode == 1
     assert "FAIL bad-original-work.md" in result.stdout
+
+
+def test_status_and_last_reviewed_are_optional(tmp_path):
+    """The bank has no review step, so a question may leave out status and last_reviewed."""
+    qdir = tmp_path / "questions"
+    qdir.mkdir()
+    text = VALID.read_text(encoding="utf-8")
+    lines = [ln for ln in text.splitlines() if not ln.startswith(("status:", "last_reviewed:"))]
+    (qdir / VALID.name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    assert errors_for(qdir) == []

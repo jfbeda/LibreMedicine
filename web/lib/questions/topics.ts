@@ -1,4 +1,4 @@
-import { isReviewed, type Question } from "./types";
+import type { Question } from "./types";
 
 /**
  * Specialty tags shown in the topic browser, in display order.
@@ -20,7 +20,7 @@ export const TOPICS: { tag: string; label: string }[] = [
   { tag: "prescribing", label: "Prescribing" },
 ];
 
-export type TopicSummary = { tag: string; label: string; total: number; unreviewed: number };
+export type TopicSummary = { tag: string; label: string; total: number };
 
 export function topicLabel(tag: string): string | undefined {
   return TOPICS.find((t) => t.tag === tag)?.label;
@@ -36,7 +36,7 @@ export function topicSummaries(questions: Question[]): TopicSummary[] {
   return TOPICS.flatMap(({ tag, label }) => {
     const inTopic = questionsForTopic(questions, tag);
     if (inTopic.length === 0) return [];
-    return [{ tag, label, total: inTopic.length, unreviewed: inTopic.filter((q) => !isReviewed(q)).length }];
+    return [{ tag, label, total: inTopic.length }];
   });
 }
 

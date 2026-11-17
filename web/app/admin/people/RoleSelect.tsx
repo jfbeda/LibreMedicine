@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { ROLES, type Role } from "@/lib/trust/rules";
+import { ASSIGNABLE_ROLES, type Role } from "@/lib/trust/rules";
 import { setRole } from "./actions";
 
 /** Role picker for one person. Saves as soon as it changes. */
@@ -34,7 +34,7 @@ export function RoleSelect({ userId, role, label }: { userId: string; role: Role
           });
         }}
       >
-        {ROLES.map((r) => (
+        {(ASSIGNABLE_ROLES.includes(value) ? ASSIGNABLE_ROLES : [value, ...ASSIGNABLE_ROLES]).map((r) => (
           <option key={r} value={r}>
             {r}
           </option>

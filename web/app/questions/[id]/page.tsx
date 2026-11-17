@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Paragraphs } from "@/components/Paragraphs";
-import { ReviewBadge } from "@/components/ReviewBadge";
 import { getAllQuestions, getQuestion } from "@/lib/questions/data";
 import { nextInTopic, topicsOf } from "@/lib/questions/topics";
-import { isReviewed, optionEntries } from "@/lib/questions/types";
+import { optionEntries } from "@/lib/questions/types";
 import { NextQuestion, SessionProgress, type TopicNext } from "./NextQuestion";
 import { QuestionPlayer } from "./QuestionPlayer";
 import { ReportError } from "./ReportError";
@@ -41,9 +40,6 @@ export default async function QuestionPage({ params }: { params: Params }) {
       <Suspense fallback={null}>
         <SessionProgress questionId={q.id} />
       </Suspense>
-      <p>
-        <ReviewBadge reviewed={isReviewed(q)} />
-      </p>
 
       <Suspense fallback={<p className="muted">Loading the question…</p>}>
         <WithdrawnGate questionId={q.id}>

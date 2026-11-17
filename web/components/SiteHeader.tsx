@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { signOut } from "@/app/login/actions";
-import { getCurrentUser, getMyRole, isReviewerRole } from "@/lib/auth/user";
+import { getCurrentUser, getMyRole } from "@/lib/auth/user";
 import { MAIN_NAV } from "@/lib/nav";
 
 function LoginLink() {
@@ -33,8 +33,12 @@ async function HeaderNav() {
   const role = await getMyRole();
   const links = [
     ...MAIN_NAV,
-    ...(isReviewerRole(role) ? [{ href: "/review", label: "Review" }] : []),
-    ...(role === "admin" ? [{ href: "/admin/people", label: "People" }] : []),
+    ...(role === "admin"
+      ? [
+          { href: "/moderation", label: "Moderation" },
+          { href: "/admin/people", label: "People" },
+        ]
+      : []),
   ];
 
   return (

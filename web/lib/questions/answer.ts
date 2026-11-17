@@ -11,7 +11,6 @@ export type AnswerReveal = {
   location: string;
   exam: string;
   difficultyEstimate: number;
-  lastReviewed: string | null;
   /** Filled in by the server when difficulty data is available. */
   difficulty?: DifficultyDisplay;
 };
@@ -37,6 +36,5 @@ export function checkAnswer(question: Question, chosen: unknown): AnswerReveal |
     location: question.location,
     exam: question.exam,
     difficultyEstimate: question.difficulty_estimate,
-    lastReviewed: question.last_reviewed,
   };
 }

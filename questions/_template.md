@@ -14,10 +14,6 @@ id: <area-short-topic-001>
 # format_version: version of the question format. Always 1 for now.
 format_version: 1
 
-# status: every new question starts as draft-needs-clinical-review.
-# Only a reviewer changes it to "reviewed" (and then sets last_reviewed).
-status: draft-needs-clinical-review
-
 # stem: the clinical vignette followed by the question being asked.
 # Keep the "|" so you can write several lines. Indent every line 2 spaces.
 stem: |
@@ -40,7 +36,7 @@ options:
 answer: <A>
 
 # explanation: why the answer is right AND why each wrong option is wrong.
-# Name the source of key facts where you can, so reviewers can check them.
+# Name the source of key facts where you can, so anyone can check them.
 explanation: |
   <Why the correct answer is right.>
 
@@ -87,10 +83,7 @@ author: <your-name-or-handle>
 # textbook or past paper, and you release it under CC BY-SA 4.0.
 original_work: true
 
-# last_reviewed: date of the last clinical review (YYYY-MM-DD), or null if
-# never reviewed. Leave as null; a reviewer fills this in.
-last_reviewed: null
 ---
 
-<Optional notes for reviewers go here, e.g. why you chose a distractor.
+<Optional notes for other editors go here, e.g. why you chose a distractor.
 This part is not shown to people answering the question.>

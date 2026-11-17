@@ -33,7 +33,7 @@ The full design, including the reasons behind it, is in [PLAN.md](PLAN.md).
 | Question template | Done: [questions/_template.md](questions/_template.md) |
 | Validator and its tests | Done: [scripts/validate_questions.py](scripts/validate_questions.py), [scripts/tests/](scripts/tests/) |
 | Seed questions | 20 drafts, **all unreviewed**: [docs/seed-questions.md](docs/seed-questions.md) |
-| Clinical review checklist | Done: [docs/clinical-review-checklist.md](docs/clinical-review-checklist.md) |
+| Clinical review checklist | Done: [docs/question-quality-checklist.md](docs/question-quality-checklist.md) |
 | Web app | Built in [web/](web/): login, practice sessions, topic browser, question pages, progress, ratings, difficulty, writing questions, error reports, review queue and trust levels. Not deployed yet |
 | Database | Migrations with row level security in [supabase/migrations/](supabase/migrations/), checked by [supabase/tests/rls_check.sql](supabase/tests/rls_check.sql). Only the first migration has been run on the live project so far |
 | Setup guides for the owner | [Supabase](docs/SETUP-supabase.md), [GitHub](docs/SETUP-github.md), [Vercel](docs/SETUP-vercel.md), [local database](docs/SETUP-local-database.md) |

@@ -14,7 +14,8 @@ export type Reference = {
 export type Question = {
   id: string;
   format_version: 1;
-  status: QuestionStatus;
+  /** Optional, kept for older files. The bank no longer has a review step. */
+  status?: QuestionStatus;
   stem: string;
   options: Partial<Record<OptionLetter, string>>;
   answer: OptionLetter;
@@ -26,7 +27,7 @@ export type Question = {
   references: Reference[];
   author: string;
   original_work: true;
-  last_reviewed: string | null;
+  last_reviewed?: string | null;
 };
 
 export const OPTION_LETTERS: OptionLetter[] = ["A", "B", "C", "D", "E"];
@@ -37,8 +38,4 @@ export function optionEntries(q: Question): [OptionLetter, string][] {
     const text = q.options[letter];
     return text === undefined ? [] : [[letter, text] as [OptionLetter, string]];
   });
-}
-
-export function isReviewed(q: Question): boolean {
-  return q.status === "reviewed";
 }

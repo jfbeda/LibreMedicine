@@ -11,7 +11,6 @@ const question = {
   location: "UK",
   exam: "UKMLA",
   difficulty_estimate: 2,
-  last_reviewed: null,
 } as unknown as Question;
 
 describe("checkAnswer", () => {

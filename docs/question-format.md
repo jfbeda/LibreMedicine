@@ -5,7 +5,7 @@ _Format version 1. Last updated: 17 November 2026._
 Every LibreMedicine question is **one Markdown file** in `questions/`. The file has two parts:
 
 1. **YAML front matter** between two `---` lines. This holds every field listed below and is what the validator checks.
-2. **An optional Markdown body** after the closing `---`. Use it for notes to reviewers (for example, why you chose a distractor). It is not shown to people answering the question and is not validated.
+2. **An optional Markdown body** after the closing `---`. Use it for notes to other editors (for example, why you chose a distractor). It is not shown to people answering the question and is not validated.
 
 The machine-readable version of this spec is [`schema/question.schema.json`](../schema/question.schema.json). A blank, commented starting point is [`questions/_template.md`](../questions/_template.md).
 
@@ -22,7 +22,7 @@ All fields are required unless marked optional. No other fields are allowed.
 | --- | --- | --- | --- |
 | `id` | string | yes | Lowercase letters, digits and single hyphens (`^[a-z0-9]+(-[a-z0-9]+)*$`), 3 to 80 characters. Must be unique across the bank and must equal the filename without `.md`. Suggested pattern: `<area>-<short-topic>-<nnn>`. |
 | `format_version` | integer | yes | Must be `1` for this version of the spec. |
-| `status` | string | yes | `draft-needs-clinical-review` or `reviewed`. Every new question starts as `draft-needs-clinical-review`. Only a reviewer changes it to `reviewed`. |
+| `status` | string | no | Optional, from the earlier review model: `draft-needs-clinical-review` or `reviewed`. The bank no longer has a review step, so new questions can leave it out. Questions written by Claude still carry `draft-needs-clinical-review` (project rule). |
 | `stem` | string | yes | The clinical vignette and the question being asked. Non-empty. Use a YAML block scalar (`|`) for multiple lines. |
 | `options` | mapping | yes | 4 or 5 answer options keyed by capital letter. Keys `A`, `B`, `C`, `D` are required; `E` is optional; no other keys. Each value is a non-empty string. |
 | `answer` | string | yes | Exactly one letter, `A` to `E`, which must be one of the keys in `options`. Single best answer only. |
@@ -34,7 +34,7 @@ All fields are required unless marked optional. No other fields are allowed.
 | `references` | list of objects | yes | Sources supporting the answer. May be an empty list `[]` **only if** `tags` includes `needs-reference`. Each item has `title` (string, required), `publisher` (string, required), and optionally `year` (integer) and `url` (string, `https://...`). Only cite sources you are certain exist. |
 | `author` | string | yes | Name or handle of the person who wrote the question. Non-empty. |
 | `original_work` | boolean | yes | Must be `true`. By setting it, the contributor confirms the question is their own original work, not copied or reworded from any question bank, textbook or past paper, and that they release it under CC BY-SA 4.0. |
-| `last_reviewed` | date or null | yes | Date of the last clinical review as `YYYY-MM-DD`, or `null` if never reviewed. Must be a date when `status` is `reviewed`. |
+| `last_reviewed` | date or null | no | Optional, from the earlier review model: a date as `YYYY-MM-DD`, or `null`. Must be a date if `status` is `reviewed`. |
 
 ### Difficulty scale
 
@@ -50,7 +50,7 @@ All fields are required unless marked optional. No other fields are allowed.
 
 - Write dates as `YYYY-MM-DD`. The validator accepts them quoted or unquoted.
 - Option text should be short and roughly parallel in form (all drugs, all investigations, and so on).
-- The explanation should name the source of each key fact where possible, so reviewers can check it.
+- The explanation should name the source of each key fact where possible, so anyone can check it.
 
 ## Running checks
 
@@ -67,7 +67,7 @@ Check every question (files starting with `_` are skipped):
 .venv/bin/python scripts/validate_questions.py
 ```
 
-It prints `OK` and exits 0 when all questions are valid. Otherwise it lists each failing file with its errors and exits 1. On top of the JSON Schema, it checks that the filename equals `id`, ids are unique, `answer` is one of the option letters, `original_work` is `true`, empty `references` comes with the `needs-reference` tag, `explanation` is not empty, and a `reviewed` question has a `last_reviewed` date.
+It prints `OK` and exits 0 when all questions are valid. Otherwise it lists each failing file with its errors and exits 1. On top of the JSON Schema, it checks that the filename equals `id`, ids are unique, `answer` is one of the option letters, `original_work` is `true`, empty `references` comes with the `needs-reference` tag, `explanation` is not empty, and a question with `status: reviewed` has a `last_reviewed` date.
 
 Run the validator's own tests:
 
@@ -77,7 +77,7 @@ Run the validator's own tests:
 
 ## Worked example
 
-This example is illustrative and, like every question, unreviewed until a clinician checks it.
+This example is illustrative. It was written by Claude, so it keeps `status: draft-needs-clinical-review`.
 
 ```markdown
 ---
@@ -131,5 +131,5 @@ original_work: true
 last_reviewed: null
 ---
 
-Notes for reviewers: distractor D tests the IM vs IV adrenaline dose error.
+Notes for editors: distractor D tests the IM vs IV adrenaline dose error.
 ```

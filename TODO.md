@@ -287,7 +287,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
 
 The owner's new direction: questions go straight into the bank. Bad questions get fixed by people editing them, or sink as they're downvoted. There is no review step.
 
-- [ ] **16.1 Record the new model and remove the review step**
+- [x] **16.1 Record the new model and remove the review step**
   Update PLAN.md, DECISIONS.md and the design docs: no reviewed/unreviewed distinction, no clinical sign-off gate, quality comes from community edits and ratings. Remove the "Reviewed / Not reviewed" tags, the accept/reject/request-changes flow, "Mark as clinically reviewed", the review-due and contributor/reviewer trust logic, and the parts of the review queue and admin pages that only serve them. Decide and log what stays: error reports probably become flags that count against a question, and an admin/moderator role probably stays for abuse and spam. The `status` and `last_reviewed` fields in question files: make them optional in the schema and validator (keep existing files valid). Note: `.claude/CLAUDE.md` still says every question must carry `status: draft-needs-clinical-review` and nothing is publishable before clinician review; only the owner can change that file, so log it in BLOCKERS.md and keep following it for any question Claude writes until it changes.
   Done when: no review-gate UI or logic remains (grep), the docs describe the new model, and all checks pass.
 

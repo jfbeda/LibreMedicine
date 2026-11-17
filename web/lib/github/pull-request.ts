@@ -90,28 +90,3 @@ export async function openQuestionPullRequest(
   });
   return openPullRequest(call, config, branch, input.title, input.body);
 }
-
-/**
- * Opens a pull request that changes an existing question file. Reads the file's
- * current text from the base branch, applies `change`, and commits the result.
- */
-export async function openQuestionChangePullRequest(
-  config: GitHubConfig,
-  input: { questionId: string; branchSuffix: string; change: (text: string) => string; title: string; body: string },
-  fetchImpl: Fetch = fetch,
-): Promise<{ number: number; url: string }> {
-  const call = githubClient(config, fetchImpl);
-  const path = `/contents/questions/${input.questionId}.md`;
-  const current = await call<{ sha: string; content: string }>(
-    "GET",
-    `${path}?ref=${encodeURIComponent(config.baseBranch)}`,
-  );
-  const text = Buffer.from(current.content, "base64").toString("utf8");
-  const changed = input.change(text);
-  if (changed === text) throw new GitHubError("Nothing to change in the question file", 422);
-
-  const branch = `question/${input.questionId}-${input.branchSuffix}`;
-  await createBranch(call, config, branch);
-  await call("PUT", path, { message: input.title, content: toBase64(changed), sha: current.sha, branch });
-  return openPullRequest(call, config, branch, input.title, input.body);
-}

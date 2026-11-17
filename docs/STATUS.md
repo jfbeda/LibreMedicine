@@ -14,7 +14,7 @@ LibreMedicine's web app now covers the whole loop from PLAN.md: **practise, writ
 | Question format | Spec, JSON Schema, commented template | [question-format.md](question-format.md), [schema/](../schema/), [questions/_template.md](../questions/_template.md) |
 | Validator | Python checker (schema plus extra rules) with pytest tests | [scripts/](../scripts/) |
 | Seed questions | 20 original drafts, all `draft-needs-clinical-review` | [questions/](../questions/), [seed-questions.md](seed-questions.md) |
-| Review pack | Checklist for clinician reviewers | [clinical-review-checklist.md](clinical-review-checklist.md) |
+| Review pack | Checklist for clinician reviewers | [question-quality-checklist.md](question-quality-checklist.md) |
 | Project docs | README, contributing guide, licences, manifesto, design docs | [README](../README.md), [CONTRIBUTING](../CONTRIBUTING.md), [design/](design/) |
 | Accounts | Email and Google sign-in, confirmation links that work on any device, sign-out; logged-out visitors see only the public pages | [web/app/login/](../web/app/login/), [web/proxy.ts](../web/proxy.ts) |
 | Practising | Practice sessions (random, by topic, high-ranking, unanswered, previously wrong, by difficulty) with results; topic browser; question pages with server-checked answers, explanations and references; "Not reviewed" / "Reviewed" tags | [web/app/practice/](../web/app/practice/), [web/app/topics/](../web/app/topics/), [web/app/questions/](../web/app/questions/) |
@@ -44,7 +44,7 @@ Built but not yet tried live:
 
 | Needed | Why | How |
 | --- | --- | --- |
-| **Clinical review of all 20 questions** | Nothing is publishable before it; `paeds-pyloric-stenosis-001` also needs a reference | [clinical-review-checklist.md](clinical-review-checklist.md), or the review queue on the site |
+| **Clinical review of all 20 questions** | Nothing is publishable before it; `paeds-pyloric-stenosis-001` also needs a reference | [question-quality-checklist.md](question-quality-checklist.md), or the review queue on the site |
 | **Email template change** | Makes confirmation links work on any device | Step 3.4 of [SETUP-supabase.md](SETUP-supabase.md) |
 | **Google sign-in** | "Continue with Google" isn't set up yet | Step 4 of [SETUP-supabase.md](SETUP-supabase.md) |
 | **GitHub token** (optional) | Lets accepted questions become pull requests automatically | [SETUP-github.md](SETUP-github.md) |

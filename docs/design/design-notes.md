@@ -1,5 +1,7 @@
 # Design notes
 
+> **Updated 17 November 2026:** the review step has been removed at the owner's request. Questions go straight into the bank, anyone signed in can edit them, and poor questions sink through ratings and error reports (see [PLAN.md](../../PLAN.md)). Sections below that describe reviewers, review labels or a review queue are kept as a record of the earlier design and no longer apply; the review queue is replaced by an admin Moderation page for error reports.
+
 _Last updated: 17 November 2026._
 
 Principles for the LibreMedicine web app. They apply to every screen in [screens.md](screens.md) and [wireframes.md](wireframes.md).
@@ -53,25 +55,17 @@ The same rule applies to form errors (text message and icon next to the field, p
 - Text can be zoomed to 200% without loss of content.
 - Plain English throughout. Spell out abbreviations the first time on a page where practical.
 
-## 3. Showing "unreviewed" and "reviewed"
+## 3. Being honest about accuracy
 
-Medical accuracy depends on review (PLAN.md, "Medical accuracy and review"), so a user must **always** know whether the question in front of them has been checked.
+There is no review step (PLAN.md, "Medical accuracy"), so the site never implies a question has been checked.
 
 Rules:
 
-1. **Every question shows a review label**, on the topic list, on the question before answering, and on the explanation after answering. The label is never hidden, collapsed or placed below the fold.
-2. **The label uses text and an icon, not colour alone.**
-
-   | Status (`status` field) | Label text | Icon | Supporting text |
-   | --- | --- | --- | --- |
-   | `reviewed` | **Reviewed** | ✓ (shield or tick) | "Checked by a clinician on 12 March 2027." (from `last_reviewed`) |
-   | `draft-needs-clinical-review` | **Not reviewed** | none (muted tag) | none |
-
-3. **Unreviewed questions are shown to everyone** with the small "Not reviewed" tag and no extra warning (owner's decision, 17 Nov 2026, replacing D4; see [DECISIONS.md](../../DECISIONS.md)).
-4. ~~Unreviewed questions look different at a glance~~: dropped by the same decision; the tag is enough.
-5. **Reviewed but due for re-check:** when `last_reviewed` is older than the set age, add "Review due" to the supporting text. It stays shown as Reviewed until a reviewer decides otherwise.
-6. **Withdrawn questions** (pulled after an error report) are not shown to users at all; a direct link shows "This question is being corrected."
-7. Every question page footer says: "Study aid, not clinical advice."
+1. **No review labels.** Questions show no "Reviewed" or "Not reviewed" tag.
+2. **Every page footer says:** "A study aid, not clinical advice."
+3. **Questions out of rotation** (open error reports from several people) are left out of practice; a direct link shows "This question is being checked" instead of the question.
+4. **References are always shown** after answering, or "No reference yet", so readers can check the source.
+5. **Mistakes are easy to act on:** "Report an error" sits on every question, and (from task 16.3) an edit link.
 
 ## 4. Component list
 
@@ -94,5 +88,5 @@ A short set of reusable components keeps screens consistent.
 | Form field | Login, submit, review | Label, help text, error message with icon. |
 | Error summary | Login, submit | List of errors at the top, each linking to its field. |
 | Filter bar | Topics, review queue | Dropdowns and toggles; becomes a sidebar on desktop. |
-| Review checklist | `/review/[id]` | Mirrors [clinical-review-checklist.md](../clinical-review-checklist.md); Approve disabled until complete. |
+| Review checklist | `/review/[id]` | Mirrors [question-quality-checklist.md](../question-quality-checklist.md); Approve disabled until complete. |
 | Empty state | Lists | Friendly message and next action (for example "No questions in this topic yet."). |

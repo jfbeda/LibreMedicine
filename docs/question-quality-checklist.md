@@ -1,15 +1,10 @@
-# Clinical review checklist
+# Question quality checklist
 
 _Last updated: 17 November 2026._
 
-Use this checklist for every question before its `status` changes from `draft-needs-clinical-review` to `reviewed`. A question passes only if **every** item is ticked. If any item fails, leave the status as it is and write what needs fixing (in the question's reviewer notes or the pull request).
+There's no formal review step: questions go straight into the bank and anyone signed in can improve them. Use this checklist when you write a question, or when you check or edit someone else's. If something fails, fix it (edit the question) or use **Report an error** if you're not sure.
 
 The question format is described in [question-format.md](question-format.md).
-
-## Before you start
-
-- [ ] You are a qualified clinician competent in the topic of the question.
-- [ ] You did not write the question yourself.
 
 ## 1. Factual accuracy
 
@@ -27,7 +22,7 @@ The question format is described in [question-format.md](question-format.md).
 
 - [ ] Every wrong option is plausible to a student who has not mastered the topic.
 - [ ] No wrong option is absurd, and none is "correct but less complete" in a way that makes the question a trick.
-- [ ] Options are roughly parallel in form and length, or there is a stated reason why not (see the reviewer notes).
+- [ ] Options are roughly parallel in form and length, or there is a stated reason why not (see the notes below the question's front matter).
 
 ## 4. Explanation
 
@@ -47,10 +42,3 @@ The question format is described in [question-format.md](question-format.md).
 ## 7. Difficulty
 
 - [ ] The `difficulty_estimate` (1 to 5, see [question-format.md](question-format.md#difficulty-scale)) seems sensible. Adjust it if not.
-
-## When it passes
-
-1. Set `status: reviewed`.
-2. Set `last_reviewed` to today's date (`YYYY-MM-DD`).
-3. Run the validator: `.venv/bin/python scripts/validate_questions.py`.
-4. Record your name or handle as reviewer in the pull request.

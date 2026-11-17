@@ -130,7 +130,7 @@ export async function voteDifficulty(questionId: string, level: number): Promise
 
 export type ReportResult = { ok: true } | { ok: false; problems: string[] };
 
-/** Saves an error report for a question; it appears in the review queue. */
+/** Saves an error report for a question; it counts as a flag and appears on the Moderation page. */
 export async function reportError(questionId: string, input: ReportInput): Promise<ReportResult> {
   const user = await getCurrentUser();
   if (!user) return { ok: false, problems: ["Please log in again to report an error."] };

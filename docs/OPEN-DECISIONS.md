@@ -33,18 +33,9 @@ These are choices only the project owner can make. Each has the options, what ch
 
 **Recommendation: keep email + Google**, finish the Google setup, and add university sign-on only if a university asks to partner.
 
-## 4. Unreviewed questions (D4, PLAN.md)
+## 4. Review step (D4, D5, PLAN.md)
 
-**Decided by you on 17 November 2026:** unreviewed questions are shown to everyone with a small "Not reviewed" tag, with no other warning (task 9.1). Nothing to decide, but note that the project rules still say no question is **publishable** until a clinician has reviewed it, so a public launch waits for the clinical review in `BLOCKERS.md`.
-
-## 5. How the first reviewers are chosen (D5, PLAN.md)
-
-**Current:** admins make people reviewers by hand on `/admin/people` (the allowlist). The app also **suggests** people who have earned it (5 accepted questions, 3 upheld error reports, at least 75% of reports upheld), but never promotes anyone automatically.
-
-**Recommendation:**
-- **Start:** a short list of clinicians you know personally.
-- **Before giving reviewer status:** check each person's registration yourself (for UK doctors, the GMC's online register).
-- **Later:** add a "verified clinician" step to the profile, as PLAN.md suggests ("can later be tied to verified clinicians").
+**Decided by you on 17 November 2026:** there is no review step and no reviewers. Questions go straight into the bank; anyone signed in can edit them, and poor questions sink through ratings and error reports. Admins handle error reports and spam. Nothing to decide.
 
 ## 6. Which exam or country next? (D6, PLAN.md)
 
@@ -62,9 +53,7 @@ These were chosen as sensible starting points while building. Each lives in one 
 | "High-ranking" practice filter | quality score at least 0.5 | `web/lib/practice/select.ts` |
 | Measured difficulty shown after | 20 people's first answers | `web/lib/difficulty/elo.ts` |
 | "How hard was this?" asked | while under 20 answers, about 1 in 3 times | `web/lib/difficulty/elo.ts` |
-| Reviewer suggestion bar | 5 accepted questions, 3 upheld reports, 75% upheld | `web/lib/trust/rules.ts` |
-| Review due after | 365 days | `web/lib/review/rereview.ts` |
-| Out of rotation at | open reports from 3 different people | `web/lib/review/rereview.ts` |
-| Flagged as low-rated at | 20+ ratings averaging under about 2.6★ | `web/lib/review/rereview.ts` |
+| Out of rotation at | open reports from 3 different people | `web/lib/moderation/flags.ts` |
+| Flagged as low-rated at | 20+ ratings averaging under about 2.6★ | `web/lib/moderation/flags.ts` |
 
 **Recommendation:** keep these until there's real usage, then look at the numbers in the review queue and adjust.
