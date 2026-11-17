@@ -794,3 +794,8 @@ label.option:hover {
   border-left: 4px solid var(--accent);
   background: var(--surface);
 }
+
+.report-heading {
+  margin: 0;
+  font-size: 1.15rem;
+}

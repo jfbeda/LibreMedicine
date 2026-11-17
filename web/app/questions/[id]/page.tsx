@@ -8,6 +8,7 @@ import { nextInTopic, topicsOf } from "@/lib/questions/topics";
 import { isReviewed, optionEntries } from "@/lib/questions/types";
 import { NextQuestion, SessionProgress, type TopicNext } from "./NextQuestion";
 import { QuestionPlayer } from "./QuestionPlayer";
+import { ReportError } from "./ReportError";
 
 type Params = Promise<{ id: string }>;
 
@@ -52,6 +53,10 @@ export default async function QuestionPage({ params }: { params: Params }) {
       <Suspense fallback={null}>
         <NextQuestion questionId={q.id} topics={topics} />
       </Suspense>
+
+      <div className="reading">
+        <ReportError questionId={q.id} />
+      </div>
     </main>
   );
 }
