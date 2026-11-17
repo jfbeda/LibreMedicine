@@ -243,7 +243,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   `/review` and `/review/[id]` for reviewers: pending submissions and error reports; approve, request changes or reject, with comments. Approving marks a question reviewed with a `last_reviewed` date (through a PR). Reviewer access enforced by role in RLS and in every Server Action.
   Done when: build, lint and tests pass.
 
-- [ ] **13.3 Trust levels**
+- [x] **13.3 Trust levels**
   Reviewer status can be earned through accepted submissions and accurate error reports, on top of the owner's allowlist (D5). Admins can promote and demote people from the app.
   Done when: rules are pure functions with tests, and build passes.
 

@@ -30,7 +30,12 @@ function SignOutButton() {
 async function HeaderNav() {
   const user = await getCurrentUser();
   if (!user) return <LoginLink />;
-  const links = isReviewerRole(await getMyRole()) ? [...MAIN_NAV, { href: "/review", label: "Review" }] : MAIN_NAV;
+  const role = await getMyRole();
+  const links = [
+    ...MAIN_NAV,
+    ...(isReviewerRole(role) ? [{ href: "/review", label: "Review" }] : []),
+    ...(role === "admin" ? [{ href: "/admin/people", label: "People" }] : []),
+  ];
 
   return (
     <>

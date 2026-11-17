@@ -6,6 +6,7 @@
 --   0004_difficulty.sql: difficulty votes are private; shared data is pseudonymous or totals
 --   0005_submissions.sql: authors see and edit their own; only reviewers review
 --   0006_reports.sql: reporters see their own; only reviewers resolve
+--   0007_trust.sql: first accepted question credits a contributor; trust totals are admin-only
 -- Run it after every migration has been run.
 --
 -- How to run: paste the whole file into the Supabase SQL Editor and click Run.
@@ -679,6 +680,48 @@ begin
   begin
     perform 1 from public.reports limit 1;
     raise exception 'FAIL: a logged-out visitor can read reports';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+end $$;
+
+reset role;
+
+-- ===========================================================================
+-- Trust (0007_trust.sql). B is a plain user whose submission C accepted above.
+-- ===========================================================================
+
+do $$
+begin
+  if (select role from public.profiles where id = '22222222-2222-2222-2222-222222222222') <> 'contributor' then
+    raise exception 'FAIL: an accepted question did not make its author a contributor';
+  end if;
+end $$;
+
+set local role authenticated;
+
+-- A (admin) can read trust totals; B's shows one accepted question and one upheld report.
+do $$
+declare
+  t record;
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+  select * into t from public.user_trust_stats() where user_id = '22222222-2222-2222-2222-222222222222';
+  if t.accepted_questions is distinct from 1 or t.upheld_reports is distinct from 1 then
+    raise exception 'FAIL: user_trust_stats() gave % accepted, % upheld; expected 1, 1',
+      t.accepted_questions, t.upheld_reports;
+  end if;
+end $$;
+
+-- C (reviewer, not admin) cannot.
+do $$
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', true);
+  begin
+    perform 1 from public.user_trust_stats() limit 1;
+    raise exception 'FAIL: a non-admin read trust totals';
   exception when others then
     if sqlerrm like 'FAIL:%' then raise; end if;
   end;
