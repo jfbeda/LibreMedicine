@@ -119,7 +119,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   Create `/login` (email and password sign-up and sign-in, plus "Continue with Google"), `/auth/callback`, and a sign-out button. Show clear error messages.
   Done when: build and lint pass.
 
-- [ ] **5.5 Protect the routes**
+- [x] **5.5 Protect the routes**
   Add middleware so logged-out visitors can only see `/`, `/manifesto`, `/login` and `/auth/*`; everything else redirects to `/login`. Put the "is this path public" logic in a small pure function.
   Done when: build passes.
 

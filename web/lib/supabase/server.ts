@@ -22,7 +22,7 @@ export async function createClient() {
           }
         } catch {
           // Server Components cannot set cookies. This is safe to ignore because
-          // the route-protection middleware (task 5.5) refreshes the session cookie.
+          // web/proxy.ts refreshes the session cookie on every request.
         }
       },
     },
