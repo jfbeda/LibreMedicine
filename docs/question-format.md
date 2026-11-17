@@ -1,0 +1,112 @@
+# Question format
+
+_Format version 1. Last updated: 17 November 2026._
+
+Every LibreMedicine question is **one Markdown file** in `questions/`. The file has two parts:
+
+1. **YAML front matter** between two `---` lines. This holds every field listed below and is what the validator checks.
+2. **An optional Markdown body** after the closing `---`. Use it for notes to reviewers (for example, why you chose a distractor). It is not shown to people answering the question and is not validated.
+
+The machine-readable version of this spec is [`schema/question.schema.json`](../schema/question.schema.json). A blank, commented starting point is [`questions/_template.md`](../questions/_template.md).
+
+## File naming
+
+- The filename is the question's `id` plus `.md`, for example `questions/cardio-af-rate-control-001.md`.
+- Files whose names start with `_` (such as `_template.md`) are ignored by the validator.
+
+## Fields
+
+All fields are required unless marked optional. No other fields are allowed.
+
+| Field | Type | Required | Allowed values and rules |
+| --- | --- | --- | --- |
+| `id` | string | yes | Lowercase letters, digits and single hyphens (`^[a-z0-9]+(-[a-z0-9]+)*$`), 3 to 80 characters. Must be unique across the bank and must equal the filename without `.md`. Suggested pattern: `<area>-<short-topic>-<nnn>`. |
+| `format_version` | integer | yes | Must be `1` for this version of the spec. |
+| `status` | string | yes | `draft-needs-clinical-review` or `reviewed`. Every new question starts as `draft-needs-clinical-review`. Only a reviewer changes it to `reviewed`. |
+| `stem` | string | yes | The clinical vignette and the question being asked. Non-empty. Use a YAML block scalar (`|`) for multiple lines. |
+| `options` | mapping | yes | 4 or 5 answer options keyed by capital letter. Keys `A`, `B`, `C`, `D` are required; `E` is optional; no other keys. Each value is a non-empty string. |
+| `answer` | string | yes | Exactly one letter, `A` to `E`, which must be one of the keys in `options`. Single best answer only. |
+| `explanation` | string | yes | Why the answer is right **and** why each wrong option is wrong. Non-empty. Use a block scalar (`|`). |
+| `tags` | list of strings | yes | At least one topic tag. Lowercase kebab-case (`^[a-z0-9]+(-[a-z0-9]+)*$`), no duplicates. The special tag `needs-reference` marks a question with no references yet. |
+| `location` | string | yes | Region whose guidance the question follows, as an upper-case code of 2 to 5 letters. Current value: `UK`. Others will follow (e.g. `US`, `AU`). |
+| `exam` | string | yes | Exam the question targets, upper-case letters, digits and hyphens (`^[A-Z0-9-]+$`). Current value: `UKMLA`. |
+| `difficulty_estimate` | integer | yes | Author's estimate on a **1 to 5 scale** (see below). It is only a starting point; real difficulty will be measured from answers. |
+| `references` | list of objects | yes | Sources supporting the answer. May be an empty list `[]` **only if** `tags` includes `needs-reference`. Each item has `title` (string, required), `publisher` (string, required), and optionally `year` (integer) and `url` (string, `https://...`). Only cite sources you are certain exist. |
+| `author` | string | yes | Name or handle of the person who wrote the question. Non-empty. |
+| `original_work` | boolean | yes | Must be `true`. By setting it, the contributor confirms the question is their own original work, not copied or reworded from any question bank, textbook or past paper, and that they release it under CC BY-SA 4.0. |
+| `last_reviewed` | date or null | yes | Date of the last clinical review as `YYYY-MM-DD`, or `null` if never reviewed. Must be a date when `status` is `reviewed`. |
+
+### Difficulty scale
+
+| Value | Meaning |
+| --- | --- |
+| 1 | Core knowledge; most final-year students should get it right. |
+| 2 | Standard; expected of a well-prepared student. |
+| 3 | Moderate; needs applying knowledge to a less typical presentation. |
+| 4 | Hard; fine distinctions between plausible options. |
+| 5 | Very hard; detail beyond what most students know at finals. |
+
+### Notes
+
+- Write dates as `YYYY-MM-DD`. The validator accepts them quoted or unquoted.
+- Option text should be short and roughly parallel in form (all drugs, all investigations, and so on).
+- The explanation should name the source of each key fact where possible, so reviewers can check it.
+
+## Worked example
+
+This example is illustrative and, like every question, unreviewed until a clinician checks it.
+
+```markdown
+---
+id: emerg-anaphylaxis-first-line-001
+format_version: 1
+status: draft-needs-clinical-review
+stem: |
+  A 24-year-old woman develops lip swelling, a widespread itchy rash and
+  noisy breathing a few minutes after eating a cake at a party. She has a
+  known peanut allergy. On arrival of the ambulance her respiratory rate is
+  28/min, oxygen saturation 91% on air, heart rate 125 bpm and blood
+  pressure 82/50 mmHg. She weighs about 60 kg.
+
+  What is the most appropriate first drug treatment?
+options:
+  A: Chlorphenamine 10 mg intravenously
+  B: Hydrocortisone 200 mg intravenously
+  C: Adrenaline 0.5 mg (0.5 mL of 1 mg/mL) intramuscularly
+  D: Adrenaline 1 mg (10 mL of 0.1 mg/mL) intravenously
+  E: Salbutamol 5 mg nebulised
+answer: C
+explanation: |
+  This is anaphylaxis: rapid onset after a likely trigger, with airway and
+  breathing problems and hypotension. Intramuscular adrenaline is the first
+  drug treatment, and the adult dose is 0.5 mg (0.5 mL of 1 mg/mL),
+  repeated after 5 minutes if there is no improvement.
+
+  A: Antihistamines treat skin symptoms but do not reverse airway swelling
+  or shock, and are not first-line in anaphylaxis.
+  B: Corticosteroids are no longer routinely advised for the emergency
+  treatment of anaphylaxis and act far too slowly to help now.
+  D: 1 mg intravenous adrenaline is the cardiac arrest dose. Given to a
+  patient with a pulse it can cause dangerous arrhythmias and hypertension.
+  Intravenous adrenaline infusions are for refractory anaphylaxis, under
+  expert supervision.
+  E: Nebulised salbutamol may help residual bronchospasm once adrenaline
+  has been given, but does not treat airway oedema or shock.
+tags:
+  - emergency-medicine
+  - anaphylaxis
+  - prescribing
+location: UK
+exam: UKMLA
+difficulty_estimate: 1
+references:
+  - title: "Emergency treatment of anaphylaxis: Guidelines for healthcare providers"
+    publisher: Resuscitation Council UK
+    year: 2021
+author: claude-draft
+original_work: true
+last_reviewed: null
+---
+
+Notes for reviewers: distractor D tests the IM vs IV adrenaline dose error.
+```

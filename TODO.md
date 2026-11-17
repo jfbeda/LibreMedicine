@@ -25,7 +25,7 @@ _Last updated: 17 November 2026_
 
 ### Phase 1: Question format
 
-- [ ] **1.1 Write the question format spec**
+- [x] **1.1 Write the question format spec**
   Create `docs/question-format.md`. One question = one Markdown file with YAML front matter and a body. Define every field with type, whether required, and allowed values: `id` (unique, matches filename), `format_version`, `status` (`draft-needs-clinical-review` or `reviewed`), `stem`, `options` (4 to 5, lettered), `answer` (exactly one letter), `explanation` (why the answer is right and why each wrong option is wrong), `tags` (topic tags), `location` (e.g. UK), `exam` (e.g. UKMLA), `difficulty_estimate` (state the scale), `references` (list, may be empty only if tag `needs-reference` is present), `author`, `original_work` (must be true: contributor confirms it is their own, released CC BY-SA 4.0), `last_reviewed` (date or null). Include one complete worked example.
   Done when: every field above is documented and the example is internally consistent.
 
