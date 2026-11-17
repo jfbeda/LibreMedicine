@@ -86,8 +86,9 @@ export default function PrivacyPage() {
         <li>You can post questions anonymously, and you can change your username on the Account page.</li>
         <li>
           You can ask for a copy of your data, or for your account to be deleted, by contacting{" "}
-          <ContactLink subject="Data request" />. Deleting your account removes your email, answers, ratings and votes.
-          Questions and edits you made stay in the bank but are no longer linked to you.
+          <ContactLink subject="Data request" />. Deleting your account removes your email, username, answers, ratings,
+          votes and error reports. Questions and edits you made stay in the bank but are no longer linked to your
+          account, and where a question credits your username we change the credit to &ldquo;Anonymous&rdquo;.
         </li>
         <li>We&apos;ll reply within one month.</li>
       </ul>

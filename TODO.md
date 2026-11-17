@@ -335,7 +335,7 @@ Goal: a small, invite-only beta. Code changes are tasks below; steps only the ow
   Say clearly, on the landing page, in the footer and once on each question page (small, not a banner), that questions are written and edited by the community, may contain errors, and are a study aid, not clinical advice. Keep it short and consistent everywhere.
   Done when: the wording appears in all three places and build, lint and tests pass.
 
-- [ ] **17.3 Account deletion request**
+- [x] **17.3 Account deletion request**
   On the Account page, add a "Delete my account" section that explains what happens (account, answers and ratings removed; questions and edits stay in the bank, shown as "A user" or "Anonymous") and lets the user ask for deletion by email to the contact address. Log in DECISIONS.md that self-service deletion is parked.
   Done when: the section shows the right contact and wording, and build and lint pass.
 
@@ -372,7 +372,7 @@ Added in 15.2 (17 Nov 2026), from re-reading PLAN.md:
 Found while building (17 Nov 2026):
 
 - Privacy notice page explaining what personal data is stored (email, answers, ratings, reports) and why; needed before a public UK launch (UK GDPR)
-- Let users delete their account and data from the site (attempts, ratings and so on already cascade in the database)
+- Self-service account deletion from the Account page, including changing username credits to "Anonymous" (for now it's done by email; see docs/BETA-CHECKLIST.md)
 - Tell authors when someone edits their question (email or an in-app notice)
 - Rate limits on reports and ratings to slow spam (saving questions is already limited to 30 an hour)
 - Show measured difficulty on topic lists (needs the difficulty data on pages that are currently static)

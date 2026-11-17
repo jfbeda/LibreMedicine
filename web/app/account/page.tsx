@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { ContactLink } from "@/components/ContactLink";
 import { getCurrentUser, getMyDisplayName } from "@/lib/auth/user";
 import { UsernameForm } from "./UsernameForm";
 
@@ -17,6 +18,28 @@ async function Account() {
         </p>
       )}
       <UsernameForm current={await getMyDisplayName()} />
+
+      <section aria-labelledby="delete-account" className="stack">
+        <h2 id="delete-account">Delete my account</h2>
+        <p>
+          To delete your account, email <ContactLink subject="Please delete my LibreMedicine account" /> from the
+          address you signed up with ({user.email ?? "your account email"}). We&apos;ll reply within one month.
+        </p>
+        <ul>
+          <li>
+            <strong>Removed:</strong> your login, email, username, answers, ratings, &ldquo;how hard&rdquo; votes and
+            error reports.
+          </li>
+          <li>
+            <strong>Kept:</strong> questions you wrote and edits you made, because others build on them. They&apos;re no
+            longer linked to your account, edits show as &ldquo;A user&rdquo;, and questions credited to your username
+            are changed to &ldquo;Anonymous&rdquo;.
+          </li>
+        </ul>
+        <p className="small muted">
+          More in our <Link href="/privacy">privacy notice</Link>.
+        </p>
+      </section>
     </div>
   );
 }
