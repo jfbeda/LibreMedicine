@@ -1,55 +1,49 @@
 # Project status
 
-_Last updated: 17 November 2026_
+_Last updated: 17 November 2026 (after Phase 16: the open bank)_
 
-LibreMedicine's web app now covers the whole loop from PLAN.md: **practise, write, review, rate**. It is **not launched**:
-
-- the site isn't deployed yet
-- **none of the 20 seed questions has been clinically reviewed**, and the project rules say nothing is publishable until a clinician has reviewed it
+LibreMedicine is an **open question bank**: questions go straight into the bank, anyone signed in can improve any question, and poor questions sink through ratings and error reports. There's no review step. The web app covers the whole loop (**write, answer, rate, improve**) but is **not launched**: it isn't deployed, and migrations 0009–0011 still need running on the live Supabase project.
 
 ## What is done
 
 | Area | What exists | Where |
 | --- | --- | --- |
-| Question format | Spec, JSON Schema, commented template | [question-format.md](question-format.md), [schema/](../schema/), [questions/_template.md](../questions/_template.md) |
-| Validator | Python checker (schema plus extra rules) with pytest tests | [scripts/](../scripts/) |
-| Seed questions | 20 original drafts, all `draft-needs-clinical-review` | [questions/](../questions/), [seed-questions.md](seed-questions.md) |
-| Review pack | Checklist for clinician reviewers | [question-quality-checklist.md](question-quality-checklist.md) |
-| Project docs | README, contributing guide, licences, manifesto, design docs | [README](../README.md), [CONTRIBUTING](../CONTRIBUTING.md), [design/](design/) |
-| Accounts | Email and Google sign-in, confirmation links that work on any device, sign-out; logged-out visitors see only the public pages | [web/app/login/](../web/app/login/), [web/proxy.ts](../web/proxy.ts) |
-| Practising | Practice sessions (random, by topic, high-ranking, unanswered, previously wrong, by difficulty) with results; topic browser; question pages with server-checked answers, explanations and references; "Not reviewed" / "Reviewed" tags | [web/app/practice/](../web/app/practice/), [web/app/topics/](../web/app/topics/), [web/app/questions/](../web/app/questions/) |
-| Progress | Answer history, accuracy by topic (weakest first), a revisit list | [web/app/progress/](../web/app/progress/) |
-| Quality and difficulty | Occasional 1–5 star rating prompt, ranked by Wilson lower bound; difficulty measured with Elo from first attempts, starting from the author's estimate and "how hard was this?" votes | [web/lib/quality/](../web/lib/quality/), [web/lib/difficulty/](../web/lib/difficulty/) |
-| Writing questions | "Write a question" form with live preview and the originality confirmation; "My questions" with status, reviewer comments and editing | [web/app/submit/](../web/app/submit/), [web/app/my-questions/](../web/app/my-questions/) |
-| Review | Review queue for reviewers: accept, request changes or reject; accepted questions become GitHub pull requests; "Mark as clinically reviewed" opens a PR; error reports; automatic re-review (due after 365 days, out of rotation after reports from 3 people, low-rated flags) | [web/app/review/](../web/app/review/) |
-| Trust | Contributor credit on a first accepted question; reviewer suggestions; admin "People" page to change roles | [web/app/admin/people/](../web/app/admin/people/) |
-| Database | 8 migrations, all with row level security, plus one SQL check script (85 checks) that rolls back | [supabase/migrations/](../supabase/migrations/), [supabase/tests/rls_check.sql](../supabase/tests/rls_check.sql) |
-| Quality checks | 235 web unit tests, type-checking against the database schema, an accessibility check (axe, light and dark), GitHub Actions on every push | [.github/workflows/ci.yml](../.github/workflows/ci.yml) |
+| Question format | Spec, JSON Schema, commented template; options in alphabetical order; optional location, exam and image | [question-format.md](question-format.md), [schema/](../schema/), [questions/_template.md](../questions/_template.md) |
+| Validator | Python checker (schema plus extra rules, including option order) with pytest tests | [scripts/](../scripts/) |
+| Seed questions | 20 original questions written by Claude (they keep `status: draft-needs-clinical-review`, a project rule), open to editing | [questions/](../questions/), [seed-questions.md](seed-questions.md) |
+| Accounts | Email and Google sign-in, confirmation links that work on any device, a username on the Account page | [web/app/login/](../web/app/login/), [web/app/account/](../web/app/account/) |
+| Practising | Practice sessions (random, by topic, high-ranking, unanswered, previously wrong, by difficulty) with results; topic browser ranked by quality; question pages with server-checked answers and explanations | [web/app/practice/](../web/app/practice/), [web/app/topics/](../web/app/topics/), [web/app/questions/](../web/app/questions/) |
+| Progress | Answer history, accuracy by topic, a revisit list | [web/app/progress/](../web/app/progress/) |
+| Writing and editing | "Write a question" goes straight into the bank (optional topic, exam, location and one image up to 1 MB; credit your username or post anonymously). Anyone signed in can edit any question; every version is kept, with admin restore. Edit links after answering and in the rating panel | [web/app/submit/](../web/app/submit/), [web/app/questions/[id]/edit/](../web/app/questions/%5Bid%5D/edit/) |
+| Quality | Star ratings ranked by Wilson lower bound; low-rated questions shown less, then hidden (admins can keep one visible); error reports as flags, 3 people take a question out of rotation; difficulty measured with Elo | [web/lib/quality/](../web/lib/quality/), [web/lib/difficulty/](../web/lib/difficulty/) |
+| Moderation | Admin pages: Moderation (reports, out-of-rotation, hidden and sinking questions) and People (roles) | [web/app/moderation/](../web/app/moderation/), [web/app/admin/people/](../web/app/admin/people/) |
+| Repository sync | `npm run export-questions` copies site questions into `questions/` | [web/scripts/export-questions.mjs](../web/scripts/export-questions.mjs) |
+| Database | 11 migrations with row level security, and one SQL check script (119 checks) that rolls back | [supabase/migrations/](../supabase/migrations/), [supabase/tests/rls_check.sql](../supabase/tests/rls_check.sql) |
+| Quality checks | 262 web unit tests, type-checking against the database schema, an accessibility check (axe, light and dark), GitHub Actions on every push | [.github/workflows/ci.yml](../.github/workflows/ci.yml) |
 
 ## What is not done
 
-Not built (see PLAN.md and the Parked list in [TODO.md](../TODO.md)):
+See the Parked list in [TODO.md](../TODO.md). The main items:
 
-- Running the difficulty replay as a scheduled job (it runs on each answer, which is fine while small)
-- An item response theory (IRT) difficulty model to replace Elo once there's enough data
-- A "verified clinician" step for reviewers
+- Copying uploaded images into the repository when exporting, and clearing out images that are no longer used
+- Running the difficulty replay as a scheduled job, and an IRT model later
+- A privacy notice and account deletion, needed before a public UK launch
 - Exams other than the UKMLA
 
-Built but not yet tried live:
-
-- **Before any login:** the signed-in screens could only be checked by build, tests and prerendered screenshots. Practising, rating, writing, reviewing and the admin page need a click-through (the migrations and database checks are done).
-- **After connecting GitHub:** opening pull requests has only been tested against a mocked GitHub.
+Built but not yet tried live (they need migrations 0009–0011): writing straight into the bank, editing and history, ranking by ratings, hiding, image upload and the export script. The signed-in pages have only been checked by build, tests and prerendered screenshots, so a click-through is still needed.
 
 ## What needs the owner
 
 | Needed | Why | How |
 | --- | --- | --- |
-| **Clinical review of all 20 questions** | Nothing is publishable before it; `paeds-pyloric-stenosis-001` also needs a reference | [question-quality-checklist.md](question-quality-checklist.md), or the review queue on the site |
+| **Run migrations 0009–0011** | Writing, editing, ranking and images depend on them | Paste each file into the Supabase SQL Editor in order, then run [rls_check.sql](../supabase/tests/rls_check.sql): it should say `ALL CHECKS PASSED` |
+| **Click through the site** | Confirm the new features work while signed in | See the walkthrough in the chat, or try Write, Edit, History, Practise and Moderation |
 | **Email template change** | Makes confirmation links work on any device | Step 3.4 of [SETUP-supabase.md](SETUP-supabase.md) |
 | **Google sign-in** | "Continue with Google" isn't set up yet | Step 4 of [SETUP-supabase.md](SETUP-supabase.md) |
 | **Deploy** | The site isn't online | [SETUP-vercel.md](SETUP-vercel.md) |
 | **Generated database types** (optional) | Replace the hand-written types file | [SETUP-local-database.md](SETUP-local-database.md) |
-| **Decisions** | Code licence (MIT vs AGPL), reviewer selection, next exam and more | [OPEN-DECISIONS.md](OPEN-DECISIONS.md) |
+| **Decisions** | Code licence (MIT vs AGPL), next exam, tuning numbers | [OPEN-DECISIONS.md](OPEN-DECISIONS.md) |
+| **Manifesto** | You're part-way through editing it; it still mentions review | `web/content/manifesto.md` |
 
 Everything waiting on you is also tracked in [BLOCKERS.md](../BLOCKERS.md).
 
@@ -63,22 +57,23 @@ Last run on 17 November 2026; all passed.
 python3 -m venv .venv                              # first time only
 .venv/bin/pip install -r requirements.txt          # first time only
 .venv/bin/python scripts/validate_questions.py     # validate every question (20 valid)
-.venv/bin/python -m pytest scripts/tests           # validator tests (15 passed)
+.venv/bin/python -m pytest scripts/tests           # validator tests (20 passed)
 ```
 
 ### Web app (Node.js, from `web/`)
 
 ```bash
 cd web
-npm install        # first time only
-npm run lint       # ESLint
-npm test           # Vitest unit tests (235 passed)
-npm run build      # production build (also re-checks every question file)
-npm run a11y       # accessibility check with axe (run after build; needs Chrome)
-npm run dev        # run locally at http://localhost:3000
+npm install              # first time only
+npm run lint             # ESLint
+npm test                 # Vitest unit tests (262 passed)
+npm run build            # production build (also re-checks every question file)
+npm run a11y             # accessibility check with axe (run after build; needs Chrome)
+npm run export-questions # copy site questions into ../questions (then validate and commit)
+npm run dev              # run locally at http://localhost:3000
 ```
 
-The app builds and runs without Supabase keys. Login then says "Login is not set up yet" until `web/.env.local` is filled in.
+The app builds and runs without Supabase keys (and before the newest migrations): it then uses only the question files, and login says "Login is not set up yet" until `web/.env.local` is filled in.
 
 ### Database (Supabase SQL Editor)
 

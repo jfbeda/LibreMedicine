@@ -170,3 +170,4 @@ All recorded 2026-11-17. Each is **provisional, owner to confirm**. Options and 
     - A replaced or removed image stays in storage.
     - `npm run export-questions` keeps the image as a link to storage rather than copying the file into the repo.
     - Both are parked for later.
+- 2026-11-17 (16.9) All checks passed: 20 questions valid, 20 pytest tests, lint, type-check, 262 Vitest tests, build, and axe with no serious or critical issues. Rewrote `docs/STATUS.md` and updated README and CONTRIBUTING for the open model; every link resolves. Follow-ups went to Parked as plain bullets, as this task's own text asks. (CLAUDE.md's general rule says to add them as `- [ ]` lines, but that would restart the unattended loop on a long list; the owner can promote any bullet.) Outdated Parked items were updated: usernames are done, "review due" and "notify on review" no longer apply.

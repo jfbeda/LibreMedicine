@@ -319,7 +319,7 @@ The owner's new direction: questions go straight into the bank. Bad questions ge
   In Write a question (and the editor from 16.3), add a small "Upload image" button below the stem box. One image per question, shown just below the stem on the question page (and in the live preview), with a required short text description for screen readers. Modest size limit: 1 MB, JPEG, PNG or WebP only. Store it in Supabase Storage (a public bucket, uploads only by signed-in users, with RLS), and record its path in the question (optional `image` field, added to the schema and validator). Allow removing or replacing it.
   Done when: upload, display, replace and remove work, oversized or wrong-type files are refused with a clear message, the schema change has validator tests, and all checks pass.
 
-- [ ] **16.9 Check everything and add tasks that remain**
+- [x] **16.9 Check everything and add tasks that remain**
   Run every check, update docs/STATUS.md, README.md and CONTRIBUTING.md for the new model, then add any follow-up work as plain bullets in Parked (NOT as `- [ ]` lines). Then tick this task.
   Done when: all checks pass (or failures are in BLOCKERS.md) and Parked is updated.
 
@@ -341,9 +341,16 @@ Found while building (17 Nov 2026):
 
 - Privacy notice page explaining what personal data is stored (email, answers, ratings, reports) and why; needed before a public UK launch (UK GDPR)
 - Let users delete their account and data from the site (attempts, ratings and so on already cascade in the database)
-- Let users set a display name (the `profiles.display_name` column exists but has no form)
-- Tell authors when a reviewer decides on their question (email or an in-app notice)
-- Basic rate limits on submissions, reports and ratings to slow spam
-- Show measured difficulty on topic lists and "Review due" on question pages (both need dynamic data on pages that are currently static)
+- Tell authors when someone edits their question (email or an in-app notice)
+- Rate limits on reports and ratings to slow spam (saving questions is already limited to 30 an hour)
+- Show measured difficulty on topic lists (needs the difficulty data on pages that are currently static)
 - Extend `npm run a11y` to signed-in pages by logging in a test user against a local database
 - A "resend confirmation email" link on the login page
+
+Found during Phase 16 (17 Nov 2026):
+
+- Edit conflicts: warn when someone else saved a newer version while you were editing (save_question could take the version you started from)
+- Show what changed between two versions in a question's history (a simple diff)
+- Copy uploaded images into the repository when running `npm run export-questions`, and clean up images no longer used by any question
+- Tidy leftovers from the review model: the `submissions` table, the `contributor`/`reviewer` role values, the `credit_contributor` trigger and the `user_trust_stats` name (a clean-up migration)
+- Let people report or flag an edit as vandalism, so admins can find bad edits quickly
