@@ -201,7 +201,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   Submitting an answer calls a Server Action that checks the answer on the server and saves the attempt (always verify the user inside the action). The client no longer needs the answer before submitting.
   Done when: build, lint and tests pass (pure answer-check logic tested).
 
-- [ ] **10.3 Personal progress**
+- [x] **10.3 Personal progress**
   `/progress`: answer history, accuracy by topic (weak topics first), and a "revisit" list of questions answered wrongly. Show "answered · correct" counts on topic cards (wireframe 3).
   Done when: build, lint and tests pass.
 

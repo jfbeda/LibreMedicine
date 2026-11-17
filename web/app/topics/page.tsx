@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { getAllQuestions } from "@/lib/questions/data";
 import { topicSummaries } from "@/lib/questions/topics";
+import { TopicCardProgress } from "./TopicCardProgress";
 
 export const metadata: Metadata = { title: "Topics · LibreMedicine" };
 
@@ -19,6 +21,9 @@ export default async function TopicsPage() {
               <span className="muted small">
                 {t.total} {t.total === 1 ? "question" : "questions"}
               </span>
+              <Suspense fallback={null}>
+                <TopicCardProgress tag={t.tag} />
+              </Suspense>
             </Link>
           </li>
         ))}
