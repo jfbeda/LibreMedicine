@@ -187,7 +187,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   Add `/auth/confirm` using Supabase's `token_hash` + `verifyOtp` flow, so the link works in a different browser or on a phone. Update `docs/SETUP-supabase.md` with the one-line email template change (owner step; add to BLOCKERS.md until done). Keep `/auth/callback` for Google.
   Done when: build, lint and tests pass, and the guide explains the template change.
 
-- [ ] **9.5 Harden login error messages**
+- [x] **9.5 Harden login error messages**
   Map error codes passed to `/login?error=` to fixed messages, so a crafted link can't show misleading text. Unknown codes show a generic message.
   Done when: Vitest tests cover known and unknown codes, and build passes.
 
