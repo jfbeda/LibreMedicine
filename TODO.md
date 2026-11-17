@@ -123,7 +123,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   Add middleware so logged-out visitors can only see `/`, `/manifesto`, `/login` and `/auth/*`; everything else redirects to `/login`. Put the "is this path public" logic in a small pure function.
   Done when: build passes.
 
-- [ ] **5.6 Test the route rules**
+- [x] **5.6 Test the route rules**
   Add Vitest and write tests for the public-path function (allowed paths, blocked paths, tricky cases like `/manifesto/x` and `/login-evil`).
   Done when: `npm test` passes in `web/`.
 

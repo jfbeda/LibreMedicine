@@ -16,6 +16,8 @@ const PUBLIC_PREFIXES = ["/auth"];
 
 export function isPublicPath(pathname: string): boolean {
   if (!pathname.startsWith("/")) return false;
+  // Refuse empty segments ("//", "/login//") so they can't collapse into a public path.
+  if (pathname.includes("//")) return false;
 
   // Refuse anything with dot segments ("/auth/../topics", also percent-encoded),
   // so a prefix match can never be used to reach a private page.
