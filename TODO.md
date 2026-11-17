@@ -93,7 +93,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   Create `docs/design/wireframes.md`: a plain-text (ASCII) wireframe for each screen, mobile layout first, with a short note on how it changes on desktop.
   Done when: every screen in `screens.md` has a wireframe.
 
-- [ ] **4.3 Draw the user flows**
+- [x] **4.3 Draw the user flows**
   Create `docs/design/user-flows.md` with Mermaid diagrams for: first visit to first answered question; submitting a question through to publication; reporting an error through to re-review.
   Done when: three diagrams exist and match PLAN.md.
 
