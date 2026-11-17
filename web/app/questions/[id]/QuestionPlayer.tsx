@@ -5,6 +5,7 @@ import { AnswerDetails } from "@/components/AnswerDetails";
 import type { AnswerReveal } from "@/lib/questions/answer";
 import type { OptionLetter } from "@/lib/questions/types";
 import { submitAnswer } from "./actions";
+import { DifficultyPrompt } from "./DifficultyPrompt";
 import { RatingPrompt } from "./RatingPrompt";
 
 /**
@@ -17,6 +18,7 @@ export function QuestionPlayer({ questionId, options }: { questionId: string; op
   const [reveal, setReveal] = useState<AnswerReveal | null>(null);
   const [saved, setSaved] = useState(true);
   const [askRating, setAskRating] = useState(false);
+  const [askDifficulty, setAskDifficulty] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const resultRef = useRef<HTMLParagraphElement>(null);
@@ -36,6 +38,7 @@ export function QuestionPlayer({ questionId, options }: { questionId: string; op
           setReveal(result.reveal);
           setSaved(result.saved);
           setAskRating(result.askRating);
+          setAskDifficulty(result.askDifficulty);
         } else {
           setError(result.error);
         }
@@ -128,6 +131,7 @@ export function QuestionPlayer({ questionId, options }: { questionId: string; op
         </ul>
 
         {askRating && <RatingPrompt questionId={questionId} />}
+        {askDifficulty && <DifficultyPrompt questionId={questionId} />}
 
         {!saved && (
           <p className="muted small">

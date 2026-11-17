@@ -2,12 +2,15 @@
 
 import { getCurrentUser } from "@/lib/auth/user";
 import { checkAnswer, type AnswerReveal } from "@/lib/questions/answer";
-import { getQuestion } from "@/lib/questions/data";
+import { getAllQuestions, getQuestion } from "@/lib/questions/data";
+import { difficultyDisplay, shouldAskDifficulty } from "@/lib/difficulty/elo";
+import { getDifficultyData } from "@/lib/difficulty/data";
 import { parseRating, shouldAskForRating } from "@/lib/quality/prompt";
 import { createClient } from "@/lib/supabase/server";
 
 export type SubmitAnswerResult =
-  { ok: true; reveal: AnswerReveal; saved: boolean; askRating: boolean } | { ok: false; error: string };
+  | { ok: true; reveal: AnswerReveal; saved: boolean; askRating: boolean; askDifficulty: boolean }
+  | { ok: false; error: string };
 
 /**
  * Checks an answer on the server, saves the attempt, and returns the result with
@@ -26,6 +29,7 @@ export async function submitAnswer(questionId: string, chosen: string): Promise<
 
   let saved = false;
   let askRating = false;
+  let askDifficulty = false;
   try {
     const supabase = await createClient();
     const { error } = await supabase
@@ -37,11 +41,27 @@ export async function submitAnswer(questionId: string, chosen: string): Promise<
     // Sometimes ask for a rating, but never for a question this user has already rated.
     const rated = await supabase.from("ratings").select("question_id").eq("question_id", question.id).limit(1);
     if (!rated.error) askRating = shouldAskForRating((rated.data ?? []).length > 0, Math.random());
+
+    // Difficulty to show: measured once enough people have answered, otherwise the estimate.
+    const difficulty = await getDifficultyData(await getAllQuestions());
+    const measured = difficulty.measured.get(question.id);
+    reveal.difficulty = difficultyDisplay(question.difficulty_estimate, measured, difficulty.votes.get(question.id));
+
+    // While data is thin, sometimes ask "how hard was this?" (never with a rating prompt).
+    const voted = await supabase.from("difficulty_votes").select("question_id").eq("question_id", question.id).limit(1);
+    if (!voted.error) {
+      askDifficulty = shouldAskDifficulty({
+        people: measured?.people ?? 0,
+        alreadyVoted: (voted.data ?? []).length > 0,
+        askingRating: askRating,
+        roll: Math.random(),
+      });
+    }
   } catch (error) {
     console.error("Could not save attempt:", error);
   }
 
-  return { ok: true, reveal, saved, askRating };
+  return { ok: true, reveal, saved, askRating, askDifficulty };
 }
 
 export type RateResult = { ok: true } | { ok: false; error: string };
@@ -80,5 +100,29 @@ export async function rateQuestion(
   } catch (error) {
     console.error("Could not save rating:", error);
     return { ok: false, error: "Your rating couldn't be saved. Please try again later." };
+  }
+}
+
+/** Records the user's "how hard was this?" answer (1 very easy - 5 very hard), once per question. */
+export async function voteDifficulty(questionId: string, level: number): Promise<RateResult> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: "Please log in again." };
+
+  const question = await getQuestion(questionId);
+  if (!question) return { ok: false, error: "That question no longer exists." };
+  if (!Number.isInteger(level) || level < 1 || level > 5) return { ok: false, error: "Please choose a level." };
+
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.from("difficulty_votes").insert({ question_id: question.id, level });
+    // A duplicate means they already voted: treat as done.
+    if (error && error.code !== "23505") {
+      console.error("Could not save difficulty vote:", error.message);
+      return { ok: false, error: "Your answer couldn't be saved. Please try again later." };
+    }
+    return { ok: true };
+  } catch (error) {
+    console.error("Could not save difficulty vote:", error);
+    return { ok: false, error: "Your answer couldn't be saved. Please try again later." };
   }
 }

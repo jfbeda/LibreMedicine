@@ -209,7 +209,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   After answering, sometimes ask the user to rate the question (clear? fair? useful explanation?), stored in a `ratings` table with RLS. Write the Wilson lower-bound score as a pure function with tests first, then use it to rank questions.
   Done when: Wilson tests pass, migration is commented, and build passes.
 
-- [ ] **10.5 Difficulty from answers**
+- [x] **10.5 Difficulty from answers**
   Elo-style rating of questions (and users) from attempts, starting from the author's estimate. Pure functions with tests first. While a question has few attempts, occasionally ask "how hard was this?" and stop once answer data takes over. Show measured difficulty instead of the estimate when there is enough data.
   Done when: tests pass and build passes.
 
@@ -287,4 +287,6 @@ All questions here must be written from scratch by you, in a single-best-answer 
 
 When you are ready for the next stage, change a bullet to `- [ ]`.
 
-- (Empty: everything previously parked moved into Phases 9 to 14 on 17 Nov 2026. The "opt in to unreviewed questions" setting was dropped by the owner's decision in 9.1.)
+- (Everything previously parked moved into Phases 9 to 14 on 17 Nov 2026. The "opt in to unreviewed questions" setting was dropped by the owner's decision in 9.1.)
+- Move the difficulty (Elo) replay to a scheduled job that stores ratings, once the number of attempts makes replaying on every answer slow (found in 10.5)
+- Item response theory (IRT) difficulty model to replace Elo once there are enough answers (PLAN.md, Difficulty)
