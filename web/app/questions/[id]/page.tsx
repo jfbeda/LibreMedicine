@@ -42,7 +42,7 @@ function Explanation({ q }: { q: Question }) {
             ))}
           </ul>
         ) : (
-          <p className="muted">No reference yet. This question needs one before it can be reviewed.</p>
+          <p className="muted">No reference yet.</p>
         )}
       </section>
 
@@ -74,7 +74,6 @@ export default async function QuestionPage({ params }: { params: Params }) {
   const q = all.find((question) => question.id === id);
   if (!q) notFound();
 
-  const reviewed = isReviewed(q);
   const topics: TopicNext[] = topicsOf(q).map((t) => ({
     ...t,
     nextId: nextInTopic(all, t.tag, q.id)?.id ?? null,
@@ -82,18 +81,9 @@ export default async function QuestionPage({ params }: { params: Params }) {
 
   return (
     <main className="container stack">
-      {reviewed ? (
-        <p>
-          <ReviewBadge reviewed />
-        </p>
-      ) : (
-        <p className="notice notice-warning" role="note">
-          <strong>
-            <span aria-hidden="true">⚠ </span>UNREVIEWED DRAFT.{" "}
-          </strong>
-          Not yet checked by a clinician. Don&apos;t rely on it for study or clinical decisions.
-        </p>
-      )}
+      <p>
+        <ReviewBadge reviewed={isReviewed(q)} />
+      </p>
 
       <div className="prose stem">
         <Paragraphs text={q.stem} />

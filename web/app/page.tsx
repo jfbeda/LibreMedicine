@@ -36,10 +36,6 @@ export default function Home() {
         </ol>
       </section>
 
-      <p className="notice notice-info">
-        <strong>Early project: </strong>
-        the bank is small and its questions are drafts that have not yet been reviewed by a clinician.
-      </p>
     </main>
   );
 }

@@ -171,7 +171,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
 
 ### Phase 9: Owner requests: labels, home page and layout (added 17 Nov 2026)
 
-- [ ] **9.1 Replace review warnings with a simple "Not reviewed" tag**
+- [x] **9.1 Replace review warnings with a simple "Not reviewed" tag**
   Owner's decision (17 Nov 2026): remove the warning banners and notices about clinical review (question page banner, `/topics` notice, landing "Early project" notice, the second footer sentence, "(not yet checked by a clinician)" text). Unreviewed questions just carry a small "Not reviewed" tag; reviewed ones carry "Reviewed". Remove the "Include unreviewed drafts" opt-in, so all questions show, and record in DECISIONS.md that this replaces D4. Keep `status: draft-needs-clinical-review` in the question files (CLAUDE.md rule) and keep the one-line "A study aid, not clinical advice" footer disclaimer.
   Done when: no review warning text remains in `web/app` or `web/components` (grep), the tag shows on topic lists and question pages, and build, lint and tests pass.
 

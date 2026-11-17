@@ -7,7 +7,7 @@ export function SiteFooter() {
         <nav aria-label="Footer" className="row">
           <Link href="/manifesto">Manifesto</Link>
         </nav>
-        <p className="muted">A study aid, not clinical advice. Questions are drafts awaiting clinical review.</p>
+        <p className="muted">A study aid, not clinical advice.</p>
       </div>
     </footer>
   );

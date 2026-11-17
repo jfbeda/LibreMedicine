@@ -59,17 +59,16 @@ An `admin` role also exists in the database for managing roles. It has no screen
 - **Data:**
   - Topic tags with a count of questions in each (built from the question files).
   - For `/topics/[tag]`: each question's id, short title or first line of stem, review status, difficulty, and whether this user has answered it and got it right.
-  - The user's setting for showing unreviewed questions (hidden by default, see D4).
+  - (Unreviewed questions are shown to everyone with a "Not reviewed" tag; owner's decision of 17 Nov 2026 replaced D4.)
 - **Main actions:**
   - Choose a topic.
   - Filter by difficulty and by answered or unanswered.
-  - Toggle **Show unreviewed questions** (with a short warning).
   - **Start** a run of questions in the topic, or open one question.
 
 ## 4. Question and explanation
 
 - **Route:** `/questions/[id]`
-- **Who:** user and above. Unreviewed questions only for users who have opted in; others see a notice instead.
+- **Who:** user and above. All questions, reviewed or not.
 - **Data:**
   - From the question file: stem, options, answer, explanation, references, tags, location, exam, status, last reviewed date.
   - From the database: this user's previous attempts on the question; the question's measured difficulty and number of attempts (once there are enough).
@@ -78,7 +77,7 @@ An `admin` role also exists in the database for managing roles. It has no screen
   - **After answering:** see whether the answer was right; see the correct option and the explanation for every option; see the references; see the review label and last reviewed date.
   - **Report an error** (reason and, ideally, a source).
   - **Next question** in the same topic, or back to the topic.
-  - The review status label ("Reviewed" or "Unreviewed draft") is shown before and after answering (see [design-notes.md](design-notes.md)).
+  - The review status label ("Reviewed" or "Not reviewed") is shown before and after answering (see [design-notes.md](design-notes.md)).
 
 ## 5. Rating prompt
 
