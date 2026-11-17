@@ -97,7 +97,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   Create `docs/design/user-flows.md` with Mermaid diagrams for: first visit to first answered question; submitting a question through to publication; reporting an error through to re-review.
   Done when: three diagrams exist and match PLAN.md.
 
-- [ ] **4.4 Write the design notes**
+- [x] **4.4 Write the design notes**
   Create `docs/design/design-notes.md`: mobile-first, accessible (WCAG AA contrast, keyboard use, not colour alone to show right and wrong), a short component list, and how "unreviewed" and "reviewed" are shown clearly on every question.
   Done when: file exists and covers accessibility and review labelling.
 
