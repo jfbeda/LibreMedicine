@@ -179,7 +179,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   When signed in, `/` shows one clear "Start questions" button (to `/practice` once 11.1 exists; `/topics` until then) instead of the login button. Signed-in users who open `/login` are sent to the same place (docs/design/screens.md). Keep the static shell fast: only the button area reads the session, inside Suspense.
   Done when: logged-out visitors still see "Log in or sign up", signed-in users see "Start questions", and build and lint pass.
 
-- [ ] **9.3 Improve the website layout**
+- [x] **9.3 Improve the website layout**
   Review every page on mobile and desktop and tidy it up: a proper header nav for signed-in users (Home, Topics, Practice, My questions, Write a question) that collapses into a menu on mobile; consistent page widths, spacing and type sizes; desktop layouts from the wireframes (topic grid, explanation beside the options on wide screens); a footer with Manifesto and a Licences page (wireframe 1). Keep WCAG AA contrast and keyboard use (docs/design/design-notes.md). Log the layout choices in DECISIONS.md.
   Done when: every page has been checked at phone and desktop widths, no horizontal scrolling on mobile, and build and lint pass.
 

@@ -1,0 +1,14 @@
+/**
+ * Main navigation for signed-in users. Only list pages that exist; later tasks add
+ * Practice (11.1), My questions (12.3) and Write a question (12.1) here.
+ */
+export const MAIN_NAV: { href: string; label: string }[] = [
+  { href: "/", label: "Home" },
+  { href: "/topics", label: "Topics" },
+];
+
+/** Footer links, shown to everyone. */
+export const FOOTER_NAV: { href: string; label: string }[] = [
+  { href: "/manifesto", label: "Manifesto" },
+  { href: "/licences", label: "Licences" },
+];
