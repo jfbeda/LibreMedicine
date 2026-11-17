@@ -107,7 +107,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   Create the app in `web/`: Next.js, TypeScript, App Router, ESLint. Keep the default styling simple.
   Done when: `npm run build` and `npm run lint` pass in `web/`.
 
-- [ ] **5.2 Add Supabase client setup**
+- [x] **5.2 Add Supabase client setup**
   Install `@supabase/supabase-js` and `@supabase/ssr`. Add browser and server client helpers. Add `web/.env.example` with `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (placeholder values only). Never create or commit real keys.
   Done when: build passes and `.env.example` exists.
 
