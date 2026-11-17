@@ -11,6 +11,7 @@ Purpose: things that can't be finished without the owner (accounts, keys, decisi
 - **GitHub token for publishing written questions** (task 12.2). The code to open a pull request for an accepted submission is built and tested against a mocked GitHub. Needs: the owner to create a fine-grained token and add `GITHUB_TOKEN` and `GITHUB_REPO` to `web/.env.local` (see `docs/SETUP-github.md`). Until then, accepting a question works but opens no pull request.
 - **Generated database types and local database tests** (task 14.2). `web/lib/supabase/database.types.ts` is hand-written to match the migrations, and the app is type-checked against it. Generating it for real needs the owner's Supabase login; a local test database needs Docker, which isn't installed here. Needs: the owner (or a developer) to follow `docs/SETUP-local-database.md`.
 - **Deploying the site** (task 14.4). Needs: the owner to push to GitHub and follow `docs/SETUP-vercel.md` (Vercel account, root directory `web`, environment variables, live address in Supabase). A public launch also needs the clinician review above (CLAUDE.md).
+- **Owner decisions** (task 14.5). Code licence (MIT vs AGPL), confirming the question licence and login methods, how reviewers are chosen, and the next exam. Needs: the owner to read `docs/OPEN-DECISIONS.md` and decide.
 
 ## Resolved
 

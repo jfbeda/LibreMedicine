@@ -4,14 +4,14 @@ Purpose: a log of non-obvious choices made while building LibreMedicine (what, w
 
 ## Provisional defaults (owner to confirm)
 
-All recorded 2026-11-17. Each is **provisional, owner to confirm**.
+All recorded 2026-11-17. Each is **provisional, owner to confirm**. Options and recommendations: [docs/OPEN-DECISIONS.md](docs/OPEN-DECISIONS.md).
 
 | # | Decision | Reason |
 | --- | --- | --- |
 | D1 | Code licence: **MIT** | PLAN.md names MIT as the simplest option; easy to switch to AGPL before outside code contributions arrive. |
 | D2 | Question licence: **CC BY-SA 4.0** | Stated in PLAN.md; keeps credit with contributors and keeps adaptations open. |
 | D3 | Login: **email and Google** (no university SSO yet) | Both are built into Supabase Auth; university SSO needs per-institution setup. |
-| D4 | Unreviewed questions are **hidden unless the user opts in** | Safer default for a medical resource while accuracy depends on review. |
+| D4 | ~~Unreviewed questions are hidden unless the user opts in~~ **Replaced by the owner on 17 Nov 2026:** shown to everyone with a "Not reviewed" tag (task 9.1). | Owner's decision. |
 | D5 | First reviewers: **an allowlist of maintainers set by the owner** | Solves the bootstrap problem before any trust levels have been earned. |
 | D6 | First exam **UKMLA**; **location tag on every question** | Decided in PLAN.md; the location tag lets the bank widen to other countries without changing format. |
 
@@ -100,3 +100,4 @@ All recorded 2026-11-17. Each is **provisional, owner to confirm**.
 - 2026-11-17 (14.2) The Supabase clients (browser, server, proxy) now use `Database` types from `web/lib/supabase/database.types.ts`. The file is hand-written in the generated format to match migrations 0001-0008 because generating it needs the owner's login, and Docker (for a local stack) isn't installed. Typing found two loosely typed queries, both fixed. `npm run db:types` / `db:types:local` regenerate the file with the Supabase CLI via npx. `docs/SETUP-local-database.md` explains regenerating and running the migrations and `rls_check.sql` on a local stack. Why: compile-time checks on every query now; real generated types as soon as credentials exist.
 - 2026-11-17 (14.3) `npm run a11y` (`web/scripts/a11y.mjs`) runs axe-core in headless Chrome against 11 pages in both light and dark mode. Public pages are fetched fully rendered from `next start`; signed-in pages use their prerendered versions, so the signed-in header, the after-answer view and the review and admin pages aren't covered automatically. The script fails on serious or critical issues. First run: none serious or critical, and one moderate issue (no `<h1>` on question pages), fixed with a visually hidden "<Topic> question" heading. It's not in CI because it needs Chrome locally (CHROME_PATH can point elsewhere). Why: a repeatable check rather than a one-off.
 - 2026-11-17 (14.4) `docs/SETUP-vercel.md` covers deploying to Vercel. The key settings: root directory `web`, "Include files outside the Root Directory" on (the build reads `../questions` and `../schema`) and Node 24.x. Then the env vars, setting Supabase's Site URL and redirect URLs to the live address, running the migrations, and a smoke test. It also corrects the earlier Supabase guide, which suggested `https://*.vercel.app/auth/callback**` for previews; that matches anyone's Vercel site, so the guides now give a pattern limited to the owner's own project. The guide repeats that a public launch waits for clinician review (CLAUDE.md). Why: deployment is an owner step; the guide makes it routine.
+- 2026-11-17 (14.5) `docs/OPEN-DECISIONS.md` lists every open owner decision (code licence, question licence, login methods, reviewer bootstrap, next exam; D4 noted as decided) with options and a recommendation, plus a table of the tuning numbers chosen while building and where each lives. The recommendations are AGPL-3.0, staying with the UKMLA for now, a hand-picked clinician allowlist with registration checks, and keeping email + Google login. Why: the owner can decide in one sitting.
