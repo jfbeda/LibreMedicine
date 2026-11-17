@@ -5,6 +5,7 @@
 export const MAIN_NAV: { href: string; label: string }[] = [
   { href: "/", label: "Home" },
   { href: "/topics", label: "Topics" },
+  { href: "/progress", label: "My progress" },
 ];
 
 /** Footer links, shown to everyone. */

@@ -583,3 +583,36 @@ label.option:hover {
   margin: 0;
   font-weight: 600;
 }
+
+/* ---------- Progress page ---------- */
+.stat-row {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.stat-row dd {
+  margin: 0.25rem 0 0;
+}
+
+.stat {
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+@media (min-width: 48rem) {
+  .stat-row {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.history {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.history li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
