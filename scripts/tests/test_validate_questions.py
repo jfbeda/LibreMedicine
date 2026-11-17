@@ -1,0 +1,103 @@
+"""Tests for scripts/validate_questions.py.
+
+Each invalid fixture breaks exactly one rule. Every test copies the
+fixture(s) it needs into a fresh temporary folder and runs the validator
+on that folder, so fixtures never interfere with each other.
+"""
+from __future__ import annotations
+
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+SCRIPTS = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(SCRIPTS))
+
+import validate_questions as vq  # noqa: E402
+
+FIXTURES = Path(__file__).resolve().parent / "fixtures"
+VALID = FIXTURES / "valid" / "test-valid-001.md"
+INVALID = FIXTURES / "invalid"
+
+
+def make_dir(tmp_path: Path, *files: Path) -> Path:
+    qdir = tmp_path / "questions"
+    qdir.mkdir()
+    for f in files:
+        shutil.copy(f, qdir / f.name)
+    return qdir
+
+
+def errors_for(qdir: Path) -> list[str]:
+    return [e for errs in vq.validate_dir(qdir).values() for e in errs]
+
+
+def test_empty_folder_passes(tmp_path):
+    qdir = make_dir(tmp_path)
+    assert vq.main(["validate", str(qdir)]) == 0
+
+
+def test_valid_question_passes(tmp_path):
+    qdir = make_dir(tmp_path, VALID)
+    assert errors_for(qdir) == []
+    assert vq.main(["validate", str(qdir)]) == 0
+
+
+def test_template_is_skipped(tmp_path):
+    root = Path(__file__).resolve().parents[2]
+    qdir = make_dir(tmp_path, root / "questions" / "_template.md")
+    assert vq.validate_dir(qdir) == {}
+
+
+def test_valid_question_with_reference_and_date(tmp_path):
+    text = VALID.read_text().replace(
+        "references: []",
+        "references:\n  - title: Example\n    publisher: Example body\n    year: 2024",
+    ).replace("  - needs-reference\n", "").replace(
+        "status: draft-needs-clinical-review", "status: reviewed"
+    ).replace("last_reviewed: null", "last_reviewed: 2026-01-31")
+    qdir = tmp_path / "q"
+    qdir.mkdir()
+    (qdir / VALID.name).write_text(text)
+    assert errors_for(qdir) == []
+
+
+@pytest.mark.parametrize(
+    "fixture, expected",
+    [
+        ("bad-filename-mismatch.md", "does not match filename"),
+        ("bad-answer-not-option.md", "is not one of the option letters"),
+        ("bad-original-work.md", "original_work must be true"),
+        ("bad-missing-needs-reference.md", "needs-reference"),
+        ("bad-empty-explanation.md", "explanation must not be empty"),
+        ("bad-reviewed-no-date.md", "last_reviewed has no date"),
+        ("bad-no-front-matter.md", "front matter"),
+    ],
+)
+def test_invalid_fixture_fails(tmp_path, fixture, expected):
+    qdir = make_dir(tmp_path, INVALID / fixture)
+    errs = errors_for(qdir)
+    assert any(expected in e for e in errs), errs
+    assert vq.main(["validate", str(qdir)]) == 1
+
+
+def test_duplicate_ids_fail(tmp_path):
+    dup = INVALID / "duplicate-ids"
+    qdir = make_dir(tmp_path, *sorted(dup.glob("*.md")))
+    errs = errors_for(qdir)
+    assert any("duplicate id 'dup-id-001'" in e for e in errs), errs
+    assert vq.main(["validate", str(qdir)]) == 1
+
+
+def test_command_line_exit_code(tmp_path):
+    qdir = make_dir(tmp_path, INVALID / "bad-original-work.md")
+    result = subprocess.run(
+        [sys.executable, str(SCRIPTS / "validate_questions.py"), str(qdir)],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 1
+    assert "FAIL bad-original-work.md" in result.stdout

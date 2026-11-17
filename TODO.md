@@ -41,7 +41,7 @@ _Last updated: 17 November 2026_
   Create `scripts/validate_questions.py` (Python, using `pyyaml` and `jsonschema`; add `requirements.txt`). For every `questions/*.md` except files starting with `_`: parse front matter, validate against the schema, and also check: filename equals `id`, ids unique, `answer` is one of the option letters, `original_work` is true, `references` empty implies `needs-reference` tag, explanation not empty. Print clear errors and exit non-zero on failure.
   Done when: the script runs on an empty `questions/` folder without error.
 
-- [ ] **1.5 Test the validator**
+- [x] **1.5 Test the validator**
   Create `scripts/tests/` with pytest tests and fixtures: one valid question and at least six invalid ones (one per rule above). Add a short "Running checks" section to `docs/question-format.md`.
   Done when: `pytest scripts/tests` passes.
 

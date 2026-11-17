@@ -52,6 +52,29 @@ All fields are required unless marked optional. No other fields are allowed.
 - Option text should be short and roughly parallel in form (all drugs, all investigations, and so on).
 - The explanation should name the source of each key fact where possible, so reviewers can check it.
 
+## Running checks
+
+One-time setup, from the repo root:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+```
+
+Check every question (files starting with `_` are skipped):
+
+```bash
+.venv/bin/python scripts/validate_questions.py
+```
+
+It prints `OK` and exits 0 when all questions are valid. Otherwise it lists each failing file with its errors and exits 1. On top of the JSON Schema, it checks that the filename equals `id`, ids are unique, `answer` is one of the option letters, `original_work` is `true`, empty `references` comes with the `needs-reference` tag, `explanation` is not empty, and a `reviewed` question has a `last_reviewed` date.
+
+Run the validator's own tests:
+
+```bash
+.venv/bin/python -m pytest scripts/tests
+```
+
 ## Worked example
 
 This example is illustrative and, like every question, unreviewed until a clinician checks it.
