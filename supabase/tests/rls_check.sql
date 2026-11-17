@@ -2,6 +2,7 @@
 -- Checks the database security rules, acting as signed-in and logged-out users:
 --   0001_profiles.sql: sign-up trigger, row level security, role guard
 --   0002_attempts.sql: attempts are private, immutable and counted once per person
+--   0003_ratings.sql: ratings are private, one per person per question, totals only
 -- Run it after every migration has been run.
 --
 -- How to run: paste the whole file into the Supabase SQL Editor and click Run.
@@ -213,6 +214,110 @@ begin
   begin
     perform 1 from public.question_stats() limit 1;
     raise exception 'FAIL: a logged-out visitor can call question_stats()';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+end $$;
+
+reset role;
+
+-- ===========================================================================
+-- Ratings (0003_ratings.sql)
+-- ===========================================================================
+
+-- Act as user A again.
+do $$
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+end $$;
+set local role authenticated;
+
+insert into public.ratings (question_id, stars) values ('rls-check-question-001', 5);
+
+-- A second rating of the same question is refused (one per person); changing it works.
+do $$
+begin
+  begin
+    insert into public.ratings (question_id, stars) values ('rls-check-question-001', 1);
+    raise exception 'FAIL: a user rated the same question twice';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+
+  update public.ratings set stars = 4 where question_id = 'rls-check-question-001';
+  if not found then
+    raise exception 'FAIL: a user could not change their own rating';
+  end if;
+end $$;
+
+-- A cannot rate in B's name, or give an out-of-range rating.
+do $$
+begin
+  begin
+    insert into public.ratings (user_id, question_id, stars)
+    values ('22222222-2222-2222-2222-222222222222', 'rls-check-question-001', 5);
+    raise exception 'FAIL: a user rated for someone else';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+
+  begin
+    insert into public.ratings (question_id, stars) values ('rls-check-question-002', 6);
+    raise exception 'FAIL: a 6-star rating was accepted';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+end $$;
+
+-- B rates too, and cannot see or change A's rating.
+do $$
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+end $$;
+
+do $$
+begin
+  if (select count(*) from public.ratings where question_id = 'rls-check-question-001') <> 0 then
+    raise exception 'FAIL: a user can see someone else''s rating';
+  end if;
+  update public.ratings set stars = 1 where question_id = 'rls-check-question-001';
+  if found then
+    raise exception 'FAIL: a user changed someone else''s rating';
+  end if;
+end $$;
+
+insert into public.ratings (question_id, stars, unclear) values ('rls-check-question-001', 2, true);
+
+-- Totals: 2 ratings (4 and 2 stars), mean 3, one "unclear".
+do $$
+declare
+  s record;
+begin
+  select * into s from public.question_rating_stats() where question_id = 'rls-check-question-001';
+  if s.ratings is distinct from 2 or s.mean_stars is distinct from 3.000 or s.unclear is distinct from 1 then
+    raise exception 'FAIL: question_rating_stats() gave % ratings, mean %, % unclear; expected 2, 3, 1',
+      s.ratings, s.mean_stars, s.unclear;
+  end if;
+end $$;
+
+-- Logged-out visitors get nothing.
+reset role;
+set local role anon;
+
+do $$
+begin
+  begin
+    perform 1 from public.ratings limit 1;
+    raise exception 'FAIL: a logged-out visitor can read ratings';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+
+  begin
+    perform 1 from public.question_rating_stats() limit 1;
+    raise exception 'FAIL: a logged-out visitor can call question_rating_stats()';
   exception when others then
     if sqlerrm like 'FAIL:%' then raise; end if;
   end;
