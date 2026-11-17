@@ -14,7 +14,7 @@ export function AnswerDetails({ reveal }: { reveal: AnswerReveal }) {
     <>
       <section aria-labelledby="explanation">
         <h2 id="explanation">Explanation</h2>
-        <Paragraphs text={reveal.explanation} />
+        <Paragraphs text={reveal.explanation} optionLines />
       </section>
 
       <section aria-labelledby="references">

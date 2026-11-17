@@ -12,12 +12,12 @@ stem: |
 
   What is the most appropriate insulin treatment?
 options:
-  A: Fixed-rate intravenous insulin infusion at 0.1 units/kg/hour, and continue his insulin glargine
-  B: Fixed-rate intravenous insulin infusion at 0.1 units/kg/hour, and stop his insulin glargine
-  C: Variable-rate intravenous insulin infusion adjusted to hourly glucose, and stop his insulin glargine
-  D: A single intravenous bolus of 10 units of soluble insulin, then review in an hour
-  E: Double his usual subcutaneous insulin aspart dose and recheck in 2 hours
-answer: A
+  A: A single intravenous bolus of 10 units of soluble insulin, then review in an hour
+  B: Double his usual subcutaneous insulin aspart dose and recheck in 2 hours
+  C: Fixed-rate intravenous insulin infusion at 0.1 units/kg/hour, and continue his insulin glargine
+  D: Fixed-rate intravenous insulin infusion at 0.1 units/kg/hour, and stop his insulin glargine
+  E: Variable-rate intravenous insulin infusion adjusted to hourly glucose, and stop his insulin glargine
+answer: C
 explanation: |
   He has diabetic ketoacidosis: raised blood ketones (3 mmol/L or more),
   acidosis (pH below 7.3 or bicarbonate below 15 mmol/L) and known
@@ -27,17 +27,20 @@ explanation: |
   should be continued, so that background insulin is already in place when
   the infusion is stopped and rebound ketosis is avoided.
 
-  B: The infusion is correct, but stopping his long-acting insulin is
+  A: A one-off bolus does not provide the steady insulin needed to switch
+  off ketone production. It is not routine treatment in UK adult guidance.
+
+  B: Subcutaneous rapid-acting insulin is not appropriate first-line
+  treatment for moderate to severe DKA in hospital; absorption is
+  unpredictable and dosing cannot be adjusted precisely.
+
+  D: The infusion is correct, but stopping his long-acting insulin is
   not. Continuing it is recommended.
-  C: Variable-rate infusions adjusted to glucose are used for
+
+  E: Variable-rate infusions adjusted to glucose are used for
   hyperglycaemia without ketoacidosis, for example in a patient who cannot
   eat. In DKA the aim is to clear ketones, so the insulin rate is fixed by
   weight, and glucose is added to the fluids once blood glucose falls.
-  D: A one-off bolus does not provide the steady insulin needed to switch
-  off ketone production. It is not routine treatment in UK adult guidance.
-  E: Subcutaneous rapid-acting insulin is not appropriate first-line
-  treatment for moderate to severe DKA in hospital; absorption is
-  unpredictable and dosing cannot be adjusted precisely.
 tags:
   - endocrinology
   - diabetic-ketoacidosis
@@ -55,6 +58,6 @@ original_work: true
 last_reviewed: null
 ---
 
-Notes for reviewers: options A and B differ only in the basal insulin
+Notes for editors: options C and D differ only in the basal insulin
 instruction, which is the main discriminator. Please confirm the
 diagnostic thresholds against the current JBDS guideline.

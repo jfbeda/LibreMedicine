@@ -13,12 +13,12 @@ stem: |
 
   Which antibiotic is most appropriate?
 options:
-  A: Trimethoprim 200 mg twice daily for 3 days
-  B: Nitrofurantoin modified-release 100 mg twice daily for 3 days
+  A: Amoxicillin 500 mg three times daily for 3 days
+  B: Ciprofloxacin 500 mg twice daily for 3 days
   C: Co-trimoxazole 960 mg twice daily for 3 days
-  D: Ciprofloxacin 500 mg twice daily for 3 days
-  E: Amoxicillin 500 mg three times daily for 3 days
-answer: B
+  D: Nitrofurantoin modified-release 100 mg twice daily for 3 days
+  E: Trimethoprim 200 mg twice daily for 3 days
+answer: D
 explanation: |
   This is an uncomplicated lower urinary tract infection in a woman who is
   not pregnant. UK guidance offers nitrofurantoin (if eGFR is 45 or above)
@@ -29,15 +29,18 @@ explanation: |
   suppression. Nitrofurantoin is therefore the safest first choice. Her
   renal function is good enough for it.
 
-  A: Trimethoprim with methotrexate risks serious, sometimes fatal, bone
-  marrow toxicity and should be avoided.
+  A: Resistance to amoxicillin among urinary pathogens is high, so it is
+  not recommended for empirical treatment.
+
+  B: Fluoroquinolones are not first-line for uncomplicated cystitis and
+  carry risks of serious, long-lasting side effects, such as tendon damage.
+
   C: Co-trimoxazole contains trimethoprim, so it carries the same
   interaction. It is also not a first-line treatment for lower urinary
   tract infection.
-  D: Fluoroquinolones are not first-line for uncomplicated cystitis and
-  carry risks of serious, long-lasting side effects, such as tendon damage.
-  E: Resistance to amoxicillin among urinary pathogens is high, so it is
-  not recommended for empirical treatment.
+
+  E: Trimethoprim with methotrexate risks serious, sometimes fatal, bone
+  marrow toxicity and should be avoided.
 tags:
   - prescribing
   - urinary-tract-infection
@@ -57,6 +60,6 @@ original_work: true
 last_reviewed: null
 ---
 
-Notes for reviewers: the stem includes eGFR and recent antibiotic history
+Notes for editors: the stem includes eGFR and recent antibiotic history
 so that nitrofurantoin is clearly suitable and trimethoprim is excluded
 only by the interaction.

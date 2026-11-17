@@ -13,12 +13,12 @@ stem: |
 
   What is the most appropriate next step?
 options:
-  A: Pyloromyotomy as an emergency today, before the blood results are corrected
-  B: Stop oral feeds and give intravenous fluids with sodium chloride and glucose, adding potassium, then pyloromyotomy once the results are corrected
-  C: Oral rehydration solution, continuing normal feeds
-  D: Intravenous omeprazole and review in 48 hours
+  A: Intravenous omeprazole and review in 48 hours
+  B: Oral rehydration solution, continuing normal feeds
+  C: Pyloromyotomy as an emergency today, before the blood results are corrected
+  D: Stop oral feeds and give intravenous fluids with sodium chloride and glucose, adding potassium, then pyloromyotomy once the results are corrected
   E: Thickened feeds and review in one week
-answer: B
+answer: D
 explanation: |
   Repeated vomiting of stomach contents loses acid and chloride, causing a
   hypochloraemic, hypokalaemic metabolic alkalosis, as here. Surgery
@@ -29,11 +29,14 @@ explanation: |
   alkalotic infant raises the anaesthetic risk, including breathing
   problems after surgery.
 
-  A: Surgery is needed, but general anaesthesia should wait until the
-  alkalosis and low potassium have been corrected.
-  C: He vomits almost every feed, so oral fluids will not correct his
+  A: Acid suppression does not relieve the mechanical obstruction.
+
+  B: He vomits almost every feed, so oral fluids will not correct his
   dehydration or electrolytes. He should be nil by mouth before surgery.
-  D: Acid suppression does not relieve the mechanical obstruction.
+
+  C: Surgery is needed, but general anaesthesia should wait until the
+  alkalosis and low potassium have been corrected.
+
   E: Thickened feeds are used for reflux. Pyloric stenosis is a fixed
   obstruction that needs surgery.
 tags:
@@ -51,6 +54,6 @@ original_work: true
 last_reviewed: null
 ---
 
-Notes for reviewers: no UK guideline is cited because I could not name one
+Notes for editors: no UK guideline is cited because I could not name one
 with certainty; please add a suitable reference (for example a regional
 paediatric surgical guideline) and remove the needs-reference tag.

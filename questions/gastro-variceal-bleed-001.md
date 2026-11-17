@@ -16,8 +16,8 @@ options:
   A: Intravenous omeprazole
   B: Intravenous terlipressin
   C: Intravenous tranexamic acid
-  D: Oral propranolol
-  E: Intravenous vitamin K
+  D: Intravenous vitamin K
+  E: Oral propranolol
 answer: B
 explanation: |
   A large upper gastrointestinal bleed in someone with cirrhosis and signs
@@ -31,14 +31,17 @@ explanation: |
   after endoscopic treatment. They do not treat variceal bleeding, and UK
   guidance advises against starting acid suppression before endoscopy in
   suspected non-variceal bleeding.
+
   C: Tranexamic acid has not been shown to reduce deaths from
   gastrointestinal bleeding and is not part of standard management.
-  D: Non-selective beta-blockers are used to prevent variceal bleeding in
-  the long term. Started during an acute bleed in a hypotensive patient,
-  they would worsen shock.
-  E: In cirrhosis a raised INR mainly reflects poor liver synthetic
+
+  D: In cirrhosis a raised INR mainly reflects poor liver synthetic
   function. Vitamin K does not stop variceal bleeding and is not a
   first-line treatment here.
+
+  E: Non-selective beta-blockers are used to prevent variceal bleeding in
+  the long term. Started during an acute bleed in a hypotensive patient,
+  they would worsen shock.
 tags:
   - gastroenterology
   - upper-gi-bleeding
@@ -55,6 +58,6 @@ original_work: true
 last_reviewed: null
 ---
 
-Notes for reviewers: antibiotics are stated as already given so that
+Notes for editors: antibiotics are stated as already given so that
 terlipressin is the single best remaining answer. Please check the
 tranexamic acid statement against current UK guidance.

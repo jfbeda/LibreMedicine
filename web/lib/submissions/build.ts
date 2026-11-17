@@ -1,5 +1,6 @@
 import type { ValidateFunction } from "ajv";
 import { OPTION_LETTERS, type OptionLetter, type Question, type Reference } from "@/lib/questions/types";
+import { sortOptions } from "@/lib/questions/order";
 import { TOPICS } from "@/lib/questions/topics";
 
 /** What the "Write a question" form collects (all strings, straight from the form). */
@@ -97,7 +98,10 @@ export function submissionProblems(input: SubmissionInput, validTopics: string[]
   return problems;
 }
 
-/** Builds the question exactly as it will appear in the file's front matter. */
+/**
+ * Builds the question exactly as it will appear in the file's front matter, with
+ * its options sorted alphabetically (the answer and explanation letters follow).
+ */
 export function buildQuestion(input: SubmissionInput, id: string): Question {
   const options: Partial<Record<OptionLetter, string>> = {};
   for (const l of OPTION_LETTERS) {
@@ -115,7 +119,7 @@ export function buildQuestion(input: SubmissionInput, id: string): Question {
   const named = [...new Set([...(input.topic ? [input.topic] : []), ...parseTags(input.extraTags)])];
   const tags = [...(named.length ? named : [FALLBACK_TAG]), ...(references.length === 0 ? ["needs-reference"] : [])];
 
-  return {
+  const question: Question = {
     id,
     format_version: 1,
     stem: input.stem.trim(),
@@ -130,6 +134,7 @@ export function buildQuestion(input: SubmissionInput, id: string): Question {
     author: input.author.trim(),
     original_work: true,
   };
+  return sortOptions(question).question;
 }
 
 /** Schema errors for a built question, in plain-ish words. */

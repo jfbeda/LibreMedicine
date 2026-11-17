@@ -151,3 +151,12 @@ All recorded 2026-11-17. Each is **provisional, owner to confirm**. Options and 
   - **Credit:** "Credit my username" or "Post anonymously" replaces the free-text "Credit me as". The server sets `author` to the user's username or "Anonymous", so the browser can't claim someone else's name. Edits keep the original credit.
   - **Usernames:** a new `/account` page sets the username (`profiles.display_name`): 2-40 letters, numbers, spaces, dots, hyphens or underscores, and "Anonymous" is reserved. The header has an Account link instead of showing the email.
   - Why: the owner asked for these.
+- 2026-11-17 (16.6) Alphabetical options:
+  - **Sort rule:** a natural sort that ignores case and compares numbers as numbers ("2 mg" before "10 mg"), with numbers before text. It's implemented identically in `web/lib/questions/order.ts` and `scripts/validate_questions.py`, and a test in each checks they agree.
+  - **Stored, not display-only:** options are sorted when a question is saved, not just when shown, because explanations refer to options by letter.
+  - **On every save:** `buildQuestion()` re-letters the options, remaps the answer, and relabels the explanation's "A:"–"E:" entries and puts them back in letter order. An entry starts at any line beginning with a letter label, even without a blank line before it.
+  - **The 20 seed files** were re-lettered once with per-file checks (correct answer text unchanged; every explanation entry under its option's new letter with identical text), and three notes that named old letters were corrected by hand.
+  - **A mistake caught before commit:** a first attempt split explanations only on blank lines, but the seed entries sit on consecutive lines, so only one label per file was remapped. The diff showed it and the files were restored before anything was committed.
+  - **Display:** a line starting "A:"–"E:" now begins its own paragraph, so option explanations no longer run together.
+  - **Write form:** a note says options are shown alphabetically (refer to them by name in the explanation), and the preview shows the sorted order.
+  - **Validator:** new rule with an out-of-order fixture test. "Notes for reviewers" in the seed files became "Notes for editors".

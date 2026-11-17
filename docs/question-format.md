@@ -24,7 +24,7 @@ All fields are required unless marked optional. No other fields are allowed.
 | `format_version` | integer | yes | Must be `1` for this version of the spec. |
 | `status` | string | no | Optional, from the earlier review model: `draft-needs-clinical-review` or `reviewed`. The bank no longer has a review step, so new questions can leave it out. Questions written by Claude still carry `draft-needs-clinical-review` (project rule). |
 | `stem` | string | yes | The clinical vignette and the question being asked. Non-empty. Use a YAML block scalar (`|`) for multiple lines. |
-| `options` | mapping | yes | 4 or 5 answer options keyed by capital letter. Keys `A`, `B`, `C`, `D` are required; `E` is optional; no other keys. Each value is a non-empty string. |
+| `options` | mapping | yes | 4 or 5 answer options keyed by capital letter. Keys `A`, `B`, `C`, `D` are required; `E` is optional; no other keys. Each value is a non-empty string. Options must be in **alphabetical order** (ignoring case, numbers compared as numbers, so "2 mg" before "10 mg"); re-letter them and update `answer` to match. In the explanation, start each option's paragraph with its letter (`A: …`). |
 | `answer` | string | yes | Exactly one letter, `A` to `E`, which must be one of the keys in `options`. Single best answer only. |
 | `explanation` | string | yes | Why the answer is right **and** why each wrong option is wrong. Non-empty. Use a block scalar (`|`). |
 | `tags` | list of strings | yes | At least one topic tag. Lowercase kebab-case (`^[a-z0-9]+(-[a-z0-9]+)*$`), no duplicates. The special tag `needs-reference` marks a question with no references yet. |
@@ -67,7 +67,7 @@ Check every question (files starting with `_` are skipped):
 .venv/bin/python scripts/validate_questions.py
 ```
 
-It prints `OK` and exits 0 when all questions are valid. Otherwise it lists each failing file with its errors and exits 1. On top of the JSON Schema, it checks that the filename equals `id`, ids are unique, `answer` is one of the option letters, `original_work` is `true`, empty `references` comes with the `needs-reference` tag, `explanation` is not empty, and a question with `status: reviewed` has a `last_reviewed` date.
+It prints `OK` and exits 0 when all questions are valid. Otherwise it lists each failing file with its errors and exits 1. On top of the JSON Schema, it checks that the filename equals `id`, ids are unique, `answer` is one of the option letters, `original_work` is `true`, empty `references` comes with the `needs-reference` tag, `explanation` is not empty, options are in alphabetical order, and a question with `status: reviewed` has a `last_reviewed` date.
 
 Run the validator's own tests:
 

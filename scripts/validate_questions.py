@@ -12,6 +12,7 @@ schema/question.schema.json plus extra rules the schema cannot express:
   - an empty references list requires the needs-reference tag
   - explanation is not empty
   - a reviewed question has a last_reviewed date
+  - options are in alphabetical order
 
 Usage:
   python scripts/validate_questions.py [QUESTIONS_DIR]
@@ -21,6 +22,7 @@ Exits 0 when everything is valid, 1 when any file has errors.
 from __future__ import annotations
 
 import datetime as dt
+import re
 import json
 import sys
 from pathlib import Path
@@ -82,6 +84,19 @@ def _schema_path(error) -> str:
     return ".".join(str(p) for p in error.absolute_path) or "(top level)"
 
 
+_NUMBER = re.compile(r"(\d+(?:\.\d+)?)")
+
+
+def natural_key(text: str) -> tuple:
+    """Sort key for option text: lower case, numbers compared as numbers, numbers before text.
+
+    Matches compareNatural() in web/lib/questions/order.ts, so the validator and the
+    website agree on what "alphabetical order" means.
+    """
+    parts = [p for p in _NUMBER.split(text.strip().lower()) if p != ""]
+    return tuple((0, float(p), "") if _NUMBER.fullmatch(p) else (1, 0.0, p) for p in parts)
+
+
 def check_question(path: Path, data: dict, validator: Draft202012Validator) -> list[str]:
     """Return a list of error messages for one parsed question."""
     errors: list[str] = []
@@ -98,6 +113,10 @@ def check_question(path: Path, data: dict, validator: Draft202012Validator) -> l
     answer = data.get("answer")
     if isinstance(options, dict) and answer not in options:
         errors.append(f"answer '{answer}' is not one of the option letters {sorted(options)}")
+    if isinstance(options, dict) and all(isinstance(v, str) for v in options.values()):
+        texts = [options[k] for k in sorted(options)]
+        if any(natural_key(a) > natural_key(b) for a, b in zip(texts, texts[1:])):
+            errors.append("options must be in alphabetical order (A first); re-letter them and update the answer")
 
     if data.get("original_work") is not True:
         errors.append("original_work must be true (contributor confirms own work, CC BY-SA 4.0)")

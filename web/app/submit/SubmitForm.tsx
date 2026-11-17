@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { Paragraphs } from "@/components/Paragraphs";
 import { OPTION_LETTERS, type OptionLetter } from "@/lib/questions/types";
+import { compareNatural } from "@/lib/questions/order";
 import { submissionProblems, type SubmissionInput } from "@/lib/submissions/build";
 import { editQuestion, submitQuestion } from "./actions";
 
@@ -113,7 +114,10 @@ export function SubmitForm({
     );
   }
 
-  const filledOptions = OPTION_LETTERS.filter((l) => (input.options[l] ?? "").trim());
+  // The preview shows options as students will see them: sorted alphabetically.
+  const filledOptions = OPTION_LETTERS.filter((l) => (input.options[l] ?? "").trim()).sort((a, b) =>
+    compareNatural(input.options[a] ?? "", input.options[b] ?? ""),
+  );
 
   return (
     <div className="submit-layout">
@@ -171,7 +175,10 @@ export function SubmitForm({
 
         <fieldset>
           <legend>Options and answer</legend>
-          <p className="muted small">Write four or five options, then choose the one correct answer.</p>
+          <p className="muted small">
+            Write four or five options, then choose the one correct answer. Options are shown to students in
+            alphabetical order, so in the explanation refer to them by name rather than by letter.
+          </p>
           <div className="stack">
             {OPTION_LETTERS.map((letter) => (
               <div key={letter} className="option-input">
@@ -406,9 +413,9 @@ export function SubmitForm({
           )}
           {filledOptions.length > 0 && (
             <ul className="options">
-              {filledOptions.map((l) => (
+              {filledOptions.map((l, i) => (
                 <li key={l} className={`option${input.answer === l ? " option-answer" : ""}`}>
-                  <span className="option-letter">{l}</span>
+                  <span className="option-letter">{OPTION_LETTERS[i]}</span>
                   <span>{input.options[l]}</span>
                   {input.answer === l && (
                     <span className="option-mark">

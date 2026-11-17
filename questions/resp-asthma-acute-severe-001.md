@@ -11,12 +11,12 @@ stem: |
 
   What is the most appropriate immediate treatment?
 options:
-  A: Intravenous magnesium sulfate
+  A: Intramuscular adrenaline
   B: Intravenous aminophylline
-  C: Nebulised salbutamol
-  D: Intravenous hydrocortisone
-  E: Intramuscular adrenaline
-answer: C
+  C: Intravenous hydrocortisone
+  D: Intravenous magnesium sulfate
+  E: Nebulised salbutamol
+answer: E
 explanation: |
   This is acute severe asthma: peak flow 33 to 50% of best, respiratory
   rate 25/min or more, heart rate 110 bpm or more, and inability to
@@ -26,14 +26,17 @@ explanation: |
   promptly by nebuliser (oxygen-driven if he needs oxygen). Oral
   prednisolone should also be given early.
 
-  A: A single dose of intravenous magnesium is considered when acute severe
-  asthma does not respond well to initial bronchodilator treatment, or when
-  there are life-threatening features. It is not the first step.
+  A: Intramuscular adrenaline treats anaphylaxis, not acute asthma.
+
   B: Intravenous aminophylline is not routinely recommended and is only
   used on senior advice in life-threatening or refractory asthma.
-  D: Steroids are needed, but by mouth unless he cannot swallow or keep
+
+  C: Steroids are needed, but by mouth unless he cannot swallow or keep
   tablets down. They take hours to work and do not replace bronchodilators.
-  E: Intramuscular adrenaline treats anaphylaxis, not acute asthma.
+
+  D: A single dose of intravenous magnesium is considered when acute severe
+  asthma does not respond well to initial bronchodilator treatment, or when
+  there are life-threatening features. It is not the first step.
 tags:
   - respiratory
   - asthma
@@ -49,6 +52,6 @@ original_work: true
 last_reviewed: null
 ---
 
-Notes for reviewers: the BTS/SIGN guideline is the source for acute asthma
+Notes for editors: the BTS/SIGN guideline is the source for acute asthma
 severity grading; please confirm it remains current for acute management
 given the newer joint chronic asthma guideline.

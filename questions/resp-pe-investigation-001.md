@@ -14,11 +14,11 @@ stem: |
 
   What is the most appropriate next step?
 options:
-  A: Measure D-dimer, and arrange imaging only if it is raised
+  A: Compression ultrasound of both legs
   B: CT pulmonary angiography
-  C: Ventilation/perfusion (V/Q) scan
-  D: Compression ultrasound of both legs
-  E: Transthoracic echocardiography
+  C: Measure D-dimer, and arrange imaging only if it is raised
+  D: Transthoracic echocardiography
+  E: Ventilation/perfusion (V/Q) scan
 answer: B
 explanation: |
   Her two-level Wells score is 6: pulmonary embolism is the most likely
@@ -27,15 +27,18 @@ explanation: |
   offer CT pulmonary angiography straight away. Interim anticoagulation is
   given only if imaging is delayed.
 
-  A: D-dimer is used when PE is unlikely (score of 4 or less). When PE is
+  A: Leg ultrasound is the test for suspected deep vein thrombosis. She has
+  no leg signs, and a normal scan would not exclude PE.
+
+  C: D-dimer is used when PE is unlikely (score of 4 or less). When PE is
   likely, a negative D-dimer cannot safely rule it out, so testing it first
   only delays diagnosis.
-  C: A V/Q scan is an alternative when CT contrast is unsuitable, such as
-  contrast allergy or severe renal impairment. Neither applies.
-  D: Leg ultrasound is the test for suspected deep vein thrombosis. She has
-  no leg signs, and a normal scan would not exclude PE.
-  E: Echocardiography may show right heart strain but cannot confirm or
+
+  D: Echocardiography may show right heart strain but cannot confirm or
   exclude PE in a haemodynamically stable patient.
+
+  E: A V/Q scan is an alternative when CT contrast is unsuitable, such as
+  contrast allergy or severe renal impairment. Neither applies.
 tags:
   - respiratory
   - pulmonary-embolism
@@ -51,5 +54,5 @@ original_work: true
 last_reviewed: null
 ---
 
-Notes for reviewers: the student has to calculate the Wells score from the
+Notes for editors: the student has to calculate the Wells score from the
 stem; "PE most likely" is stated explicitly so the score is unambiguous.

@@ -16,8 +16,8 @@ options:
   A: Discharge with analgesia, as the CT scan has excluded subarachnoid haemorrhage
   B: Lumbar puncture now
   C: Lumbar puncture once at least 12 hours have passed since the headache started
-  D: Start oral nimodipine and refer to the neurosurgical team
-  E: Repeat the CT head in 24 hours
+  D: Repeat the CT head in 24 hours
+  E: Start oral nimodipine and refer to the neurosurgical team
 answer: C
 explanation: |
   A thunderclap headache (severe, peaking within about a minute) must be
@@ -32,13 +32,16 @@ explanation: |
 
   A: Discharge would only be reasonable if the CT had been done within 6
   hours of onset. After 6 hours, a normal CT is not enough.
+
   B: Before 12 hours, xanthochromia may not yet have formed, so a
   negative result is unreliable and blood from a traumatic tap cannot be
   distinguished from haemorrhage.
-  D: Nimodipine is given once subarachnoid haemorrhage is confirmed. The
-  diagnosis has not been made.
-  E: A repeat CT a day later would be even less sensitive and only delays
+
+  D: A repeat CT a day later would be even less sensitive and only delays
   diagnosis.
+
+  E: Nimodipine is given once subarachnoid haemorrhage is confirmed. The
+  diagnosis has not been made.
 tags:
   - neurology
   - subarachnoid-haemorrhage
@@ -56,6 +59,6 @@ original_work: true
 last_reviewed: null
 ---
 
-Notes for reviewers: times are given so the student must work out that the
+Notes for editors: times are given so the student must work out that the
 CT was outside 6 hours and the LP must wait until 12 hours. Please confirm
 the 6-hour and 12-hour rules against the current NICE guideline.

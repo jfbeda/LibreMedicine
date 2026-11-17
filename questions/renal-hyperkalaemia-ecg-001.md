@@ -11,12 +11,12 @@ stem: |
 
   What is the most appropriate first treatment?
 options:
-  A: Intravenous insulin with glucose
-  B: Nebulised salbutamol
-  C: Intravenous calcium gluconate
-  D: Oral sodium zirconium cyclosilicate
-  E: Intravenous sodium bicarbonate
-answer: C
+  A: Intravenous calcium gluconate
+  B: Intravenous insulin with glucose
+  C: Intravenous sodium bicarbonate
+  D: Nebulised salbutamol
+  E: Oral sodium zirconium cyclosilicate
+answer: A
 explanation: |
   Severe hyperkalaemia with ECG changes puts him at immediate risk of a
   dangerous arrhythmia or cardiac arrest. The first step is intravenous
@@ -26,15 +26,18 @@ explanation: |
   then remove it from the body. His ramipril and spironolactone should
   also be stopped.
 
-  A: Insulin with glucose is the main treatment to shift potassium into
+  B: Insulin with glucose is the main treatment to shift potassium into
   cells and should follow quickly, but it takes longer to act and does not
   protect the heart. Calcium comes first when the ECG is abnormal.
-  B: Salbutamol can be added to insulin and glucose to shift potassium,
-  but it is not the first step and does not protect the heart.
-  D: Potassium binders remove potassium over hours. They have a role after
-  emergency treatment, not as the first step.
-  E: Bicarbonate is not a routine treatment for hyperkalaemia and does not
+
+  C: Bicarbonate is not a routine treatment for hyperkalaemia and does not
   protect the heart.
+
+  D: Salbutamol can be added to insulin and glucose to shift potassium,
+  but it is not the first step and does not protect the heart.
+
+  E: Potassium binders remove potassium over hours. They have a role after
+  emergency treatment, not as the first step.
 tags:
   - renal
   - hyperkalaemia
@@ -51,5 +54,5 @@ original_work: true
 last_reviewed: null
 ---
 
-Notes for reviewers: the stem rules out pseudohyperkalaemia (non-haemolysed
+Notes for editors: the stem rules out pseudohyperkalaemia (non-haemolysed
 sample) and cardiac arrest (has a pulse and blood pressure).

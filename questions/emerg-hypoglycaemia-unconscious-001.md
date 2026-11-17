@@ -11,10 +11,10 @@ stem: |
 
   What is the most appropriate immediate treatment?
 options:
-  A: Oral glucose gel applied inside the cheek
+  A: Intramuscular glucagon 1 mg
   B: Intravenous 10% glucose
-  C: Intramuscular glucagon 1 mg
-  D: Intravenous 50% glucose
+  C: Intravenous 50% glucose
+  D: Oral glucose gel applied inside the cheek
   E: Wait for a laboratory glucose to confirm the result before treating
 answer: B
 explanation: |
@@ -25,14 +25,17 @@ explanation: |
   longer-acting carbohydrate. As he has type 1 diabetes, his insulin should
   not be stopped, although the dose may need review.
 
-  A: Nothing should be given by mouth to someone who cannot protect their
-  airway. Oral treatments are for people who are conscious and able to
-  swallow.
-  C: Intramuscular glucagon is the option when there is no intravenous
+  A: Intramuscular glucagon is the option when there is no intravenous
   access. It is less reliable, and works poorly in people with low
   glycogen stores.
-  D: 50% glucose is very irritant to veins and can cause serious tissue
+
+  C: 50% glucose is very irritant to veins and can cause serious tissue
   damage if it leaks. More dilute glucose is now preferred.
+
+  D: Nothing should be given by mouth to someone who cannot protect their
+  airway. Oral treatments are for people who are conscious and able to
+  swallow.
+
   E: Treatment must not be delayed. A low capillary reading in an
   unconscious person with diabetes should be treated at once.
 tags:
@@ -51,5 +54,5 @@ original_work: true
 last_reviewed: null
 ---
 
-Notes for reviewers: please confirm the 10%/20% glucose volumes and timing
+Notes for editors: please confirm the 10%/20% glucose volumes and timing
 in the current JBDS guideline; the option text gives the concentration only.

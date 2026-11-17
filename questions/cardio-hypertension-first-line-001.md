@@ -13,10 +13,10 @@ stem: |
   What is the most appropriate first antihypertensive medicine?
 options:
   A: Amlodipine
-  B: Ramipril
-  C: Indapamide
-  D: Bisoprolol
-  E: Doxazosin
+  B: Bisoprolol
+  C: Doxazosin
+  D: Indapamide
+  E: Ramipril
 answer: A
 explanation: |
   His ambulatory average confirms stage 2 hypertension, so drug treatment
@@ -24,15 +24,18 @@ explanation: |
   channel blocker as the first step for people aged 55 or over who do not
   have type 2 diabetes. Amlodipine is a standard choice.
 
-  B: An ACE inhibitor is the first step for people under 55, or for people
-  with type 2 diabetes at any age. He is over 55 and has no diabetes.
-  C: A thiazide-like diuretic is an alternative first step only if a
+  B: Beta-blockers are not a routine first-line treatment for
+  uncomplicated hypertension.
+
+  C: Alpha-blockers are reserved for later steps when blood pressure
+  remains uncontrolled on several drugs.
+
+  D: A thiazide-like diuretic is an alternative first step only if a
   calcium channel blocker is unsuitable (for example, because of oedema or
   heart failure). Nothing here suggests that.
-  D: Beta-blockers are not a routine first-line treatment for
-  uncomplicated hypertension.
-  E: Alpha-blockers are reserved for later steps when blood pressure
-  remains uncontrolled on several drugs.
+
+  E: An ACE inhibitor is the first step for people under 55, or for people
+  with type 2 diabetes at any age. He is over 55 and has no diabetes.
 tags:
   - cardiovascular
   - hypertension
@@ -48,5 +51,5 @@ original_work: true
 last_reviewed: null
 ---
 
-Notes for reviewers: please confirm the stage 2 thresholds and step 1 drug
+Notes for editors: please confirm the stage 2 thresholds and step 1 drug
 choice against the current NICE guideline.

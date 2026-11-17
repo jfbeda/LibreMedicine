@@ -38,9 +38,10 @@ describe("questionToFile", () => {
 
   it("quotes words that YAML 1.1 (PyYAML) would read as true/false", () => {
     const file = questionToFile(buildQuestion(input, "respiratory-abc123"));
-    expect(file).toMatch(/A: "No"/);
-    expect(file).toMatch(/B: "yes"/);
-    expect(file).toMatch(/C: "On"/);
+    // (Options are sorted alphabetically on save, so check the quoting, not the letters.)
+    expect(file).toMatch(/^ {2}[A-E]: "No"$/m);
+    expect(file).toMatch(/^ {2}[A-E]: "yes"$/m);
+    expect(file).toMatch(/^ {2}[A-E]: "On"$/m);
   });
 
   it("uses block style for multi-line text", () => {
