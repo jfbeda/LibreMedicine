@@ -323,6 +323,38 @@ The owner's new direction: questions go straight into the bank. Bad questions ge
   Run every check, update docs/STATUS.md, README.md and CONTRIBUTING.md for the new model, then add any follow-up work as plain bullets in Parked (NOT as `- [ ]` lines). Then tick this task.
   Done when: all checks pass (or failures are in BLOCKERS.md) and Parked is updated.
 
+### Phase 17: Beta readiness (owner request, 17 Nov 2026)
+
+Goal: a small, invite-only beta. Code changes are tasks below; steps only the owner can do are collected in a checklist (17.6) and BLOCKERS.md.
+
+- [ ] **17.1 Privacy notice**
+  Add a public `/privacy` page (add it to `isPublicPath` with tests) in plain English: what's stored (email, username, answers, ratings, difficulty votes, error reports, questions and edits, uploaded images), why, where (Supabase, in the region the owner chose), what's public (questions, edit history names, totals), how long it's kept, and how to ask for a copy or deletion. The contact address comes from a `NEXT_PUBLIC_CONTACT_EMAIL` setting (placeholder in `.env.example`; add to BLOCKERS.md for the owner to set). Make no legal claims beyond what the site actually does. Link it from the footer, the login/sign-up page and the Account page.
+  Done when: the page renders logged out, links work, tests pass, and the owner step is in BLOCKERS.md.
+
+- [ ] **17.2 Community-written disclaimer**
+  Say clearly, on the landing page, in the footer and once on each question page (small, not a banner), that questions are written and edited by the community, may contain errors, and are a study aid, not clinical advice. Keep it short and consistent everywhere.
+  Done when: the wording appears in all three places and build, lint and tests pass.
+
+- [ ] **17.3 Account deletion request**
+  On the Account page, add a "Delete my account" section that explains what happens (account, answers and ratings removed; questions and edits stay in the bank, shown as "A user" or "Anonymous") and lets the user ask for deletion by email to the contact address. Log in DECISIONS.md that self-service deletion is parked.
+  Done when: the section shows the right contact and wording, and build and lint pass.
+
+- [ ] **17.4 Email sender (SMTP) guide**
+  Add a step to `docs/SETUP-supabase.md` for setting up a proper email sender (Supabase Authentication SMTP settings, with any provider the owner chooses), explaining why the built-in sender isn't enough for real sign-ups. Add it to BLOCKERS.md as an owner step.
+  Done when: the guide has clear numbered steps and BLOCKERS.md lists it.
+
+- [ ] **17.5 Manifesto suggestions**
+  The owner is editing `web/content/manifesto.md` themselves, so don't change it. Instead, write `docs/manifesto-notes.md` listing what needs attention before strangers read it: the unfinished sentence, wording that still refers to review, and claims about other question banks. Offer suggested replacement wording the owner can copy, factual and fair.
+  Done when: the notes file exists and lists every issue with a suggestion.
+
+- [ ] **17.6 Beta launch checklist**
+  Write `docs/BETA-CHECKLIST.md`: a short, ordered list of the owner's steps before inviting testers, each with a link to the relevant guide. Run migrations 0009–0011 and `rls_check.sql`; click through the site signed in; finish the manifesto; set the contact email; set up the email sender; change the confirmation email template; deploy with `docs/SETUP-vercel.md` and set the Site URL; how to keep an eye on the Moderation page and restore vandalised questions. Also list what's fine to leave for later.
+  Done when: the checklist exists, every link resolves, and BLOCKERS.md points to it.
+
+- [ ] **17.7 Check everything and add tasks that remain**
+  Run every check (validator, pytest, lint, type-check, tests, build, a11y), update docs/STATUS.md and README.md, then add any follow-up work as plain bullets in Parked (NOT as `- [ ]` lines). Then tick this task.
+  Done when: all checks pass (or failures are in BLOCKERS.md) and Parked is updated.
+
 ## Parked (not active: do not start these)
 
 When you are ready for the next stage, change a bullet to `- [ ]`.
