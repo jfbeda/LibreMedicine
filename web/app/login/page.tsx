@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { loginErrorMessage } from "@/lib/auth/errors";
 import { safeNextPath } from "@/lib/auth/redirect";
 import { START_PATH } from "@/lib/auth/routes";
 import { LoginForm } from "./LoginForm";
@@ -10,11 +11,16 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
-/** Reads ?next= and ?error= (request data), so it renders inside a Suspense boundary. */
+/**
+ * Reads ?next= and ?error= (request data), so it renders inside a Suspense boundary.
+ * ?error= is a code mapped to a fixed message; its text is never shown as given.
+ */
 async function LoginFormWithParams({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const next = first(params.next);
-  return <LoginForm next={next ? safeNextPath(next) : START_PATH} initialError={first(params.error)} />;
+  return (
+    <LoginForm next={next ? safeNextPath(next) : START_PATH} initialError={loginErrorMessage(first(params.error))} />
+  );
 }
 
 export default function LoginPage({ searchParams }: { searchParams: SearchParams }) {

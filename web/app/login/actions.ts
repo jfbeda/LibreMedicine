@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { NOT_CONFIGURED_MESSAGE, friendlyAuthError } from "@/lib/auth/errors";
+import { NOT_CONFIGURED_MESSAGE, friendlyAuthError, loginErrorPath } from "@/lib/auth/errors";
 import { safeNextPath } from "@/lib/auth/redirect";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
@@ -61,7 +61,7 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
 
 export async function signInWithGoogle(formData: FormData): Promise<void> {
   if (!isSupabaseConfigured()) {
-    redirect(`/login?error=${encodeURIComponent(NOT_CONFIGURED_MESSAGE)}`);
+    redirect(loginErrorPath("not_configured"));
   }
   const next = safeNextPath(String(formData.get("next") ?? "/"));
   const supabase = await createClient();
@@ -71,7 +71,7 @@ export async function signInWithGoogle(formData: FormData): Promise<void> {
     options: { redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}` },
   });
   if (error || !data.url) {
-    redirect(`/login?error=${encodeURIComponent(friendlyAuthError(error))}`);
+    redirect(loginErrorPath("google_failed"));
   }
   redirect(data.url);
 }
