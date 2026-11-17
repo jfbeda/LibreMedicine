@@ -197,3 +197,4 @@ All recorded 2026-11-17. Each is **provisional, owner to confirm**. Options and 
   - **Fine to leave for later:** a short list.
 
   `NEXT_PUBLIC_CONTACT_EMAIL` was added to the Vercel guide's env table, and BLOCKERS.md points to the checklist. Why: one page the owner can work through.
+- 2026-11-17 (17.7) All checks passed: 20 questions, 20 pytest tests, lint, type-check, 270 Vitest tests, build, and axe (now also covering `/privacy`) with no serious or critical issues. STATUS.md and README now point to the beta checklist. Follow-ups went to Parked as plain bullets (as the task asks): a manual hide button, automatic anonymising on deletion, self-service data download, a changelog page.

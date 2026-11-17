@@ -1,8 +1,8 @@
 # Project status
 
-_Last updated: 17 November 2026 (after Phase 16: the open bank)_
+_Last updated: 17 November 2026 (after Phase 17: beta readiness)_
 
-LibreMedicine is an **open question bank**: questions go straight into the bank, anyone signed in can improve any question, and poor questions sink through ratings and error reports. There's no review step. The web app covers the whole loop (**write, answer, rate, improve**) but is **not launched**: it isn't deployed, and migrations 0009–0011 still need running on the live Supabase project.
+LibreMedicine is an **open question bank**: questions go straight into the bank, anyone signed in can improve any question, and poor questions sink through ratings and error reports. There's no review step. The web app covers the whole loop (**write, answer, rate, improve**) and is ready for a small invite-only beta once the owner works through [BETA-CHECKLIST.md](BETA-CHECKLIST.md). It isn't deployed yet, and migrations 0009–0011 still need running on the live Supabase project.
 
 ## What is done
 
@@ -11,7 +11,7 @@ LibreMedicine is an **open question bank**: questions go straight into the bank,
 | Question format | Spec, JSON Schema, commented template; options in alphabetical order; optional location, exam and image | [question-format.md](question-format.md), [schema/](../schema/), [questions/_template.md](../questions/_template.md) |
 | Validator | Python checker (schema plus extra rules, including option order) with pytest tests | [scripts/](../scripts/) |
 | Seed questions | 20 original questions written by Claude (they keep `status: draft-needs-clinical-review`, a project rule), open to editing | [questions/](../questions/), [seed-questions.md](seed-questions.md) |
-| Accounts | Email and Google sign-in, confirmation links that work on any device, a username on the Account page | [web/app/login/](../web/app/login/), [web/app/account/](../web/app/account/) |
+| Accounts and privacy | Email and Google sign-in, confirmation links that work on any device, a username on the Account page; a plain-English privacy notice; account deletion by request; a community-written disclaimer on every page | [web/app/login/](../web/app/login/), [web/app/account/](../web/app/account/), [web/app/privacy/](../web/app/privacy/) |
 | Practising | Practice sessions (random, by topic, high-ranking, unanswered, previously wrong, by difficulty) with results; topic browser ranked by quality; question pages with server-checked answers and explanations | [web/app/practice/](../web/app/practice/), [web/app/topics/](../web/app/topics/), [web/app/questions/](../web/app/questions/) |
 | Progress | Answer history, accuracy by topic, a revisit list | [web/app/progress/](../web/app/progress/) |
 | Writing and editing | "Write a question" goes straight into the bank (optional topic, exam, location and one image up to 1 MB; credit your username or post anonymously). Anyone signed in can edit any question; every version is kept, with admin restore. Edit links after answering and in the rating panel | [web/app/submit/](../web/app/submit/), [web/app/questions/[id]/edit/](../web/app/questions/%5Bid%5D/edit/) |
@@ -19,7 +19,7 @@ LibreMedicine is an **open question bank**: questions go straight into the bank,
 | Moderation | Admin pages: Moderation (reports, out-of-rotation, hidden and sinking questions) and People (roles) | [web/app/moderation/](../web/app/moderation/), [web/app/admin/people/](../web/app/admin/people/) |
 | Repository sync | `npm run export-questions` copies site questions into `questions/` | [web/scripts/export-questions.mjs](../web/scripts/export-questions.mjs) |
 | Database | 11 migrations with row level security, and one SQL check script (119 checks) that rolls back | [supabase/migrations/](../supabase/migrations/), [supabase/tests/rls_check.sql](../supabase/tests/rls_check.sql) |
-| Quality checks | 262 web unit tests, type-checking against the database schema, an accessibility check (axe, light and dark), GitHub Actions on every push | [.github/workflows/ci.yml](../.github/workflows/ci.yml) |
+| Quality checks | 270 web unit tests, type-checking against the database schema, an accessibility check (axe, light and dark), GitHub Actions on every push | [.github/workflows/ci.yml](../.github/workflows/ci.yml) |
 
 ## What is not done
 
@@ -27,7 +27,7 @@ See the Parked list in [TODO.md](../TODO.md). The main items:
 
 - Copying uploaded images into the repository when exporting, and clearing out images that are no longer used
 - Running the difficulty replay as a scheduled job, and an IRT model later
-- A privacy notice and account deletion, needed before a public UK launch
+- Self-service account deletion (for now it's by email, with the steps in the beta checklist)
 - Exams other than the UKMLA
 
 Built but not yet tried live (they need migrations 0009–0011): writing straight into the bank, editing and history, ranking by ratings, hiding, image upload and the export script. The signed-in pages have only been checked by build, tests and prerendered screenshots, so a click-through is still needed.
@@ -36,14 +36,17 @@ Built but not yet tried live (they need migrations 0009–0011): writing straigh
 
 | Needed | Why | How |
 | --- | --- | --- |
+| **Work through the beta checklist** | Everything below, in order, plus moderation and deletion-request steps | [BETA-CHECKLIST.md](BETA-CHECKLIST.md) |
 | **Run migrations 0009–0011** | Writing, editing, ranking and images depend on them | Paste each file into the Supabase SQL Editor in order, then run [rls_check.sql](../supabase/tests/rls_check.sql): it should say `ALL CHECKS PASSED` |
 | **Click through the site** | Confirm the new features work while signed in | See the walkthrough in the chat, or try Write, Edit, History, Practise and Moderation |
+| **Contact email** | Shown on the Privacy and Account pages for questions and deletion requests | `NEXT_PUBLIC_CONTACT_EMAIL` in `web/.env.local` and on Vercel |
+| **Email sender (SMTP)** | The built-in sender can't cope with real sign-ups | Step 3b of [SETUP-supabase.md](SETUP-supabase.md) |
 | **Email template change** | Makes confirmation links work on any device | Step 3.4 of [SETUP-supabase.md](SETUP-supabase.md) |
 | **Google sign-in** | "Continue with Google" isn't set up yet | Step 4 of [SETUP-supabase.md](SETUP-supabase.md) |
 | **Deploy** | The site isn't online | [SETUP-vercel.md](SETUP-vercel.md) |
 | **Generated database types** (optional) | Replace the hand-written types file | [SETUP-local-database.md](SETUP-local-database.md) |
 | **Decisions** | Code licence (MIT vs AGPL), next exam, tuning numbers | [OPEN-DECISIONS.md](OPEN-DECISIONS.md) |
-| **Manifesto** | You're part-way through editing it; it still mentions review | `web/content/manifesto.md` |
+| **Manifesto** | Unfinished sentence, review wording, a claim about other banks | [manifesto-notes.md](manifesto-notes.md) |
 
 Everything waiting on you is also tracked in [BLOCKERS.md](../BLOCKERS.md).
 
@@ -66,7 +69,7 @@ python3 -m venv .venv                              # first time only
 cd web
 npm install              # first time only
 npm run lint             # ESLint
-npm test                 # Vitest unit tests (262 passed)
+npm test                 # Vitest unit tests (270 passed)
 npm run build            # production build (also re-checks every question file)
 npm run a11y             # accessibility check with axe (run after build; needs Chrome)
 npm run export-questions # copy site questions into ../questions (then validate and commit)
