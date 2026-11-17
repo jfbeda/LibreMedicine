@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { signOut } from "@/app/login/actions";
-import { getCurrentUser } from "@/lib/auth/user";
+import { getCurrentUser, getMyRole, isReviewerRole } from "@/lib/auth/user";
 import { MAIN_NAV } from "@/lib/nav";
 
 function LoginLink() {
@@ -30,12 +30,13 @@ function SignOutButton() {
 async function HeaderNav() {
   const user = await getCurrentUser();
   if (!user) return <LoginLink />;
+  const links = isReviewerRole(await getMyRole()) ? [...MAIN_NAV, { href: "/review", label: "Review" }] : MAIN_NAV;
 
   return (
     <>
       <nav aria-label="Main" className="nav-desktop">
         <ul className="nav-links">
-          {MAIN_NAV.map((item) => (
+          {links.map((item) => (
             <li key={item.href}>
               <Link href={item.href}>{item.label}</Link>
             </li>
@@ -53,7 +54,7 @@ async function HeaderNav() {
         <summary className="button button-secondary">Menu</summary>
         <nav aria-label="Main" className="nav-mobile-panel">
           <ul className="nav-links nav-links-stacked">
-            {MAIN_NAV.map((item) => (
+            {links.map((item) => (
               <li key={item.href}>
                 <Link href={item.href}>{item.label}</Link>
               </li>

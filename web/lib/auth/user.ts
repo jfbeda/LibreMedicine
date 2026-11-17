@@ -17,3 +17,22 @@ export async function getCurrentUser(): Promise<{ id: string; email: string | nu
     return null;
   }
 }
+
+export type Role = "user" | "contributor" | "reviewer" | "admin";
+
+/** The signed-in user's role from their profile, or null if logged out or unavailable. */
+export async function getMyRole(): Promise<Role | null> {
+  const user = await getCurrentUser();
+  if (!user) return null;
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
+    return (data?.role as Role | undefined) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function isReviewerRole(role: Role | null): boolean {
+  return role === "reviewer" || role === "admin";
+}

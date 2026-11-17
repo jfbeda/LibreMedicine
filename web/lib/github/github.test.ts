@@ -3,8 +3,8 @@ import type { ValidateFunction } from "ajv";
 import { loadQuestionValidator } from "@/lib/questions/load";
 import { parseQuestionFile } from "@/lib/questions/parse";
 import { buildQuestion, type SubmissionInput } from "@/lib/submissions/build";
-import { getGitHubConfig, GitHubError, openQuestionPullRequest } from "./pull-request";
-import { questionToFile } from "./question-file";
+import { getGitHubConfig, GitHubError, openQuestionChangePullRequest, openQuestionPullRequest } from "./pull-request";
+import { markReviewedInFile, questionToFile } from "./question-file";
 
 const input: SubmissionInput = {
   topic: "respiratory",
@@ -101,5 +101,61 @@ describe("openQuestionPullRequest", () => {
     await expect(openQuestionPullRequest(config, pr, fetchMock as unknown as typeof fetch)).rejects.toBeInstanceOf(
       GitHubError,
     );
+  });
+});
+
+describe("markReviewedInFile", () => {
+  it("sets status and last_reviewed and keeps everything else, including the notes", async () => {
+    const { readFile } = await import("node:fs/promises");
+    const path = await import("node:path");
+    const { REPO_ROOT } = await import("@/lib/questions/load");
+    const original = await readFile(path.join(REPO_ROOT, "questions", "resp-pe-investigation-001.md"), "utf8");
+
+    const changed = markReviewedInFile(original, "2026-11-17");
+    const parsed = parseQuestionFile("resp-pe-investigation-001.md", changed, validate);
+    const before = parseQuestionFile("resp-pe-investigation-001.md", original, validate);
+
+    expect(parsed.status).toBe("reviewed");
+    expect(parsed.last_reviewed).toBe("2026-11-17");
+    expect({ ...parsed, status: before.status, last_reviewed: before.last_reviewed }).toEqual(before);
+    expect(changed).toContain("Notes for reviewers:");
+    // Only the two lines differ.
+    const diff = changed.split("\n").filter((line, i) => line !== original.split("\n")[i]);
+    expect(diff).toHaveLength(2);
+  });
+
+  it("rejects a bad date", () => {
+    expect(() => markReviewedInFile("---\nid: x\n---\n", "17/11/2026")).toThrow();
+  });
+});
+
+describe("openQuestionChangePullRequest", () => {
+  it("reads the current file, commits the change with its sha, and opens a PR", async () => {
+    const config = { token: "secret", repo: "owner/repo", baseBranch: "main" };
+    const responses = [
+      { sha: "file-sha", content: Buffer.from("old text", "utf8").toString("base64") },
+      { object: { sha: "base-sha" } },
+      {},
+      {},
+      { number: 9, html_url: "https://github.com/owner/repo/pull/9" },
+    ];
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify(responses.shift()), { status: 200 }));
+    const result = await openQuestionChangePullRequest(
+      config,
+      {
+        questionId: "q-1",
+        branchSuffix: "reviewed",
+        change: (t) => t.replace("old", "new"),
+        title: "Review q-1",
+        body: "",
+      },
+      fetchMock as unknown as typeof fetch,
+    );
+    expect(result.number).toBe(9);
+    const calls = fetchMock.mock.calls as unknown as [string, RequestInit][];
+    const put = JSON.parse(String(calls[3][1].body));
+    expect(put.sha).toBe("file-sha");
+    expect(put.branch).toBe("question/q-1-reviewed");
+    expect(Buffer.from(put.content, "base64").toString("utf8")).toBe("new text");
   });
 });
