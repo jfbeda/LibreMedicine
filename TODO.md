@@ -89,7 +89,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   Create `docs/design/screens.md`: for each of landing, login, topic browser, question and explanation, rating prompt, submission form, review queue: the route, who can see it (logged out, user, contributor, reviewer), what data it needs, and the main actions.
   Done when: all seven screens are covered.
 
-- [ ] **4.2 Draw the wireframes**
+- [x] **4.2 Draw the wireframes**
   Create `docs/design/wireframes.md`: a plain-text (ASCII) wireframe for each screen, mobile layout first, with a short note on how it changes on desktop.
   Done when: every screen in `screens.md` has a wireframe.
 
