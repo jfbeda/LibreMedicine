@@ -193,7 +193,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
 
 ### Phase 10: Saving answers, ratings and difficulty
 
-- [ ] **10.1 Attempts table**
+- [x] **10.1 Attempts table**
   Migration `0002_attempts.sql`: one row per answer (user, question id, chosen letter, correct, time). RLS: users insert and read only their own attempts; aggregate counts per question readable by signed-in users (view or function, no personal data). Extend the SQL check script. Add to BLOCKERS.md that the owner must run it.
   Done when: SQL is complete and commented, and the check script covers it.
 
