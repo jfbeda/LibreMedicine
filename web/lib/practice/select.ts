@@ -1,0 +1,108 @@
+import { qualityScore, type RatingStats } from "@/lib/quality/wilson";
+import type { Question } from "@/lib/questions/types";
+
+export const PRACTICE_FILTERS = ["any", "high-ranking", "unanswered", "wrong"] as const;
+export type PracticeFilter = (typeof PRACTICE_FILTERS)[number];
+
+export const PRACTICE_SIZES = [5, 10, 20, 50] as const;
+export const MAX_SESSION = 50;
+
+/** "High-ranking" means a quality score (Wilson lower bound, 0-1) of at least this. */
+export const HIGH_RANKING_MIN_SCORE = 0.5;
+
+export type PracticeOptions = {
+  topics: string[]; // empty = all topics
+  filter: PracticeFilter;
+  minLevel: number; // 1-5, inclusive
+  maxLevel: number;
+  count: number;
+  order: "random" | "bank";
+};
+
+export type PracticeContext = {
+  /** Latest attempt per question for this user: true = right, false = wrong. */
+  latestCorrect: Map<string, boolean>;
+  ratingStats: Map<string, RatingStats>;
+  /** Difficulty level (1-5) shown for each question. */
+  level: Map<string, number>;
+};
+
+/** Small seeded random number generator (mulberry32), so selections are testable. */
+export function seededRandom(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Fisher-Yates shuffle (returns a new array). */
+export function shuffle<T>(items: T[], random: () => number): T[] {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+/** Checks and normalises options coming from a form. */
+export function normalizeOptions(
+  input: Partial<Record<keyof PracticeOptions, unknown>>,
+  validTopics: string[],
+): PracticeOptions {
+  const topics = (Array.isArray(input.topics) ? input.topics : []).map(String).filter((t) => validTopics.includes(t));
+  const filter = PRACTICE_FILTERS.includes(input.filter as PracticeFilter) ? (input.filter as PracticeFilter) : "any";
+  const clampLevel = (v: unknown, fallback: number) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.min(5, Math.max(1, Math.round(n))) : fallback;
+  };
+  let minLevel = clampLevel(input.minLevel, 1);
+  let maxLevel = clampLevel(input.maxLevel, 5);
+  if (minLevel > maxLevel) [minLevel, maxLevel] = [maxLevel, minLevel];
+  const count = Math.min(MAX_SESSION, Math.max(1, Math.round(Number(input.count) || 10)));
+  const order = input.order === "bank" ? "bank" : "random";
+  return { topics: [...new Set(topics)], filter, minLevel, maxLevel, count, order };
+}
+
+/** Chooses the questions for a practice session. Returns ids in the order to ask them. */
+export function selectQuestions(
+  questions: Question[],
+  options: PracticeOptions,
+  context: PracticeContext,
+  random: () => number = Math.random,
+): string[] {
+  const score = (id: string) => {
+    const s = context.ratingStats.get(id);
+    return s ? qualityScore(s) : 0;
+  };
+
+  const pool = questions.filter((q) => {
+    if (options.topics.length > 0 && !q.tags.some((t) => options.topics.includes(t))) return false;
+    const level = context.level.get(q.id) ?? q.difficulty_estimate;
+    if (level < options.minLevel - 0.5 || level > options.maxLevel + 0.5) return false;
+    switch (options.filter) {
+      case "high-ranking":
+        return score(q.id) >= HIGH_RANKING_MIN_SCORE;
+      case "unanswered":
+        return !context.latestCorrect.has(q.id);
+      case "wrong":
+        return context.latestCorrect.get(q.id) === false;
+      default:
+        return true;
+    }
+  });
+
+  let ordered: Question[];
+  if (options.order === "random") {
+    ordered = shuffle(pool, random);
+  } else if (options.filter === "high-ranking") {
+    ordered = [...pool].sort((a, b) => score(b.id) - score(a.id) || a.id.localeCompare(b.id));
+  } else {
+    ordered = [...pool].sort((a, b) => a.id.localeCompare(b.id));
+  }
+  return ordered.slice(0, options.count).map((q) => q.id);
+}

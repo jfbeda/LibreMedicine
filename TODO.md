@@ -215,7 +215,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
 
 ### Phase 11: Ways to practise
 
-- [ ] **11.1 Practice modes**
+- [x] **11.1 Practice modes**
   `/practice`: start a session of N questions chosen by mode: random from the whole bank, one or more specialties, high-ranking only (by the 10.4 score), a difficulty range, unanswered only, or previously wrong only. Show "3 of 10" progress and a summary at the end. Pure selection functions with tests.
   Done when: selection tests pass, and build and lint pass.
 

@@ -1,0 +1,163 @@
+import { describe, expect, it } from "vitest";
+import type { Question } from "@/lib/questions/types";
+import {
+  HIGH_RANKING_MIN_SCORE,
+  normalizeOptions,
+  seededRandom,
+  selectQuestions,
+  shuffle,
+  type PracticeContext,
+  type PracticeOptions,
+} from "./select";
+import { decodeSession, encodeSession, parseStartedAt, sessionPosition, sessionQuery } from "./session";
+
+const q = (id: string, tags: string[], difficulty = 3): Question =>
+  ({ id, tags, difficulty_estimate: difficulty }) as Question;
+
+const bank = [
+  q("cardio-1", ["cardiovascular"], 2),
+  q("cardio-2", ["cardiovascular"], 4),
+  q("resp-1", ["respiratory"], 1),
+  q("resp-2", ["respiratory"], 5),
+  q("presc-1", ["prescribing", "emergency-medicine"], 3),
+];
+
+const emptyContext: PracticeContext = { latestCorrect: new Map(), ratingStats: new Map(), level: new Map() };
+const options = (o: Partial<PracticeOptions> = {}): PracticeOptions => ({
+  topics: [],
+  filter: "any",
+  minLevel: 1,
+  maxLevel: 5,
+  count: 10,
+  order: "bank",
+  ...o,
+});
+
+describe("selectQuestions", () => {
+  it("takes the whole bank by default, in id order for bank order", () => {
+    expect(selectQuestions(bank, options(), emptyContext)).toEqual([
+      "cardio-1",
+      "cardio-2",
+      "presc-1",
+      "resp-1",
+      "resp-2",
+    ]);
+  });
+
+  it("filters by one or more specialties", () => {
+    expect(selectQuestions(bank, options({ topics: ["respiratory"] }), emptyContext)).toEqual(["resp-1", "resp-2"]);
+    expect(selectQuestions(bank, options({ topics: ["respiratory", "emergency-medicine"] }), emptyContext)).toEqual([
+      "presc-1",
+      "resp-1",
+      "resp-2",
+    ]);
+  });
+
+  it("filters by difficulty, using measured levels when known", () => {
+    expect(selectQuestions(bank, options({ minLevel: 4, maxLevel: 5 }), emptyContext)).toEqual(["cardio-2", "resp-2"]);
+    const measured = { ...emptyContext, level: new Map([["resp-1", 4.2]]) };
+    expect(selectQuestions(bank, options({ minLevel: 4, maxLevel: 5 }), measured)).toContain("resp-1");
+  });
+
+  it("keeps only unanswered or previously wrong questions", () => {
+    const ctx = {
+      ...emptyContext,
+      latestCorrect: new Map([
+        ["cardio-1", true],
+        ["resp-1", false],
+      ]),
+    };
+    expect(selectQuestions(bank, options({ filter: "unanswered" }), ctx)).toEqual(["cardio-2", "presc-1", "resp-2"]);
+    expect(selectQuestions(bank, options({ filter: "wrong" }), ctx)).toEqual(["resp-1"]);
+  });
+
+  it("keeps only high-ranking questions, best first", () => {
+    const ctx = {
+      ...emptyContext,
+      ratingStats: new Map([
+        ["resp-2", { count: 40, meanStars: 4.6 }],
+        ["cardio-1", { count: 60, meanStars: 4.9 }],
+        ["presc-1", { count: 1, meanStars: 5 }], // too little evidence
+      ]),
+    };
+    expect(selectQuestions(bank, options({ filter: "high-ranking" }), ctx)).toEqual(["cardio-1", "resp-2"]);
+    expect(HIGH_RANKING_MIN_SCORE).toBeGreaterThan(0);
+  });
+
+  it("limits the session size", () => {
+    expect(selectQuestions(bank, options({ count: 2 }), emptyContext)).toHaveLength(2);
+  });
+
+  it("shuffles in random order, reproducibly with a seed, without repeats", () => {
+    const a = selectQuestions(bank, options({ order: "random" }), emptyContext, seededRandom(42));
+    const b = selectQuestions(bank, options({ order: "random" }), emptyContext, seededRandom(42));
+    expect(a).toEqual(b);
+    expect(new Set(a).size).toBe(bank.length);
+  });
+});
+
+describe("shuffle", () => {
+  it("keeps every item", () => {
+    expect(shuffle([1, 2, 3, 4, 5], seededRandom(1)).sort()).toEqual([1, 2, 3, 4, 5]);
+  });
+});
+
+describe("normalizeOptions", () => {
+  const topics = ["cardiovascular", "respiratory"];
+  it("fills sensible defaults", () => {
+    expect(normalizeOptions({}, topics)).toEqual({
+      topics: [],
+      filter: "any",
+      minLevel: 1,
+      maxLevel: 5,
+      count: 10,
+      order: "random",
+    });
+  });
+
+  it("drops unknown topics and filters, clamps numbers and swaps a reversed range", () => {
+    expect(
+      normalizeOptions(
+        {
+          topics: ["respiratory", "made-up", "respiratory"],
+          filter: "everything",
+          minLevel: 9,
+          maxLevel: 2,
+          count: 999,
+        },
+        topics,
+      ),
+    ).toEqual({ topics: ["respiratory"], filter: "any", minLevel: 2, maxLevel: 5, count: 50, order: "random" });
+  });
+});
+
+describe("session URLs", () => {
+  it("round-trips ids", () => {
+    const ids = ["cardio-1", "resp-2"];
+    expect(decodeSession(encodeSession(ids))).toEqual(ids);
+  });
+
+  it("drops invalid, unknown and repeated ids", () => {
+    expect(decodeSession("cardio-1.BAD.resp-2.cardio-1.ghost-1", new Set(["cardio-1", "resp-2"]))).toEqual([
+      "cardio-1",
+      "resp-2",
+    ]);
+    expect(decodeSession(null)).toEqual([]);
+  });
+
+  it("builds a query string", () => {
+    expect(sessionQuery(["a-1", "b-2"], 123)).toBe("session=a-1.b-2&t=123");
+  });
+
+  it("finds the position and next question", () => {
+    expect(sessionPosition(["a", "b", "c"], "b")).toEqual({ index: 1, total: 3, nextId: "c" });
+    expect(sessionPosition(["a", "b", "c"], "c")).toEqual({ index: 2, total: 3, nextId: null });
+    expect(sessionPosition(["a"], "z")).toBeNull();
+  });
+
+  it("parses the start time safely", () => {
+    expect(parseStartedAt("1700000000000")).toBe(1700000000000);
+    expect(parseStartedAt("nope")).toBe(0);
+    expect(parseStartedAt(null)).toBe(0);
+  });
+});
