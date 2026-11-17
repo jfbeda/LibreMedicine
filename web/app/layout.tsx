@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import "./globals.css";
 
@@ -13,7 +14,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en-GB">
       <body>
         <SiteHeader />
-        {children}
+        <div className="site-main">{children}</div>
+        <SiteFooter />
       </body>
     </html>
   );
