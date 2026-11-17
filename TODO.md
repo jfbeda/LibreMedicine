@@ -229,7 +229,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   When a submission is ready, open a pull request adding the question file through the GitHub API. Needs a GitHub token or app from the owner: write setup steps in a doc and add to BLOCKERS.md.
   Done when: code and tests for building the file and PR are in place, and the owner steps are documented.
 
-- [ ] **12.3 My questions**
+- [x] **12.3 My questions**
   `/my-questions`: the questions you have written, with their status (pending, changes requested, accepted, live), reviewer comments, and links to live questions with their stats. Link accepted question files back to their author's account.
   Done when: build, lint and tests pass.
 

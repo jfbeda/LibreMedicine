@@ -6,6 +6,7 @@ import {
   buildQuestion,
   generateQuestionId,
   parseTags,
+  questionToInput,
   schemaProblems,
   submissionProblems,
   type SubmissionInput,
@@ -91,5 +92,21 @@ describe("helpers", () => {
     const id = generateQuestionId("respiratory", seededRandom(7));
     expect(id).toMatch(/^respiratory-[a-z0-9]{6}$/);
     expect(generateQuestionId("BAD TOPIC", seededRandom(7))).toMatch(/^question-[a-z0-9]{6}$/);
+  });
+});
+
+describe("questionToInput", () => {
+  it("round-trips through buildQuestion (after re-confirming originality)", () => {
+    const q = buildQuestion(valid(), "respiratory-abc123");
+    const back = questionToInput(q);
+    expect(back.originalWork).toBe(false);
+    expect(buildQuestion({ ...back, originalWork: true }, q.id)).toEqual(q);
+  });
+
+  it("restores the needs-reference tick", () => {
+    const q = buildQuestion(valid({ references: [], needsReference: true }), "respiratory-abc123");
+    const back = questionToInput(q);
+    expect(back.needsReference).toBe(true);
+    expect(back.extraTags).not.toContain("needs-reference");
   });
 });
