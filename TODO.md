@@ -53,7 +53,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   Spread across at least 3 distinct conditions, mixed difficulty estimates.
   Done when: 5 files in `questions/` and `python scripts/validate_questions.py` passes.
 
-- [ ] **2.2 Write 5 questions: gastroenterology, endocrine and renal**
+- [x] **2.2 Write 5 questions: gastroenterology, endocrine and renal**
   At least 3 distinct conditions, mixed difficulty.
   Done when: 5 more files and the validator passes.
 
