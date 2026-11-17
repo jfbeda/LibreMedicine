@@ -691,3 +691,76 @@ label.option:hover {
   background: var(--background);
   color: var(--foreground);
 }
+
+/* ---------- Write a question ---------- */
+.field textarea {
+  font: inherit;
+  font-weight: 400;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--muted);
+  border-radius: 6px;
+  background: var(--background);
+  color: var(--foreground);
+  resize: vertical;
+}
+
+.grow {
+  flex: 1 1 14rem;
+}
+
+.option-input,
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem 0.75rem;
+}
+
+.option-input .row {
+  padding-bottom: 0.7rem;
+}
+
+.reference-row {
+  padding-bottom: 0.75rem;
+  border-bottom: 1px dashed var(--border);
+}
+
+.reference-row .year input {
+  width: 5.5rem;
+}
+
+.confirm {
+  align-items: flex-start;
+}
+
+.confirm input {
+  margin-top: 0.3rem;
+}
+
+.tips summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.submit-layout {
+  display: grid;
+  gap: 1.5rem;
+  margin: 1rem 0;
+}
+
+.submit-preview h2 {
+  margin-top: 0;
+}
+
+@media (min-width: 70rem) {
+  .submit-layout {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+
+  .submit-preview {
+    position: sticky;
+    top: 1rem;
+  }
+}

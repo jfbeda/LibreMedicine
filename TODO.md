@@ -221,7 +221,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
 
 ### Phase 12: Writing questions
 
-- [ ] **12.1 Write a question (submission form)**
+- [x] **12.1 Write a question (submission form)**
   `/submit`: a form with every field in docs/question-format.md, a live preview, and the contributor confirmation checkbox (original work, released under CC BY-SA 4.0). Validate on client and server with the shared schema. Save to a `submissions` table (RLS: authors see their own; reviewers see all) with status pending / changes requested / accepted / rejected.
   Done when: build, lint and tests pass, and the migration is commented.
 
