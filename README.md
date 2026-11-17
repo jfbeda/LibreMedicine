@@ -89,4 +89,4 @@ Questions are planned to be released under **CC BY-SA 4.0** and the code under *
 
 ## Contributing
 
-Contributions must be your own original work. Never copy or reword questions from paid question banks, textbooks or past papers. To write a question, start from [questions/_template.md](questions/_template.md) and follow [docs/question-format.md](docs/question-format.md).
+Contributions must be your own original work. Never copy or reword questions from paid question banks, textbooks or past papers. To write a question, start from [questions/_template.md](questions/_template.md) and follow [CONTRIBUTING.md](CONTRIBUTING.md), which covers the format, the validator, review and reporting errors.
