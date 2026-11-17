@@ -141,7 +141,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   Render the markdown at the public `/manifesto` route, with a link in the site footer.
   Done when: build and lint pass.
 
-- [ ] **6.3 Build the landing page**
+- [x] **6.3 Build the landing page**
   Create `/` with a short pitch, the submit, review, answer, rate loop in a sentence each, a login button, and a link to the manifesto.
   Done when: build and lint pass.
 
