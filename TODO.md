@@ -165,7 +165,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   `/topics` lists the specialty topics with question counts (and how many are unreviewed). `/topics/[tag]` lists that topic's questions, each with a reviewed/unreviewed label and its difficulty estimate. Per D4, unreviewed drafts are hidden until the user ticks "Include unreviewed drafts", which is remembered in the browser. Follow wireframe 3.
   Done when: build and lint pass, and every specialty with questions has a page.
 
-- [ ] **8.3 Question page**
+- [x] **8.3 Question page**
   `/questions/[id]` shows an always-visible "Unreviewed draft" banner (when unreviewed), the stem and options; after answering it shows correct/incorrect in words and icons (not colour alone), the right answer, the explanation, references (or "needs a reference"), location, exam, last-reviewed date, and a "Next question" link within the topic. Answers are not saved yet (the attempts table is still parked). Follow wireframe 4.
   Done when: build, lint and tests pass, and all 20 question pages are prerendered.
 

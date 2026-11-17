@@ -2,7 +2,7 @@
 
 A free, open question bank for medical students, written and checked by its users.
 
-> **Status: early.** There is a question format, a validator and 20 seed questions. **None of the seed questions has been clinically reviewed yet**, so do not use them to study or to make clinical decisions. The web app has a landing page, manifesto and login, but cannot show questions yet. See [docs/STATUS.md](docs/STATUS.md).
+> **Status: early.** There is a question format, a validator and 20 seed questions. **None of the seed questions has been clinically reviewed yet**, so do not use them to study or to make clinical decisions. The web app has a landing page, manifesto, login, and pages to browse and answer the draft questions. See [docs/STATUS.md](docs/STATUS.md).
 
 ## What it is and why
 
@@ -35,7 +35,8 @@ The full design, including the reasons behind it, is in [PLAN.md](PLAN.md).
 | Seed questions | 20 drafts, **all unreviewed**: [docs/seed-questions.md](docs/seed-questions.md) |
 | Clinical review checklist | Done: [docs/clinical-review-checklist.md](docs/clinical-review-checklist.md) |
 | Web app: landing page, manifesto, login (email and Google), route protection | Built in [web/](web/); login not yet tested against a real Supabase project |
-| Answering, rating, submission form, review queue | Not started |
+| Topic browser and question pages | Built; answers are not saved yet |
+| Saving answers, rating, submission form, review queue | Not started |
 
 Work in progress is tracked in [TODO.md](TODO.md). Choices made along the way are logged in [DECISIONS.md](DECISIONS.md), and things waiting on the project owner are in [BLOCKERS.md](BLOCKERS.md).
 

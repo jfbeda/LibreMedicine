@@ -2,7 +2,7 @@
 
 _Last updated: 17 November 2026_
 
-LibreMedicine is at an early stage. The question format, validator and 20 draft questions exist, and the web app has a landing page, manifesto and login. Nothing is ready for students to use yet: **no question has been clinically reviewed**, and the app cannot show questions yet.
+LibreMedicine is at an early stage. The question format, validator and 20 draft questions exist, and the web app has a landing page, manifesto, login, a topic browser and question pages. Nothing is ready for students to use yet: **no question has been clinically reviewed**, and answers are not saved yet.
 
 ## What is done
 
@@ -15,6 +15,7 @@ LibreMedicine is at an early stage. The question format, validator and 20 draft 
 | Project docs | README, contributing guide, licences, manifesto | [README](../README.md), [CONTRIBUTING](../CONTRIBUTING.md), [LICENSE](../LICENSE), [questions/LICENSE.md](../questions/LICENSE.md) |
 | Interface design | Screens, wireframes, user flows, design notes | [design/](design/) |
 | Web app | Next.js 16 app: landing page (`/`), manifesto (`/manifesto`), login and sign-up with email or Google (`/login`, `/auth/callback`), sign-out in the header | [web/](../web/) |
+| Questions in the app | All 20 questions load at build time (checked against the shared schema). Topic browser (`/topics`, `/topics/[tag]`) with opt-in for unreviewed drafts, and question pages (`/questions/[id]`) with an unreviewed banner, answer feedback and explanation. Answers are not saved yet | [web/lib/questions/](../web/lib/questions/), [web/app/topics/](../web/app/topics/), [web/app/questions/](../web/app/questions/) |
 | Route protection | Logged-out visitors can see only `/`, `/manifesto`, `/login` and `/auth/*`; everything else redirects to login. Rule tested with Vitest | [web/proxy.ts](../web/proxy.ts), [web/lib/auth/public-paths.ts](../web/lib/auth/public-paths.ts) |
 | Database | `profiles` table with roles, sign-up trigger and row level security. Run on the owner's Supabase project and checked | [supabase/migrations/0001_profiles.sql](../supabase/migrations/0001_profiles.sql), [supabase/tests/profiles_rls_check.sql](../supabase/tests/profiles_rls_check.sql) |
 | Owner setup guide | Step-by-step Supabase setup | [SETUP-supabase.md](SETUP-supabase.md) |
@@ -23,8 +24,7 @@ LibreMedicine is at an early stage. The question format, validator and 20 draft 
 
 These are listed as parked follow-up work in [TODO.md](../TODO.md):
 
-- Loading the question files into the app, the topic browser and the question page
-- Recording answers, the rating prompt, quality ranking and measured difficulty
+- Recording answers (and per-user progress), the rating prompt, quality ranking and measured difficulty
 - "Report an error", the submission form and the review queue
 - Trust levels for reviewers
 
@@ -61,7 +61,7 @@ cd web
 npm install        # first time only
 npm run build      # production build
 npm run lint       # ESLint
-npm test           # Vitest unit tests (52 passed)
+npm test           # Vitest unit tests (66 passed)
 npm run dev        # run locally at http://localhost:3000
 ```
 
