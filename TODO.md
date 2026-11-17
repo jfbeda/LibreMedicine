@@ -157,7 +157,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
 
 ### Phase 8: Questions in the app (moved from Parked on 17 Nov 2026, at the owner's request)
 
-- [ ] **8.1 Load questions into the app**
+- [x] **8.1 Load questions into the app**
   Build-time loader in `web/lib/questions/`: read `questions/*.md` (skipping `_` files, `LICENSE.md` and `README.md`), parse the YAML front matter, and validate it against `schema/question.schema.json` (reuse the schema, don't copy it), plus the filename-equals-`id` and answer-is-an-option rules. An invalid question must fail the build with a clear message. The Markdown body (reviewer notes) is not shown to students.
   Done when: Vitest tests load all 20 questions and pass, and build and lint pass.
 

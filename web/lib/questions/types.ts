@@ -1,0 +1,44 @@
+/** Types for one question, matching schema/question.schema.json (format version 1). */
+
+export type OptionLetter = "A" | "B" | "C" | "D" | "E";
+
+export type QuestionStatus = "draft-needs-clinical-review" | "reviewed";
+
+export type Reference = {
+  title: string;
+  publisher: string;
+  year?: number;
+  url?: string;
+};
+
+export type Question = {
+  id: string;
+  format_version: 1;
+  status: QuestionStatus;
+  stem: string;
+  options: Partial<Record<OptionLetter, string>>;
+  answer: OptionLetter;
+  explanation: string;
+  tags: string[];
+  location: string;
+  exam: string;
+  difficulty_estimate: number;
+  references: Reference[];
+  author: string;
+  original_work: true;
+  last_reviewed: string | null;
+};
+
+export const OPTION_LETTERS: OptionLetter[] = ["A", "B", "C", "D", "E"];
+
+/** The options that exist on a question, in letter order. */
+export function optionEntries(q: Question): [OptionLetter, string][] {
+  return OPTION_LETTERS.flatMap((letter) => {
+    const text = q.options[letter];
+    return text === undefined ? [] : [[letter, text] as [OptionLetter, string]];
+  });
+}
+
+export function isReviewed(q: Question): boolean {
+  return q.status === "reviewed";
+}
