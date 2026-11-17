@@ -2,26 +2,26 @@
 
 A free, open question bank for medical students, written and checked by its users.
 
-> **Status: early, not yet launched.** The web app covers the whole loop (practise, write, review, rate), but it isn't online yet and the 20 seed questions are **unreviewed drafts**: none has been checked by a clinician, so don't use them to study or to make clinical decisions. See [docs/STATUS.md](docs/STATUS.md).
+> **Status: early, not yet launched.** The web app covers the whole loop (write, answer, rate, improve), but it isn't online yet. Questions are community-written and may contain errors: they're a study aid, not clinical advice. See [docs/STATUS.md](docs/STATUS.md).
 
 ## What it is and why
 
 Practice questions are one of the main ways medical students prepare for exams, and good question banks usually cost a subscription. LibreMedicine aims to build a large bank of good questions across every topic that stays free:
 
 - **Anyone can contribute** a question, tagged with topic and expected difficulty.
-- **Clinicians review questions** before they are shown as reviewed.
+- **Anyone can improve any question**, with a full edit history, and poor questions sink as they're rated down or reported.
 - **Everything is openly licensed**, so anyone can copy, fork or build on the bank, and it can never be locked away.
 
-The first target exam is the UK Medical Licensing Assessment (UKMLA). Every question also carries a location tag (for example `UK`), so the bank can widen to other countries later without changing its format.
+The first target exam is the UK Medical Licensing Assessment (UKMLA). Questions can carry a location tag (for example `UK`), so the bank can widen to other countries later without changing its format.
 
 ## How it works
 
-The core loop is **submit, review, answer, rate**:
+The core loop is **write, answer, rate, improve**:
 
-1. **Submit.** A contributor writes a question in a web form. Once a reviewer accepts it, the app opens a pull request adding it to this repository, so nobody needs to know git.
-2. **Review.** A trusted reviewer checks it against current guidance and approves it, or asks for changes. Each question records when it was last reviewed, and old reviews come back for re-checking because guidelines change.
+1. **Write.** Anyone signed in writes a question in a web form (with an optional image). It goes straight into the bank. Site questions are copied back into this repository so the bank stays forkable.
+2. **Improve.** Anyone signed in can edit any question; every edit is kept in a public history and admins can undo vandalism.
 3. **Answer.** Logged-in users answer questions by topic and see a full explanation with references.
-4. **Rate.** Users are sometimes asked how good and how hard a question was. Difficulty is measured mainly from answer data, and quality ranking takes into account how many ratings a question has, not just the average. A "report an error" button sends a question back to review.
+4. **Rate.** Users are sometimes asked how good and how hard a question was. Difficulty is measured mainly from answer data, and quality ranking takes into account how many ratings a question has, not just the average. Poor questions are shown less often and then hidden. A "report an error" button flags a question, and reports from several people take it out of rotation until it's fixed.
 
 The full design, including the reasons behind it, is in [PLAN.md](PLAN.md).
 
@@ -32,9 +32,9 @@ The full design, including the reasons behind it, is in [PLAN.md](PLAN.md).
 | Question format and JSON Schema | Done: [docs/question-format.md](docs/question-format.md), [schema/question.schema.json](schema/question.schema.json) |
 | Question template | Done: [questions/_template.md](questions/_template.md) |
 | Validator and its tests | Done: [scripts/validate_questions.py](scripts/validate_questions.py), [scripts/tests/](scripts/tests/) |
-| Seed questions | 20 drafts, **all unreviewed**: [docs/seed-questions.md](docs/seed-questions.md) |
-| Clinical review checklist | Done: [docs/question-quality-checklist.md](docs/question-quality-checklist.md) |
-| Web app | Built in [web/](web/): login, practice sessions, topic browser, question pages, progress, ratings, difficulty, writing questions, error reports, review queue and trust levels. Not deployed yet |
+| Seed questions | 20 written by Claude (open to editing): [docs/seed-questions.md](docs/seed-questions.md) |
+| Question quality checklist | For writers and editors: [docs/question-quality-checklist.md](docs/question-quality-checklist.md) |
+| Web app | Built in [web/](web/): login, practice sessions, topic browser, question pages, progress, ratings, difficulty, writing and editing questions (with history and images), downvoting, error reports and admin moderation. Not deployed yet |
 | Database | Migrations with row level security in [supabase/migrations/](supabase/migrations/), checked by [supabase/tests/rls_check.sql](supabase/tests/rls_check.sql). Only the first migration has been run on the live project so far |
 | Setup guides for the owner | [Supabase](docs/SETUP-supabase.md), [Vercel](docs/SETUP-vercel.md), [local database](docs/SETUP-local-database.md) |
 | Decisions waiting for the owner | [docs/OPEN-DECISIONS.md](docs/OPEN-DECISIONS.md) |
@@ -47,7 +47,7 @@ Work in progress is tracked in [TODO.md](TODO.md). Choices made along the way ar
 questions/      One Markdown file per question (YAML front matter)
 schema/         JSON Schema for a question file
 scripts/        Validator and its tests
-docs/           Format spec, review checklist, seed question list, design docs, status
+docs/           Format spec, quality checklist, seed question list, design docs, status
 web/            Next.js web app (see web/README.md)
 supabase/       Database migrations and security checks
 .github/        Automatic checks on every push (GitHub Actions)
@@ -82,10 +82,11 @@ Questions stay as files in git so every change has a history and anyone can fork
 
 ## Medical accuracy
 
-Accuracy depends on review, and the project is too early to have a track record. In particular:
+There's no formal review step: accuracy depends on citations and on the community fixing mistakes, and the project is too early to have a track record. In particular:
 
 - Every question must cite its sources, or carry a `needs-reference` tag until someone adds them.
-- New questions are marked `draft-needs-clinical-review` until a reviewer approves them.
+- Anyone can fix a mistake, and every change is kept in the question's history.
+- Reports from several people take a question out of rotation until it's fixed; consistently low-rated questions are hidden.
 - Guidance differs between countries, and questions follow the guidance for their location tag.
 - Questions are a study aid, not clinical advice.
 
@@ -103,4 +104,4 @@ LibreMedicine uses two licences, because questions and code are different kinds 
 
 ## Contributing
 
-Contributions must be your own original work. Never copy or reword questions from paid question banks, textbooks or past papers. To write a question, start from [questions/_template.md](questions/_template.md) and follow [CONTRIBUTING.md](CONTRIBUTING.md), which covers the format, the validator, review and reporting errors.
+Contributions must be your own original work. Never copy or reword questions from paid question banks, textbooks or past papers. To write a question, start from [questions/_template.md](questions/_template.md) and follow [CONTRIBUTING.md](CONTRIBUTING.md), which covers the format, the validator, editing and reporting errors.
