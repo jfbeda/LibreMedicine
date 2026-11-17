@@ -1,0 +1,80 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth/user";
+import { getDifficultyData } from "@/lib/difficulty/data";
+import { difficultyDisplay } from "@/lib/difficulty/elo";
+import { normalizeOptions, selectQuestions } from "@/lib/practice/select";
+import { decodeSession, sessionQuery } from "@/lib/practice/session";
+import { getMyAttempts } from "@/lib/progress/data";
+import { latestAttempts } from "@/lib/progress/summary";
+import { getRatingStats } from "@/lib/quality/data";
+import { getAllQuestions } from "@/lib/questions/data";
+import { TOPICS } from "@/lib/questions/topics";
+
+export type PracticeFormState = { error?: string };
+
+/** Chooses questions from the form's options and opens the first one. */
+export async function startPractice(_prev: PracticeFormState, formData: FormData): Promise<PracticeFormState> {
+  const user = await getCurrentUser();
+  if (!user) return { error: "Please log in again to practise." };
+
+  const options = normalizeOptions(
+    {
+      topics: formData.getAll("topics"),
+      filter: formData.get("filter"),
+      minLevel: formData.get("minLevel"),
+      maxLevel: formData.get("maxLevel"),
+      count: formData.get("count"),
+      order: formData.get("order"),
+    },
+    TOPICS.map((t) => t.tag),
+  );
+
+  const questions = await getAllQuestions();
+  const needsAttempts = options.filter === "unanswered" || options.filter === "wrong";
+  const [mine, ratingStats, difficulty] = await Promise.all([
+    needsAttempts ? getMyAttempts() : Promise.resolve(null),
+    options.filter === "high-ranking" ? getRatingStats() : Promise.resolve(new Map()),
+    getDifficultyData(questions),
+  ]);
+
+  if (needsAttempts && (!mine || !mine.ok)) {
+    return {
+      error: "Your answer history can't be loaded right now, so this filter isn't available. Try “Any question”.",
+    };
+  }
+
+  const latestCorrect = new Map<string, boolean>();
+  if (mine?.ok) for (const [id, a] of latestAttempts(mine.attempts)) latestCorrect.set(id, a.correct);
+
+  const level = new Map(
+    questions.map((q) => [
+      q.id,
+      difficultyDisplay(q.difficulty_estimate, difficulty.measured.get(q.id), difficulty.votes.get(q.id)).level,
+    ]),
+  );
+
+  const ids = selectQuestions(questions, options, { latestCorrect, ratingStats, level });
+  if (ids.length === 0) {
+    const hint =
+      options.filter === "high-ranking"
+        ? " No questions have enough ratings to count as high-ranking yet."
+        : options.filter === "wrong"
+          ? " You have no questions to retry."
+          : options.filter === "unanswered"
+            ? " You've answered every question that matches."
+            : "";
+    return { error: `No questions match those choices.${hint} Try widening them.` };
+  }
+
+  redirect(`/questions/${ids[0]}?${sessionQuery(ids, Date.now())}`);
+}
+
+/** Starts a new session from a list of question ids (e.g. "retry the ones I got wrong"). */
+export async function restartPractice(formData: FormData): Promise<void> {
+  const known = new Set((await getAllQuestions()).map((q) => q.id));
+  const ids = decodeSession(String(formData.get("session") ?? ""), known);
+  if (ids.length === 0) redirect("/practice");
+  redirect(`/questions/${ids[0]}?${sessionQuery(ids, Date.now())}`);
+}

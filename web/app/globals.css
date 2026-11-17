@@ -654,3 +654,40 @@ label.option:hover {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* ---------- Practice form ---------- */
+.practice-form fieldset {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem 1rem;
+  margin: 0;
+}
+
+.practice-form legend {
+  font-weight: 700;
+  padding: 0 0.25rem;
+}
+
+.practice-form p {
+  margin: 0 0 0.5rem;
+}
+
+.checkbox-grid {
+  display: grid;
+  gap: 0.5rem 1rem;
+}
+
+@media (min-width: 36rem) {
+  .checkbox-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.field select {
+  font: inherit;
+  padding: 0.55rem 0.6rem;
+  border: 1px solid var(--muted);
+  border-radius: 6px;
+  background: var(--background);
+  color: var(--foreground);
+}

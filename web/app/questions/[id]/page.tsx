@@ -6,7 +6,7 @@ import { ReviewBadge } from "@/components/ReviewBadge";
 import { getAllQuestions, getQuestion } from "@/lib/questions/data";
 import { nextInTopic, topicsOf } from "@/lib/questions/topics";
 import { isReviewed, optionEntries } from "@/lib/questions/types";
-import { NextQuestion, type TopicNext } from "./NextQuestion";
+import { NextQuestion, SessionProgress, type TopicNext } from "./NextQuestion";
 import { QuestionPlayer } from "./QuestionPlayer";
 
 type Params = Promise<{ id: string }>;
@@ -35,6 +35,9 @@ export default async function QuestionPage({ params }: { params: Params }) {
 
   return (
     <main className="container wide stack question-page">
+      <Suspense fallback={null}>
+        <SessionProgress questionId={q.id} />
+      </Suspense>
       <p>
         <ReviewBadge reviewed={isReviewed(q)} />
       </p>
@@ -47,7 +50,7 @@ export default async function QuestionPage({ params }: { params: Params }) {
       <QuestionPlayer questionId={q.id} options={optionEntries(q)} />
 
       <Suspense fallback={null}>
-        <NextQuestion topics={topics} />
+        <NextQuestion questionId={q.id} topics={topics} />
       </Suspense>
     </main>
   );
