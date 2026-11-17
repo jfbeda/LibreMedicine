@@ -49,7 +49,7 @@ _Last updated: 17 November 2026_
 
 All questions here must be written from scratch by you, in a single-best-answer clinical vignette style, 5 options each. Do not reproduce or closely rework any question from PassMedicine, Quesmed, textbooks or past papers. Every question gets `status: draft-needs-clinical-review`, `author: claude-draft`, `original_work: true`. For `references`, name a source only if you are certain it exists and is relevant (guideline title and issuing body); otherwise leave empty and add the `needs-reference` tag. Never invent guideline numbers or statistics.
 
-- [ ] **2.1 Write 5 questions: cardiovascular and respiratory**
+- [x] **2.1 Write 5 questions: cardiovascular and respiratory**
   Spread across at least 3 distinct conditions, mixed difficulty estimates.
   Done when: 5 files in `questions/` and `python scripts/validate_questions.py` passes.
 
