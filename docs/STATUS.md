@@ -16,7 +16,7 @@ LibreMedicine is at an early stage. The question format, validator and 20 draft 
 | Interface design | Screens, wireframes, user flows, design notes | [design/](design/) |
 | Web app | Next.js 16 app: landing page (`/`), manifesto (`/manifesto`), login and sign-up with email or Google (`/login`, `/auth/callback`), sign-out in the header | [web/](../web/) |
 | Route protection | Logged-out visitors can see only `/`, `/manifesto`, `/login` and `/auth/*`; everything else redirects to login. Rule tested with Vitest | [web/proxy.ts](../web/proxy.ts), [web/lib/auth/public-paths.ts](../web/lib/auth/public-paths.ts) |
-| Database | `profiles` table with roles, sign-up trigger and row level security (not yet run) | [supabase/migrations/0001_profiles.sql](../supabase/migrations/0001_profiles.sql) |
+| Database | `profiles` table with roles, sign-up trigger and row level security. Run on the owner's Supabase project and checked | [supabase/migrations/0001_profiles.sql](../supabase/migrations/0001_profiles.sql), [supabase/tests/profiles_rls_check.sql](../supabase/tests/profiles_rls_check.sql) |
 | Owner setup guide | Step-by-step Supabase setup | [SETUP-supabase.md](SETUP-supabase.md) |
 
 ## What is not done yet
@@ -33,7 +33,7 @@ These are listed as parked follow-up work in [TODO.md](../TODO.md):
 | Needed | Why | How |
 | --- | --- | --- |
 | **Clinical review of all 20 questions** | None may be published until a clinician checks them. `paeds-pyloric-stenosis-001` also needs a reference. | [clinical-review-checklist.md](clinical-review-checklist.md) |
-| **Supabase project and keys** | Login has been built and run with no keys set, but never against a real Supabase project, and the migration has not been run. | [SETUP-supabase.md](SETUP-supabase.md) |
+| ~~Supabase project and keys~~ | Done 17 Nov 2026: project created, migration run, email login works. | [SETUP-supabase.md](SETUP-supabase.md) |
 | **Google sign-in credentials** | "Continue with Google" needs a Google Cloud OAuth client. | Step 4 of [SETUP-supabase.md](SETUP-supabase.md) |
 | **Code licence decision** | MIT is provisional; PLAN.md leaves MIT vs AGPL open. | [DECISIONS.md](../DECISIONS.md), [PLAN.md](../PLAN.md) |
 | **Other provisional decisions** | Question licence, login methods, unreviewed visibility, first reviewers, first exam are all marked "owner to confirm". | [DECISIONS.md](../DECISIONS.md) |
@@ -64,5 +64,7 @@ npm run lint       # ESLint
 npm test           # Vitest unit tests (52 passed)
 npm run dev        # run locally at http://localhost:3000
 ```
+
+Database checks: paste [supabase/tests/profiles_rls_check.sql](../supabase/tests/profiles_rls_check.sql) into the Supabase SQL Editor and run it; it should return one row, `ALL CHECKS PASSED`, and leaves no changes.
 
 The app builds and runs without Supabase keys. Login then shows "Login is not set up yet" until `web/.env.local` is filled in (see [SETUP-supabase.md](SETUP-supabase.md)).
