@@ -88,7 +88,7 @@ These tell Supabase where it may send people back to after they log in.
    - once the site is live, change it to your real address, for example `https://libremedicine.example`
 3. Under **Redirect URLs**, add both. The `**` at the end matters: the app adds `?next=/page` to the address so it can send people back to the page they were on.
    - `http://localhost:3000/auth/callback**`
-   - `https://YOUR-PRODUCTION-DOMAIN/auth/callback**` (add this once you know the domain; for Vercel preview deployments you can also add `https://*.vercel.app/auth/callback**`)
+   - `https://YOUR-PRODUCTION-DOMAIN/auth/callback**` (add this once you know the domain; see `docs/SETUP-vercel.md` for preview deployments. Don't use `https://*.vercel.app/**`, which would match other people's Vercel sites too)
 4. Save.
 
 ## 6. Run the database migration

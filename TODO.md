@@ -265,7 +265,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   Run an automated accessibility checker (for example axe) against the main pages and fix what it finds.
   Done when: no serious or critical issues remain.
 
-- [ ] **14.4 Deployment guide**
+- [x] **14.4 Deployment guide**
   `docs/SETUP-vercel.md`: beginner-friendly steps to deploy `web/` to Vercel (root directory, env vars, production redirect URLs in Supabase, Google redirect). Deploying is an owner step. Note that public launch still needs clinician review of the questions (CLAUDE.md).
   Done when: the guide exists and BLOCKERS.md mentions the owner step.
 
