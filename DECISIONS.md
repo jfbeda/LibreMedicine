@@ -191,3 +191,9 @@ All recorded 2026-11-17. Each is **provisional, owner to confirm**. Options and 
   - **Small fixes:** typos, and `---` rendering as three hyphens.
   - **Worth a second look:** "never will", "the code is open" (only true if the repo is public), and the owner's name on a public page.
   - Why: the owner is mid-edit, and it's their voice; suggestions respect both.
+- 2026-11-17 (17.6) `docs/BETA-CHECKLIST.md` puts the owner's steps in order:
+  - **Before inviting anyone:** migrations and checks, the contact address, the email sender and template, the manifesto, a signed-in click-through, the repo being public if the manifesto says the code is open, deploying, and inviting testers.
+  - **During the beta:** a moderation routine, undoing vandalism through History, a deletion-request procedure (with SQL that changes username credits to "Anonymous" in questions and their stored versions before the auth user is deleted, since deletion empties the link the SQL relies on), and regular exports to the repo.
+  - **Fine to leave for later:** a short list.
+
+  `NEXT_PUBLIC_CONTACT_EMAIL` was added to the Vercel guide's env table, and BLOCKERS.md points to the checklist. Why: one page the owner can work through.

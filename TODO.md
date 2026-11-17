@@ -347,7 +347,7 @@ Goal: a small, invite-only beta. Code changes are tasks below; steps only the ow
   The owner is editing `web/content/manifesto.md` themselves, so don't change it. Instead, write `docs/manifesto-notes.md` listing what needs attention before strangers read it: the unfinished sentence, wording that still refers to review, and claims about other question banks. Offer suggested replacement wording the owner can copy, factual and fair.
   Done when: the notes file exists and lists every issue with a suggestion.
 
-- [ ] **17.6 Beta launch checklist**
+- [x] **17.6 Beta launch checklist**
   Write `docs/BETA-CHECKLIST.md`: a short, ordered list of the owner's steps before inviting testers, each with a link to the relevant guide. Run migrations 0009–0011 and `rls_check.sql`; click through the site signed in; finish the manifesto; set the contact email; set up the email sender; change the confirmation email template; deploy with `docs/SETUP-vercel.md` and set the Site URL; how to keep an eye on the Moderation page and restore vandalised questions. Also list what's fine to leave for later.
   Done when: the checklist exists, every link resolves, and BLOCKERS.md points to it.
 

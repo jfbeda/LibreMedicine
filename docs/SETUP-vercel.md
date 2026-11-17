@@ -34,6 +34,7 @@ Under **Environment Variables**, add these for **Production** and **Preview**:
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Your Supabase project URL (as in `web/.env.local`) |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Your Supabase anon / publishable key |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | The address shown on the Privacy and Account pages |
 
 Never add the Supabase `service_role` / secret key: the app doesn't use it.
 
