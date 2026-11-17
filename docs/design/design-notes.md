@@ -65,10 +65,10 @@ Rules:
    | Status (`status` field) | Label text | Icon | Supporting text |
    | --- | --- | --- | --- |
    | `reviewed` | **Reviewed** | ✓ (shield or tick) | "Checked by a clinician on 12 March 2027." (from `last_reviewed`) |
-   | `draft-needs-clinical-review` | **Unreviewed draft** | ⚠ (warning) | "Not yet checked by a clinician. It may contain errors." |
+   | `draft-needs-clinical-review` | **Not reviewed** | none (muted tag) | none |
 
-3. **Unreviewed questions are hidden by default.** Users must opt in through a clearly worded setting, with a one-line warning, to see them (provisional decision D4 in [DECISIONS.md](../../DECISIONS.md)).
-4. **Unreviewed questions look different at a glance**: a full-width warning band at the top of the question card, not only a small badge.
+3. **Unreviewed questions are shown to everyone** with the small "Not reviewed" tag and no extra warning (owner's decision, 17 Nov 2026, replacing D4; see [DECISIONS.md](../../DECISIONS.md)).
+4. ~~Unreviewed questions look different at a glance~~: dropped by the same decision; the tag is enough.
 5. **Reviewed but due for re-check:** when `last_reviewed` is older than the set age, add "Review due" to the supporting text. It stays shown as Reviewed until a reviewer decides otherwise.
 6. **Withdrawn questions** (pulled after an error report) are not shown to users at all; a direct link shows "This question is being corrected."
 7. Every question page footer says: "Study aid, not clinical advice."
@@ -95,4 +95,4 @@ A short set of reusable components keeps screens consistent.
 | Error summary | Login, submit | List of errors at the top, each linking to its field. |
 | Filter bar | Topics, review queue | Dropdowns and toggles; becomes a sidebar on desktop. |
 | Review checklist | `/review/[id]` | Mirrors [clinical-review-checklist.md](../clinical-review-checklist.md); Approve disabled until complete. |
-| Empty state | Lists | Friendly message and next action (for example "No reviewed questions in this topic yet. Show unreviewed?"). |
+| Empty state | Lists | Friendly message and next action (for example "No questions in this topic yet."). |

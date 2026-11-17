@@ -326,9 +326,8 @@ body {
 }
 
 .badge-unreviewed {
-  --tone: #8a5300;
-  color: var(--tone);
-  border-color: var(--tone);
+  color: var(--muted);
+  border-color: var(--muted);
 }
 
 .notice-warning {
@@ -339,10 +338,6 @@ body {
 @media (prefers-color-scheme: dark) {
   .badge-reviewed {
     --tone: #7ed694;
-  }
-
-  .badge-unreviewed {
-    --tone: #f2b54a;
   }
 
   .notice-warning {
