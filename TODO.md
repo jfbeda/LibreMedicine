@@ -33,7 +33,7 @@ _Last updated: 17 November 2026_
   Create `schema/question.schema.json` matching the spec exactly (enums, required fields, option count, date format).
   Done when: the file is valid JSON and every spec field is in it.
 
-- [ ] **1.3 Write the question template**
+- [x] **1.3 Write the question template**
   Create `questions/_template.md`: a fully commented blank question a contributor can copy.
   Done when: the template follows the spec and has a comment for every field.
 
