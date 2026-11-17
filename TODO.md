@@ -19,7 +19,7 @@ _Last updated: 17 November 2026_
   Create folders `questions/`, `schema/`, `scripts/`, `docs/`, `docs/design/`. Add `.gitignore` (ignore `.env*` except `.env.example`, `node_modules`, `.next`, `__pycache__`, `.claude/keepgoing_state.json`), plus `DECISIONS.md` and `BLOCKERS.md` with a heading and one-line purpose each.
   Done when: all folders and files exist and are committed.
 
-- [ ] **0.2 Record the provisional decisions**
+- [x] **0.2 Record the provisional decisions**
   In `DECISIONS.md`, log these defaults, each marked "provisional, owner to confirm": code licence MIT (simplest option in PLAN.md); question licence CC BY-SA 4.0; login via email and Google (no university SSO yet); unreviewed questions hidden unless the user opts in; first reviewers are an allowlist of maintainers set by the owner; first exam UKMLA, location tag on every question.
   Done when: each default appears in `DECISIONS.md` with date and one-line reason.
 
