@@ -12,6 +12,7 @@ Purpose: things that can't be finished without the owner (accounts, keys, decisi
 - **Owner decisions** (task 14.5). Code licence (MIT vs AGPL), confirming the question licence and login methods, and the next exam. Needs: the owner to read `docs/OPEN-DECISIONS.md` and decide.
 - **Run migrations 0009 to 0011 (open bank, community quality, images)** (tasks 16.2 to 16.8). `supabase/migrations/0009_open_bank.sql`, `0010_community_quality.sql` and `0011_question_images.sql` are written but not yet run. Needs: the owner to run it in the Supabase SQL Editor, then run `supabase/tests/rls_check.sql` (`ALL CHECKS PASSED`). Until then, writing and editing fail politely, the bank shows only the question files, lists aren't ranked by ratings, and image uploads fail.
 - **Contact email address** (task 17.1). The Privacy and Account pages show a contact address for questions and deletion requests, read from `NEXT_PUBLIC_CONTACT_EMAIL`. Until it's set they say an address will be added soon. Needs: the owner to add `NEXT_PUBLIC_CONTACT_EMAIL=...` to `web/.env.local` and to the hosting settings.
+- **Email sender (SMTP)** (task 17.4). Supabase's built-in sender only manages a few emails an hour, so beta sign-ups would fail. Needs: the owner to follow step 3b of `docs/SETUP-supabase.md` (an email service, a verified sending address, the SMTP details entered in Supabase).
 
 ## Resolved
 
