@@ -186,3 +186,8 @@ All recorded 2026-11-17. Each is **provisional, owner to confirm**. Options and 
   - **One manual step:** a question's credit is stored as text, so deletion includes changing username credits to "Anonymous". The privacy page now says so, and the 17.6 checklist gives the owner the exact SQL.
   - Why: an honest description of what deletion does, without building a deletion flow before the beta.
 - 2026-11-17 (17.4) Step 3b of `docs/SETUP-supabase.md` covers custom SMTP: choose a provider (Resend, Postmark, Brevo or Amazon SES as examples, no recommendation), verify a sending domain (SPF/DKIM), enter the SMTP details in Supabase, optionally raise the email rate limit, and test. It deliberately gives no exact free-tier numbers, since they change. Why: the built-in sender would make beta sign-ups fail.
+- 2026-11-17 (17.5) `docs/manifesto-notes.md` lists everything to fix in the owner's manifesto draft, with copyable replacement wording; the draft itself is untouched.
+  - **Must fix:** the unfinished sentence; the heading and closing line that still rely on review; the claim that other banks have "dubious review processes".
+  - **Small fixes:** typos, and `---` rendering as three hyphens.
+  - **Worth a second look:** "never will", "the code is open" (only true if the repo is public), and the owner's name on a public page.
+  - Why: the owner is mid-edit, and it's their voice; suggestions respect both.

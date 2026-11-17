@@ -343,7 +343,7 @@ Goal: a small, invite-only beta. Code changes are tasks below; steps only the ow
   Add a step to `docs/SETUP-supabase.md` for setting up a proper email sender (Supabase Authentication SMTP settings, with any provider the owner chooses), explaining why the built-in sender isn't enough for real sign-ups. Add it to BLOCKERS.md as an owner step.
   Done when: the guide has clear numbered steps and BLOCKERS.md lists it.
 
-- [ ] **17.5 Manifesto suggestions**
+- [x] **17.5 Manifesto suggestions**
   The owner is editing `web/content/manifesto.md` themselves, so don't change it. Instead, write `docs/manifesto-notes.md` listing what needs attention before strangers read it: the unfinished sentence, wording that still refers to review, and claims about other question banks. Offer suggested replacement wording the owner can copy, factual and fair.
   Done when: the notes file exists and lists every issue with a suggestion.
 
