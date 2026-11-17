@@ -127,7 +127,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   Add Vitest and write tests for the public-path function (allowed paths, blocked paths, tricky cases like `/manifesto/x` and `/login-evil`).
   Done when: `npm test` passes in `web/`.
 
-- [ ] **5.7 Write the Supabase setup guide for the owner**
+- [x] **5.7 Write the Supabase setup guide for the owner**
   Create `docs/SETUP-supabase.md`: numbered, beginner-friendly steps to create a project, copy the URL and anon key into `web/.env.local`, enable email and Google providers, set redirect URLs for local and production, run the migration, and make the first admin. Add a line to `BLOCKERS.md`: login can't be tested live until the owner completes this.
   Done when: guide exists and `BLOCKERS.md` mentions it.
 
