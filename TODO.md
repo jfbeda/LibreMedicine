@@ -239,7 +239,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   A "Report an error" button on every question asks for a reason and, ideally, a source. Reports go into a `reports` table (RLS) and appear in the review queue.
   Done when: build passes and the migration is commented.
 
-- [ ] **13.2 Review queue**
+- [x] **13.2 Review queue**
   `/review` and `/review/[id]` for reviewers: pending submissions and error reports; approve, request changes or reject, with comments. Approving marks a question reviewed with a `last_reviewed` date (through a PR). Reviewer access enforced by role in RLS and in every Server Action.
   Done when: build, lint and tests pass.
 

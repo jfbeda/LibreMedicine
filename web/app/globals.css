@@ -242,7 +242,8 @@ a {
   gap: 0.6rem;
 }
 
-@media (min-width: 48rem) {
+/* Up to seven links: switch to the inline nav only when there's room. */
+@media (min-width: 64rem) {
   .nav-desktop {
     display: flex;
     align-items: center;
@@ -251,6 +252,16 @@ a {
 
   .nav-mobile {
     display: none;
+  }
+}
+
+.nav-desktop .nav-email {
+  display: none;
+}
+
+@media (min-width: 84rem) {
+  .nav-desktop .nav-email {
+    display: inline;
   }
 }
 
