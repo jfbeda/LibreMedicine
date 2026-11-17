@@ -279,7 +279,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   Run every check (validator, pytest, and build, lint and tests in `web/`), fix failures, and update docs/STATUS.md and README.md.
   Done when: all checks pass (or failures are in BLOCKERS.md) and STATUS.md is current.
 
-- [ ] **15.2 Add tasks that remain**
+- [x] **15.2 Add tasks that remain**
   Re-read PLAN.md and add any new follow-up work as plain bullets in the Parked section below, NOT as `- [ ]` lines. Then tick this task.
   Done when: Parked section is updated.
 
@@ -290,3 +290,20 @@ When you are ready for the next stage, change a bullet to `- [ ]`.
 - (Everything previously parked moved into Phases 9 to 14 on 17 Nov 2026. The "opt in to unreviewed questions" setting was dropped by the owner's decision in 9.1.)
 - Move the difficulty (Elo) replay to a scheduled job that stores ratings, once the number of attempts makes replaying on every answer slow (found in 10.5)
 - Item response theory (IRT) difficulty model to replace Elo once there are enough answers (PLAN.md, Difficulty)
+
+Added in 15.2 (17 Nov 2026), from re-reading PLAN.md:
+
+- Adaptive practice: choose questions near the user's own Elo rating ("later power adaptive practice", PLAN.md, Difficulty)
+- "Verified clinician" step for reviewers, e.g. a registration number checked by an admin (PLAN.md, Trust levels)
+- Second exam or country, once the owner decides (docs/OPEN-DECISIONS.md, item 6)
+
+Found while building (17 Nov 2026):
+
+- Privacy notice page explaining what personal data is stored (email, answers, ratings, reports) and why; needed before a public UK launch (UK GDPR)
+- Let users delete their account and data from the site (attempts, ratings and so on already cascade in the database)
+- Let users set a display name (the `profiles.display_name` column exists but has no form)
+- Tell authors when a reviewer decides on their question (email or an in-app notice)
+- Basic rate limits on submissions, reports and ratings to slow spam
+- Show measured difficulty on topic lists and "Review due" on question pages (both need dynamic data on pages that are currently static)
+- Extend `npm run a11y` to signed-in pages by logging in a test user against a local database
+- A "resend confirmation email" link on the login page
