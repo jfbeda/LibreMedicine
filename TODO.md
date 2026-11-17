@@ -85,7 +85,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
 
 ### Phase 4: Interface design
 
-- [ ] **4.1 List the screens and routes**
+- [x] **4.1 List the screens and routes**
   Create `docs/design/screens.md`: for each of landing, login, topic browser, question and explanation, rating prompt, submission form, review queue: the route, who can see it (logged out, user, contributor, reviewer), what data it needs, and the main actions.
   Done when: all seven screens are covered.
 
