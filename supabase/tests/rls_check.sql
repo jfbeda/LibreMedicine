@@ -482,6 +482,14 @@ begin
     raise exception 'FAIL: an author accepted their own submission';
   end if;
 
+  begin
+    update public.submissions set pull_request_url = 'https://github.com/x/y/pull/1'
+    where question_id = 'rls-check-submission-001';
+    raise exception 'FAIL: an author set the pull request link';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+
   -- B cannot submit in someone else's name.
   begin
     insert into public.submissions (author_id, question_id, content)
