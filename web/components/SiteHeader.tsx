@@ -30,6 +30,7 @@ async function AuthStatus() {
 
   return (
     <form action={signOut} className="row">
+      <Link href="/topics">Topics</Link>
       <span className="muted small">{email}</span>
       <button type="submit" className="button button-secondary">
         Sign out
