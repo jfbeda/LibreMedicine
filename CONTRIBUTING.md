@@ -2,7 +2,7 @@
 
 Thank you for helping build a free question bank. This guide covers writing a question, checking it, what happens in review, and how to report mistakes.
 
-The project is early: for now, contributions are made as pull requests on this repository. A web submission form is planned so that contributors will not need git (see [PLAN.md](PLAN.md)).
+You can write a question in two ways: with the **Write a question** form on the website (no git needed; accepted questions become pull requests automatically), or as a pull request on this repository using the steps below.
 
 ## Originality rules (read first)
 
@@ -68,7 +68,7 @@ It prints `OK` when every question is valid, or lists each problem. Fix them all
 1. Open a pull request with your question.
 2. A reviewer checks it against the [clinical review checklist](docs/clinical-review-checklist.md): factual accuracy against current guidance, one best answer, plausible distractors, a correct explanation, real references, original wording and a sensible difficulty.
 3. The reviewer either asks for changes or approves it. On approval, they set `status: reviewed` and `last_reviewed` to the review date.
-4. For now, reviewers are a small allowlist of maintainers chosen by the project owner (a provisional decision, see [DECISIONS.md](DECISIONS.md)). Trust levels that let experienced contributors become reviewers are planned.
+4. Reviewers are chosen by the project's admins (a provisional decision, see [DECISIONS.md](DECISIONS.md)). Contributors are credited automatically when their first question is accepted, and people who write several accepted questions and make accurate error reports are suggested to admins as reviewers.
 5. Reviewed questions are re-checked when their review date gets old, because guidelines change.
 
 You cannot review your own question.
@@ -81,4 +81,4 @@ If you think a question is wrong, out of date or unclear:
 2. Say what is wrong and, ideally, cite the source that shows it (for example the guideline and the relevant section).
 3. If you can, open a pull request with the fix.
 
-A confirmed error sends the question back for review. A "report an error" button on every question is planned for the web app.
+On the website, use the **Report an error** button on the question. A confirmed error sends the question back for review, and reports from several people take it out of rotation until it's checked.

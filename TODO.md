@@ -275,7 +275,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
 
 ### Phase 15: Wrap up
 
-- [ ] **15.1 Check everything and update the status report**
+- [x] **15.1 Check everything and update the status report**
   Run every check (validator, pytest, and build, lint and tests in `web/`), fix failures, and update docs/STATUS.md and README.md.
   Done when: all checks pass (or failures are in BLOCKERS.md) and STATUS.md is current.
 
