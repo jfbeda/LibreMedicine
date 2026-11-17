@@ -15,9 +15,18 @@ export type SubmissionInput = {
   difficulty: string;
   references: { title: string; publisher: string; year: string; url: string }[];
   needsReference: boolean;
+  /** How to credit the writer. The server turns this into `author` (username or "Anonymous"). */
+  credit: "username" | "anonymous";
+  /** The credited name. Set by the server for new questions; kept as-is when editing. */
   author: string;
   originalWork: boolean;
 };
+
+/** The author shown for questions posted anonymously. */
+export const ANONYMOUS = "Anonymous";
+
+/** Tag given to a question that has no other tags. */
+export const FALLBACK_TAG = "general";
 
 const TAG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -50,7 +59,7 @@ export function generateQuestionId(topic: string, random: () => number = Math.ra
  */
 export function submissionProblems(input: SubmissionInput, validTopics: string[]): string[] {
   const problems: string[] = [];
-  if (!validTopics.includes(input.topic)) problems.push("Choose a topic.");
+  if (input.topic && !validTopics.includes(input.topic)) problems.push("Choose a topic from the list, or none.");
   if (!input.stem.trim()) problems.push("Write the question (the stem).");
 
   const filled = OPTION_LETTERS.filter((l) => (input.options[l] ?? "").trim() !== "");
@@ -77,9 +86,13 @@ export function submissionProblems(input: SubmissionInput, validTopics: string[]
     problems.push("Add at least one reference, or tick “I can't add a reference yet”.");
   }
 
-  if (!/^[A-Z]{2,5}$/.test(input.location.trim())) problems.push("Location must be a short code in capitals, like UK.");
-  if (!/^[A-Z0-9-]+$/.test(input.exam.trim())) problems.push("Exam must be a code in capitals, like UKMLA.");
-  if (!input.author.trim()) problems.push("Say how you'd like to be credited.");
+  const location = input.location.trim();
+  const exam = input.exam.trim();
+  if (location && !/^[A-Z]{2,5}$/.test(location)) problems.push("Location must be a short code in capitals, like UK.");
+  if (exam && !/^[A-Z0-9-]+$/.test(exam)) problems.push("Exam must be a code in capitals, like UKMLA.");
+  if (input.credit !== "username" && input.credit !== "anonymous") {
+    problems.push("Choose whether to credit your username or post anonymously.");
+  }
   if (!input.originalWork) problems.push("Confirm that this question is your own original work.");
   return problems;
 }
@@ -99,9 +112,8 @@ export function buildQuestion(input: SubmissionInput, id: string): Question {
       ...(r.year.trim() ? { year: Number(r.year.trim()) } : {}),
       ...(r.url.trim() ? { url: r.url.trim() } : {}),
     }));
-  const tags = [
-    ...new Set([input.topic, ...parseTags(input.extraTags), ...(references.length === 0 ? ["needs-reference"] : [])]),
-  ];
+  const named = [...new Set([...(input.topic ? [input.topic] : []), ...parseTags(input.extraTags)])];
+  const tags = [...(named.length ? named : [FALLBACK_TAG]), ...(references.length === 0 ? ["needs-reference"] : [])];
 
   return {
     id,
@@ -111,8 +123,8 @@ export function buildQuestion(input: SubmissionInput, id: string): Question {
     answer: input.answer as OptionLetter,
     explanation: input.explanation.trim(),
     tags,
-    location: input.location.trim(),
-    exam: input.exam.trim(),
+    ...(input.location.trim() ? { location: input.location.trim() } : {}),
+    ...(input.exam.trim() ? { exam: input.exam.trim() } : {}),
     difficulty_estimate: Number(input.difficulty),
     references,
     author: input.author.trim(),
@@ -132,13 +144,13 @@ export function questionToInput(q: Question): SubmissionInput {
   const topic = q.tags.find((t) => topicTags.includes(t)) ?? "";
   return {
     topic,
-    extraTags: q.tags.filter((t) => t !== topic && t !== "needs-reference").join(", "),
+    extraTags: q.tags.filter((t) => t !== topic && t !== "needs-reference" && t !== FALLBACK_TAG).join(", "),
     stem: q.stem,
     options: { A: "", B: "", C: "", D: "", E: "", ...q.options },
     answer: q.answer,
     explanation: q.explanation,
-    location: q.location,
-    exam: q.exam,
+    location: q.location ?? "",
+    exam: q.exam ?? "",
     difficulty: String(q.difficulty_estimate),
     references:
       q.references.length > 0
@@ -150,6 +162,7 @@ export function questionToInput(q: Question): SubmissionInput {
           }))
         : [{ title: "", publisher: "", year: "", url: "" }],
     needsReference: q.references.length === 0,
+    credit: q.author === ANONYMOUS ? "anonymous" : "username",
     author: q.author,
     originalWork: false, // the author confirms again on every edit
   };

@@ -33,3 +33,17 @@ export async function getMyRole(): Promise<Role | null> {
     return null;
   }
 }
+
+/** The signed-in user's username (profiles.display_name), or null if not set. */
+export async function getMyDisplayName(): Promise<string | null> {
+  const user = await getCurrentUser();
+  if (!user) return null;
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase.from("profiles").select("display_name").eq("id", user.id).maybeSingle();
+    const name = data?.display_name?.trim();
+    return name ? name : null;
+  } catch {
+    return null;
+  }
+}

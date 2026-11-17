@@ -34,14 +34,18 @@ export function AnswerDetails({ reveal }: { reveal: AnswerReveal }) {
       </section>
 
       <dl className="details small">
-        <div>
-          <dt>Location</dt>
-          <dd>{reveal.location}</dd>
-        </div>
-        <div>
-          <dt>Exam</dt>
-          <dd>{reveal.exam}</dd>
-        </div>
+        {reveal.location && (
+          <div>
+            <dt>Location</dt>
+            <dd>{reveal.location}</dd>
+          </div>
+        )}
+        {reveal.exam && (
+          <div>
+            <dt>Exam</dt>
+            <dd>{reveal.exam}</dd>
+          </div>
+        )}
         <div>
           <dt>{reveal.difficulty?.kind === "measured" ? "Measured difficulty" : "Difficulty estimate"}</dt>
           <dd>

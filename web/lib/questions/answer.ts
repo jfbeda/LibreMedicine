@@ -8,8 +8,8 @@ export type AnswerReveal = {
   answer: OptionLetter;
   explanation: string;
   references: Reference[];
-  location: string;
-  exam: string;
+  location?: string;
+  exam?: string;
   difficultyEstimate: number;
   /** Filled in by the server when difficulty data is available. */
   difficulty?: DifficultyDisplay;

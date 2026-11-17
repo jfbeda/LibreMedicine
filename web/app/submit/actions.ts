@@ -1,11 +1,12 @@
 "use server";
 
 import { updateTag } from "next/cache";
-import { getCurrentUser } from "@/lib/auth/user";
+import { getCurrentUser, getMyDisplayName } from "@/lib/auth/user";
 import { loadQuestionValidator } from "@/lib/questions/load";
 import { BANK_TAG, getAllQuestions, getFileQuestions, getQuestion } from "@/lib/questions/data";
 import { TOPICS } from "@/lib/questions/topics";
 import {
+  ANONYMOUS,
   buildQuestion,
   generateQuestionId,
   schemaProblems,
@@ -27,6 +28,15 @@ export async function submitQuestion(input: SubmissionInput): Promise<SubmitResu
   );
   if (problems.length) return { ok: false, problems };
 
+  // The credited name is decided here, never taken from the browser.
+  let author = ANONYMOUS;
+  if (input.credit === "username") {
+    const name = await getMyDisplayName();
+    if (!name)
+      return { ok: false, problems: ["Set a username on your Account page first, or choose to post anonymously."] };
+    author = name;
+  }
+
   const existing = new Set((await getAllQuestions()).map((q) => q.id));
   const validate = await loadQuestionValidator();
   const supabase = await createClient();
@@ -35,7 +45,7 @@ export async function submitQuestion(input: SubmissionInput): Promise<SubmitResu
   for (let attempt = 0; attempt < 5; attempt++) {
     const id = generateQuestionId(input.topic);
     if (existing.has(id)) continue;
-    const question = buildQuestion(input, id);
+    const question = buildQuestion({ ...input, author }, id);
     const invalid = schemaProblems(question, validate);
     if (invalid.length) return { ok: false, problems: invalid };
 

@@ -128,3 +128,13 @@ def test_status_and_last_reviewed_are_optional(tmp_path):
     lines = [ln for ln in text.splitlines() if not ln.startswith(("status:", "last_reviewed:"))]
     (qdir / VALID.name).write_text("\n".join(lines) + "\n", encoding="utf-8")
     assert errors_for(qdir) == []
+
+
+def test_location_and_exam_are_optional(tmp_path):
+    """Writers may leave location and exam unselected."""
+    qdir = tmp_path / "questions"
+    qdir.mkdir()
+    text = VALID.read_text(encoding="utf-8")
+    lines = [ln for ln in text.splitlines() if not ln.startswith(("location:", "exam:"))]
+    (qdir / VALID.name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    assert errors_for(qdir) == []

@@ -146,3 +146,8 @@ All recorded 2026-11-17. Each is **provisional, owner to confirm**. Options and 
   - **Admin override:** "Keep visible" (`question_moderation` table, migration 0010).
   - **Data:** rating totals, open-report counts and overrides are public (totals only), read without a login in a cached function tagged `quality`, which rating, reporting and moderation actions refresh. That keeps topic pages static while ranking them. The old "low-rated: worth rewriting" flag (13.4) is replaced by the "shown less" list on the Moderation page, so there's one set of thresholds.
   - Why: the owner wants poor questions to "get progressively downvoted"; the stages give a question a chance to be fixed before it disappears.
+- 2026-11-17 (16.5) Write form:
+  - **Optional fields:** main topic can be None; exam and location are selects with None (defaults stay UK / UKMLA, and editing keeps any existing value). The schema and validator no longer require `location` or `exam` (new pytest), and empty ones are left out of the file. A question with no main topic keeps its other tags, or gets `general` if it has none.
+  - **Credit:** "Credit my username" or "Post anonymously" replaces the free-text "Credit me as". The server sets `author` to the user's username or "Anonymous", so the browser can't claim someone else's name. Edits keep the original credit.
+  - **Usernames:** a new `/account` page sets the username (`profiles.display_name`): 2-40 letters, numbers, spaces, dots, hyphens or underscores, and "Anonymous" is reserved. The header has an Account link instead of showing the email.
+  - Why: the owner asked for these.

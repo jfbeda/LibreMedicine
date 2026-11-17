@@ -1,9 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
+import { getMyDisplayName } from "@/lib/auth/user";
 import { TOPICS } from "@/lib/questions/topics";
 import { SubmitForm } from "./SubmitForm";
 
 export const metadata: Metadata = { title: "Write a question · LibreMedicine" };
+
+/** Reads the writer's username (for "Credit my username"), so it renders inside Suspense. */
+async function FormWithUsername() {
+  return <SubmitForm topics={TOPICS} username={await getMyDisplayName()} />;
+}
 
 export default function SubmitPage() {
   return (
@@ -25,7 +32,9 @@ export default function SubmitPage() {
           </ul>
         </details>
       </div>
-      <SubmitForm topics={TOPICS} />
+      <Suspense fallback={<p className="muted">Loading…</p>}>
+        <FormWithUsername />
+      </Suspense>
       <p className="small muted">
         Questions are released under CC BY-SA 4.0. See <Link href="/licences">Licences</Link>.
       </p>

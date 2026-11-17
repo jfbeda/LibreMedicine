@@ -25,6 +25,7 @@ const valid = (over: Partial<SubmissionInput> = {}): SubmissionInput => ({
   difficulty: "3",
   references: [{ title: "Some guideline", publisher: "Some body", year: "2024", url: "" }],
   needsReference: false,
+  credit: "username",
   author: "Dr Example",
   originalWork: true,
   ...over,
@@ -41,7 +42,6 @@ describe("submissionProblems", () => {
   });
 
   it.each([
-    [{ topic: "made-up" }, /topic/],
     [{ stem: "  " }, /stem/],
     [{ options: { A: "1", B: "2", C: "3" } }, /four options/],
     [{ options: { A: "1", B: "2", C: "", D: "4", E: "5" } }, /without gaps/],
@@ -51,8 +51,9 @@ describe("submissionProblems", () => {
     [{ references: [], needsReference: false }, /reference/],
     [{ references: [{ title: "T", publisher: "", year: "", url: "" }] }, /title and a publisher/],
     [{ references: [{ title: "T", publisher: "P", year: "", url: "http://x" }] }, /https/],
+    [{ credit: "someone" as "username" }, /credit/],
+    [{ topic: "made-up-topic" }, /topic/],
     [{ location: "uk" }, /Location/],
-    [{ author: "" }, /credited/],
     [{ originalWork: false }, /original work/],
   ] as [Partial<SubmissionInput>, RegExp][])("flags %j", (over, pattern) => {
     expect(submissionProblems(valid(over), topics).join(" ")).toMatch(pattern);
@@ -106,5 +107,34 @@ describe("questionToInput", () => {
     const back = questionToInput(q);
     expect(back.needsReference).toBe(true);
     expect(back.extraTags).not.toContain("needs-reference");
+  });
+});
+
+describe("optional fields", () => {
+  it("accepts no main topic, exam or location", () => {
+    const input = valid({ topic: "", exam: "", location: "" });
+    expect(submissionProblems(input, topics)).toEqual([]);
+  });
+
+  it("leaves out empty exam and location, and still passes the schema", () => {
+    const q = buildQuestion(valid({ exam: "", location: "" }), "question-abc123");
+    expect("exam" in q).toBe(false);
+    expect("location" in q).toBe(false);
+    expect(schemaProblems(q, validate)).toEqual([]);
+  });
+
+  it("keeps other tags when there's no main topic", () => {
+    expect(buildQuestion(valid({ topic: "", extraTags: "asthma" }), "question-abc123").tags).toEqual(["asthma"]);
+  });
+
+  it("tags a question with no tags at all as general", () => {
+    const q = buildQuestion(valid({ topic: "", extraTags: "" }), "question-abc123");
+    expect(q.tags).toEqual(["general"]);
+    expect(schemaProblems(q, validate)).toEqual([]);
+  });
+
+  it("round-trips anonymous credit", () => {
+    const q = buildQuestion(valid({ author: "Anonymous", credit: "anonymous" }), "question-abc123");
+    expect(questionToInput(q).credit).toBe("anonymous");
   });
 });

@@ -303,7 +303,7 @@ The owner's new direction: questions go straight into the bank. Bad questions ge
   Use ratings (and error-report flags) so poor questions sink: rank practice and topic lists by quality, show low-ranked questions less often, and hide questions that stay very low after enough ratings (with a way for admins to restore them). Pure ranking functions with tests first. Log the thresholds in DECISIONS.md.
   Done when: ranking and hiding rules are tested, used in practice selection and topic lists, and all checks pass.
 
-- [ ] **16.5 Write a question: optional fields and anonymous posting**
+- [x] **16.5 Write a question: optional fields and anonymous posting**
   In the Write a question form: "Main topic" can be left unselected (the question keeps its other tags; if it has none at all, tag it `general`); "Exam" and "Location" can be left unselected (update the schema and validator so they're optional). Replace "Credit me as" with a choice: "Credit my username" or "Post anonymously". Add a username setting to the profile (the `display_name` column) so there's a username to credit.
   Done when: each optional field can be left empty and still saves, anonymous questions show no name, the schema change is covered by validator tests, and all checks pass.
 

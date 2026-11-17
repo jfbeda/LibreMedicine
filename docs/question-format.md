@@ -28,11 +28,11 @@ All fields are required unless marked optional. No other fields are allowed.
 | `answer` | string | yes | Exactly one letter, `A` to `E`, which must be one of the keys in `options`. Single best answer only. |
 | `explanation` | string | yes | Why the answer is right **and** why each wrong option is wrong. Non-empty. Use a block scalar (`|`). |
 | `tags` | list of strings | yes | At least one topic tag. Lowercase kebab-case (`^[a-z0-9]+(-[a-z0-9]+)*$`), no duplicates. The special tag `needs-reference` marks a question with no references yet. |
-| `location` | string | yes | Region whose guidance the question follows, as an upper-case code of 2 to 5 letters. Current value: `UK`. Others will follow (e.g. `US`, `AU`). |
-| `exam` | string | yes | Exam the question targets, upper-case letters, digits and hyphens (`^[A-Z0-9-]+$`). Current value: `UKMLA`. |
+| `location` | string | no | Leave out if the question isn't tied to one region. Region whose guidance the question follows, as an upper-case code of 2 to 5 letters. Current value: `UK`. Others will follow (e.g. `US`, `AU`). |
+| `exam` | string | no | Leave out if it isn't aimed at one exam. Exam the question targets, upper-case letters, digits and hyphens (`^[A-Z0-9-]+$`). Current value: `UKMLA`. |
 | `difficulty_estimate` | integer | yes | Author's estimate on a **1 to 5 scale** (see below). It is only a starting point; real difficulty will be measured from answers. |
 | `references` | list of objects | yes | Sources supporting the answer. May be an empty list `[]` **only if** `tags` includes `needs-reference`. Each item has `title` (string, required), `publisher` (string, required), and optionally `year` (integer) and `url` (string, `https://...`). Only cite sources you are certain exist. |
-| `author` | string | yes | Name or handle of the person who wrote the question. Non-empty. |
+| `author` | string | yes | Name or handle of the person who wrote the question, or `Anonymous` if they chose not to be credited. Non-empty. |
 | `original_work` | boolean | yes | Must be `true`. By setting it, the contributor confirms the question is their own original work, not copied or reworded from any question bank, textbook or past paper, and that they release it under CC BY-SA 4.0. |
 | `last_reviewed` | date or null | no | Optional, from the earlier review model: a date as `YYYY-MM-DD`, or `null`. Must be a date if `status` is `reviewed`. |
 
