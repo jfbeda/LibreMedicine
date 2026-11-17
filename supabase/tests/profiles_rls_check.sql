@@ -7,8 +7,10 @@
 -- the end, so nothing is left behind.
 --
 -- Result:
---   all checks pass  -> "Success. No rows returned"
+--   all checks pass  -> one row: "ALL CHECKS PASSED"
 --   a check fails    -> an error whose message starts with "FAIL:"
+-- (The SQL Editor shows only the last result that returned rows, so no other
+-- statement here returns rows.)
 
 begin;
 
@@ -27,8 +29,12 @@ begin
 end $$;
 
 -- From here on, act as test user A (a normal signed-in user).
-select set_config('request.jwt.claims',
-  '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+-- (set_config with true lasts until the end of the transaction.)
+do $$
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+end $$;
 set local role authenticated;
 
 -- A user sees only their own profile.
@@ -116,6 +122,9 @@ begin
 end $$;
 
 reset role;
+
+-- Only reached if every check above passed.
+select 'ALL CHECKS PASSED' as result;
 
 -- Undo everything above.
 rollback;
