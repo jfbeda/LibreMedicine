@@ -71,7 +71,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
 
 ### Phase 3: README and contribution docs
 
-- [ ] **3.1 Write README.md**
+- [x] **3.1 Write README.md**
   Cover: what LibreMedicine is and why, how it works (submit, review, answer, rate), current status (early; seed questions are unreviewed drafts), the planned stack, licences, links to `docs/` and `PLAN.md`. Keep it under about 150 lines, plain language, no overclaiming.
   Done when: README exists and every link in it resolves to a real file.
 
