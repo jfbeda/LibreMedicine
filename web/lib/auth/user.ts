@@ -1,3 +1,4 @@
+import type { Role } from "@/lib/trust/rules";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
@@ -18,7 +19,7 @@ export async function getCurrentUser(): Promise<{ id: string; email: string | nu
   }
 }
 
-export type Role = "user" | "contributor" | "reviewer" | "admin";
+export type { Role };
 
 /** The signed-in user's role from their profile, or null if logged out or unavailable. */
 export async function getMyRole(): Promise<Role | null> {

@@ -810,3 +810,35 @@ label.option:hover {
   margin: 0;
   font-size: 1.15rem;
 }
+
+/* ---------- Admin: people ---------- */
+.table-wrap {
+  overflow-x: auto;
+}
+
+.people {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.people th,
+.people td {
+  text-align: left;
+  padding: 0.6rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.people th {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.people select {
+  font: inherit;
+  padding: 0.3rem 0.4rem;
+  border: 1px solid var(--muted);
+  border-radius: 6px;
+  background: var(--background);
+  color: var(--foreground);
+}
