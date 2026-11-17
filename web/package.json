@@ -10,7 +10,8 @@
     "test": "vitest run",
     "db:types": "npx supabase gen types typescript --project-id \"$SUPABASE_PROJECT_ID\" --schema public > lib/supabase/database.types.ts",
     "db:types:local": "npx supabase gen types typescript --local --schema public > lib/supabase/database.types.ts",
-    "a11y": "node scripts/a11y.mjs"
+    "a11y": "node scripts/a11y.mjs",
+    "export-questions": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/export-questions.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

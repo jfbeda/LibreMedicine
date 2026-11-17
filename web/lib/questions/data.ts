@@ -1,16 +1,49 @@
-import { cacheLife } from "next/cache";
-import { loadQuestionsFromDir } from "./load";
+import { cacheLife, cacheTag } from "next/cache";
+import { createPublicClient } from "@/lib/supabase/public";
+import { loadQuestionsFromDir, loadQuestionValidator } from "./load";
+import { mergeBank, type BankRow, type MergedBank } from "./merge";
 import type { Question } from "./types";
 
-/**
- * Cached access to the question bank for pages. The files are read and checked
- * at build time, so the pages prerender as static HTML. Questions only change
- * when the site is rebuilt, so the cache lasts as long as possible.
- */
-export async function getAllQuestions(): Promise<Question[]> {
+/** Cache tag for everything read from the question bank. Server Actions call updateTag(BANK_TAG) after a save. */
+export const BANK_TAG = "bank";
+
+/** The question files in questions/ (read and checked at build time). */
+export async function getFileQuestions(): Promise<Question[]> {
   "use cache";
   cacheLife("max");
   return loadQuestionsFromDir();
+}
+
+/** Rows from bank_questions (questions written or edited on the site). Empty if unavailable. */
+async function getBankRows(): Promise<BankRow[]> {
+  const supabase = createPublicClient();
+  if (!supabase) return [];
+  const { data, error } = await supabase.from("bank_questions").select("id, content, hidden, version, source");
+  if (error) {
+    // Before migration 0009 has been run, the table doesn't exist: just use the files.
+    console.error("Could not load bank questions:", error.message);
+    return [];
+  }
+  return (data ?? []) as BankRow[];
+}
+
+/**
+ * The whole bank: question files merged with site questions and edits. Cached and
+ * tagged, so pages stay fast and a save shows up straight away (updateTag).
+ */
+export async function getBank(): Promise<MergedBank> {
+  "use cache";
+  cacheTag(BANK_TAG);
+  cacheLife("hours");
+  const [files, rows, validate] = await Promise.all([getFileQuestions(), getBankRows(), loadQuestionValidator()]);
+  const merged = mergeBank(files, rows, validate);
+  if (merged.invalid.length) console.error("Skipped invalid bank questions:", merged.invalid.join(", "));
+  return merged;
+}
+
+/** Every visible question, sorted by id. */
+export async function getAllQuestions(): Promise<Question[]> {
+  return (await getBank()).questions;
 }
 
 export async function getQuestion(id: string): Promise<Question | undefined> {

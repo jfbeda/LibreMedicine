@@ -123,3 +123,11 @@ All recorded 2026-11-17. Each is **provisional, owner to confirm**. Options and 
   - The submission flow ("Send for review", pending status, reviewer comments in My questions): task 16.2, next, replaces it with "straight into the bank".
 
   Note: earlier commits 095e5db and 58f70a4 also contained the owner's in-progress manifesto edits, because they staged all of `web/`. From now on only changed files are staged.
+- 2026-11-17 (16.2) The open bank. Migration 0009 adds `bank_questions` (questions written on the site, plus edited copies of file questions) and `question_versions` (every save, with editor and summary).
+  - **Reading:** public, since the content is CC BY-SA. `created_by` is hidden by a column grant; the `hidden` flag is readable so a hidden edit of a seed question can't fall back to its file.
+  - **Writing:** only through `save_question()`. It checks sign-in and that the content id matches, limits each person to 30 saves an hour, and records the version. Admins also get `revert_question()` and `set_question_hidden()`. `question_history()` shows names only.
+  - **App:** `getAllQuestions()` now returns the files merged with the database rows (database wins by id; hidden rows removed; rows that fail the schema skipped). This happens inside a cached, tagged function using a no-login Supabase client, and saves call `updateTag("bank")`, so new questions appear at once without a rebuild.
+  - **Write form:** saves straight into the bank, and the success screen links to the new question. `buildQuestion()` no longer adds `status` or `last_reviewed`. My questions now uses `my_questions()`. Existing submissions (other than rejected ones) are copied in by the migration.
+  - **Back into the repo:** `npm run export-questions` writes site questions into `questions/`, keeping any notes in existing files and skipping hidden ones, for the owner to validate and commit.
+  - **Removed:** the old submission edit page and the GitHub pull-request code and guide; a token isn't needed any more.
+  - **Untested live:** the migration hasn't been run, so the site falls back to the files with one log line. Why: "straight into the bank" without a rebuild needs the database; the export keeps the repo forkable.

@@ -8,6 +8,7 @@
 --   0006_reports.sql: reporters see their own; only reviewers resolve
 --   0007_trust.sql: first accepted question credits a contributor; trust totals are admin-only
 --   0008_rereview.sql: open-report counts are per distinct person and need sign-in
+--   0009_open_bank.sql: anyone signed in can save and edit; versions, privacy, rate limit, admin revert and hide
 -- Run it after every migration has been run.
 --
 -- How to run: paste the whole file into the Supabase SQL Editor and click Run.
@@ -767,6 +768,137 @@ begin
   begin
     perform 1 from public.question_open_reports() limit 1;
     raise exception 'FAIL: a logged-out visitor can call question_open_reports()';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+end $$;
+
+reset role;
+
+-- ===========================================================================
+-- Open bank (0009_open_bank.sql). B writes and edits; A is an admin; D is another user.
+-- ===========================================================================
+
+set local role authenticated;
+
+do $$
+declare
+  v integer;
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+  v := public.save_question('rls-check-bank-001', '{"id": "rls-check-bank-001", "stem": "first"}', 'Written');
+  if v <> 1 then raise exception 'FAIL: a new question did not start at version 1'; end if;
+
+  -- Anyone signed in can edit it (here D), and each save is a new version.
+  perform set_config('request.jwt.claims',
+    '{"sub":"44444444-4444-4444-4444-444444444444","role":"authenticated"}', true);
+  v := public.save_question('rls-check-bank-001', '{"id": "rls-check-bank-001", "stem": "second"}', 'Fixed typo');
+  if v <> 2 then raise exception 'FAIL: an edit did not create version 2'; end if;
+
+  -- Content whose id doesn't match is refused.
+  begin
+    perform public.save_question('rls-check-bank-001', '{"id": "something-else"}');
+    raise exception 'FAIL: mismatched content id was accepted';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+
+  -- No direct writes to the tables.
+  begin
+    update public.bank_questions set content = '{"id": "rls-check-bank-001"}' where id = 'rls-check-bank-001';
+    if found then raise exception 'FAIL: a user wrote to bank_questions directly'; end if;
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+
+  -- Raw versions (with editor ids) are admins-only; history shows names only.
+  if (select count(*) from public.question_versions where question_id = 'rls-check-bank-001') <> 0 then
+    raise exception 'FAIL: a non-admin can read raw question versions';
+  end if;
+  if (select count(*) from public.question_history('rls-check-bank-001')) <> 2 then
+    raise exception 'FAIL: question_history() did not return both versions';
+  end if;
+
+  -- created_by is not readable.
+  begin
+    perform created_by from public.bank_questions limit 1;
+    raise exception 'FAIL: created_by is readable';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+
+  -- Only the creator sees it in my_questions().
+  if exists (select 1 from public.my_questions() where id = 'rls-check-bank-001') then
+    raise exception 'FAIL: my_questions() shows someone else''s question';
+  end if;
+
+  -- Non-admins cannot revert or hide.
+  begin
+    perform public.revert_question('rls-check-bank-001', 1);
+    raise exception 'FAIL: a non-admin reverted a question';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+  begin
+    perform public.set_question_hidden('rls-check-bank-001', true);
+    raise exception 'FAIL: a non-admin hid a question';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+
+  -- B sees it in my_questions().
+  perform set_config('request.jwt.claims',
+    '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+  if not exists (select 1 from public.my_questions() where id = 'rls-check-bank-001') then
+    raise exception 'FAIL: my_questions() does not show the creator''s question';
+  end if;
+
+  -- A (admin) reverts to version 1 (saved as version 3) and hides it.
+  perform set_config('request.jwt.claims',
+    '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+  v := public.revert_question('rls-check-bank-001', 1);
+  if v <> 3 or (select content->>'stem' from public.bank_questions where id = 'rls-check-bank-001') <> 'first' then
+    raise exception 'FAIL: revert did not restore version 1 as version 3';
+  end if;
+  perform public.set_question_hidden('rls-check-bank-001', true);
+
+  -- D sees the row marked hidden (so the app leaves it out rather than falling back to a file).
+  perform set_config('request.jwt.claims',
+    '{"sub":"44444444-4444-4444-4444-444444444444","role":"authenticated"}', true);
+  if (select hidden from public.bank_questions where id = 'rls-check-bank-001') is distinct from true then
+    raise exception 'FAIL: the hidden flag is not visible, so a hidden edit could fall back to its file';
+  end if;
+end $$;
+
+-- Rate limit: D has saved once; 29 more are allowed, the next is refused.
+do $$
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"44444444-4444-4444-4444-444444444444","role":"authenticated"}', true);
+  for i in 1..29 loop
+    perform public.save_question('rls-check-bank-002', '{"id": "rls-check-bank-002"}');
+  end loop;
+  begin
+    perform public.save_question('rls-check-bank-002', '{"id": "rls-check-bank-002"}');
+    raise exception 'FAIL: the hourly save limit was not applied';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+end $$;
+
+-- Logged-out visitors can read visible questions but not save.
+reset role;
+set local role anon;
+
+do $$
+begin
+  if not exists (select 1 from public.bank_questions where id = 'rls-check-bank-002') then
+    raise exception 'FAIL: a logged-out visitor cannot read a visible question';
+  end if;
+  begin
+    perform public.save_question('rls-check-bank-003', '{"id": "rls-check-bank-003"}');
+    raise exception 'FAIL: a logged-out visitor saved a question';
   exception when others then
     if sqlerrm like 'FAIL:%' then raise; end if;
   end;

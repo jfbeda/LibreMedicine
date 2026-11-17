@@ -1,8 +1,9 @@
 "use server";
 
+import { updateTag } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/user";
 import { loadQuestionValidator } from "@/lib/questions/load";
-import { getAllQuestions } from "@/lib/questions/data";
+import { BANK_TAG, getAllQuestions } from "@/lib/questions/data";
 import { TOPICS } from "@/lib/questions/topics";
 import {
   buildQuestion,
@@ -15,7 +16,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export type SubmitResult = { ok: true; questionId: string } | { ok: false; problems: string[] };
 
-/** Checks a written question (plain rules + the shared JSON Schema) and saves it for review. */
+/** Checks a written question (plain rules + the shared JSON Schema) and puts it straight into the bank. */
 export async function submitQuestion(input: SubmissionInput): Promise<SubmitResult> {
   const user = await getCurrentUser();
   if (!user) return { ok: false, problems: ["Please log in again to submit a question."] };
@@ -38,46 +39,23 @@ export async function submitQuestion(input: SubmissionInput): Promise<SubmitResu
     const invalid = schemaProblems(question, validate);
     if (invalid.length) return { ok: false, problems: invalid };
 
-    const { error } = await supabase.from("submissions").insert({ question_id: id, content: question });
-    if (!error) return { ok: true, questionId: id };
-    if (error.code === "23505") continue; // id already used by another submission
-    console.error("Could not save submission:", error.message);
-    return { ok: false, problems: ["Your question couldn't be saved right now. Please try again later."] };
+    const { error } = await supabase.rpc("save_question", {
+      p_id: id,
+      p_content: question,
+      p_summary: "Written on the site",
+      p_source: "site",
+    });
+    if (!error) {
+      updateTag(BANK_TAG);
+      return { ok: true, questionId: id };
+    }
+    if (error.code === "23505") continue; // id already taken
+    console.error("Could not save question:", error.message);
+    const limit = /Too many saves/.test(error.message);
+    return {
+      ok: false,
+      problems: [limit ? error.message : "Your question couldn't be saved right now. Please try again later."],
+    };
   }
   return { ok: false, problems: ["Your question couldn't be saved right now. Please try again."] };
-}
-
-/** Saves an author's edits to their own submission. The database sends it back to "pending". */
-export async function updateQuestion(submissionId: string, input: SubmissionInput): Promise<SubmitResult> {
-  const user = await getCurrentUser();
-  if (!user) return { ok: false, problems: ["Please log in again to edit your question."] };
-
-  const problems = submissionProblems(
-    input,
-    TOPICS.map((t) => t.tag),
-  );
-  if (problems.length) return { ok: false, problems };
-
-  const supabase = await createClient();
-  const { data: existing, error: readError } = await supabase
-    .from("submissions")
-    .select("question_id, status, author_id")
-    .eq("id", submissionId)
-    .eq("author_id", user.id)
-    .single();
-  if (readError || !existing) return { ok: false, problems: ["That question couldn't be found."] };
-  if (existing.status !== "pending" && existing.status !== "changes_requested") {
-    return { ok: false, problems: ["This question has already been reviewed and can no longer be edited."] };
-  }
-
-  const question = buildQuestion(input, existing.question_id as string);
-  const invalid = schemaProblems(question, await loadQuestionValidator());
-  if (invalid.length) return { ok: false, problems: invalid };
-
-  const { error } = await supabase.from("submissions").update({ content: question }).eq("id", submissionId);
-  if (error) {
-    console.error("Could not update submission:", error.message);
-    return { ok: false, problems: ["Your changes couldn't be saved right now. Please try again later."] };
-  }
-  return { ok: true, questionId: existing.question_id as string };
 }

@@ -65,12 +65,10 @@ describe("buildQuestion", () => {
     expect(schemaProblems(q, validate)).toEqual([]);
     expect(q).toMatchObject({
       id: "respiratory-abc123",
-      status: "draft-needs-clinical-review",
       stem: "A 20-year-old has wheeze. What next?",
       tags: ["respiratory", "asthma", "acute-care"],
       difficulty_estimate: 3,
       original_work: true,
-      last_reviewed: null,
     });
     expect(Object.keys(q.options)).toEqual(["A", "B", "C", "D"]);
     expect(q.references[0]).toEqual({ title: "Some guideline", publisher: "Some body", year: 2024 });

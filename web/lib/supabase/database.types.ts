@@ -1,7 +1,7 @@
 /**
  * Database types for supabase-js, in the format `supabase gen types typescript` produces.
  *
- * Written by hand to match supabase/migrations/0001 to 0008, because generating needs
+ * Written by hand to match supabase/migrations/0001 to 0009, because generating needs
  * the owner's Supabase credentials. Once you have them, replace this file with the real
  * output: `npm run db:types` (see docs/SETUP-local-database.md). Keep it in step with
  * every new migration until then.
@@ -185,6 +185,48 @@ export type Database = {
         };
         Relationships: [];
       };
+      bank_questions: {
+        Row: {
+          id: string;
+          content: Json;
+          source: "site" | "file";
+          created_by: string | null;
+          hidden: boolean;
+          version: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id: string;
+          content: Json;
+          source: "site" | "file";
+          created_by?: string | null;
+          hidden?: boolean;
+          version?: number;
+        };
+        Update: { content?: Json; hidden?: boolean; version?: number };
+        Relationships: [];
+      };
+      question_versions: {
+        Row: {
+          id: number;
+          question_id: string;
+          version: number;
+          content: Json;
+          editor_id: string | null;
+          summary: string | null;
+          created_at: string;
+        };
+        Insert: {
+          question_id: string;
+          version: number;
+          content: Json;
+          editor_id?: string | null;
+          summary?: string | null;
+        };
+        Update: { summary?: string | null };
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -225,6 +267,27 @@ export type Database = {
           dismissed_reports: number;
         }[];
       };
+      save_question: {
+        Args: { p_id: string; p_content: Json; p_summary?: string | null; p_source?: string };
+        Returns: number;
+      };
+      question_history: {
+        Args: { p_id: string };
+        Returns: { version: number; summary: string | null; created_at: string; editor_name: string; content: Json }[];
+      };
+      my_questions: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          id: string;
+          content: Json;
+          version: number;
+          hidden: boolean;
+          created_at: string;
+          updated_at: string;
+        }[];
+      };
+      revert_question: { Args: { p_id: string; p_version: number }; Returns: number };
+      set_question_hidden: { Args: { p_id: string; p_hidden: boolean }; Returns: undefined };
       question_open_reports: {
         Args: Record<PropertyKey, never>;
         Returns: { question_id: string; reporters: number }[];

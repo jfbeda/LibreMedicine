@@ -36,7 +36,7 @@ The full design, including the reasons behind it, is in [PLAN.md](PLAN.md).
 | Clinical review checklist | Done: [docs/question-quality-checklist.md](docs/question-quality-checklist.md) |
 | Web app | Built in [web/](web/): login, practice sessions, topic browser, question pages, progress, ratings, difficulty, writing questions, error reports, review queue and trust levels. Not deployed yet |
 | Database | Migrations with row level security in [supabase/migrations/](supabase/migrations/), checked by [supabase/tests/rls_check.sql](supabase/tests/rls_check.sql). Only the first migration has been run on the live project so far |
-| Setup guides for the owner | [Supabase](docs/SETUP-supabase.md), [GitHub](docs/SETUP-github.md), [Vercel](docs/SETUP-vercel.md), [local database](docs/SETUP-local-database.md) |
+| Setup guides for the owner | [Supabase](docs/SETUP-supabase.md), [Vercel](docs/SETUP-vercel.md), [local database](docs/SETUP-local-database.md) |
 | Decisions waiting for the owner | [docs/OPEN-DECISIONS.md](docs/OPEN-DECISIONS.md) |
 
 Work in progress is tracked in [TODO.md](TODO.md). Choices made along the way are logged in [DECISIONS.md](DECISIONS.md), and things waiting on the project owner are in [BLOCKERS.md](BLOCKERS.md).
