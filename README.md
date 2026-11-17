@@ -1,0 +1,92 @@
+# LibreMedicine
+
+A free, open question bank for medical students, written and checked by its users.
+
+> **Status: early.** There is a question format, a validator and 20 seed questions. **None of the seed questions has been clinically reviewed yet**, so do not use them to study or to make clinical decisions. The web app is not built yet.
+
+## What it is and why
+
+Practice questions are one of the main ways medical students prepare for exams, and good question banks usually cost a subscription. LibreMedicine aims to build a large bank of good questions across every topic that stays free:
+
+- **Anyone can contribute** a question, tagged with topic and expected difficulty.
+- **Clinicians review questions** before they are shown as reviewed.
+- **Everything is openly licensed**, so anyone can copy, fork or build on the bank, and it can never be locked away.
+
+The first target exam is the UK Medical Licensing Assessment (UKMLA). Every question also carries a location tag (for example `UK`), so the bank can widen to other countries later without changing its format.
+
+## How it will work
+
+The core loop is **submit, review, answer, rate**:
+
+1. **Submit.** A contributor writes a question. A web form will turn it into a pull request on this repository, so nobody needs to know git.
+2. **Review.** A trusted reviewer checks it against current guidance and approves it, or asks for changes. Each question records when it was last reviewed, and old reviews come back for re-checking because guidelines change.
+3. **Answer.** Logged-in users answer questions by topic and see a full explanation with references.
+4. **Rate.** Users are sometimes asked how good and how hard a question was. Difficulty is measured mainly from answer data, and quality ranking takes into account how many ratings a question has, not just the average. A "report an error" button sends a question back to review.
+
+The full design, including the reasons behind it, is in [PLAN.md](PLAN.md).
+
+## What exists today
+
+| Part | State |
+| --- | --- |
+| Question format and JSON Schema | Done: [docs/question-format.md](docs/question-format.md), [schema/question.schema.json](schema/question.schema.json) |
+| Question template | Done: [questions/_template.md](questions/_template.md) |
+| Validator and its tests | Done: [scripts/validate_questions.py](scripts/validate_questions.py), [scripts/tests/](scripts/tests/) |
+| Seed questions | 20 drafts, **all unreviewed**: [docs/seed-questions.md](docs/seed-questions.md) |
+| Clinical review checklist | Done: [docs/clinical-review-checklist.md](docs/clinical-review-checklist.md) |
+| Web app, login, answering, rating, submission form, review queue | Not started |
+
+Work in progress is tracked in [TODO.md](TODO.md). Choices made along the way are logged in [DECISIONS.md](DECISIONS.md), and things waiting on the project owner are in [BLOCKERS.md](BLOCKERS.md).
+
+## Repository layout
+
+```text
+questions/      One Markdown file per question (YAML front matter)
+schema/         JSON Schema for a question file
+scripts/        Validator and its tests
+docs/           Format spec, review checklist, seed question list, design docs
+PLAN.md         Project plan
+```
+
+## Checking the questions
+
+You need Python 3. From the repository root:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python scripts/validate_questions.py   # check every question
+.venv/bin/python -m pytest scripts/tests         # test the validator
+```
+
+More detail is in the "Running checks" section of [docs/question-format.md](docs/question-format.md#running-checks).
+
+## Planned stack
+
+This is a proposal and may change.
+
+| Part | Choice |
+| --- | --- |
+| Web app | Next.js (TypeScript) |
+| Database and login | Supabase (Postgres and Auth), email and Google sign-in |
+| Question content | Markdown and YAML files in this repository |
+| Hosting | Vercel and Supabase free tiers |
+
+Questions stay as files in git so every change has a history and anyone can fork the whole bank. Answers, ratings and accounts go in the database because they change constantly.
+
+## Medical accuracy
+
+Accuracy depends on review, and the project is too early to have a track record. In particular:
+
+- Every question must cite its sources, or carry a `needs-reference` tag until someone adds them.
+- New questions are marked `draft-needs-clinical-review` until a reviewer approves them.
+- Guidance differs between countries, and questions follow the guidance for their location tag.
+- Questions are a study aid, not clinical advice.
+
+## Licences
+
+Questions are planned to be released under **CC BY-SA 4.0** and the code under **MIT**. The code licence is provisional and still to be confirmed by the project owner (see [DECISIONS.md](DECISIONS.md)).
+
+## Contributing
+
+Contributions must be your own original work. Never copy or reword questions from paid question banks, textbooks or past papers. To write a question, start from [questions/_template.md](questions/_template.md) and follow [docs/question-format.md](docs/question-format.md).
