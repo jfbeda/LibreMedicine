@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { AnswerDetails } from "@/components/AnswerDetails";
 import type { AnswerReveal } from "@/lib/questions/answer";
@@ -142,6 +143,12 @@ export function QuestionPlayer({ questionId, options }: { questionId: string; op
 
       <div className="stack">
         <AnswerDetails reveal={reveal} />
+        <p className="row">
+          <Link href={`/questions/${questionId}/edit`} className="button button-secondary">
+            Edit question
+          </Link>
+          <span className="muted small">Spotted a mistake or a clearer way to put it? Anyone can improve it.</span>
+        </p>
       </div>
     </div>
   );

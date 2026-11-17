@@ -311,7 +311,7 @@ The owner's new direction: questions go straight into the bank. Bad questions ge
   Show every question's options sorted alphabetically by their text (letters A to E assigned after sorting, with the correct answer kept), and add a note to the Write a question form saying options will be shown in alphabetical order. Decide and log whether existing question files are re-lettered or sorted only when displayed.
   Done when: tests show the answer stays correct after sorting, the form shows the note, and all checks pass.
 
-- [ ] **16.7 Edit right after answering**
+- [x] **16.7 Edit right after answering**
   After finishing a question, show an "Edit question" button. In the rating panel, put an "Edit question" link beside "The question was unclear" and an "Edit explanation" link beside "The explanation wasn't helpful", each opening the editor from 16.3 at the right section.
   Done when: the links open the editor at the right place, and build, lint and tests pass.
 

@@ -160,3 +160,4 @@ All recorded 2026-11-17. Each is **provisional, owner to confirm**. Options and 
   - **Display:** a line starting "A:"–"E:" now begins its own paragraph, so option explanations no longer run together.
   - **Write form:** a note says options are shown alphabetically (refer to them by name in the explanation), and the preview shows the sorted order.
   - **Validator:** new rule with an out-of-order fixture test. "Notes for reviewers" in the seed files became "Notes for editors".
+- 2026-11-17 (16.7) After answering, an "Edit question" button sits under the explanation. In the rating panel, "Edit question" is beside "The question was unclear" (links to `/edit#section-stem`) and "Edit explanation" beside "The explanation wasn't helpful" (`#section-explanation`). The edit form loads after the page shell, so it scrolls to the requested section and focuses its first field once it appears. Why: fixing a problem should be one click from noticing it.
