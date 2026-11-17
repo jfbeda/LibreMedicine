@@ -161,3 +161,41 @@ a {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 10%, var(--background));
 }
+
+/* Layout: footer sits at the bottom on short pages */
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.site-main {
+  flex: 1;
+}
+
+.site-footer {
+  border-top: 1px solid var(--border);
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+/* Long-form text such as the manifesto */
+.prose {
+  max-width: 42rem;
+}
+
+.prose h1 {
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+.prose h2 {
+  margin-top: 2rem;
+  font-size: 1.35rem;
+}
+
+.prose p {
+  margin: 0 0 1rem;
+}
