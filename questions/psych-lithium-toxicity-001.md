@@ -12,12 +12,12 @@ stem: |
 
   What is the most appropriate next step?
 options:
-  A: Stop the ibuprofen and check her lithium level at her next routine 3-monthly blood test
-  B: Start propranolol for the tremor
-  C: Withhold lithium and arrange same-day hospital assessment with urgent serum lithium, renal function and electrolytes
-  D: Halve the lithium dose and recheck the level in one week
-  E: Prescribe procyclidine
-answer: C
+  A: Halve the lithium dose and recheck the level in one week
+  B: Prescribe procyclidine
+  C: Start propranolol for the tremor
+  D: Stop the ibuprofen and check her lithium level at her next routine 3-monthly blood test
+  E: Withhold lithium and arrange same-day hospital assessment with urgent serum lithium, renal function and electrolytes
+answer: E
 explanation: |
   This is likely lithium toxicity. Gastrointestinal upset, coarse tremor,
   ataxia, slurred speech and confusion are typical. NSAIDs such as
@@ -28,15 +28,18 @@ explanation: |
   electrolytes, fluid resuscitation, and, in severe cases, specialist
   advice about haemodialysis.
 
-  A: Stopping the ibuprofen is right, but she has neurological signs now.
-  Waiting weeks for a level would be dangerous.
-  B: A fine tremor can occur at therapeutic levels, but a coarse tremor
+  A: Continuing lithium at any dose, without an urgent level, risks
+  worsening toxicity and permanent neurological harm.
+
+  B: Procyclidine treats drug-induced parkinsonism and acute dystonia from
+  antipsychotics. It does not treat lithium toxicity.
+
+  C: A fine tremor can occur at therapeutic levels, but a coarse tremor
   with ataxia and confusion suggests toxicity. Treating the tremor misses
   the cause.
-  D: Continuing lithium at any dose, without an urgent level, risks
-  worsening toxicity and permanent neurological harm.
-  E: Procyclidine treats drug-induced parkinsonism and acute dystonia from
-  antipsychotics. It does not treat lithium toxicity.
+
+  D: Stopping the ibuprofen is right, but she has neurological signs now.
+  Waiting weeks for a level would be dangerous.
 tags:
   - psychiatry
   - bipolar-disorder
@@ -54,6 +57,6 @@ original_work: true
 last_reviewed: null
 ---
 
-Notes for reviewers: the over-the-counter NSAID is the hidden trigger. No
+Notes for editors: the over-the-counter NSAID is the hidden trigger. No
 lithium level is given on purpose; the decision is based on the clinical
 picture.

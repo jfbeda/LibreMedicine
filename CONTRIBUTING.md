@@ -28,7 +28,7 @@ The full format is in [docs/question-format.md](docs/question-format.md). In sho
 1. **Copy the template.** Copy [questions/_template.md](questions/_template.md) to `questions/<your-id>.md`. The filename must equal the `id` field, for example `questions/cardio-af-rate-control-001.md`.
 2. **Fill in every field.** The template has a comment for each one. Key points:
    - `status` stays `draft-needs-clinical-review`. Only a reviewer changes it.
-   - `options` has 4 or 5 lettered options (`A` to `D`, optionally `E`), and `answer` is exactly one of those letters.
+   - `options` has 4 or 5 lettered options (`A` to `D`, optionally `E`) in alphabetical order, and `answer` is exactly one of those letters.
    - `explanation` says why the answer is right **and** why each wrong option is wrong.
    - `location` is the region whose guidance you followed (currently `UK`) and `exam` is the target exam (currently `UKMLA`).
    - `difficulty_estimate` is your guess on the 1 to 5 scale in the spec.

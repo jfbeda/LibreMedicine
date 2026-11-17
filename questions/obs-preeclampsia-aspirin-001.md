@@ -13,25 +13,28 @@ stem: |
   What is the most appropriate advice about medicines to reduce her risk of
   pre-eclampsia?
 options:
-  A: No medicine is needed, because her blood pressure is normal
-  B: Aspirin 75 to 150 mg daily from 12 weeks until the baby is born
-  C: Aspirin 75 to 150 mg daily, starting only if her blood pressure rises
-  D: Labetalol from 12 weeks until the baby is born
+  A: Aspirin 75 to 150 mg daily from 12 weeks until the baby is born
+  B: Aspirin 75 to 150 mg daily, starting only if her blood pressure rises
+  C: Labetalol from 12 weeks until the baby is born
+  D: No medicine is needed, because her blood pressure is normal
   E: Prophylactic low molecular weight heparin from 12 weeks until the baby is born
-answer: B
+answer: A
 explanation: |
   Hypertensive disease in a previous pregnancy is one of the high-risk
   factors for pre-eclampsia in UK guidance. One high-risk factor (or two or
   more moderate-risk factors) is enough to advise daily aspirin 75 to 150
   mg from 12 weeks of pregnancy until birth.
 
-  A: A normal blood pressure at booking does not remove the risk carried
+  B: Aspirin is preventive and needs to start early in pregnancy. Waiting
+  for hypertension to appear misses its purpose.
+
+  C: Labetalol treats hypertension in pregnancy. It is not used to prevent
+  pre-eclampsia in a woman with normal blood pressure.
+
+  D: A normal blood pressure at booking does not remove the risk carried
   over from her previous pregnancy. Aspirin is given to prevent
   pre-eclampsia, not to treat raised blood pressure.
-  C: Aspirin is preventive and needs to start early in pregnancy. Waiting
-  for hypertension to appear misses its purpose.
-  D: Labetalol treats hypertension in pregnancy. It is not used to prevent
-  pre-eclampsia in a woman with normal blood pressure.
+
   E: Low molecular weight heparin is used to prevent venous
   thromboembolism, not pre-eclampsia, and she has no stated
   thromboembolic risk factors.
@@ -51,5 +54,5 @@ original_work: true
 last_reviewed: null
 ---
 
-Notes for reviewers: please confirm the high-risk factor list and the
+Notes for editors: please confirm the high-risk factor list and the
 aspirin dose range against the current NICE guideline.

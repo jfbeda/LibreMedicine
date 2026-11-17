@@ -13,12 +13,12 @@ stem: |
 
   What is the most appropriate management?
 options:
-  A: Nebulised salbutamol
-  B: Oral prednisolone
-  C: Feeds or fluids by nasogastric tube
-  D: Oral amoxicillin
+  A: Feeds or fluids by nasogastric tube
+  B: Nebulised salbutamol
+  C: Oral amoxicillin
+  D: Oral prednisolone
   E: Oxygen by nasal cannulae
-answer: C
+answer: A
 explanation: |
   This is bronchiolitis: a coryzal illness in an infant, followed by cough,
   increased work of breathing, crackles and wheeze. Management is
@@ -28,13 +28,16 @@ explanation: |
   isotonic fluids are kept for children who cannot tolerate tube feeding
   or who are heading towards respiratory failure.
 
-  A: Bronchodilators such as salbutamol are not recommended in
+  B: Bronchodilators such as salbutamol are not recommended in
   bronchiolitis. Wheeze in bronchiolitis does not respond the way it does
   in asthma.
-  B: Corticosteroids, oral or inhaled, are not recommended in
-  bronchiolitis.
-  D: Bronchiolitis is viral. Antibiotics are not recommended unless there
+
+  C: Bronchiolitis is viral. Antibiotics are not recommended unless there
   is a separate bacterial infection, and a mild fever is expected.
+
+  D: Corticosteroids, oral or inhaled, are not recommended in
+  bronchiolitis.
+
   E: Oxygen is given only when saturation is persistently below the
   threshold in UK guidance (lower than 90% for a child aged 6 weeks or
   over with no underlying conditions). At 94% she does not need it.
@@ -53,6 +56,6 @@ original_work: true
 last_reviewed: null
 ---
 
-Notes for reviewers: please confirm the current NICE oxygen saturation
+Notes for editors: please confirm the current NICE oxygen saturation
 threshold quoted for option E. Saturation of 94% is above any of the
 thresholds in use, so the answer does not depend on the exact figure.

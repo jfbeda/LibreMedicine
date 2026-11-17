@@ -12,12 +12,12 @@ stem: |
 
   What is the most appropriate first drug treatment?
 options:
-  A: Intravenous lorazepam 4 mg
+  A: Buccal midazolam
   B: Intravenous levetiracetam
-  C: Buccal midazolam
+  C: Intravenous lorazepam 4 mg
   D: Intravenous phenytoin
   E: Rapid sequence induction with propofol
-answer: A
+answer: C
 explanation: |
   A generalised tonic-clonic seizure lasting 5 minutes or more is
   convulsive status epilepticus and needs treatment straight away. The
@@ -26,13 +26,16 @@ explanation: |
   to a usual maximum of 4 mg in an adult). If the seizure continues, a
   second benzodiazepine dose can be given, and then a second-line drug.
 
-  B: Levetiracetam is a second-line option when seizures continue after
-  benzodiazepines. It is not the first drug.
-  C: Buccal midazolam is the first-line choice when there is no
+  A: Buccal midazolam is the first-line choice when there is no
   intravenous access, for example in the community. With a cannula in
   place, intravenous lorazepam is preferred.
+
+  B: Levetiracetam is a second-line option when seizures continue after
+  benzodiazepines. It is not the first drug.
+
   D: Phenytoin is also a second-line option after benzodiazepines, and
   needs a slow infusion with cardiac monitoring.
+
   E: Anaesthesia with intubation is for refractory status epilepticus that
   continues despite first- and second-line drugs. It is not the first step.
 tags:
@@ -52,6 +55,6 @@ original_work: true
 last_reviewed: null
 ---
 
-Notes for reviewers: glucose is given as normal so hypoglycaemia is not a
+Notes for editors: glucose is given as normal so hypoglycaemia is not a
 competing answer. Please confirm the lorazepam dose wording against the
 current BNF.

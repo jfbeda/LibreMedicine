@@ -82,6 +82,7 @@ def test_valid_question_with_reference_and_date(tmp_path):
         ("bad-empty-explanation.md", "explanation must not be empty"),
         ("bad-reviewed-no-date.md", "last_reviewed has no date"),
         ("bad-no-front-matter.md", "front matter"),
+        ("bad-options-order.md", "alphabetical order"),
     ],
 )
 def test_invalid_fixture_fails(tmp_path, fixture, expected):
@@ -138,3 +139,10 @@ def test_location_and_exam_are_optional(tmp_path):
     lines = [ln for ln in text.splitlines() if not ln.startswith(("location:", "exam:"))]
     (qdir / VALID.name).write_text("\n".join(lines) + "\n", encoding="utf-8")
     assert errors_for(qdir) == []
+
+
+def test_natural_key_matches_the_website_sort():
+    """Same order as compareNatural() in web/lib/questions/order.test.ts."""
+    items = ["beta blocker", "10 mg", "Alpha", "2 mg", "alpha 2"]
+    assert sorted(items, key=vq.natural_key) == ["2 mg", "10 mg", "Alpha", "alpha 2", "beta blocker"]
+    assert sorted(["1.5 mg", "0.5 mg", "1 mg"], key=vq.natural_key) == ["0.5 mg", "1 mg", "1.5 mg"]

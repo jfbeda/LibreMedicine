@@ -12,12 +12,12 @@ stem: |
 
   What is the most appropriate approach to stroke prevention?
 options:
-  A: Aspirin 75 mg daily
-  B: Apixaban
-  C: Warfarin with a target INR of 2.0 to 3.0
-  D: Clopidogrel 75 mg daily
-  E: No antithrombotic treatment, as her stroke risk is low
-answer: B
+  A: Apixaban
+  B: Aspirin 75 mg daily
+  C: Clopidogrel 75 mg daily
+  D: No antithrombotic treatment, as her stroke risk is low
+  E: Warfarin with a target INR of 2.0 to 3.0
+answer: A
 explanation: |
   Her CHA2DS2-VASc score is 3 (female sex 1, age 65 to 74 years 1,
   hypertension 1). Anticoagulation is recommended at a score of 2 or more,
@@ -25,15 +25,18 @@ explanation: |
   oral anticoagulant (apixaban, dabigatran, edoxaban or rivaroxaban) as
   first-line, so apixaban is the best choice.
 
-  A: Aspirin on its own should not be used for stroke prevention in atrial
+  B: Aspirin on its own should not be used for stroke prevention in atrial
   fibrillation. It offers little protection and still causes bleeding.
-  C: Warfarin is effective but is a second-line option, used when a
+
+  C: Antiplatelet monotherapy is not a substitute for anticoagulation in
+  atrial fibrillation.
+
+  D: A score of 3 means a substantial stroke risk; withholding
+  anticoagulation would not be appropriate without a strong reason.
+
+  E: Warfarin is effective but is a second-line option, used when a
   direct-acting oral anticoagulant is contraindicated, not tolerated or
   unsuitable.
-  D: Antiplatelet monotherapy is not a substitute for anticoagulation in
-  atrial fibrillation.
-  E: A score of 3 means a substantial stroke risk; withholding
-  anticoagulation would not be appropriate without a strong reason.
 tags:
   - cardiovascular
   - atrial-fibrillation
@@ -50,5 +53,5 @@ original_work: true
 last_reviewed: null
 ---
 
-Notes for reviewers: the stem gives enough to calculate CHA2DS2-VASc and to
+Notes for editors: the stem gives enough to calculate CHA2DS2-VASc and to
 judge bleeding risk as low (no bleeding history, normal bloods).

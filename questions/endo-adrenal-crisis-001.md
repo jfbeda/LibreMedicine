@@ -13,12 +13,12 @@ stem: |
 
   What is the most appropriate immediate treatment?
 options:
-  A: Hydrocortisone 100 mg intravenously, with intravenous 0.9% sodium chloride
+  A: Arrange a short Synacthen test
   B: Double her usual oral hydrocortisone dose and give oral fluids
-  C: Increase her fludrocortisone dose
-  D: Intravenous 0.9% sodium chloride, and send a cortisol level before giving any steroid
-  E: Arrange a short Synacthen test
-answer: A
+  C: Hydrocortisone 100 mg intravenously, with intravenous 0.9% sodium chloride
+  D: Increase her fludrocortisone dose
+  E: Intravenous 0.9% sodium chloride, and send a cortisol level before giving any steroid
+answer: C
 explanation: |
   This is an adrenal crisis: a person with known adrenal insufficiency who
   has become acutely unwell, with hypotension, hyponatraemia,
@@ -28,17 +28,20 @@ explanation: |
   rapid intravenous fluid resuscitation, followed by ongoing high-dose
   hydrocortisone and treatment of the low glucose and the cause.
 
+  A: The short Synacthen test is used to diagnose adrenal insufficiency.
+  Her diagnosis is already established, and testing would dangerously
+  delay treatment.
+
   B: Doubling the oral dose is the sick day rule for a mild illness. She is
   vomiting, so oral tablets will not be absorbed, and she is already in
   crisis.
-  C: Fludrocortisone replaces aldosterone and acts slowly. At high doses
+
+  D: Fludrocortisone replaces aldosterone and acts slowly. At high doses
   hydrocortisone also has mineralocorticoid effects, so fludrocortisone is
   not needed acutely.
-  D: Fluids are needed, but steroid treatment must never be delayed to wait
+
+  E: Fluids are needed, but steroid treatment must never be delayed to wait
   for a cortisol level, particularly when the diagnosis is already known.
-  E: The short Synacthen test is used to diagnose adrenal insufficiency.
-  Her diagnosis is already established, and testing would dangerously
-  delay treatment.
 tags:
   - endocrinology
   - adrenal-insufficiency
@@ -55,6 +58,6 @@ original_work: true
 last_reviewed: null
 ---
 
-Notes for reviewers: please confirm the ongoing hydrocortisone regimen
+Notes for editors: please confirm the ongoing hydrocortisone regimen
 wording and whether a Society for Endocrinology or NICE adrenal
 insufficiency guideline should be added as a reference.

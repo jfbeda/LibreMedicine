@@ -11,12 +11,12 @@ stem: |
 
   What is the most appropriate management?
 options:
-  A: Omit tomorrow's warfarin dose only, then continue at the same dose
-  B: Stop warfarin and give vitamin K (phytomenadione) 1 to 5 mg by mouth, then recheck the INR the next day
-  C: Stop warfarin and give vitamin K 10 mg intravenously
-  D: Give prothrombin complex concentrate and vitamin K 5 mg intravenously
-  E: Give fresh frozen plasma
-answer: B
+  A: Give fresh frozen plasma
+  B: Give prothrombin complex concentrate and vitamin K 5 mg intravenously
+  C: Omit tomorrow's warfarin dose only, then continue at the same dose
+  D: Stop warfarin and give vitamin K 10 mg intravenously
+  E: Stop warfarin and give vitamin K (phytomenadione) 1 to 5 mg by mouth, then recheck the INR the next day
+answer: E
 explanation: |
   Clarithromycin inhibits the liver enzymes that break down warfarin, so
   the INR rises. For an INR above 8 with no bleeding, UK guidance (BNF) is
@@ -25,16 +25,19 @@ explanation: |
   is still too high after 24 hours, and restart warfarin once the INR is
   below 5. The interacting antibiotic should also be reviewed.
 
-  A: Omitting doses is the approach for an INR between 5 and 8 without
-  bleeding. At 8.6 his bleeding risk is high enough to need vitamin K.
-  C: A large intravenous dose of vitamin K is not needed when there is no
-  bleeding. It reverses warfarin for many days and makes it hard to
-  anticoagulate him again, leaving him exposed to stroke.
-  D: Prothrombin complex concentrate is for major bleeding. He is not
-  bleeding.
-  E: Fresh frozen plasma is not recommended for warfarin reversal where
+  A: Fresh frozen plasma is not recommended for warfarin reversal where
   prothrombin complex concentrate is available, and he needs no rapid
   reversal.
+
+  B: Prothrombin complex concentrate is for major bleeding. He is not
+  bleeding.
+
+  C: Omitting doses is the approach for an INR between 5 and 8 without
+  bleeding. At 8.6 his bleeding risk is high enough to need vitamin K.
+
+  D: A large intravenous dose of vitamin K is not needed when there is no
+  bleeding. It reverses warfarin for many days and makes it hard to
+  anticoagulate him again, leaving him exposed to stroke.
 tags:
   - prescribing
   - warfarin
@@ -51,6 +54,6 @@ original_work: true
 last_reviewed: null
 ---
 
-Notes for reviewers: please confirm the INR bands and vitamin K doses
+Notes for editors: please confirm the INR bands and vitamin K doses
 against the current BNF warfarin treatment summary. A British Society for
 Haematology warfarin guideline could be added as a further reference.

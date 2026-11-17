@@ -307,7 +307,7 @@ The owner's new direction: questions go straight into the bank. Bad questions ge
   In the Write a question form: "Main topic" can be left unselected (the question keeps its other tags; if it has none at all, tag it `general`); "Exam" and "Location" can be left unselected (update the schema and validator so they're optional). Replace "Credit me as" with a choice: "Credit my username" or "Post anonymously". Add a username setting to the profile (the `display_name` column) so there's a username to credit.
   Done when: each optional field can be left empty and still saves, anonymous questions show no name, the schema change is covered by validator tests, and all checks pass.
 
-- [ ] **16.6 Options shown in alphabetical order**
+- [x] **16.6 Options shown in alphabetical order**
   Show every question's options sorted alphabetically by their text (letters A to E assigned after sorting, with the correct answer kept), and add a note to the Write a question form saying options will be shown in alphabetical order. Decide and log whether existing question files are re-lettered or sorted only when displayed.
   Done when: tests show the answer stays correct after sorting, the form shows the note, and all checks pass.
 

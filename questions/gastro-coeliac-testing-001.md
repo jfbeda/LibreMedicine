@@ -11,12 +11,12 @@ stem: |
 
   What is the most appropriate next step?
 options:
-  A: Check tissue transglutaminase (tTG) IgA and total IgA now
-  B: Advise her to eat gluten in more than one meal every day for at least 6 weeks, then check tTG IgA and total IgA
-  C: Diagnose coeliac disease on the basis of her response to a gluten-free diet
-  D: Refer now for endoscopy and duodenal biopsy while she stays gluten-free
-  E: Check faecal calprotectin
-answer: B
+  A: Advise her to eat gluten in more than one meal every day for at least 6 weeks, then check tTG IgA and total IgA
+  B: Check faecal calprotectin
+  C: Check tissue transglutaminase (tTG) IgA and total IgA now
+  D: Diagnose coeliac disease on the basis of her response to a gluten-free diet
+  E: Refer now for endoscopy and duodenal biopsy while she stays gluten-free
+answer: A
 explanation: |
   Coeliac serology and duodenal biopsy both depend on the immune response
   to gluten, so they can be falsely negative in someone who has cut gluten
@@ -25,16 +25,19 @@ explanation: |
   is tTG IgA, with total IgA measured at the same time to detect IgA
   deficiency, which would make an IgA-based test unreliable.
 
-  A: Testing now, after two months gluten-free, risks a false negative
+  B: Faecal calprotectin helps tell inflammatory bowel disease from
+  irritable bowel syndrome. It does not test for coeliac disease.
+
+  C: Testing now, after two months gluten-free, risks a false negative
   result and false reassurance.
-  C: Symptom improvement on a gluten-free diet is not specific to coeliac
+
+  D: Symptom improvement on a gluten-free diet is not specific to coeliac
   disease and cannot confirm it. A firm diagnosis matters because it means
   lifelong dietary change and follow-up.
-  D: Biopsy has the same problem as serology: the gut lining may have
+
+  E: Biopsy has the same problem as serology: the gut lining may have
   started to recover without gluten. Serology is also the first test, with
   referral for biopsy if it is positive.
-  E: Faecal calprotectin helps tell inflammatory bowel disease from
-  irritable bowel syndrome. It does not test for coeliac disease.
 tags:
   - gastroenterology
   - coeliac-disease
@@ -51,5 +54,5 @@ original_work: true
 last_reviewed: null
 ---
 
-Notes for reviewers: option B is deliberately longer than the others
+Notes for editors: option A is deliberately longer than the others
 because the gluten challenge detail is the point being tested.

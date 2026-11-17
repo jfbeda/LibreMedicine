@@ -24,6 +24,7 @@ stem: |
 
 # options: 4 or 5 answer options keyed A, B, C, D and optionally E.
 # Keep them short and parallel (all drugs, all diagnoses, and so on).
+# List them in ALPHABETICAL order (numbers as numbers: "2 mg" before "10 mg").
 # Delete the E line if you only want 4 options.
 options:
   A: <option A>
