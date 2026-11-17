@@ -1,0 +1,39 @@
+import type { OptionLetter, Question, Reference } from "./types";
+
+/** What the user sees after answering. Sent to the browser only after they submit. */
+export type AnswerReveal = {
+  correct: boolean;
+  chosen: OptionLetter;
+  answer: OptionLetter;
+  explanation: string;
+  references: Reference[];
+  location: string;
+  exam: string;
+  difficultyEstimate: number;
+  lastReviewed: string | null;
+};
+
+/** True if `value` is one of this question's option letters. */
+export function isOptionOf(question: Question, value: unknown): value is OptionLetter {
+  return (
+    typeof value === "string" &&
+    Object.hasOwn(question.options, value) &&
+    question.options[value as OptionLetter] !== undefined
+  );
+}
+
+/** Marks an answer and builds what to reveal. Returns null if `chosen` isn't one of the options. */
+export function checkAnswer(question: Question, chosen: unknown): AnswerReveal | null {
+  if (!isOptionOf(question, chosen)) return null;
+  return {
+    correct: chosen === question.answer,
+    chosen,
+    answer: question.answer,
+    explanation: question.explanation,
+    references: question.references,
+    location: question.location,
+    exam: question.exam,
+    difficultyEstimate: question.difficulty_estimate,
+    lastReviewed: question.last_reviewed,
+  };
+}
