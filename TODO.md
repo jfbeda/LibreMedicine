@@ -103,7 +103,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
 
 ### Phase 5: Web app and login
 
-- [ ] **5.1 Scaffold the Next.js app**
+- [x] **5.1 Scaffold the Next.js app**
   Create the app in `web/`: Next.js, TypeScript, App Router, ESLint. Keep the default styling simple.
   Done when: `npm run build` and `npm run lint` pass in `web/`.
 
