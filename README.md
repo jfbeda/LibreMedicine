@@ -2,7 +2,7 @@
 
 A free, open question bank for medical students, written and checked by its users.
 
-> **Status: early.** There is a question format, a validator and 20 seed questions. **None of the seed questions has been clinically reviewed yet**, so do not use them to study or to make clinical decisions. The web app has a landing page, manifesto, login, and pages to browse and answer the draft questions. See [docs/STATUS.md](docs/STATUS.md).
+> **Status: early, not yet launched.** The web app covers the whole loop (practise, write, review, rate), but it isn't online yet and the 20 seed questions are **unreviewed drafts**: none has been checked by a clinician, so don't use them to study or to make clinical decisions. See [docs/STATUS.md](docs/STATUS.md).
 
 ## What it is and why
 
@@ -14,11 +14,11 @@ Practice questions are one of the main ways medical students prepare for exams, 
 
 The first target exam is the UK Medical Licensing Assessment (UKMLA). Every question also carries a location tag (for example `UK`), so the bank can widen to other countries later without changing its format.
 
-## How it will work
+## How it works
 
 The core loop is **submit, review, answer, rate**:
 
-1. **Submit.** A contributor writes a question. A web form will turn it into a pull request on this repository, so nobody needs to know git.
+1. **Submit.** A contributor writes a question in a web form. Once a reviewer accepts it, the app opens a pull request adding it to this repository, so nobody needs to know git.
 2. **Review.** A trusted reviewer checks it against current guidance and approves it, or asks for changes. Each question records when it was last reviewed, and old reviews come back for re-checking because guidelines change.
 3. **Answer.** Logged-in users answer questions by topic and see a full explanation with references.
 4. **Rate.** Users are sometimes asked how good and how hard a question was. Difficulty is measured mainly from answer data, and quality ranking takes into account how many ratings a question has, not just the average. A "report an error" button sends a question back to review.
@@ -34,9 +34,10 @@ The full design, including the reasons behind it, is in [PLAN.md](PLAN.md).
 | Validator and its tests | Done: [scripts/validate_questions.py](scripts/validate_questions.py), [scripts/tests/](scripts/tests/) |
 | Seed questions | 20 drafts, **all unreviewed**: [docs/seed-questions.md](docs/seed-questions.md) |
 | Clinical review checklist | Done: [docs/clinical-review-checklist.md](docs/clinical-review-checklist.md) |
-| Web app: landing page, manifesto, login (email and Google), route protection | Built in [web/](web/); login not yet tested against a real Supabase project |
-| Topic browser and question pages | Built; answers are not saved yet |
-| Saving answers, rating, submission form, review queue | Not started |
+| Web app | Built in [web/](web/): login, practice sessions, topic browser, question pages, progress, ratings, difficulty, writing questions, error reports, review queue and trust levels. Not deployed yet |
+| Database | Migrations with row level security in [supabase/migrations/](supabase/migrations/), checked by [supabase/tests/rls_check.sql](supabase/tests/rls_check.sql). Only the first migration has been run on the live project so far |
+| Setup guides for the owner | [Supabase](docs/SETUP-supabase.md), [GitHub](docs/SETUP-github.md), [Vercel](docs/SETUP-vercel.md), [local database](docs/SETUP-local-database.md) |
+| Decisions waiting for the owner | [docs/OPEN-DECISIONS.md](docs/OPEN-DECISIONS.md) |
 
 Work in progress is tracked in [TODO.md](TODO.md). Choices made along the way are logged in [DECISIONS.md](DECISIONS.md), and things waiting on the project owner are in [BLOCKERS.md](BLOCKERS.md).
 
@@ -48,7 +49,8 @@ schema/         JSON Schema for a question file
 scripts/        Validator and its tests
 docs/           Format spec, review checklist, seed question list, design docs, status
 web/            Next.js web app (see web/README.md)
-supabase/       Database migrations
+supabase/       Database migrations and security checks
+.github/        Automatic checks on every push (GitHub Actions)
 PLAN.md         Project plan
 ```
 
