@@ -5,8 +5,8 @@ Purpose: things that can't be finished without the owner (accounts, keys, decisi
 ## Open
 
 - **Clinical review of the 20 seed questions** (from task 2.5). All questions are `draft-needs-clinical-review` and must not be published until a clinician reviews each one using `docs/clinical-review-checklist.md`. `paeds-pyloric-stenosis-001` also needs a reference. Needs: a qualified clinician reviewer.
-- **Profiles migration not run** (task 5.3). `supabase/migrations/0001_profiles.sql` has not been run against a real database, so it is untested. Needs: a Supabase project (see task 5.7 guide), then run the migration and test sign-up and role changes.
-- **Login cannot be tested live** (task 5.7). Needs: the owner to complete `docs/SETUP-supabase.md` (create the Supabase project, add keys to `web/.env.local`, enable email and Google, set redirect URLs, run the migration, make the first admin).
+- **Profiles migration: signed-in checks still to do** (task 5.3). Run on the owner's Supabase project on 17 Nov 2026. Checked so far: logged-out visitors cannot read, insert, update or delete profiles. Still to check once the owner has signed up: a profile is created on sign-up, users see only their own profile, users cannot change their own role, and an admin can change roles. Needs: the owner to sign up and make the first admin.
+- **Login not yet tested end to end** (task 5.7). Done: Supabase project created, keys in `web/.env.local`, migration run. Still to do (`docs/SETUP-supabase.md`): sign up and confirm by email, make the first admin, and set up Google sign-in.
 
 ## Resolved
 

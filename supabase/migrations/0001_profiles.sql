@@ -7,7 +7,7 @@
 --   reviewer     can approve questions
 --   admin        can change other people's roles
 --
--- NOTE: not yet run against a real database (see BLOCKERS.md).
+-- NOTE: run on the owner's Supabase project on 17 Nov 2026; signed-in checks pending (see BLOCKERS.md).
 
 -- ---------------------------------------------------------------------------
 -- Role type and table
