@@ -115,7 +115,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   Create `supabase/migrations/0001_profiles.sql`: a `profiles` table linked to `auth.users`, a `role` column (user, contributor, reviewer, admin; default user), a trigger that creates a profile on sign-up, row level security on, and policies so users can read their own profile and only admins can change roles. Comment each policy in plain English.
   Done when: the SQL is complete and commented. Add to `BLOCKERS.md` that it has not been run against a real database.
 
-- [ ] **5.4 Build login and sign-up**
+- [x] **5.4 Build login and sign-up**
   Create `/login` (email and password sign-up and sign-in, plus "Continue with Google"), `/auth/callback`, and a sign-out button. Show clear error messages.
   Done when: build and lint pass.
 

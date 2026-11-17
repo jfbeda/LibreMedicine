@@ -1,0 +1,85 @@
+"use server";
+
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { NOT_CONFIGURED_MESSAGE, friendlyAuthError } from "@/lib/auth/errors";
+import { safeNextPath } from "@/lib/auth/redirect";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { createClient } from "@/lib/supabase/server";
+
+export type AuthFormState = { error?: string; message?: string };
+
+/** The site's own origin (e.g. http://localhost:3000), used to build callback URLs. */
+async function getOrigin(): Promise<string> {
+  const h = await headers();
+  const origin = h.get("origin");
+  if (origin) return origin;
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
+  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  return `${proto}://${host}`;
+}
+
+function readCredentials(formData: FormData) {
+  const email = String(formData.get("email") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+  const next = safeNextPath(String(formData.get("next") ?? "/"));
+  return { email, password, next };
+}
+
+export async function signIn(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  if (!isSupabaseConfigured()) return { error: NOT_CONFIGURED_MESSAGE };
+  const { email, password, next } = readCredentials(formData);
+  if (!email || !password) return { error: "Enter your email and password." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) return { error: friendlyAuthError(error) };
+
+  redirect(next);
+}
+
+export async function signUp(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  if (!isSupabaseConfigured()) return { error: NOT_CONFIGURED_MESSAGE };
+  const { email, password, next } = readCredentials(formData);
+  if (!email || !password) return { error: "Enter an email and a password." };
+  if (password.length < 8) return { error: "Use a password of at least 8 characters." };
+
+  const supabase = await createClient();
+  const origin = await getOrigin();
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: { emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}` },
+  });
+  if (error) return { error: friendlyAuthError(error) };
+
+  // If email confirmation is off, Supabase signs the user in straight away.
+  if (data.session) redirect(next);
+
+  return { message: "Check your email for a link to confirm your account, then sign in." };
+}
+
+export async function signInWithGoogle(formData: FormData): Promise<void> {
+  if (!isSupabaseConfigured()) {
+    redirect(`/login?error=${encodeURIComponent(NOT_CONFIGURED_MESSAGE)}`);
+  }
+  const next = safeNextPath(String(formData.get("next") ?? "/"));
+  const supabase = await createClient();
+  const origin = await getOrigin();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}` },
+  });
+  if (error || !data.url) {
+    redirect(`/login?error=${encodeURIComponent(friendlyAuthError(error))}`);
+  }
+  redirect(data.url);
+}
+
+export async function signOut(): Promise<void> {
+  if (isSupabaseConfigured()) {
+    const supabase = await createClient();
+    await supabase.auth.signOut();
+  }
+  redirect("/");
+}

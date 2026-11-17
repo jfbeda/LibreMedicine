@@ -1,3 +1,8 @@
+/** True when both public Supabase settings are present. */
+export function isSupabaseConfigured(): boolean {
+  return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+}
+
 /**
  * Reads the public Supabase settings from the environment.
  * Values come from web/.env.local (see web/.env.example and docs/SETUP-supabase.md).
