@@ -5,7 +5,6 @@ _Last updated: 17 November 2026_
 LibreMedicine's web app now covers the whole loop from PLAN.md: **practise, write, review, rate**. It is **not launched**:
 
 - the site isn't deployed yet
-- seven of the eight database migrations still need running on the live Supabase project
 - **none of the 20 seed questions has been clinically reviewed**, and the project rules say nothing is publishable until a clinician has reviewed it
 
 ## What is done
@@ -38,15 +37,13 @@ Not built (see PLAN.md and the Parked list in [TODO.md](../TODO.md)):
 
 Built but not yet tried live:
 
-- **Before any login:** the signed-in screens could only be checked by build, tests and prerendered screenshots. Practising, rating, writing, reviewing and the admin page need you to click through once the migrations are run.
-- **After the migrations:** the database checks for migrations 0002–0008 have to be run in your project.
+- **Before any login:** the signed-in screens could only be checked by build, tests and prerendered screenshots. Practising, rating, writing, reviewing and the admin page need a click-through (the migrations and database checks are done).
 - **After connecting GitHub:** opening pull requests has only been tested against a mocked GitHub.
 
 ## What needs the owner
 
 | Needed | Why | How |
 | --- | --- | --- |
-| **Run migrations 0002–0008** | Answers, ratings, written questions, reports and roles aren't saved until then (the app says so politely) | Paste each file into the Supabase SQL Editor in order, then run [rls_check.sql](../supabase/tests/rls_check.sql): it should say `ALL CHECKS PASSED` |
 | **Clinical review of all 20 questions** | Nothing is publishable before it; `paeds-pyloric-stenosis-001` also needs a reference | [clinical-review-checklist.md](clinical-review-checklist.md), or the review queue on the site |
 | **Email template change** | Makes confirmation links work on any device | Step 3.4 of [SETUP-supabase.md](SETUP-supabase.md) |
 | **Google sign-in** | "Continue with Google" isn't set up yet | Step 4 of [SETUP-supabase.md](SETUP-supabase.md) |
