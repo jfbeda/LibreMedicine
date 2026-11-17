@@ -161,3 +161,12 @@ All recorded 2026-11-17. Each is **provisional, owner to confirm**. Options and 
   - **Write form:** a note says options are shown alphabetically (refer to them by name in the explanation), and the preview shows the sorted order.
   - **Validator:** new rule with an out-of-order fixture test. "Notes for reviewers" in the seed files became "Notes for editors".
 - 2026-11-17 (16.7) After answering, an "Edit question" button sits under the explanation. In the rating panel, "Edit question" is beside "The question was unclear" (links to `/edit#section-stem`) and "Edit explanation" beside "The explanation wasn't helpful" (`#section-explanation`). The edit form loads after the page shell, so it scrolls to the requested section and focuses its first field once it appears. Why: fixing a problem should be one click from noticing it.
+- 2026-11-17 (16.8) Images, one per question:
+  - **Storage:** a public Supabase Storage bucket, `question-images` (migration 0011), limited to 1 MB per file and JPEG/PNG/WebP. The bucket enforces both limits, so they hold even outside the site. Users can upload and delete only in a folder named after their user id. SVG isn't allowed because it can carry scripts.
+  - **Uploading:** an "Upload image" button below the stem box. It checks size and type in the browser, uploads straight to storage, then shows a preview with a required description (up to 300 characters), plus Replace and Remove.
+  - **In the question:** an optional `image: {url, alt}` field, added to the schema and validator (new pytest) and the format spec. It's shown under the stem on the question page and in the preview. Plain `<img>` tags are used because the image host depends on the owner's project.
+  - **Server check:** the server accepts only images from this project's bucket and the expected path shape, so outside images, which could track readers, are refused.
+  - **Known limits:**
+    - A replaced or removed image stays in storage.
+    - `npm run export-questions` keeps the image as a link to storage rather than copying the file into the repo.
+    - Both are parked for later.

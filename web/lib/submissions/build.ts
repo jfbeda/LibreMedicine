@@ -16,6 +16,8 @@ export type SubmissionInput = {
   difficulty: string;
   references: { title: string; publisher: string; year: string; url: string }[];
   needsReference: boolean;
+  /** Optional image (uploaded to storage first) with its text description. */
+  image?: { url: string; alt: string } | null;
   /** How to credit the writer. The server turns this into `author` (username or "Anonymous"). */
   credit: "username" | "anonymous";
   /** The credited name. Set by the server for new questions; kept as-is when editing. */
@@ -91,6 +93,11 @@ export function submissionProblems(input: SubmissionInput, validTopics: string[]
   const exam = input.exam.trim();
   if (location && !/^[A-Z]{2,5}$/.test(location)) problems.push("Location must be a short code in capitals, like UK.");
   if (exam && !/^[A-Z0-9-]+$/.test(exam)) problems.push("Exam must be a code in capitals, like UKMLA.");
+  if (input.image) {
+    const alt = input.image.alt.trim();
+    if (!alt) problems.push("Describe the image in a few words, for people using screen readers.");
+    if (alt.length > 300) problems.push("Keep the image description under 300 characters.");
+  }
   if (input.credit !== "username" && input.credit !== "anonymous") {
     problems.push("Choose whether to credit your username or post anonymously.");
   }
@@ -132,6 +139,7 @@ export function buildQuestion(input: SubmissionInput, id: string): Question {
     difficulty_estimate: Number(input.difficulty),
     references,
     author: input.author.trim(),
+    ...(input.image ? { image: { url: input.image.url, alt: input.image.alt.trim() } } : {}),
     original_work: true,
   };
   return sortOptions(question).question;
@@ -167,6 +175,7 @@ export function questionToInput(q: Question): SubmissionInput {
           }))
         : [{ title: "", publisher: "", year: "", url: "" }],
     needsReference: q.references.length === 0,
+    image: q.image ?? null,
     credit: q.author === ANONYMOUS ? "anonymous" : "username",
     author: q.author,
     originalWork: false, // the author confirms again on every edit

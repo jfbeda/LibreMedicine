@@ -16,6 +16,7 @@ const FIELD_ORDER: (keyof Question)[] = [
   "difficulty_estimate",
   "references",
   "author",
+  "image",
   "original_work",
   "last_reviewed",
 ];

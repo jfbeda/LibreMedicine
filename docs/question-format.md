@@ -33,6 +33,7 @@ All fields are required unless marked optional. No other fields are allowed.
 | `difficulty_estimate` | integer | yes | Author's estimate on a **1 to 5 scale** (see below). It is only a starting point; real difficulty will be measured from answers. |
 | `references` | list of objects | yes | Sources supporting the answer. May be an empty list `[]` **only if** `tags` includes `needs-reference`. Each item has `title` (string, required), `publisher` (string, required), and optionally `year` (integer) and `url` (string, `https://...`). Only cite sources you are certain exist. |
 | `author` | string | yes | Name or handle of the person who wrote the question, or `Anonymous` if they chose not to be credited. Non-empty. |
+| `image` | mapping | no | One optional image shown below the stem: `url` (an `https://` address; on the website, images are uploaded to the project's storage, up to 1 MB, JPEG, PNG or WebP) and `alt` (a short description for screen readers, up to 300 characters). |
 | `original_work` | boolean | yes | Must be `true`. By setting it, the contributor confirms the question is their own original work, not copied or reworded from any question bank, textbook or past paper, and that they release it under CC BY-SA 4.0. |
 | `last_reviewed` | date or null | no | Optional, from the earlier review model: a date as `YYYY-MM-DD`, or `null`. Must be a date if `status` is `reviewed`. |
 

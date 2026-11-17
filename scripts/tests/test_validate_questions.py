@@ -146,3 +146,24 @@ def test_natural_key_matches_the_website_sort():
     items = ["beta blocker", "10 mg", "Alpha", "2 mg", "alpha 2"]
     assert sorted(items, key=vq.natural_key) == ["2 mg", "10 mg", "Alpha", "alpha 2", "beta blocker"]
     assert sorted(["1.5 mg", "0.5 mg", "1 mg"], key=vq.natural_key) == ["0.5 mg", "1 mg", "1.5 mg"]
+
+
+def test_optional_image_is_accepted_and_checked(tmp_path):
+    """A question may carry one image (url + alt text); a missing alt text is an error."""
+    qdir = tmp_path / "questions"
+    qdir.mkdir()
+    text = VALID.read_text(encoding="utf-8")
+    with_image = text.replace(
+        "original_work: true",
+        "image:\n  url: https://abc.supabase.co/storage/v1/object/public/question-images/x/y.png\n"
+        "  alt: Chest X-ray showing a left-sided pneumothorax\noriginal_work: true",
+    )
+    (qdir / VALID.name).write_text(with_image, encoding="utf-8")
+    assert errors_for(qdir) == []
+
+    no_alt = text.replace(
+        "original_work: true",
+        "image:\n  url: https://abc.supabase.co/storage/v1/object/public/question-images/x/y.png\noriginal_work: true",
+    )
+    (qdir / VALID.name).write_text(no_alt, encoding="utf-8")
+    assert any("alt" in e for e in errors_for(qdir))

@@ -10,6 +10,7 @@
 --   0008_rereview.sql: open-report counts are per distinct person
 --   0009_open_bank.sql: anyone signed in can save and edit; versions, privacy, rate limit, admin revert and hide
 --   0010_community_quality.sql: rating totals public; keep-visible overrides are admin-only
+--   0011_question_images.sql: image bucket limits; uploads only into your own folder
 -- Run it after every migration has been run.
 --
 -- How to run: paste the whole file into the Supabase SQL Editor and click Run.
@@ -937,6 +938,70 @@ begin
   begin
     update public.question_moderation set keep_visible = false where question_id = 'rls-check-question-001';
     raise exception 'FAIL: a logged-out visitor changed an override';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+end $$;
+
+reset role;
+
+-- ===========================================================================
+-- Question images (0011_question_images.sql). Rows are inserted directly to test
+-- the upload rules; the transaction is rolled back, so no files are left behind.
+-- ===========================================================================
+
+do $$
+declare
+  b record;
+begin
+  select * into b from storage.buckets where id = 'question-images';
+  if b.id is null or not b.public or b.file_size_limit is distinct from 1048576
+     or not (b.allowed_mime_types @> array['image/jpeg', 'image/png', 'image/webp'])
+     or array_length(b.allowed_mime_types, 1) <> 3 then
+    raise exception 'FAIL: the question-images bucket is missing or has the wrong limits';
+  end if;
+end $$;
+
+set local role authenticated;
+
+do $$
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+
+  -- B can add a file in B's own folder.
+  begin
+    insert into storage.objects (bucket_id, name)
+    values ('question-images', '22222222-2222-2222-2222-222222222222/rlscheckimage001.png');
+  exception when others then
+    raise exception 'FAIL: a user could not upload into their own folder (%)', sqlerrm;
+  end;
+
+  -- B cannot add a file in A's folder, or outside any folder.
+  begin
+    insert into storage.objects (bucket_id, name)
+    values ('question-images', '11111111-1111-1111-1111-111111111111/rlscheckimage002.png');
+    raise exception 'FAIL: a user uploaded into someone else''s folder';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+  begin
+    insert into storage.objects (bucket_id, name) values ('question-images', 'rlscheckimage003.png');
+    raise exception 'FAIL: a user uploaded outside their own folder';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+end $$;
+
+reset role;
+set local role anon;
+
+do $$
+begin
+  begin
+    insert into storage.objects (bucket_id, name)
+    values ('question-images', '22222222-2222-2222-2222-222222222222/rlscheckimage004.png');
+    raise exception 'FAIL: a logged-out visitor uploaded an image';
   exception when others then
     if sqlerrm like 'FAIL:%' then raise; end if;
   end;

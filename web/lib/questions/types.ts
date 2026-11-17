@@ -26,6 +26,8 @@ export type Question = {
   difficulty_estimate: number;
   references: Reference[];
   author: string;
+  /** Optional single image shown below the stem (task 16.8). */
+  image?: { url: string; alt: string };
   original_work: true;
   last_reviewed?: string | null;
 };

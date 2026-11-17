@@ -6,6 +6,7 @@ import { Paragraphs } from "@/components/Paragraphs";
 import { OPTION_LETTERS, type OptionLetter } from "@/lib/questions/types";
 import { compareNatural } from "@/lib/questions/order";
 import { submissionProblems, type SubmissionInput } from "@/lib/submissions/build";
+import { ImageUpload } from "./ImageUpload";
 import { editQuestion, submitQuestion } from "./actions";
 
 const EDIT_CONFIRMATION =
@@ -181,6 +182,7 @@ export function SubmitForm({
             </span>
             <textarea rows={8} value={input.stem} onChange={(e) => set("stem", e.target.value)} required />
           </label>
+          <ImageUpload value={input.image} onChange={(image) => set("image", image)} />
         </fieldset>
 
         <fieldset>
@@ -417,6 +419,10 @@ export function SubmitForm({
           {input.stem.trim() ? (
             <div className="stem">
               <Paragraphs text={input.stem} />
+              {input.image && (
+                // eslint-disable-next-line @next/next/no-img-element -- user images from our own storage bucket
+                <img src={input.image.url} alt={input.image.alt} className="question-image" />
+              )}
             </div>
           ) : (
             <p className="muted">Your question will appear here as you write it.</p>
