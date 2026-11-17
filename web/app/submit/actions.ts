@@ -13,6 +13,7 @@ import {
   submissionProblems,
   type SubmissionInput,
 } from "@/lib/submissions/build";
+import { imageProblems } from "@/lib/images/image";
 import { createClient } from "@/lib/supabase/server";
 
 export type SubmitResult = { ok: true; questionId: string } | { ok: false; problems: string[] };
@@ -26,6 +27,7 @@ export async function submitQuestion(input: SubmissionInput): Promise<SubmitResu
     input,
     TOPICS.map((t) => t.tag),
   );
+  problems.push(...imageProblems(input.image, process.env.NEXT_PUBLIC_SUPABASE_URL));
   if (problems.length) return { ok: false, problems };
 
   // The credited name is decided here, never taken from the browser.
@@ -79,6 +81,7 @@ export async function editQuestion(questionId: string, input: SubmissionInput, s
     input,
     TOPICS.map((t) => t.tag),
   );
+  problems.push(...imageProblems(input.image, process.env.NEXT_PUBLIC_SUPABASE_URL));
   if (problems.length) return { ok: false, problems };
   const note = summary.trim();
   if (note.length < 3) return { ok: false, problems: ["Say briefly what you changed (for the history)."] };

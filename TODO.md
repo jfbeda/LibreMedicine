@@ -315,7 +315,7 @@ The owner's new direction: questions go straight into the bank. Bad questions ge
   After finishing a question, show an "Edit question" button. In the rating panel, put an "Edit question" link beside "The question was unclear" and an "Edit explanation" link beside "The explanation wasn't helpful", each opening the editor from 16.3 at the right section.
   Done when: the links open the editor at the right place, and build, lint and tests pass.
 
-- [ ] **16.8 One image per question**
+- [x] **16.8 One image per question**
   In Write a question (and the editor from 16.3), add a small "Upload image" button below the stem box. One image per question, shown just below the stem on the question page (and in the live preview), with a required short text description for screen readers. Modest size limit: 1 MB, JPEG, PNG or WebP only. Store it in Supabase Storage (a public bucket, uploads only by signed-in users, with RLS), and record its path in the question (optional `image` field, added to the schema and validator). Allow removing or replacing it.
   Done when: upload, display, replace and remove work, oversized or wrong-type files are refused with a clear message, the schema change has validator tests, and all checks pass.
 

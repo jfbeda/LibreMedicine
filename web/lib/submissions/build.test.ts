@@ -138,3 +138,25 @@ describe("optional fields", () => {
     expect(questionToInput(q).credit).toBe("anonymous");
   });
 });
+
+describe("image", () => {
+  const image = {
+    url: "https://abc.supabase.co/storage/v1/object/public/question-images/11111111-1111-1111-1111-111111111111/abcdefghijklmnop.png",
+    alt: "  Chest X-ray  ",
+  };
+
+  it("is kept with a trimmed description, passes the schema and round-trips", () => {
+    const q = buildQuestion(valid({ image }), "question-abc123");
+    expect(q.image).toEqual({ url: image.url, alt: "Chest X-ray" });
+    expect(schemaProblems(q, validate)).toEqual([]);
+    expect(questionToInput(q).image).toEqual(q.image);
+  });
+
+  it("needs a description", () => {
+    expect(submissionProblems(valid({ image: { ...image, alt: " " } }), topics).join()).toMatch(/Describe the image/);
+  });
+
+  it("is left out when there isn't one", () => {
+    expect("image" in buildQuestion(valid({ image: null }), "question-abc123")).toBe(false);
+  });
+});

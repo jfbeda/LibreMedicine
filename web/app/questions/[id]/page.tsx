@@ -46,6 +46,10 @@ export default async function QuestionPage({ params }: { params: Params }) {
         <WithdrawnGate questionId={q.id}>
           <div className="prose stem reading">
             <Paragraphs text={q.stem} />
+            {q.image && (
+              // eslint-disable-next-line @next/next/no-img-element -- user images from our own storage bucket
+              <img src={q.image.url} alt={q.image.alt} className="question-image" loading="lazy" />
+            )}
           </div>
 
           {/* Only the stem and options go to the browser; the answer comes back after submitting. */}
