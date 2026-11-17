@@ -131,3 +131,10 @@ All recorded 2026-11-17. Each is **provisional, owner to confirm**. Options and 
   - **Back into the repo:** `npm run export-questions` writes site questions into `questions/`, keeping any notes in existing files and skipping hidden ones, for the owner to validate and commit.
   - **Removed:** the old submission edit page and the GitHub pull-request code and guide; a token isn't needed any more.
   - **Untested live:** the migration hasn't been run, so the site falls back to the files with one log line. Why: "straight into the bank" without a rebuild needs the database; the export keeps the repo forkable.
+- 2026-11-17 (16.3) Editing:
+  - **Who:** anyone signed in can edit any question (site or file) at `/questions/[id]/edit`, which reuses the Write form with the question filled in.
+  - **What an edit asks for:** a short summary of the change (3-300 characters) and an "edits are my own work, CC BY-SA" confirmation. The original author's credit is kept.
+  - **Saving:** each save is a new version via `save_question()`, rate-limited to 30 saves an hour, and goes live at once (`updateTag`).
+  - **History:** `/questions/[id]/history` lists versions with editor name (or "A user"), date and summary, and admins get "Restore this version" (saved as a new version, so nothing is lost). Every question page links to Edit and History.
+  - **Database checks:** `rls_check.sql` (0009 section) covers versioning, privacy of editor ids, the rate limit, revert and hide.
+  - **Trade-off:** the edit page shows the answer and explanation. Why: anyone editing needs the whole question; the bank is public anyway.

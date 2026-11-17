@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Paragraphs } from "@/components/Paragraphs";
@@ -56,7 +57,11 @@ export default async function QuestionPage({ params }: { params: Params }) {
         <NextQuestion questionId={q.id} topics={topics} />
       </Suspense>
 
-      <div className="reading">
+      <div className="reading stack">
+        <p className="row small">
+          <Link href={`/questions/${q.id}/edit`}>Edit this question</Link>
+          <Link href={`/questions/${q.id}/history`}>History</Link>
+        </p>
         <ReportError questionId={q.id} />
       </div>
     </main>
