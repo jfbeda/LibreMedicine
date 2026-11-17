@@ -17,7 +17,7 @@ LibreMedicine is at an early stage. The question format, validator and 20 draft 
 | Web app | Next.js 16 app: landing page (`/`), manifesto (`/manifesto`), login and sign-up with email or Google (`/login`, `/auth/callback`), sign-out in the header | [web/](../web/) |
 | Questions in the app | All 20 questions load at build time (checked against the shared schema). Topic browser (`/topics`, `/topics/[tag]`) with opt-in for unreviewed drafts, and question pages (`/questions/[id]`) with an unreviewed banner, answer feedback and explanation. Answers are not saved yet | [web/lib/questions/](../web/lib/questions/), [web/app/topics/](../web/app/topics/), [web/app/questions/](../web/app/questions/) |
 | Route protection | Logged-out visitors can see only `/`, `/manifesto`, `/login` and `/auth/*`; everything else redirects to login. Rule tested with Vitest | [web/proxy.ts](../web/proxy.ts), [web/lib/auth/public-paths.ts](../web/lib/auth/public-paths.ts) |
-| Database | `profiles` table with roles, sign-up trigger and row level security. Run on the owner's Supabase project and checked | [supabase/migrations/0001_profiles.sql](../supabase/migrations/0001_profiles.sql), [supabase/tests/profiles_rls_check.sql](../supabase/tests/profiles_rls_check.sql) |
+| Database | `profiles` table with roles, sign-up trigger and row level security. Run on the owner's Supabase project and checked | [supabase/migrations/0001_profiles.sql](../supabase/migrations/0001_profiles.sql), [supabase/tests/rls_check.sql](../supabase/tests/rls_check.sql) |
 | Owner setup guide | Step-by-step Supabase setup | [SETUP-supabase.md](SETUP-supabase.md) |
 
 ## What is not done yet
@@ -65,6 +65,6 @@ npm test           # Vitest unit tests (66 passed)
 npm run dev        # run locally at http://localhost:3000
 ```
 
-Database checks: paste [supabase/tests/profiles_rls_check.sql](../supabase/tests/profiles_rls_check.sql) into the Supabase SQL Editor and run it; it should return one row, `ALL CHECKS PASSED`, and leaves no changes.
+Database checks: paste [supabase/tests/rls_check.sql](../supabase/tests/rls_check.sql) into the Supabase SQL Editor and run it; it should return one row, `ALL CHECKS PASSED`, and leaves no changes.
 
 The app builds and runs without Supabase keys. Login then shows "Login is not set up yet" until `web/.env.local` is filled in (see [SETUP-supabase.md](SETUP-supabase.md)).

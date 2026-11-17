@@ -1,6 +1,8 @@
--- profiles_rls_check.sql
--- Checks the sign-up trigger, row level security and role guard from
--- migrations/0001_profiles.sql, acting as signed-in users.
+-- rls_check.sql
+-- Checks the database security rules, acting as signed-in and logged-out users:
+--   0001_profiles.sql: sign-up trigger, row level security, role guard
+--   0002_attempts.sql: attempts are private, immutable and counted once per person
+-- Run it after every migration has been run.
 --
 -- How to run: paste the whole file into the Supabase SQL Editor and click Run.
 -- It creates two temporary test users inside a transaction and ROLLS BACK at
@@ -119,6 +121,101 @@ begin
   if not found then
     raise exception 'FAIL: an admin could not change another user''s role';
   end if;
+end $$;
+
+reset role;
+
+-- ===========================================================================
+-- Attempts (0002_attempts.sql)
+-- Uses a made-up question id so it can't mix with real answers.
+-- ===========================================================================
+
+-- Act as user A.
+set local role authenticated;
+
+-- A answers the same question twice: wrong first, then right.
+insert into public.attempts (question_id, chosen, correct) values ('rls-check-question-001', 'A', false);
+insert into public.attempts (question_id, chosen, correct) values ('rls-check-question-001', 'B', true);
+
+do $$
+begin
+  if (select count(*) from public.attempts where question_id = 'rls-check-question-001') <> 2 then
+    raise exception 'FAIL: a user cannot see their own two attempts';
+  end if;
+end $$;
+
+-- A cannot record an attempt in B's name.
+do $$
+begin
+  begin
+    insert into public.attempts (user_id, question_id, chosen, correct)
+    values ('22222222-2222-2222-2222-222222222222', 'rls-check-question-001', 'A', true);
+    raise exception 'FAIL: a user recorded an attempt for someone else';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+end $$;
+
+-- A cannot change or delete an attempt.
+do $$
+begin
+  update public.attempts set correct = true where question_id = 'rls-check-question-001';
+  if found then
+    raise exception 'FAIL: a user changed an attempt';
+  end if;
+  delete from public.attempts where question_id = 'rls-check-question-001';
+  if found then
+    raise exception 'FAIL: a user deleted an attempt';
+  end if;
+end $$;
+
+-- Now act as user B.
+do $$
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+end $$;
+
+-- B cannot see A's attempts.
+do $$
+begin
+  if (select count(*) from public.attempts where question_id = 'rls-check-question-001') <> 0 then
+    raise exception 'FAIL: a user can see someone else''s attempts';
+  end if;
+end $$;
+
+insert into public.attempts (question_id, chosen, correct) values ('rls-check-question-001', 'B', true);
+
+-- Shared stats use each person's FIRST attempt: A (wrong first) + B (right) = 2 people, 1 correct.
+do $$
+declare
+  s record;
+begin
+  select * into s from public.question_stats() where question_id = 'rls-check-question-001';
+  if s.people is distinct from 2 or s.correct is distinct from 1 then
+    raise exception 'FAIL: question_stats() gave % people / % correct, expected 2 / 1', s.people, s.correct;
+  end if;
+end $$;
+
+-- Logged-out visitors can't read attempts or call the stats function.
+reset role;
+set local role anon;
+
+do $$
+begin
+  begin
+    perform 1 from public.attempts limit 1;
+    raise exception 'FAIL: a logged-out visitor can read attempts';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+
+  begin
+    perform 1 from public.question_stats() limit 1;
+    raise exception 'FAIL: a logged-out visitor can call question_stats()';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
 end $$;
 
 reset role;
