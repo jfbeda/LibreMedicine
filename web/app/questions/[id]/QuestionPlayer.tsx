@@ -5,6 +5,7 @@ import { AnswerDetails } from "@/components/AnswerDetails";
 import type { AnswerReveal } from "@/lib/questions/answer";
 import type { OptionLetter } from "@/lib/questions/types";
 import { submitAnswer } from "./actions";
+import { RatingPrompt } from "./RatingPrompt";
 
 /**
  * Lets the user pick an option and submit. The server checks the answer, saves the
@@ -15,6 +16,7 @@ export function QuestionPlayer({ questionId, options }: { questionId: string; op
   const [selected, setSelected] = useState<OptionLetter | null>(null);
   const [reveal, setReveal] = useState<AnswerReveal | null>(null);
   const [saved, setSaved] = useState(true);
+  const [askRating, setAskRating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const resultRef = useRef<HTMLParagraphElement>(null);
@@ -33,6 +35,7 @@ export function QuestionPlayer({ questionId, options }: { questionId: string; op
         if (result.ok) {
           setReveal(result.reveal);
           setSaved(result.saved);
+          setAskRating(result.askRating);
         } else {
           setError(result.error);
         }
@@ -123,6 +126,8 @@ export function QuestionPlayer({ questionId, options }: { questionId: string; op
             );
           })}
         </ul>
+
+        {askRating && <RatingPrompt questionId={questionId} />}
 
         {!saved && (
           <p className="muted small">

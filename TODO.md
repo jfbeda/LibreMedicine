@@ -205,7 +205,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   `/progress`: answer history, accuracy by topic (weak topics first), and a "revisit" list of questions answered wrongly. Show "answered · correct" counts on topic cards (wireframe 3).
   Done when: build, lint and tests pass.
 
-- [ ] **10.4 Rating prompt and quality ranking**
+- [x] **10.4 Rating prompt and quality ranking**
   After answering, sometimes ask the user to rate the question (clear? fair? useful explanation?), stored in a `ratings` table with RLS. Write the Wilson lower-bound score as a pure function with tests first, then use it to rank questions.
   Done when: Wilson tests pass, migration is commented, and build passes.
 

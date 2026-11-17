@@ -616,3 +616,41 @@ label.option:hover {
   padding: 0.5rem 0;
   border-bottom: 1px solid var(--border);
 }
+
+/* ---------- Rating prompt ---------- */
+.rating fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.rating legend {
+  margin-bottom: 0.5rem;
+}
+
+.star {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.star:hover {
+  background: var(--surface);
+}
+
+.star-selected {
+  border: 2px solid var(--accent);
+  color: var(--foreground);
+}
+
+/* Keyboard focus lands on the hidden radio; show it on its label. */
+.star:has(input:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}

@@ -3,9 +3,11 @@
 import { getCurrentUser } from "@/lib/auth/user";
 import { checkAnswer, type AnswerReveal } from "@/lib/questions/answer";
 import { getQuestion } from "@/lib/questions/data";
+import { parseRating, shouldAskForRating } from "@/lib/quality/prompt";
 import { createClient } from "@/lib/supabase/server";
 
-export type SubmitAnswerResult = { ok: true; reveal: AnswerReveal; saved: boolean } | { ok: false; error: string };
+export type SubmitAnswerResult =
+  { ok: true; reveal: AnswerReveal; saved: boolean; askRating: boolean } | { ok: false; error: string };
 
 /**
  * Checks an answer on the server, saves the attempt, and returns the result with
@@ -23,6 +25,7 @@ export async function submitAnswer(questionId: string, chosen: string): Promise<
   if (!reveal) return { ok: false, error: "Please choose one of the options." };
 
   let saved = false;
+  let askRating = false;
   try {
     const supabase = await createClient();
     const { error } = await supabase
@@ -30,9 +33,52 @@ export async function submitAnswer(questionId: string, chosen: string): Promise<
       .insert({ question_id: question.id, chosen: reveal.chosen, correct: reveal.correct });
     saved = !error;
     if (error) console.error("Could not save attempt:", error.message);
+
+    // Sometimes ask for a rating, but never for a question this user has already rated.
+    const rated = await supabase.from("ratings").select("question_id").eq("question_id", question.id).limit(1);
+    if (!rated.error) askRating = shouldAskForRating((rated.data ?? []).length > 0, Math.random());
   } catch (error) {
     console.error("Could not save attempt:", error);
   }
 
-  return { ok: true, reveal, saved };
+  return { ok: true, reveal, saved, askRating };
+}
+
+export type RateResult = { ok: true } | { ok: false; error: string };
+
+/** Saves (or updates) the user's rating of a question. */
+export async function rateQuestion(
+  questionId: string,
+  input: { stars: number; unclear: boolean; unhelpfulExplanation: boolean },
+): Promise<RateResult> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: "Please log in again to rate questions." };
+
+  const question = await getQuestion(questionId);
+  if (!question) return { ok: false, error: "That question no longer exists." };
+
+  const rating = parseRating(input);
+  if (!rating) return { ok: false, error: "Please choose between 1 and 5 stars." };
+
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.from("ratings").upsert(
+      {
+        user_id: user.id,
+        question_id: question.id,
+        stars: rating.stars,
+        unclear: rating.unclear,
+        unhelpful_explanation: rating.unhelpfulExplanation,
+      },
+      { onConflict: "user_id,question_id" },
+    );
+    if (error) {
+      console.error("Could not save rating:", error.message);
+      return { ok: false, error: "Your rating couldn't be saved. Please try again later." };
+    }
+    return { ok: true };
+  } catch (error) {
+    console.error("Could not save rating:", error);
+    return { ok: false, error: "Your rating couldn't be saved. Please try again later." };
+  }
 }
