@@ -3,6 +3,7 @@
 --   0001_profiles.sql: sign-up trigger, row level security, role guard
 --   0002_attempts.sql: attempts are private, immutable and counted once per person
 --   0003_ratings.sql: ratings are private, one per person per question, totals only
+--   0004_difficulty.sql: difficulty votes are private; shared data is pseudonymous or totals
 -- Run it after every migration has been run.
 --
 -- How to run: paste the whole file into the Supabase SQL Editor and click Run.
@@ -318,6 +319,111 @@ begin
   begin
     perform 1 from public.question_rating_stats() limit 1;
     raise exception 'FAIL: a logged-out visitor can call question_rating_stats()';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+end $$;
+
+reset role;
+
+-- ===========================================================================
+-- Difficulty (0004_difficulty.sql)
+-- ===========================================================================
+
+-- Act as user A.
+do $$
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+end $$;
+set local role authenticated;
+
+insert into public.difficulty_votes (question_id, level) values ('rls-check-question-001', 4);
+
+do $$
+begin
+  -- One vote per person per question, and no changing it.
+  begin
+    insert into public.difficulty_votes (question_id, level) values ('rls-check-question-001', 2);
+    raise exception 'FAIL: a user voted twice on the same question';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+
+  update public.difficulty_votes set level = 1 where question_id = 'rls-check-question-001';
+  if found then
+    raise exception 'FAIL: a user changed a difficulty vote';
+  end if;
+
+  -- No voting in someone else's name.
+  begin
+    insert into public.difficulty_votes (user_id, question_id, level)
+    values ('22222222-2222-2222-2222-222222222222', 'rls-check-question-001', 5);
+    raise exception 'FAIL: a user voted for someone else';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+end $$;
+
+-- B can't see A's vote; B votes 2. Totals: 2 votes, mean 3.
+do $$
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+end $$;
+
+do $$
+begin
+  if (select count(*) from public.difficulty_votes where question_id = 'rls-check-question-001') <> 0 then
+    raise exception 'FAIL: a user can see someone else''s difficulty vote';
+  end if;
+end $$;
+
+insert into public.difficulty_votes (question_id, level) values ('rls-check-question-001', 2);
+
+do $$
+declare
+  s record;
+begin
+  select * into s from public.question_difficulty_votes() where question_id = 'rls-check-question-001';
+  if s.votes is distinct from 2 or s.mean_level is distinct from 3.000 then
+    raise exception 'FAIL: question_difficulty_votes() gave % votes, mean %; expected 2, 3', s.votes, s.mean_level;
+  end if;
+end $$;
+
+-- First attempts for the Elo replay: A's first (wrong) and B's (right), with pseudonymous keys.
+do $$
+declare
+  n integer;
+  keys integer;
+  right_count integer;
+begin
+  select count(*), count(distinct user_key), count(*) filter (where correct)
+    into n, keys, right_count
+  from public.first_attempts_for_difficulty()
+  where question_id = 'rls-check-question-001';
+  if n <> 2 or keys <> 2 or right_count <> 1 then
+    raise exception 'FAIL: first_attempts_for_difficulty() gave % rows, % users, % right; expected 2, 2, 1',
+      n, keys, right_count;
+  end if;
+end $$;
+
+-- Logged-out visitors get nothing.
+reset role;
+set local role anon;
+
+do $$
+begin
+  begin
+    perform 1 from public.difficulty_votes limit 1;
+    raise exception 'FAIL: a logged-out visitor can read difficulty votes';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+
+  begin
+    perform 1 from public.first_attempts_for_difficulty() limit 1;
+    raise exception 'FAIL: a logged-out visitor can call first_attempts_for_difficulty()';
   exception when others then
     if sqlerrm like 'FAIL:%' then raise; end if;
   end;

@@ -1,3 +1,4 @@
+import type { DifficultyDisplay } from "@/lib/difficulty/elo";
 import type { OptionLetter, Question, Reference } from "./types";
 
 /** What the user sees after answering. Sent to the browser only after they submit. */
@@ -11,6 +12,8 @@ export type AnswerReveal = {
   exam: string;
   difficultyEstimate: number;
   lastReviewed: string | null;
+  /** Filled in by the server when difficulty data is available. */
+  difficulty?: DifficultyDisplay;
 };
 
 /** True if `value` is one of this question's option letters. */
