@@ -1,0 +1,15 @@
+# Environment files (keep the example)
+.env*
+!.env.example
+
+# Node / Next.js
+node_modules/
+.next/
+
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
+
+# Claude Code loop state
+.claude/keepgoing_state.json
