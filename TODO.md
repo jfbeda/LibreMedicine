@@ -151,7 +151,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   Run the question validator, `pytest scripts/tests`, and in `web/` run build, lint and tests. Fix any failures. Create `docs/STATUS.md`: what is done, what is not, what needs the owner (accounts, clinician review, licence decision), and how to run each check.
   Done when: all checks pass (or failures are listed in `BLOCKERS.md`) and `STATUS.md` exists.
 
-- [ ] **7.2 Add tasks that remain**
+- [x] **7.2 Add tasks that remain**
   Re-read `PLAN.md` and compare with what exists. Add any new follow-up work as plain bullets in the Parked section below, NOT as `- [ ]` lines, so the loop does not run on unattended. Then tick this task.
   Done when: Parked section is updated.
 
@@ -168,3 +168,25 @@ When you are ready for the next stage, change a bullet to `- [ ]`.
 - Submission form that opens a pull request through the GitHub API
 - Review queue, trusted-reviewer permissions and trust levels
 - Resolve open questions in `PLAN.md`: next exam or country, MIT vs AGPL, reviewer bootstrap, unreviewed visibility
+
+Added in 7.2 (17 Nov 2026), from re-reading PLAN.md:
+
+- Personal progress page: answer history, weak topics, and a "revisit" list (PLAN.md, Accounts)
+- Early "how hard was this?" prompts while a question has few attempts, switched off once answer data takes over (PLAN.md, Difficulty)
+- Filter questions by difficulty in the topic browser (PLAN.md, Difficulty)
+- User setting to opt in to seeing unreviewed questions, default off per D4 (PLAN.md, Medical accuracy)
+- Stale-review check: questions past a set age since `last_reviewed` go back to the review queue (PLAN.md, Medical accuracy)
+- Retirement: flag questions that stay low-rated after many ratings for rewrite or removal (PLAN.md, Quality)
+- Error reports above a threshold pull a question out of rotation until re-reviewed (PLAN.md, Quality)
+- Contributor confirmation checkbox (original work, CC BY-SA 4.0) on the submission form (PLAN.md, Licensing)
+
+Found while building (17 Nov 2026):
+
+- Continuous integration: a GitHub Actions workflow running the question validator, pytest, and `npm run build`, `lint` and `test` in `web/`
+- Deploy to Vercel once the owner has a Supabase project (owner step), then add the production redirect URL
+- Test the profiles migration locally with the Supabase CLI and add SQL tests for the role-change trigger and RLS policies
+- Generate TypeScript database types from Supabase and use them in the client helpers
+- Signed-in users who open `/login` go straight to `/topics` (docs/design/screens.md), and the landing page shows "Start practising" for them, once `/topics` exists
+- Harden `/login?error=` by mapping error codes to fixed messages, so a crafted link can't show misleading text
+- Add a Licences page or link in the footer (wireframe 1 shows one)
+- Automated accessibility check (for example axe) on the landing, manifesto and login pages
