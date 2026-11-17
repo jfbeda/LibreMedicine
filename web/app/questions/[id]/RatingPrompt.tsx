@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { rateQuestion } from "./actions";
 
@@ -66,14 +67,24 @@ export function RatingPrompt({ questionId }: { questionId: string }) {
 
       <fieldset className="stack rating-flags" disabled={pending}>
         <legend className="visually-hidden">Any problems?</legend>
-        <label className="row">
-          <input type="checkbox" checked={unclear} onChange={(e) => setUnclear(e.target.checked)} />
-          The question was unclear
-        </label>
-        <label className="row">
-          <input type="checkbox" checked={unhelpful} onChange={(e) => setUnhelpful(e.target.checked)} />
-          The explanation wasn&apos;t helpful
-        </label>
+        <div className="row spread">
+          <label className="row">
+            <input type="checkbox" checked={unclear} onChange={(e) => setUnclear(e.target.checked)} />
+            The question was unclear
+          </label>
+          <Link href={`/questions/${questionId}/edit#section-stem`} className="small">
+            Edit question
+          </Link>
+        </div>
+        <div className="row spread">
+          <label className="row">
+            <input type="checkbox" checked={unhelpful} onChange={(e) => setUnhelpful(e.target.checked)} />
+            The explanation wasn&apos;t helpful
+          </label>
+          <Link href={`/questions/${questionId}/edit#section-explanation`} className="small">
+            Edit explanation
+          </Link>
+        </div>
       </fieldset>
 
       {error && (

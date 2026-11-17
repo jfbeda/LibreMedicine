@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { Paragraphs } from "@/components/Paragraphs";
 import { OPTION_LETTERS, type OptionLetter } from "@/lib/questions/types";
 import { compareNatural } from "@/lib/questions/order";
@@ -42,6 +42,16 @@ export function SubmitForm({
   username?: string | null;
 }) {
   const editing = Boolean(editQuestionId);
+
+  // Links like /questions/x/edit#section-explanation: the form arrives after the page
+  // shell, so scroll to the section and focus its first field once it's here.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (!id.startsWith("section-")) return;
+    const section = document.getElementById(id);
+    section?.scrollIntoView({ block: "start" });
+    section?.querySelector<HTMLElement>("textarea, input, select")?.focus({ preventScroll: true });
+  }, []);
   const [summary, setSummary] = useState("");
   const [input, setInput] = useState<SubmissionInput>(
     initial ?? {
