@@ -49,10 +49,6 @@ export function AnswerDetails({ reveal }: { reveal: AnswerReveal }) {
             <span className="muted">({difficultySource(reveal)})</span>
           </dd>
         </div>
-        <div>
-          <dt>Last reviewed</dt>
-          <dd>{reveal.lastReviewed ?? "Never"}</dd>
-        </div>
       </dl>
     </>
   );

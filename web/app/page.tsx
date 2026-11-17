@@ -3,10 +3,16 @@ import { Suspense } from "react";
 import { getCurrentUser, START_PATH } from "@/lib/auth/user";
 
 const steps = [
-  { title: "Submit", text: "Anyone can write a question on a topic they know well." },
-  { title: "Review", text: "Clinicians check it against current guidance before it is marked reviewed." },
+  { title: "Write", text: "Anyone can add a question on a topic they know well. It goes straight into the bank." },
   { title: "Answer", text: "Practise by topic and learn from a full explanation of every option." },
-  { title: "Rate", text: "Your answers and ratings measure difficulty and rank the best questions." },
+  {
+    title: "Rate",
+    text: "Your answers and ratings measure difficulty, so the best questions rise and weak ones sink.",
+  },
+  {
+    title: "Improve",
+    text: "Spot a mistake? Fix it yourself or report it, so the next person gets a better question.",
+  },
 ];
 
 /**

@@ -1,5 +1,7 @@
 # Wireframes
 
+> **Updated 17 November 2026:** the review step has been removed at the owner's request. Questions go straight into the bank, anyone signed in can edit them, and poor questions sink through ratings and error reports (see [PLAN.md](../../PLAN.md)). Sections below that describe reviewers, review labels or a review queue are kept as a record of the earlier design and no longer apply; the review queue is replaced by an admin Moderation page for error reports.
+
 _Last updated: 17 November 2026._
 
 Plain-text wireframes for each screen in [screens.md](screens.md). Each is drawn at **mobile width first** (about 360 px), with a note on how it changes on desktop. Labels in `[brackets]` are buttons or links; `( )` and `(•)` are radio options; `[ ]` and `[x]` are checkboxes. Visual style, colour and accessibility rules are in [design-notes.md](design-notes.md).

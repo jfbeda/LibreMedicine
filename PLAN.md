@@ -1,6 +1,6 @@
 # LibreMedicine — Plan
 
-_Last updated: 17 November 2026_
+_Last updated: 17 November 2026 (revised the same day: the review step was replaced by community editing and voting, at the owner's request)_
 
 ## Overview
 
@@ -17,27 +17,27 @@ Everyone logs in before answering a question, from the first release. Accounts s
 
 - **Better data:** every attempt is tied to a person, so difficulty and quality scores can't be skewed by anonymous spam or repeat voting.
 - **Personal progress:** users can see their history, weak topics and questions to revisit.
-- **Trust levels:** contributors and reviewers earn permissions over time, which the review queue depends on.
+- **Accountability:** every edit is tied to a person, which keeps the edit history meaningful and makes vandalism easy to undo.
 - **Simpler build:** one kind of user from day one, instead of adding accounts later.
 
 ## Content model
 
 Questions live as plain files in the GitHub repo; answers, ratings and flags live in a database.
 
-- **Questions:** one Markdown/YAML file each, holding the stem, options, correct answer, explanation, tags, difficulty estimate and references. Every question gets a full edit history, anyone can fork the whole bank, and reviewers can comment line by line.
+- **Questions:** one Markdown/YAML file each, holding the stem, options, correct answer, explanation, tags, difficulty estimate and references. Every question gets a full edit history, anyone can fork the whole bank, and changes can be discussed line by line.
 - **Usage data:** attempts, ratings, error reports and user accounts go in a database, because they change constantly.
-- **Submissions:** a web form turns a new question into a pull request, so contributors never need to know git.
+- **Submissions:** a web form adds a new question straight to the bank, so contributors never need to know git. Questions written on the site are copied back into the repository so the whole bank stays forkable.
 
 ```mermaid
 flowchart LR
-    Submit["Submit<br/>Web form opens a PR"] --> Review["Review<br/>Trusted user approves"]
-    Review --> Live["Live<br/>Shown as reviewed"]
+    Write["Write<br/>Web form"] --> Live["Live<br/>In the bank at once"]
     Live --> Answer["Answer and rate<br/>Scores update"]
-    Review -- changes requested --> Submit
-    Answer -- error report or stale review date --> Review
+    Answer -- spot a mistake --> Edit["Edit<br/>Anyone signed in; full history"]
+    Edit --> Live
+    Answer -- low ratings or error reports --> Sink["Sinks<br/>Shown less, then hidden"]
 ```
 
-A question only reaches users after review, and an error report or an out-of-date review sends it back to the queue.
+There is no review step. A question is live as soon as it's written; the community improves it by editing, and poor questions sink as they're downvoted or reported.
 
 ## Difficulty
 
@@ -54,18 +54,19 @@ Questions are ranked by how confident we can be that they're good, not by their 
 
 - **Rating prompt:** after answering, users are sometimes asked to rate the question (clear? fair? useful explanation?).
 - **Ranking:** a Wilson lower-bound score combines the average with the number of ratings, so well-tested questions rise and thinly rated ones wait.
-- **Error reports:** a "report an error" button on every question asks for a reason and, ideally, a source. Reports go to the review queue and can pull a question out of rotation.
+- **Error reports:** a "report an error" button on every question asks for a reason and, ideally, a source. Reports act as flags: admins see them, and reports from several people pull a question out of rotation until it's fixed.
 - **Retirement:** questions that stay low-rated after many ratings are flagged for rewrite or removal.
 
-## Medical accuracy and review
+## Medical accuracy
 
-Accuracy is the hardest problem and the main thing paid banks charge for. Every safeguard below is part of the first release.
+Accuracy is the hardest problem and the main thing paid banks charge for. Without a review step, it rests on openness, citations and the community:
 
-- **Citations required:** every answer cites a guideline or source (e.g. NICE, CKS, BNF, a royal college guideline).
-- **Review queue:** new questions show as "unreviewed" until a trusted reviewer approves them. Users can choose whether to see unreviewed questions.
-- **Last-reviewed date:** each question records when it was last checked. Questions past a set age resurface for checking, because guidelines change.
-- **Region tags:** guidelines differ between countries (NICE vs US guidance, for example), so each question is tagged with the region it applies to. The first target is the UKMLA. Every question still carries a location tag (e.g. UK, US, Australia), so the bank can widen to exams around the world without changing its format.
-- **Trust levels:** reviewer status is earned through accepted submissions and accurate error reports, and can later be tied to verified clinicians.
+- **Citations:** every answer should cite a guideline or source (e.g. NICE, CKS, BNF, a royal college guideline), so anyone can check it. Questions without one are tagged `needs-reference`.
+- **Anyone can fix a mistake:** signed-in users can edit any question, and every edit is kept in a public history that admins can revert.
+- **Error reports:** a "report an error" button flags a question; reports from several people take it out of rotation until it's fixed.
+- **Voting:** ratings move good questions up and poor ones down, until very low-rated questions are hidden.
+- **Region tags:** guidelines differ between countries (NICE vs US guidance, for example), so each question can be tagged with the region it applies to. The first target is the UKMLA.
+- **Honest labelling:** the site says questions are community-written and may contain errors. It's a study aid, not clinical advice.
 
 ## Licensing and originality
 
@@ -78,13 +79,13 @@ Questions are licensed CC BY-SA 4.0 and the code MIT or AGPL, to be decided.
 
 ## MVP scope and tech stack
 
-The first release is the smallest version that proves the loop: submit, review, answer, rate.
+The first release is the smallest version that proves the loop: write, answer, rate, improve.
 
 1. A question file format, with 10–20 seed questions.
 2. Login, required for everything beyond the landing page.
 3. A web app to browse by topic, answer questions, see the explanation and rate the question.
 4. An attempts table plus the difficulty and quality scoring above.
-5. A submission form and a review queue.
+5. A submission form, community editing and moderation of error reports.
 
 Proposed stack, open to change:
 
@@ -92,7 +93,7 @@ Proposed stack, open to change:
 | --- | --- | --- |
 | Web app | Next.js (TypeScript) | Widely used, well documented, free hosting on Vercel |
 | Database and login | Supabase (Postgres + Auth) | Free tier covers early use; email and Google login built in |
-| Question content | Markdown/YAML files in this repo | Versioned, reviewable, forkable |
+| Question content | Markdown/YAML files in this repo | Versioned, forkable |
 | Hosting | Vercel + Supabase free tiers | No cost at this scale |
 
 ## Open questions
@@ -100,5 +101,4 @@ Proposed stack, open to change:
 - Decided: the UKMLA is the first exam, with location tags to widen later. Which exam or country comes next?
 - Code licence: MIT or AGPL?
 - Which login methods: email only, or Google and university accounts too?
-- How does someone first become a reviewer, before there are trusted users?
-- Should unreviewed questions be visible to everyone, or only to people who opt in?
+- Decided: there is no review step; questions go straight into the bank and the community edits and votes on them.

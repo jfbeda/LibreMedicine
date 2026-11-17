@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { getWithdrawnIds } from "@/lib/review/status";
+import { getWithdrawnIds } from "@/lib/moderation/status";
 
 /**
  * Shows the question unless it's out of rotation after several error reports, in
@@ -11,7 +11,7 @@ export async function WithdrawnGate({ questionId, children }: { questionId: stri
     return (
       <p className="notice reading">
         <strong>This question is being checked.</strong> Several people reported a possible error, so it&apos;s out of
-        rotation until a reviewer has looked at it.
+        rotation until someone has checked and fixed it.
       </p>
     );
   }

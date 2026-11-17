@@ -33,7 +33,3 @@ export async function getMyRole(): Promise<Role | null> {
     return null;
   }
 }
-
-export function isReviewerRole(role: Role | null): boolean {
-  return role === "reviewer" || role === "admin";
-}

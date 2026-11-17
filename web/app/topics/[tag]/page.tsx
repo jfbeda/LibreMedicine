@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAllQuestions } from "@/lib/questions/data";
 import { questionsForTopic, topicLabel, topicSummaries } from "@/lib/questions/topics";
-import { isReviewed } from "@/lib/questions/types";
 import { QuestionList, type QuestionListItem } from "./QuestionList";
 
 type Params = Promise<{ tag: string }>;
@@ -33,7 +32,6 @@ export default async function TopicPage({ params }: { params: Params }) {
 
   const items: QuestionListItem[] = questions.map((q) => ({
     id: q.id,
-    reviewed: isReviewed(q),
     difficulty: q.difficulty_estimate,
     preview: preview(q.stem),
   }));

@@ -103,3 +103,23 @@ All recorded 2026-11-17. Each is **provisional, owner to confirm**. Options and 
 - 2026-11-17 (14.5) `docs/OPEN-DECISIONS.md` lists every open owner decision (code licence, question licence, login methods, reviewer bootstrap, next exam; D4 noted as decided) with options and a recommendation, plus a table of the tuning numbers chosen while building and where each lives. The recommendations are AGPL-3.0, staying with the UKMLA for now, a hand-picked clinician allowlist with registration checks, and keeping email + Google login. Why: the owner can decide in one sitting.
 - 2026-11-17 (15.1) All checks passed: 20 questions valid, 15 pytest tests, lint, type-check, 235 Vitest tests, build, and the axe check with no serious or critical issues. Rewrote `docs/STATUS.md` (done, not done, built but untried live, owner steps, how to run each check), and updated README and CONTRIBUTING to describe the web form, trust levels and the "Report an error" button as built. Every link in the updated docs resolves. Why: the status report must match what exists.
 - 2026-11-17 (15.2) Re-read PLAN.md: everything in its MVP list (format and seed questions, login, browse/answer/explain/rate, attempts with difficulty and quality scoring, submission form and review queue) now exists. Follow-ups went to Parked as plain bullets, not tasks, so the loop stops. The ones from PLAN.md are adaptive practice, verified clinicians and a second exam. The ones found while building include a privacy notice and account deletion, which a public UK launch will need. Why: TODO.md asks for follow-ups as bullets.
+- 2026-11-17 (16.1) **Owner's decision: no review step.** Removed:
+  - the "Reviewed / Not reviewed" tags
+  - the review queue (`/review`), accept / reject / request changes and "Mark as clinically reviewed"
+  - the review-due rule and reviewer suggestions
+  - the PR-on-accept code and the GitHub "change file" helper
+  - `isReviewed`, and the review counts and "Last reviewed" lines
+
+  Kept, renamed as moderation:
+  - Error reports are flags. An admin-only **Moderation** page (`/moderation`) closes them as "Fixed" or "Dismiss" and lists out-of-rotation questions (3+ different reporters) and low-rated ones (`web/lib/moderation/`).
+  - The People page is a plain role switcher offering user/admin. The database enum still has contributor/reviewer, but the app treats them like users.
+
+  Schema: `status` and `last_reviewed` are optional; the "reviewed needs a date" rule still applies when `status` is present, and there's a new validator test. Questions Claude writes keep `status: draft-needs-clinical-review` (the remaining CLAUDE.md rule).
+
+  Docs: PLAN.md, the design docs (a notice plus a rewritten design-notes section 3 and new user flows), the format spec and template, and the landing loop (now Write, Answer, Rate, Improve) are updated. The clinical checklist became `docs/question-quality-checklist.md` for any editor, and the seed-question review blocker is closed (a reference for the pyloric stenosis question is still needed).
+
+  Not changed:
+  - `web/content/manifesto.md`: the owner is part-way through editing it (one sentence is unfinished), so its review wording is left for them.
+  - The submission flow ("Send for review", pending status, reviewer comments in My questions): task 16.2, next, replaces it with "straight into the bank".
+
+  Note: earlier commits 095e5db and 58f70a4 also contained the owner's in-progress manifesto edits, because they staged all of `web/`. From now on only changed files are staged.

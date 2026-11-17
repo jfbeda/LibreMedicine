@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
-import { isWithdrawn } from "./rereview";
+import { isWithdrawn } from "./flags";
 
 /**
  * Ids of questions currently out of rotation (open reports from enough different people).

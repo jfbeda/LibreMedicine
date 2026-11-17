@@ -28,7 +28,7 @@ describe("the real question bank", () => {
     expect(orphans).toEqual([]);
   });
 
-  it("marks every seed question as an unreviewed draft", () => {
+  it("keeps the CLAUDE.md status on every seed question Claude wrote", () => {
     expect(questions.every((q) => q.status === "draft-needs-clinical-review")).toBe(true);
   });
 
@@ -36,7 +36,6 @@ describe("the real question bank", () => {
     const summaries = topicSummaries(questions);
     for (const s of summaries) {
       expect(s.total).toBe(questionsForTopic(questions, s.tag).length);
-      expect(s.unreviewed).toBeLessThanOrEqual(s.total);
     }
     expect(summaries.every((s) => s.total > 0)).toBe(true);
   });

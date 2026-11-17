@@ -66,7 +66,7 @@ It prints `OK` when every question is valid, or lists each problem. Fix them all
 ## How review works
 
 1. Open a pull request with your question.
-2. A reviewer checks it against the [clinical review checklist](docs/clinical-review-checklist.md): factual accuracy against current guidance, one best answer, plausible distractors, a correct explanation, real references, original wording and a sensible difficulty.
+2. A reviewer checks it against the [clinical review checklist](docs/question-quality-checklist.md): factual accuracy against current guidance, one best answer, plausible distractors, a correct explanation, real references, original wording and a sensible difficulty.
 3. The reviewer either asks for changes or approves it. On approval, they set `status: reviewed` and `last_reviewed` to the review date.
 4. Reviewers are chosen by the project's admins (a provisional decision, see [DECISIONS.md](DECISIONS.md)). Contributors are credited automatically when their first question is accepted, and people who write several accepted questions and make accurate error reports are suggested to admins as reviewers.
 5. Reviewed questions are re-checked when their review date gets old, because guidelines change.

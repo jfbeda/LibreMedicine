@@ -2,7 +2,7 @@
 
 _Last updated: 17 November 2026._
 
-> **None of these questions has been clinically reviewed.** All 20 are drafts with `status: draft-needs-clinical-review`, written by `claude-draft`. They must not be published or relied on until a clinician has checked each one against the [clinical review checklist](clinical-review-checklist.md).
+> **These 20 questions were written by Claude (`claude-draft`) and carry `status: draft-needs-clinical-review`** (a project rule for questions Claude writes). The bank no longer has a review step, so like every question they're live and open to improvement: anyone can edit them, and the [question quality checklist](question-quality-checklist.md) is a good guide when checking one.
 
 Topic is the first tag and condition is the second. Difficulty is the author's estimate on the 1 to 5 scale in [question-format.md](question-format.md#difficulty-scale).
 
@@ -29,4 +29,4 @@ Topic is the first tag and condition is the second. Difficulty is the author's e
 | [resp-copd-oxygen-target-001](../questions/resp-copd-oxygen-target-001.md) | respiratory | copd | UK | 2 | yes |
 | [resp-pe-investigation-001](../questions/resp-pe-investigation-001.md) | respiratory | pulmonary-embolism | UK | 3 | yes |
 
-All 20 target the UKMLA. References are cited by title and publisher only (no guideline numbers), so reviewers should confirm each is the current version. Each file's reviewer notes, below the front matter, list the specific points the author was least sure of.
+All 20 target the UKMLA. References are cited by title and publisher only (no guideline numbers), so editors should confirm each is the current version. Each file's notes, below the front matter, list the specific points the author was least sure of.

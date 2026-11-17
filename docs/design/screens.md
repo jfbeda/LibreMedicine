@@ -1,5 +1,7 @@
 # Screens and routes
 
+> **Updated 17 November 2026:** the review step has been removed at the owner's request. Questions go straight into the bank, anyone signed in can edit them, and poor questions sink through ratings and error reports (see [PLAN.md](../../PLAN.md)). Sections below that describe reviewers, review labels or a review queue are kept as a record of the earlier design and no longer apply; the review queue is replaced by an admin Moderation page for error reports.
+
 _Last updated: 17 November 2026. Covers the first release (MVP) described in [PLAN.md](../../PLAN.md)._
 
 ## Roles
@@ -25,7 +27,7 @@ An `admin` role also exists in the database for managing roles. It has no screen
 | 4 | Question and explanation | `/questions/[id]` | User and above |
 | 5 | Rating prompt | Part of `/questions/[id]` after answering (no route of its own) | User and above |
 | 6 | Submission form | `/submit` | User and above |
-| 7 | Review queue | `/review` and `/review/[id]` | Reviewer only |
+| 7 | ~~Review queue~~ Moderation (error reports, out-of-rotation and low-rated questions) | `/moderation` | Admin only |
 
 `/manifesto` is also public (see Phase 6 in [TODO.md](../../TODO.md)). Every other route redirects logged-out visitors to `/login`, then back to the page they asked for after signing in.
 
@@ -110,6 +112,6 @@ An `admin` role also exists in the database for managing roles. It has no screen
   - For each item: the question, why it is in the queue (new, error report, stale review), the error report text and source if any, and the author.
 - **Main actions:**
   - Filter by reason and topic.
-  - Open an item and work through the [clinical review checklist](../clinical-review-checklist.md).
+  - Open an item and work through the [clinical review checklist](../question-quality-checklist.md).
   - **Approve** (sets `status: reviewed` and `last_reviewed`), **Request changes** with a comment, or **Withdraw** a live question from rotation while an error is fixed.
   - Reviewers cannot approve their own questions.

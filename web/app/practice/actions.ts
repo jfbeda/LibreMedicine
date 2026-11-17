@@ -9,7 +9,7 @@ import { decodeSession, sessionQuery } from "@/lib/practice/session";
 import { getMyAttempts } from "@/lib/progress/data";
 import { latestAttempts } from "@/lib/progress/summary";
 import { getRatingStats } from "@/lib/quality/data";
-import { getWithdrawnIds } from "@/lib/review/status";
+import { getWithdrawnIds } from "@/lib/moderation/status";
 import { getAllQuestions } from "@/lib/questions/data";
 import { TOPICS } from "@/lib/questions/topics";
 
