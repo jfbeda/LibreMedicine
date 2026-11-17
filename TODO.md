@@ -257,7 +257,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   GitHub Actions workflow running the question validator, pytest, and `npm run build`, `lint` and `test` in `web/` on every push and pull request.
   Done when: the workflow file is valid and the commands match docs/STATUS.md.
 
-- [ ] **14.2 Database types and local database tests**
+- [x] **14.2 Database types and local database tests**
   Generate TypeScript types from the Supabase schema and use them in the client helpers. Set up the Supabase CLI so migrations and the SQL check scripts can run locally.
   Done when: types are generated and build passes; setup steps are documented.
 

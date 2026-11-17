@@ -1,0 +1,241 @@
+/**
+ * Database types for supabase-js, in the format `supabase gen types typescript` produces.
+ *
+ * Written by hand to match supabase/migrations/0001 to 0008, because generating needs
+ * the owner's Supabase credentials. Once you have them, replace this file with the real
+ * output: `npm run db:types` (see docs/SETUP-local-database.md). Keep it in step with
+ * every new migration until then.
+ */
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+type UserRole = "user" | "contributor" | "reviewer" | "admin";
+type SubmissionStatus = "pending" | "changes_requested" | "accepted" | "rejected";
+type ReportReason = "answer_wrong" | "explanation_wrong" | "unclear" | "reference_problem" | "other";
+type ReportStatus = "open" | "resolved" | "dismissed";
+
+export type Database = {
+  public: {
+    Tables: {
+      profiles: {
+        Row: {
+          id: string;
+          display_name: string | null;
+          role: UserRole;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id: string;
+          display_name?: string | null;
+          role?: UserRole;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          display_name?: string | null;
+          role?: UserRole;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      attempts: {
+        Row: {
+          id: number;
+          user_id: string;
+          question_id: string;
+          chosen: string;
+          correct: boolean;
+          created_at: string;
+        };
+        Insert: {
+          id?: never;
+          user_id?: string;
+          question_id: string;
+          chosen: string;
+          correct: boolean;
+          created_at?: string;
+        };
+        Update: {
+          id?: never;
+          user_id?: string;
+          question_id?: string;
+          chosen?: string;
+          correct?: boolean;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      ratings: {
+        Row: {
+          user_id: string;
+          question_id: string;
+          stars: number;
+          unclear: boolean;
+          unhelpful_explanation: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          user_id?: string;
+          question_id: string;
+          stars: number;
+          unclear?: boolean;
+          unhelpful_explanation?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          question_id?: string;
+          stars?: number;
+          unclear?: boolean;
+          unhelpful_explanation?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      difficulty_votes: {
+        Row: { user_id: string; question_id: string; level: number; created_at: string };
+        Insert: { user_id?: string; question_id: string; level: number; created_at?: string };
+        Update: { user_id?: string; question_id?: string; level?: number; created_at?: string };
+        Relationships: [];
+      };
+      submissions: {
+        Row: {
+          id: string;
+          author_id: string;
+          question_id: string;
+          content: Json;
+          status: SubmissionStatus;
+          reviewer_comment: string | null;
+          reviewed_by: string | null;
+          pull_request_url: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          author_id?: string;
+          question_id: string;
+          content: Json;
+          status?: SubmissionStatus;
+          reviewer_comment?: string | null;
+          reviewed_by?: string | null;
+          pull_request_url?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          author_id?: string;
+          question_id?: string;
+          content?: Json;
+          status?: SubmissionStatus;
+          reviewer_comment?: string | null;
+          reviewed_by?: string | null;
+          pull_request_url?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      reports: {
+        Row: {
+          id: string;
+          reporter_id: string;
+          question_id: string;
+          reason: ReportReason;
+          details: string;
+          source: string | null;
+          status: ReportStatus;
+          resolution_note: string | null;
+          resolved_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          reporter_id?: string;
+          question_id: string;
+          reason: ReportReason;
+          details: string;
+          source?: string | null;
+          status?: ReportStatus;
+          resolution_note?: string | null;
+          resolved_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          reporter_id?: string;
+          question_id?: string;
+          reason?: ReportReason;
+          details?: string;
+          source?: string | null;
+          status?: ReportStatus;
+          resolution_note?: string | null;
+          resolved_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+    };
+    Views: { [_ in never]: never };
+    Functions: {
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      is_reviewer: { Args: Record<PropertyKey, never>; Returns: boolean };
+      question_stats: {
+        Args: Record<PropertyKey, never>;
+        Returns: { question_id: string; people: number; correct: number }[];
+      };
+      question_rating_stats: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          question_id: string;
+          ratings: number;
+          mean_stars: number;
+          unclear: number;
+          unhelpful_explanation: number;
+        }[];
+      };
+      first_attempts_for_difficulty: {
+        Args: Record<PropertyKey, never>;
+        Returns: { user_key: number; question_id: string; correct: boolean; created_at: string }[];
+      };
+      question_difficulty_votes: {
+        Args: Record<PropertyKey, never>;
+        Returns: { question_id: string; votes: number; mean_level: number }[];
+      };
+      user_trust_stats: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          user_id: string;
+          email: string;
+          display_name: string | null;
+          role: UserRole;
+          joined: string;
+          accepted_questions: number;
+          upheld_reports: number;
+          dismissed_reports: number;
+        }[];
+      };
+      question_open_reports: {
+        Args: Record<PropertyKey, never>;
+        Returns: { question_id: string; reporters: number }[];
+      };
+    };
+    Enums: {
+      user_role: UserRole;
+      submission_status: SubmissionStatus;
+      report_reason: ReportReason;
+      report_status: ReportStatus;
+    };
+    CompositeTypes: { [_ in never]: never };
+  };
+};
