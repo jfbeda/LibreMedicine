@@ -133,7 +133,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
 
 ### Phase 6: Landing page and manifesto
 
-- [ ] **6.1 Draft the manifesto**
+- [x] **6.1 Draft the manifesto**
   Create `web/content/manifesto.md` (400 to 600 words): why a free, open, community-built question bank beats paid subscriptions, grounded in PLAN.md (open licence, no lock-in, transparent difficulty and quality, review and citations). Stay factual and fair: make no claims about specific competitors' quality or prices, and be honest that accuracy depends on review and the bank is early.
   Done when: file exists, within the length, and makes no unverifiable claims about named companies.
 
