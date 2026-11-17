@@ -225,7 +225,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   `/submit`: a form with every field in docs/question-format.md, a live preview, and the contributor confirmation checkbox (original work, released under CC BY-SA 4.0). Validate on client and server with the shared schema. Save to a `submissions` table (RLS: authors see their own; reviewers see all) with status pending / changes requested / accepted / rejected.
   Done when: build, lint and tests pass, and the migration is commented.
 
-- [ ] **12.2 Turn accepted submissions into pull requests**
+- [x] **12.2 Turn accepted submissions into pull requests**
   When a submission is ready, open a pull request adding the question file through the GitHub API. Needs a GitHub token or app from the owner: write setup steps in a doc and add to BLOCKERS.md.
   Done when: code and tests for building the file and PR are in place, and the owner steps are documented.
 

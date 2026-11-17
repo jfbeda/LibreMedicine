@@ -18,6 +18,7 @@ create table public.submissions (
   status           public.submission_status not null default 'pending',
   reviewer_comment text,
   reviewed_by      uuid references auth.users (id) on delete set null,
+  pull_request_url text check (pull_request_url is null or pull_request_url ~ '^https://github\.com/'),
   created_at       timestamptz not null default now(),
   updated_at       timestamptz not null default now()
 );
@@ -49,7 +50,7 @@ $$;
 -- ---------------------------------------------------------------------------
 -- Guard: authors may edit their question while it is pending or sent back,
 -- and any edit puts it back to "pending". Only reviewers may set the status,
--- write the reviewer comment, or edit a question once accepted or rejected.
+-- write the reviewer comment, record the pull request, or edit a question once accepted or rejected.
 -- Also keeps updated_at current. SECURITY INVOKER so current_user is the
 -- real caller (the owner in the SQL editor is not 'authenticated').
 -- ---------------------------------------------------------------------------
@@ -72,7 +73,8 @@ begin
       raise exception 'This question has already been reviewed and can no longer be edited';
     end if;
     if new.reviewer_comment is distinct from old.reviewer_comment
-       or new.reviewed_by is distinct from old.reviewed_by then
+       or new.reviewed_by is distinct from old.reviewed_by
+       or new.pull_request_url is distinct from old.pull_request_url then
       raise exception 'Only reviewers can change the review';
     end if;
     -- An author's edit always goes back into the queue.
@@ -99,6 +101,7 @@ begin
     new.status := 'pending';
     new.reviewer_comment := null;
     new.reviewed_by := null;
+    new.pull_request_url := null;
   end if;
   return new;
 end;
