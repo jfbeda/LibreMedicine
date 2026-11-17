@@ -37,7 +37,7 @@ _Last updated: 17 November 2026_
   Create `questions/_template.md`: a fully commented blank question a contributor can copy.
   Done when: the template follows the spec and has a comment for every field.
 
-- [ ] **1.4 Write the validator script**
+- [x] **1.4 Write the validator script**
   Create `scripts/validate_questions.py` (Python, using `pyyaml` and `jsonschema`; add `requirements.txt`). For every `questions/*.md` except files starting with `_`: parse front matter, validate against the schema, and also check: filename equals `id`, ids unique, `answer` is one of the option letters, `original_work` is true, `references` empty implies `needs-reference` tag, explanation not empty. Print clear errors and exit non-zero on failure.
   Done when: the script runs on an empty `questions/` folder without error.
 

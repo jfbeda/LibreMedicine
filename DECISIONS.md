@@ -22,3 +22,5 @@ All recorded 2026-11-17. Each is **provisional, owner to confirm**.
 - 2026-11-17 (1.1) `difficulty_estimate` uses an integer 1–5 scale. Why: simple for authors; it is only a seed for the measured (Elo/IRT) rating.
 - 2026-11-17 (1.1) `references` items are objects (`title`, `publisher`, optional `year`, `url`). Why: easier for reviewers to verify than free text; URL optional so authors never need to guess one.
 - 2026-11-17 (1.1) Extra rule: `status: reviewed` requires a `last_reviewed` date. Why: a reviewed question with no review date would break the stale-review check in PLAN.md.
+- 2026-11-17 (1.4) Python deps are installed in a local `.venv/` (gitignored); `pytest` is listed in `requirements.txt` alongside `pyyaml` and `jsonschema`. Why: the system Python had none of them, and one requirements file keeps setup to a single command.
+- 2026-11-17 (1.4) The validator also enforces "reviewed needs a last_reviewed date" and takes an optional directory argument. Why: matches the spec's extra rule; the argument lets tests run it on fixture folders.

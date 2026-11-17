@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""Validate LibreMedicine question files.
+
+Checks every questions/*.md (except files starting with "_") against
+schema/question.schema.json plus extra rules the schema cannot express:
+
+  - the filename (without .md) equals the id
+  - ids are unique across the bank
+  - answer is one of the option letters
+  - original_work is true
+  - an empty references list requires the needs-reference tag
+  - explanation is not empty
+  - a reviewed question has a last_reviewed date
+
+Usage:
+  python scripts/validate_questions.py [QUESTIONS_DIR]
+
+Exits 0 when everything is valid, 1 when any file has errors.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import sys
+from pathlib import Path
+
+import yaml
+from jsonschema import Draft202012Validator, FormatChecker
+
+ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_QUESTIONS_DIR = ROOT / "questions"
+SCHEMA_PATH = ROOT / "schema" / "question.schema.json"
+
+
+class FrontMatterError(ValueError):
+    """Raised when a file has no readable YAML front matter."""
+
+
+def load_schema() -> dict:
+    with open(SCHEMA_PATH, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def parse_front_matter(text: str) -> dict:
+    """Return the YAML front matter of a Markdown file as a dict."""
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        raise FrontMatterError("file must start with a '---' line (YAML front matter)")
+    for i, line in enumerate(lines[1:], start=1):
+        if line.strip() == "---":
+            block = "\n".join(lines[1:i])
+            break
+    else:
+        raise FrontMatterError("no closing '---' line for the front matter")
+    try:
+        data = yaml.safe_load(block)
+    except yaml.YAMLError as exc:
+        raise FrontMatterError(f"invalid YAML: {exc}") from exc
+    if not isinstance(data, dict):
+        raise FrontMatterError("front matter must be a YAML mapping of fields")
+    return data
+
+
+def normalise(data: dict) -> dict:
+    """Convert YAML dates to ISO strings so the JSON Schema can check them."""
+    out = dict(data)
+    value = out.get("last_reviewed")
+    if isinstance(value, dt.datetime):
+        out["last_reviewed"] = value.date().isoformat()
+    elif isinstance(value, dt.date):
+        out["last_reviewed"] = value.isoformat()
+    return out
+
+
+def _schema_path(error) -> str:
+    return ".".join(str(p) for p in error.absolute_path) or "(top level)"
+
+
+def check_question(path: Path, data: dict, validator: Draft202012Validator) -> list[str]:
+    """Return a list of error messages for one parsed question."""
+    errors: list[str] = []
+    data = normalise(data)
+
+    for err in sorted(validator.iter_errors(data), key=lambda e: list(e.absolute_path)):
+        errors.append(f"schema: {_schema_path(err)}: {err.message}")
+
+    qid = data.get("id")
+    if qid != path.stem:
+        errors.append(f"id '{qid}' does not match filename '{path.stem}'")
+
+    options = data.get("options")
+    answer = data.get("answer")
+    if isinstance(options, dict) and answer not in options:
+        errors.append(f"answer '{answer}' is not one of the option letters {sorted(options)}")
+
+    if data.get("original_work") is not True:
+        errors.append("original_work must be true (contributor confirms own work, CC BY-SA 4.0)")
+
+    refs = data.get("references")
+    tags = data.get("tags") if isinstance(data.get("tags"), list) else []
+    if refs == [] or refs is None:
+        if "needs-reference" not in tags:
+            errors.append("references is empty, so tags must include 'needs-reference'")
+
+    explanation = data.get("explanation")
+    if not isinstance(explanation, str) or not explanation.strip():
+        errors.append("explanation must not be empty")
+
+    if data.get("status") == "reviewed" and not data.get("last_reviewed"):
+        errors.append("status is 'reviewed' but last_reviewed has no date")
+
+    return errors
+
+
+def validate_dir(questions_dir: Path) -> dict[str, list[str]]:
+    """Validate every question in a directory. Returns {filename: [errors]}."""
+    validator = Draft202012Validator(load_schema(), format_checker=FormatChecker())
+    results: dict[str, list[str]] = {}
+    seen_ids: dict[str, str] = {}
+
+    for path in sorted(questions_dir.glob("*.md")):
+        if path.name.startswith("_"):
+            continue
+        try:
+            data = parse_front_matter(path.read_text(encoding="utf-8"))
+        except (FrontMatterError, UnicodeDecodeError) as exc:
+            results[path.name] = [str(exc)]
+            continue
+
+        errors = check_question(path, data, validator)
+        qid = data.get("id")
+        if isinstance(qid, str):
+            if qid in seen_ids:
+                errors.append(f"duplicate id '{qid}' (also used in {seen_ids[qid]})")
+            else:
+                seen_ids[qid] = path.name
+        results[path.name] = errors
+
+    return results
+
+
+def main(argv: list[str]) -> int:
+    questions_dir = Path(argv[1]) if len(argv) > 1 else DEFAULT_QUESTIONS_DIR
+    if not questions_dir.is_dir():
+        print(f"error: {questions_dir} is not a directory", file=sys.stderr)
+        return 2
+
+    results = validate_dir(questions_dir)
+    failed = {name: errs for name, errs in results.items() if errs}
+
+    for name, errs in failed.items():
+        print(f"FAIL {name}")
+        for e in errs:
+            print(f"  - {e}")
+
+    total = len(results)
+    if failed:
+        print(f"\n{len(failed)} of {total} question file(s) have errors.")
+        return 1
+    print(f"OK: {total} question file(s) valid.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
