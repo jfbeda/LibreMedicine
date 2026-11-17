@@ -24,3 +24,4 @@ All recorded 2026-11-17. Each is **provisional, owner to confirm**.
 - 2026-11-17 (1.1) Extra rule: `status: reviewed` requires a `last_reviewed` date. Why: a reviewed question with no review date would break the stale-review check in PLAN.md.
 - 2026-11-17 (1.4) Python deps are installed in a local `.venv/` (gitignored); `pytest` is listed in `requirements.txt` alongside `pyyaml` and `jsonschema`. Why: the system Python had none of them, and one requirements file keeps setup to a single command.
 - 2026-11-17 (1.4) The validator also enforces "reviewed needs a last_reviewed date" and takes an optional directory argument. Why: matches the spec's extra rule; the argument lets tests run it on fixture folders.
+- 2026-11-17 (2.3) The pyloric stenosis question has no reference and carries `needs-reference`. Why: no UK national guideline for it could be named with certainty, and the rules forbid guessing.

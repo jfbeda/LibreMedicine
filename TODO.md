@@ -57,7 +57,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   At least 3 distinct conditions, mixed difficulty.
   Done when: 5 more files and the validator passes.
 
-- [ ] **2.3 Write 5 questions: neurology, psychiatry and paediatrics**
+- [x] **2.3 Write 5 questions: neurology, psychiatry and paediatrics**
   At least 3 distinct conditions, mixed difficulty.
   Done when: 5 more files and the validator passes.
 
