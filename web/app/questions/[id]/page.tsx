@@ -37,6 +37,7 @@ export default async function QuestionPage({ params }: { params: Params }) {
 
   return (
     <main className="container wide stack question-page">
+      <h1 className="visually-hidden">{topics[0] ? `${topics[0].label} question` : "Question"}</h1>
       <Suspense fallback={null}>
         <SessionProgress questionId={q.id} />
       </Suspense>

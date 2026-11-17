@@ -1,0 +1,163 @@
+#!/usr/bin/env node
+/**
+ * Automated accessibility check (task 14.3) using axe-core in headless Chrome.
+ *
+ * Usage (from web/, after `npm run build`):  npm run a11y
+ *
+ * - Public pages are fetched from the built app (`next start`), fully rendered.
+ * - Signed-in pages can't be fetched without logging in, so their prerendered
+ *   versions from .next/ are checked instead (the parts that need a session load later).
+ * Each page is checked in light and dark mode (Chrome's preferredColorScheme setting). Exits with code 1 if any serious or
+ * critical issue is found. Set CHROME_PATH if Chrome isn't in the default macOS place.
+ */
+import { spawn, execFile } from "node:child_process";
+import { createServer } from "node:http";
+import { readFile, stat } from "node:fs/promises";
+import path from "node:path";
+import { promisify } from "node:util";
+
+const run = promisify(execFile);
+const WEB = path.resolve(import.meta.dirname, "..");
+const CHROME = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const APP_PORT = 3199;
+const SERVE_PORT = 3198;
+
+const PUBLIC_PAGES = ["/", "/manifesto", "/licences", "/login"];
+const PRERENDERED_PAGES = {
+  "/practice": "practice.html",
+  "/topics": "topics.html",
+  "/topics/respiratory": "topics/respiratory.html",
+  "/questions/resp-pe-investigation-001": "questions/resp-pe-investigation-001.html",
+  "/submit": "submit.html",
+  "/progress": "progress.html",
+  "/my-questions": "my-questions.html",
+};
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function waitFor(url) {
+  for (let i = 0; i < 60; i++) {
+    try {
+      const res = await fetch(url, { redirect: "manual" });
+      if (res.status < 500) return;
+    } catch {}
+    await sleep(500);
+  }
+  throw new Error(`App did not start at ${url}`);
+}
+
+/** Script injected into each page: runs axe and writes the result into the title. */
+const probe = () => `
+<script>
+  addEventListener("load", () => setTimeout(async () => {
+    const r = await axe.run(document, { resultTypes: ["violations"] });
+    const v = r.violations.map(x => ({ id: x.id, impact: x.impact, help: x.help, nodes: x.nodes.length,
+      targets: x.nodes.slice(0, 3).map(n => n.target.join(" ")) }));
+    document.title = "AXE:" + btoa(unescape(encodeURIComponent(JSON.stringify(v))));
+  }, 500));
+</script>`;
+
+async function main() {
+  await stat(path.join(WEB, ".next", "BUILD_ID")).catch(() => {
+    throw new Error("Run `npm run build` first.");
+  });
+  const axeSource = await readFile(path.join(WEB, "node_modules", "axe-core", "axe.min.js"), "utf8");
+
+  // 1. Start the built app and collect page HTML.
+  const app = spawn("npx", ["next", "start", "-p", String(APP_PORT)], { cwd: WEB, stdio: "ignore" });
+  const pages = {};
+  try {
+    await waitFor(`http://localhost:${APP_PORT}/login`);
+    for (const route of PUBLIC_PAGES) {
+      pages[route] = await (await fetch(`http://localhost:${APP_PORT}${route}`)).text();
+    }
+  } finally {
+    app.kill();
+  }
+  for (const [route, file] of Object.entries(PRERENDERED_PAGES)) {
+    pages[route] = await readFile(path.join(WEB, ".next", "server", "app", file), "utf8");
+  }
+
+  // 2. Serve them with the built static assets and axe injected.
+  const server = createServer(async (req, res) => {
+    const url = new URL(req.url, "http://x");
+    if (url.pathname === "/__axe.js") {
+      res.setHeader("content-type", "text/javascript");
+      return res.end(axeSource);
+    }
+    if (url.pathname.startsWith("/_next/static/")) {
+      try {
+        const file = path.join(WEB, ".next", "static", url.pathname.slice("/_next/static/".length));
+        const type = file.endsWith(".css")
+          ? "text/css"
+          : file.endsWith(".js")
+            ? "text/javascript"
+            : "application/octet-stream";
+        res.setHeader("content-type", type);
+        return res.end(await readFile(file));
+      } catch {
+        res.statusCode = 404;
+        return res.end();
+      }
+    }
+    const route = url.searchParams.get("route");
+    const html = pages[route];
+    if (!html) {
+      res.statusCode = 404;
+      return res.end();
+    }
+    res.setHeader("content-type", "text/html");
+    res.end(html.replace("</head>", `<script src="/__axe.js"></script>${probe()}</head>`));
+  });
+  await new Promise((r) => server.listen(SERVE_PORT, r));
+
+  // 3. Check each page in light and dark mode.
+  let serious = 0;
+  try {
+    for (const route of Object.keys(pages)) {
+      for (const scheme of ["light", "dark"]) {
+        const url = `http://localhost:${SERVE_PORT}/?route=${encodeURIComponent(route)}&scheme=${scheme}`;
+        const { stdout } = await run(
+          CHROME,
+          [
+            "--headless=new",
+            "--disable-gpu",
+            "--window-size=1280,900",
+            "--virtual-time-budget=8000",
+            `--blink-settings=preferredColorScheme=${scheme === "dark" ? 0 : 1}`,
+            "--dump-dom",
+            url,
+          ],
+          { maxBuffer: 50 * 1024 * 1024 },
+        );
+        const match = /<title>AXE:([^<]*)<\/title>/.exec(stdout);
+        if (!match) {
+          console.log(`?  ${route} (${scheme}): axe did not finish`);
+          serious++;
+          continue;
+        }
+        const violations = JSON.parse(decodeURIComponent(escape(Buffer.from(match[1], "base64").toString("binary"))));
+        const bad = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+        serious += bad.length;
+        const mark = bad.length ? "✗" : "✓";
+        console.log(`${mark}  ${route} (${scheme}): ${violations.length} issue(s), ${bad.length} serious/critical`);
+        for (const v of violations) {
+          console.log(`     - [${v.impact}] ${v.id}: ${v.help} (${v.nodes}x) ${v.targets.join(" | ")}`);
+        }
+      }
+    }
+  } finally {
+    server.close();
+  }
+
+  if (serious) {
+    console.log(`\n${serious} serious or critical issue(s).`);
+    process.exit(1);
+  }
+  console.log("\nNo serious or critical issues.");
+}
+
+main().catch((e) => {
+  console.error(e.message ?? e);
+  process.exit(1);
+});

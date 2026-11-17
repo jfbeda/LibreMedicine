@@ -261,7 +261,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   Generate TypeScript types from the Supabase schema and use them in the client helpers. Set up the Supabase CLI so migrations and the SQL check scripts can run locally.
   Done when: types are generated and build passes; setup steps are documented.
 
-- [ ] **14.3 Automated accessibility check**
+- [x] **14.3 Automated accessibility check**
   Run an automated accessibility checker (for example axe) against the main pages and fix what it finds.
   Done when: no serious or critical issues remain.
 

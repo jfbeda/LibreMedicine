@@ -1,15 +1,14 @@
 # What is LibreMedicine
 
-Hey there! My name is Jack Beda
-Practice questions are one of the main ways medical students learn and prepare for exams. Working through a well-written vignette, committing to an answer and reading why you were right or wrong teaches clinical reasoning in a way few other methods match. Yet good question banks usually sit behind a subscription, and students pay again for each exam and each year.
+Hey there! My name is Jack Beda, I started this project after yet another one of my lecturers at medical school --- a place that I pay to be --- suggested to our class that it might be worth our money to subscribe to one of the many medical exam question banks. This seems to me like an absurd situation to find ourselves in: around the UK there are medical students all trying to learn basically the same content, and yet, access to question banks for this content is nearly always sat behind a paywall or a subscription. 
 
-We think there is another way: a question bank that is free, open and written by the people who use it.
+I believe that there is a better system: a question bank that is freely available, written by the people that use it. 
 
 ## Free, for good
 
-LibreMedicine costs nothing to use. Accounts are free, and we ask you to log in only so that answer data and ratings are honest and your progress is yours.
+LibreMedicine costs nothing to use, and never will. Accounts are free, and we ask you to log in only so that answer data and ratings are honest and your progress is yours.
 
-Free today is not enough if it can be taken away tomorrow. So every question is released under the Creative Commons Attribution-ShareAlike 4.0 licence. Anyone may copy, share and adapt the bank, as long as they credit the authors and keep what they build open under the same terms. The code is open too. If this project ever stalled or went in a direction the community disliked, anyone could take the whole bank and carry on. There is no lock-in, by design.
+Free today is not enough if it can be taken away tomorrow. This is why every question is released under the Creative Commons Attribution-ShareAlike 4.0 licence. Anyone may copy, share and adapt this resource, as long as they credit the authors and keep what they build open under the same terms. The code for this website is open too. If this project ever stalled or went in a direction the community disliked, anyone could take the whole bank and carry on. There is no lock-in, by design.
 
 ## Built by its users
 
@@ -17,24 +16,12 @@ Students and doctors know the material and remember the questions that taught th
 
 Each question lives as a plain text file with a full edit history. You can see who wrote it, what changed and why, and mistakes are fixed in the open.
 
-## Transparent about difficulty and quality
-
-Every question bank has questions that are too easy, too hard or simply unclear. We would rather measure that than guess.
-
-Difficulty is measured from how people actually answer. A question starts at its author's estimate, then moves as real attempts come in. Quality is ranked by how confident we can be that a question is good, not by a raw average. A question with forty strong ratings should rank above one with a single perfect score. The methods are public, so you can see how a question earned its place.
-
 ## Accuracy comes from review and citations
 
-Medical accuracy is the hardest part of any question bank, and we won't pretend otherwise.
+Medical accuracy is the hardest part of any question bank. Most question banks claim to deliver accurate questions by having dubious review processes by clinicians or simply failing to address the question. At LibreMedicine, every question can must cite its sources, such as national guidelines or a formulary, so that anyone can check its accuracies. If and when inaccuracies are found, anyone can edit the questions to bring them back inline with national guidance and reputable sources.
 
-Every question must cite its sources, such as national guidelines or a formulary, so that anyone can check it. New questions are clearly marked as unreviewed until a trusted reviewer has checked them against current guidance. Each question records when it was last reviewed, and old reviews come back for re-checking, because guidelines change. A "report an error" button on every question sends it back to the review queue.
-
-Guidance also differs between countries. Every question is tagged with the region it follows, starting with the UK and the UKMLA, so the bank can grow to other countries without confusing them.
+Other question banks offer 
 
 ## Honest about where we are
 
-LibreMedicine is at an early stage. The bank is small, and the first questions are drafts that have not yet been reviewed by a clinician. Its accuracy will only ever be as good as its review, and its size only as large as its community.
-
-That is the invitation. Answer questions and tell us when something is wrong. Write a question on the topic you know best. If you are a clinician, help us review. A free, open, trustworthy question bank is something we can only build together.
-
-LibreMedicine is a study aid, not clinical advice.
+LibreMedicine is at an early stage. The bank is small, and the first questions are mostly drafts. Its accuracy will only ever be as good as its review, and its size only as large as its community.
