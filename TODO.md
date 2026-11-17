@@ -339,7 +339,7 @@ Goal: a small, invite-only beta. Code changes are tasks below; steps only the ow
   On the Account page, add a "Delete my account" section that explains what happens (account, answers and ratings removed; questions and edits stay in the bank, shown as "A user" or "Anonymous") and lets the user ask for deletion by email to the contact address. Log in DECISIONS.md that self-service deletion is parked.
   Done when: the section shows the right contact and wording, and build and lint pass.
 
-- [ ] **17.4 Email sender (SMTP) guide**
+- [x] **17.4 Email sender (SMTP) guide**
   Add a step to `docs/SETUP-supabase.md` for setting up a proper email sender (Supabase Authentication SMTP settings, with any provider the owner chooses), explaining why the built-in sender isn't enough for real sign-ups. Add it to BLOCKERS.md as an owner step.
   Done when: the guide has clear numbered steps and BLOCKERS.md lists it.
 

@@ -53,7 +53,17 @@ You need:
 
    3. Save. The link now goes to the app's `/auth/confirm` page. This uses the **Site URL** from step 5, so keep that set to the address people actually use.
 
-Supabase's built-in email sender is limited to a small number of emails per hour, which is fine for testing. Before a real launch, set up your own email sender under **Authentication**, **SMTP Settings** (or **Emails**).
+Supabase's built-in email sender only sends a few emails an hour and is meant for testing. With real testers, sign-up and confirmation emails would start failing, so set up your own email sender before inviting people:
+
+### 3b. Set up a proper email sender (SMTP)
+
+1. **Choose an email service** that offers SMTP, for example Resend, Postmark, Brevo or Amazon SES. Several have a free tier that's plenty for a beta.
+2. **Verify a sending address.** Most services ask you to prove you own the domain you'll send from (for example `noreply@yourdomain.org`) by adding a few DNS records they give you (usually SPF and DKIM). This also stops your emails landing in spam. If you don't have a domain yet, the service's own test domain may work for a small beta; check its limits.
+3. **Copy the SMTP details** the service gives you: host, port (usually 587), username and password (often an API key).
+4. In Supabase, open **Authentication**, then **Emails** (or **SMTP Settings**), and turn on **Custom SMTP**.
+5. Fill in the **sender email** (the verified address), a **sender name** (for example `LibreMedicine`), and the host, port, username and password. Save.
+6. Optional: under **Authentication**, **Rate Limits**, you can now raise the number of emails allowed per hour.
+7. **Test it:** sign up with a new email address and check the confirmation email arrives (and isn't in spam).
 
 ## 4. Turn on Google login
 
