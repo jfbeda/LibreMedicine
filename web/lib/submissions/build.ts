@@ -1,5 +1,6 @@
 import type { ValidateFunction } from "ajv";
 import { OPTION_LETTERS, type OptionLetter, type Question, type Reference } from "@/lib/questions/types";
+import { TOPICS } from "@/lib/questions/topics";
 
 /** What the "Write a question" form collects (all strings, straight from the form). */
 export type SubmissionInput = {
@@ -125,4 +126,33 @@ export function buildQuestion(input: SubmissionInput, id: string): Question {
 export function schemaProblems(question: Question, validate: ValidateFunction): string[] {
   if (validate(question)) return [];
   return (validate.errors ?? []).map((e) => `${e.instancePath || "question"} ${e.message ?? "is invalid"}`);
+}
+
+/** Turns a saved question back into form input, for editing. */
+export function questionToInput(q: Question): SubmissionInput {
+  const topicTags = TOPICS.map((t) => t.tag);
+  const topic = q.tags.find((t) => topicTags.includes(t)) ?? "";
+  return {
+    topic,
+    extraTags: q.tags.filter((t) => t !== topic && t !== "needs-reference").join(", "),
+    stem: q.stem,
+    options: { A: "", B: "", C: "", D: "", E: "", ...q.options },
+    answer: q.answer,
+    explanation: q.explanation,
+    location: q.location,
+    exam: q.exam,
+    difficulty: String(q.difficulty_estimate),
+    references:
+      q.references.length > 0
+        ? q.references.map((r) => ({
+            title: r.title,
+            publisher: r.publisher,
+            year: r.year ? String(r.year) : "",
+            url: r.url ?? "",
+          }))
+        : [{ title: "", publisher: "", year: "", url: "" }],
+    needsReference: q.references.length === 0,
+    author: q.author,
+    originalWork: false, // the author confirms again on every edit
+  };
 }

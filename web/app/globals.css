@@ -764,3 +764,33 @@ label.option:hover {
     top: 1rem;
   }
 }
+
+/* ---------- My questions ---------- */
+.submission-stem {
+  margin: 0;
+}
+
+.badge-status {
+  color: var(--foreground);
+}
+
+.badge-live,
+.badge-accepted {
+  color: var(--good);
+}
+
+.badge-changes_requested,
+.badge-rejected {
+  color: var(--bad);
+}
+
+.badge-pending {
+  color: var(--muted);
+}
+
+.reviewer-comment {
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  border-left: 4px solid var(--accent);
+  background: var(--surface);
+}

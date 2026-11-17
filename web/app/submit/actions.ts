@@ -46,3 +46,38 @@ export async function submitQuestion(input: SubmissionInput): Promise<SubmitResu
   }
   return { ok: false, problems: ["Your question couldn't be saved right now. Please try again."] };
 }
+
+/** Saves an author's edits to their own submission. The database sends it back to "pending". */
+export async function updateQuestion(submissionId: string, input: SubmissionInput): Promise<SubmitResult> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, problems: ["Please log in again to edit your question."] };
+
+  const problems = submissionProblems(
+    input,
+    TOPICS.map((t) => t.tag),
+  );
+  if (problems.length) return { ok: false, problems };
+
+  const supabase = await createClient();
+  const { data: existing, error: readError } = await supabase
+    .from("submissions")
+    .select("question_id, status, author_id")
+    .eq("id", submissionId)
+    .eq("author_id", user.id)
+    .single();
+  if (readError || !existing) return { ok: false, problems: ["That question couldn't be found."] };
+  if (existing.status !== "pending" && existing.status !== "changes_requested") {
+    return { ok: false, problems: ["This question has already been reviewed and can no longer be edited."] };
+  }
+
+  const question = buildQuestion(input, existing.question_id as string);
+  const invalid = schemaProblems(question, await loadQuestionValidator());
+  if (invalid.length) return { ok: false, problems: invalid };
+
+  const { error } = await supabase.from("submissions").update({ content: question }).eq("id", submissionId);
+  if (error) {
+    console.error("Could not update submission:", error.message);
+    return { ok: false, problems: ["Your changes couldn't be saved right now. Please try again later."] };
+  }
+  return { ok: true, questionId: existing.question_id as string };
+}

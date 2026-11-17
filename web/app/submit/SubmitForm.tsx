@@ -5,7 +5,7 @@ import { useMemo, useState, useTransition } from "react";
 import { Paragraphs } from "@/components/Paragraphs";
 import { OPTION_LETTERS, type OptionLetter } from "@/lib/questions/types";
 import { submissionProblems, type SubmissionInput } from "@/lib/submissions/build";
-import { submitQuestion } from "./actions";
+import { submitQuestion, updateQuestion } from "./actions";
 
 const CONFIRMATION =
   "This question is my own original work. It is not copied or reworded from any question bank, textbook or past paper. I release it under the Creative Commons Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0).";
@@ -15,22 +15,35 @@ const MAX_REFERENCES = 5;
 
 const emptyReference = { title: "", publisher: "", year: "", url: "" };
 
-export function SubmitForm({ topics }: { topics: { tag: string; label: string }[] }) {
-  const [input, setInput] = useState<SubmissionInput>({
-    topic: "",
-    extraTags: "",
-    stem: "",
-    options: { A: "", B: "", C: "", D: "", E: "" },
-    answer: "",
-    explanation: "",
-    location: "UK",
-    exam: "UKMLA",
-    difficulty: "3",
-    references: [{ ...emptyReference }],
-    needsReference: false,
-    author: "",
-    originalWork: false,
-  });
+export function SubmitForm({
+  topics,
+  initial,
+  submissionId,
+}: {
+  topics: { tag: string; label: string }[];
+  /** When editing: the saved question as form input. */
+  initial?: SubmissionInput;
+  /** When editing: the submission being changed. */
+  submissionId?: string;
+}) {
+  const editing = Boolean(submissionId);
+  const [input, setInput] = useState<SubmissionInput>(
+    initial ?? {
+      topic: "",
+      extraTags: "",
+      stem: "",
+      options: { A: "", B: "", C: "", D: "", E: "" },
+      answer: "",
+      explanation: "",
+      location: "UK",
+      exam: "UKMLA",
+      difficulty: "3",
+      references: [{ ...emptyReference }],
+      needsReference: false,
+      author: "",
+      originalWork: false,
+    },
+  );
   const [serverProblems, setServerProblems] = useState<string[]>([]);
   const [submittedId, setSubmittedId] = useState<string | null>(null);
   const [triedSubmit, setTriedSubmit] = useState(false);
@@ -60,20 +73,23 @@ export function SubmitForm({ topics }: { topics: { tag: string; label: string }[
       <div className="stack">
         <p role="status" className="notice notice-correct">
           <strong>
-            <span aria-hidden="true">✓ </span>Thank you.
+            <span aria-hidden="true">✓ </span>
+            {editing ? "Changes saved." : "Thank you."}
           </strong>{" "}
-          Your question has been sent for review.
+          {editing ? "Your question is back in the review queue." : "Your question has been sent for review."}
         </p>
         <p>
           A reviewer will check it and may ask for changes. You can follow its progress on{" "}
           <Link href="/my-questions">My questions</Link>.
         </p>
-        <p className="row">
-          <button type="button" className="button" onClick={() => window.location.reload()}>
-            Write another question
-          </button>
-          <Link href="/practice">Back to practising</Link>
-        </p>
+        {!editing && (
+          <p className="row">
+            <button type="button" className="button" onClick={() => window.location.reload()}>
+              Write another question
+            </button>
+            <Link href="/practice">Back to practising</Link>
+          </p>
+        )}
       </div>
     );
   }
@@ -91,7 +107,7 @@ export function SubmitForm({ topics }: { topics: { tag: string; label: string }[
           setServerProblems([]);
           if (problems.length) return;
           startTransition(async () => {
-            const result = await submitQuestion(input);
+            const result = submissionId ? await updateQuestion(submissionId, input) : await submitQuestion(input);
             if (result.ok) setSubmittedId(result.questionId);
             else setServerProblems(result.problems);
           });
@@ -289,7 +305,7 @@ export function SubmitForm({ topics }: { topics: { tag: string; label: string }[
         ) : null}
 
         <button type="submit" className="button button-large" disabled={pending}>
-          {pending ? "Sending…" : "Send for review"}
+          {pending ? "Sending…" : editing ? "Save and send for review again" : "Send for review"}
         </button>
       </form>
 
