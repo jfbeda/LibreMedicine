@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LibreMedicine question",
+  "description": "Front matter of one LibreMedicine question file (format version 1). See docs/question-format.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "format_version",
+    "status",
+    "stem",
+    "options",
+    "answer",
+    "explanation",
+    "tags",
+    "location",
+    "exam",
+    "difficulty_estimate",
+    "references",
+    "author",
+    "original_work",
+    "last_reviewed"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "minLength": 3,
+      "maxLength": 80
+    },
+    "format_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": ["draft-needs-clinical-review", "reviewed"]
+    },
+    "stem": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["A", "B", "C", "D"],
+      "properties": {
+        "A": { "$ref": "#/$defs/optionText" },
+        "B": { "$ref": "#/$defs/optionText" },
+        "C": { "$ref": "#/$defs/optionText" },
+        "D": { "$ref": "#/$defs/optionText" },
+        "E": { "$ref": "#/$defs/optionText" }
+      },
+      "minProperties": 4,
+      "maxProperties": 5
+    },
+    "answer": {
+      "type": "string",
+      "enum": ["A", "B", "C", "D", "E"]
+    },
+    "explanation": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "tags": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      }
+    },
+    "location": {
+      "type": "string",
+      "pattern": "^[A-Z]{2,5}$"
+    },
+    "exam": {
+      "type": "string",
+      "pattern": "^[A-Z0-9-]+$"
+    },
+    "difficulty_estimate": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "publisher"],
+        "properties": {
+          "title": { "type": "string", "minLength": 1 },
+          "publisher": { "type": "string", "minLength": 1 },
+          "year": { "type": "integer", "minimum": 1900, "maximum": 2100 },
+          "url": { "type": "string", "pattern": "^https://\\S+$" }
+        }
+      }
+    },
+    "author": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "original_work": {
+      "type": "boolean",
+      "const": true
+    },
+    "last_reviewed": {
+      "anyOf": [
+        { "type": "string", "format": "date", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        { "type": "null" }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "$comment": "An empty references list is only allowed when the needs-reference tag is present.",
+      "if": {
+        "properties": { "references": { "maxItems": 0 } },
+        "required": ["references"]
+      },
+      "then": {
+        "properties": { "tags": { "contains": { "const": "needs-reference" } } }
+      }
+    },
+    {
+      "$comment": "A reviewed question must have a last_reviewed date.",
+      "if": {
+        "properties": { "status": { "const": "reviewed" } },
+        "required": ["status"]
+      },
+      "then": {
+        "properties": { "last_reviewed": { "type": "string" } }
+      }
+    }
+  ],
+  "$defs": {
+    "optionText": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    }
+  }
+}
