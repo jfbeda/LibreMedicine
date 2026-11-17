@@ -75,7 +75,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   Cover: what LibreMedicine is and why, how it works (submit, review, answer, rate), current status (early; seed questions are unreviewed drafts), the planned stack, licences, links to `docs/` and `PLAN.md`. Keep it under about 150 lines, plain language, no overclaiming.
   Done when: README exists and every link in it resolves to a real file.
 
-- [ ] **3.2 Write CONTRIBUTING.md**
+- [x] **3.2 Write CONTRIBUTING.md**
   Cover: how to write a question with the template, run the validator, what makes a question good, the originality rules (own work only; never copy or reword paid banks or textbooks), the contributor confirmation wording (original, released under CC BY-SA 4.0), how review works, and how errors are reported.
   Done when: file exists, links resolve, and the steps match `docs/question-format.md`.
 
