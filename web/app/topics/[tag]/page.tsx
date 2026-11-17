@@ -44,7 +44,10 @@ export default async function TopicPage({ params }: { params: Params }) {
         <Link href="/topics">← Topics</Link>
       </p>
       <h1>
-        {label} <span className="muted small">· {questions.length} {questions.length === 1 ? "question" : "questions"}</span>
+        {label}{" "}
+        <span className="muted small">
+          · {questions.length} {questions.length === 1 ? "question" : "questions"}
+        </span>
       </h1>
       <QuestionList tag={tag} items={items} />
     </main>

@@ -29,7 +29,7 @@ export function QuestionPlayer({
   if (!submitted) {
     return (
       <form
-        className="stack"
+        className="stack reading"
         onSubmit={(e) => {
           e.preventDefault();
           if (selected) setSubmitted(true);
@@ -61,42 +61,49 @@ export function QuestionPlayer({
   const correct = selected === answer;
 
   return (
-    <div className="stack">
-      <p ref={resultRef} tabIndex={-1} role="status" className={`notice ${correct ? "notice-correct" : "notice-error"}`}>
-        <strong>
-          <span aria-hidden="true">{correct ? "✓ " : "✗ "}</span>
-          {correct ? "Correct." : "Incorrect."}
-        </strong>{" "}
-        You chose {selected}.{!correct && ` The answer is ${answer}.`}
-      </p>
+    <div className="answered-layout">
+      <div className="stack">
+        <p
+          ref={resultRef}
+          tabIndex={-1}
+          role="status"
+          className={`notice ${correct ? "notice-correct" : "notice-error"}`}
+        >
+          <strong>
+            <span aria-hidden="true">{correct ? "✓ " : "✗ "}</span>
+            {correct ? "Correct." : "Incorrect."}
+          </strong>{" "}
+          You chose {selected}.{!correct && ` The answer is ${answer}.`}
+        </p>
 
-      <ul className="options options-answered">
-        {options.map(([letter, text]) => {
-          const isAnswer = letter === answer;
-          const isChosenWrong = letter === selected && !isAnswer;
-          return (
-            <li
-              key={letter}
-              className={`option${isAnswer ? " option-answer" : ""}${isChosenWrong ? " option-wrong" : ""}`}
-            >
-              <span className="option-letter">{letter}</span>
-              <span>{text}</span>
-              {isAnswer && (
-                <span className="option-mark">
-                  <span aria-hidden="true">✓ </span>Answer
-                </span>
-              )}
-              {isChosenWrong && (
-                <span className="option-mark">
-                  <span aria-hidden="true">✗ </span>Your answer
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+        <ul className="options options-answered">
+          {options.map(([letter, text]) => {
+            const isAnswer = letter === answer;
+            const isChosenWrong = letter === selected && !isAnswer;
+            return (
+              <li
+                key={letter}
+                className={`option${isAnswer ? " option-answer" : ""}${isChosenWrong ? " option-wrong" : ""}`}
+              >
+                <span className="option-letter">{letter}</span>
+                <span>{text}</span>
+                {isAnswer && (
+                  <span className="option-mark">
+                    <span aria-hidden="true">✓ </span>Answer
+                  </span>
+                )}
+                {isChosenWrong && (
+                  <span className="option-mark">
+                    <span aria-hidden="true">✗ </span>Your answer
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
 
-      {afterAnswer}
+      <div className="stack">{afterAnswer}</div>
     </div>
   );
 }

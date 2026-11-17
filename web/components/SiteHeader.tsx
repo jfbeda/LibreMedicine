@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { signOut } from "@/app/login/actions";
 import { getCurrentUser } from "@/lib/auth/user";
+import { MAIN_NAV } from "@/lib/nav";
 
 function LoginLink() {
   return (
@@ -11,15 +12,9 @@ function LoginLink() {
   );
 }
 
-/** Reads the session cookie, so it streams in behind a Suspense boundary. */
-async function AuthStatus() {
-  const user = await getCurrentUser();
-  if (!user) return <LoginLink />;
-
+function SignOutButton() {
   return (
-    <form action={signOut} className="row">
-      <Link href="/topics">Topics</Link>
-      {user.email && <span className="muted small">{user.email}</span>}
+    <form action={signOut}>
       <button type="submit" className="button button-secondary">
         Sign out
       </button>
@@ -27,15 +22,60 @@ async function AuthStatus() {
   );
 }
 
+/**
+ * Navigation and account controls. Reads the session cookie, so it streams in
+ * behind a Suspense boundary. Desktop: links in a row. Phone: a "Menu" disclosure
+ * (a native <details>, so it works with keyboard and without JavaScript).
+ */
+async function HeaderNav() {
+  const user = await getCurrentUser();
+  if (!user) return <LoginLink />;
+
+  return (
+    <>
+      <nav aria-label="Main" className="nav-desktop">
+        <ul className="nav-links">
+          {MAIN_NAV.map((item) => (
+            <li key={item.href}>
+              <Link href={item.href}>{item.label}</Link>
+            </li>
+          ))}
+        </ul>
+        {user.email && (
+          <span className="muted small nav-email" title={user.email}>
+            {user.email}
+          </span>
+        )}
+        <SignOutButton />
+      </nav>
+
+      <details className="nav-mobile">
+        <summary className="button button-secondary">Menu</summary>
+        <nav aria-label="Main" className="nav-mobile-panel">
+          <ul className="nav-links nav-links-stacked">
+            {MAIN_NAV.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href}>{item.label}</Link>
+              </li>
+            ))}
+          </ul>
+          {user.email && <p className="muted small nav-email">Signed in as {user.email}</p>}
+          <SignOutButton />
+        </nav>
+      </details>
+    </>
+  );
+}
+
 export function SiteHeader() {
   return (
     <header className="site-header">
-      <div className="container row spread">
+      <div className="container wide header-bar">
         <Link href="/" className="brand">
           LibreMedicine
         </Link>
-        <Suspense fallback={<LoginLink />}>
-          <AuthStatus />
+        <Suspense fallback={<span className="button-placeholder" aria-hidden="true" />}>
+          <HeaderNav />
         </Suspense>
       </div>
     </header>

@@ -3,9 +3,12 @@ import { isPublicPath } from "./public-paths";
 
 describe("isPublicPath", () => {
   describe("allows the public pages", () => {
-    it.each(["/", "/manifesto", "/login", "/auth", "/auth/callback", "/auth/anything/deeper"])("%s", (path) => {
-      expect(isPublicPath(path)).toBe(true);
-    });
+    it.each(["/", "/manifesto", "/licences", "/login", "/auth", "/auth/callback", "/auth/anything/deeper"])(
+      "%s",
+      (path) => {
+        expect(isPublicPath(path)).toBe(true);
+      },
+    );
 
     it.each(["/manifesto/", "/login/", "/auth/"])("allows a trailing slash: %s", (path) => {
       expect(isPublicPath(path)).toBe(true);
@@ -28,6 +31,8 @@ describe("isPublicPath", () => {
       ["/loginx", "no separator after /login"],
       ["/login/x", "child of an exact-only path"],
       ["/manifestos", "shares a prefix with /manifesto"],
+      ["/licences/x", "child of an exact-only path"],
+      ["/licenses", "US spelling is not a route"],
       ["/authors", "shares a prefix with /auth"],
       ["/auth-evil", "shares a prefix with /auth"],
       ["/Login", "different case"],

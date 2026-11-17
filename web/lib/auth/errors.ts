@@ -30,5 +30,4 @@ export function friendlyAuthError(error: { message?: string; code?: string } | n
   return message || "Something went wrong. Please try again.";
 }
 
-export const NOT_CONFIGURED_MESSAGE =
-  "Login is not set up yet. The site owner needs to finish docs/SETUP-supabase.md.";
+export const NOT_CONFIGURED_MESSAGE = "Login is not set up yet. The site owner needs to finish docs/SETUP-supabase.md.";

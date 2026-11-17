@@ -5,8 +5,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "LibreMedicine",
-  description:
-    "A free, open, community-built medical question bank.",
+  description: "A free, open, community-built medical question bank.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

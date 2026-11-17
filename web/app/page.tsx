@@ -32,8 +32,8 @@ export default function Home() {
       <section className="hero">
         <h1>Free, open medical exam questions, written and checked by the people who use them.</h1>
         <p className="lead muted">
-          LibreMedicine is a community-built question bank, starting with the UKMLA. Every question is openly
-          licensed, so it stays free for good.
+          LibreMedicine is a community-built question bank, starting with the UKMLA. Every question is openly licensed,
+          so it stays free for good.
         </p>
         <div className="row">
           <Suspense fallback={<span className="button-placeholder" aria-hidden="true" />}>

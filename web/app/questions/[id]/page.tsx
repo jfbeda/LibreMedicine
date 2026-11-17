@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 function Explanation({ q }: { q: Question }) {
   return (
     <>
-      <section aria-labelledby="explanation" className="prose">
+      <section aria-labelledby="explanation">
         <h2 id="explanation">Explanation</h2>
         <Paragraphs text={q.explanation} />
       </section>
@@ -80,12 +80,12 @@ export default async function QuestionPage({ params }: { params: Params }) {
   }));
 
   return (
-    <main className="container stack">
+    <main className="container wide stack question-page">
       <p>
         <ReviewBadge reviewed={isReviewed(q)} />
       </p>
 
-      <div className="prose stem">
+      <div className="prose stem reading">
         <Paragraphs text={q.stem} />
       </div>
 

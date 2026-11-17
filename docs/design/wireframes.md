@@ -97,10 +97,6 @@ Desktop: the same form in a centred card about 400 px wide.
 |  Topics                          |
 |  [ Search topics...         ]    |
 |                                  |
-|  [x] Reviewed only               |
-|      (untick to include          |
-|       unreviewed drafts)         |
-|                                  |
 |  +----------------------------+  |
 |  | Cardiovascular        12 > |  |
 |  | 7 answered · 5 correct     |  |
@@ -131,7 +127,7 @@ Desktop: the same form in a centred card about 400 px wide.
 |  | low oxygen saturation...   |  |
 |  | You: correct ✓             |  |
 |  +----------------------------+  |
-|  | ⚠ Unreviewed  Difficulty 3 |  |
+|  | Not reviewed  Difficulty 3 |  |
 |  | 41-year-old with pleuritic |  |
 |  | chest pain after surgery...|  |
 |  | Not answered               |  |
@@ -149,8 +145,7 @@ Before answering:
 +----------------------------------+
 | < Respiratory          3 of 10   |
 |                                  |
-|  ⚠ UNREVIEWED DRAFT              |   <- label, always visible
-|  Not yet checked by a clinician. |
+|  [Not reviewed]                  |   <- small tag, always visible
 |                                  |
 |  A 70-year-old man with severe   |
 |  COPD is brought to the          |
@@ -174,7 +169,7 @@ After answering:
 ```text
 +----------------------------------+
 | < Respiratory          3 of 10   |
-|  ⚠ UNREVIEWED DRAFT              |
+|  [Not reviewed]                  |
 |                                  |
 |  ✓ Correct. You chose B.         |   <- word + icon, not colour only
 |                                  |
