@@ -21,8 +21,8 @@ export type Question = {
   answer: OptionLetter;
   explanation: string;
   tags: string[];
-  location: string;
-  exam: string;
+  location?: string;
+  exam?: string;
   difficulty_estimate: number;
   references: Reference[];
   author: string;

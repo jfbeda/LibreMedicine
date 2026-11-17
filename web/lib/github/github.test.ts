@@ -17,6 +17,7 @@ const input: SubmissionInput = {
   difficulty: "2",
   references: [{ title: "A guideline: with colon", publisher: "NICE", year: "2024", url: "https://example.org/x" }],
   needsReference: false,
+  credit: "username",
   author: "Dr O'Brien",
   originalWork: true,
 };

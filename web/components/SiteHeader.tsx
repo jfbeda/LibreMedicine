@@ -51,11 +51,9 @@ async function HeaderNav() {
             </li>
           ))}
         </ul>
-        {user.email && (
-          <span className="muted small nav-email" title={user.email}>
-            {user.email}
-          </span>
-        )}
+        <Link href="/account" className="small">
+          Account
+        </Link>
         <SignOutButton />
       </nav>
 
@@ -69,6 +67,7 @@ async function HeaderNav() {
               </li>
             ))}
           </ul>
+          <Link href="/account">Account</Link>
           {user.email && <p className="muted small nav-email">Signed in as {user.email}</p>}
           <SignOutButton />
         </nav>

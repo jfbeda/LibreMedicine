@@ -16,18 +16,29 @@ const CONFIRMATION =
 const LEVELS = ["1 · Very easy", "2 · Easy", "3 · Medium", "4 · Hard", "5 · Very hard"];
 const MAX_REFERENCES = 5;
 
+/** Choices for the optional location and exam ("" = none). */
+const LOCATIONS = ["", "UK"];
+const EXAMS = ["", "UKMLA"];
+
+/** Keeps a question's existing value selectable when editing, even if it isn't a standard choice. */
+const withCurrent = (choices: string[], current: string) =>
+  current && !choices.includes(current) ? [...choices, current] : choices;
+
 const emptyReference = { title: "", publisher: "", year: "", url: "" };
 
 export function SubmitForm({
   topics,
   initial,
   editQuestionId,
+  username,
 }: {
   topics: { tag: string; label: string }[];
   /** Starting values (used when editing). */
   initial?: SubmissionInput;
   /** When set, the form edits this existing question instead of adding a new one. */
   editQuestionId?: string;
+  /** The writer's username, if they've set one (for "Credit my username"). */
+  username?: string | null;
 }) {
   const editing = Boolean(editQuestionId);
   const [summary, setSummary] = useState("");
@@ -44,6 +55,7 @@ export function SubmitForm({
       difficulty: "3",
       references: [{ ...emptyReference }],
       needsReference: false,
+      credit: username ? "username" : "anonymous",
       author: "",
       originalWork: false,
     },
@@ -126,9 +138,11 @@ export function SubmitForm({
           <legend>Topic</legend>
           <div className="row">
             <label className="field">
-              <span>Main topic</span>
+              <span>
+                Main topic <span className="muted small">(optional)</span>
+              </span>
               <select value={input.topic} onChange={(e) => set("topic", e.target.value)} required>
-                <option value="">Choose…</option>
+                <option value="">None</option>
                 {topics.map((t) => (
                   <option key={t.tag} value={t.tag}>
                     {t.label}
@@ -272,12 +286,28 @@ export function SubmitForm({
               </select>
             </label>
             <label className="field">
-              <span>Location</span>
-              <input value={input.location} onChange={(e) => set("location", e.target.value.toUpperCase())} />
+              <span>
+                Location <span className="muted small">(optional)</span>
+              </span>
+              <select value={input.location} onChange={(e) => set("location", e.target.value)}>
+                {withCurrent(LOCATIONS, input.location).map((l) => (
+                  <option key={l} value={l}>
+                    {l || "None"}
+                  </option>
+                ))}
+              </select>
             </label>
             <label className="field">
-              <span>Exam</span>
-              <input value={input.exam} onChange={(e) => set("exam", e.target.value.toUpperCase())} />
+              <span>
+                Exam <span className="muted small">(optional)</span>
+              </span>
+              <select value={input.exam} onChange={(e) => set("exam", e.target.value)}>
+                {withCurrent(EXAMS, input.exam).map((x) => (
+                  <option key={x} value={x}>
+                    {x || "None"}
+                  </option>
+                ))}
+              </select>
             </label>
           </div>
         </fieldset>
@@ -299,12 +329,43 @@ export function SubmitForm({
                 </label>
               </>
             ) : (
-              <label className="field">
-                <span>
-                  Credit me as <span className="muted small">(shown publicly with the question)</span>
-                </span>
-                <input value={input.author} onChange={(e) => set("author", e.target.value)} autoComplete="name" />
-              </label>
+              <fieldset className="stack">
+                <legend className="visually-hidden">How to credit you</legend>
+                <label className="row">
+                  <input
+                    type="radio"
+                    name="credit"
+                    value="username"
+                    checked={input.credit === "username"}
+                    onChange={() => set("credit", "username")}
+                    disabled={!username}
+                  />
+                  <span>
+                    Credit my username
+                    {username ? (
+                      <>
+                        {" "}
+                        (<strong>{username}</strong>)
+                      </>
+                    ) : (
+                      <span className="muted small">
+                        {" "}
+                        (set a username on your <Link href="/account">Account</Link> page first)
+                      </span>
+                    )}
+                  </span>
+                </label>
+                <label className="row">
+                  <input
+                    type="radio"
+                    name="credit"
+                    value="anonymous"
+                    checked={input.credit === "anonymous"}
+                    onChange={() => set("credit", "anonymous")}
+                  />
+                  Post anonymously
+                </label>
+              </fieldset>
             )}
             <label className="row confirm">
               <input
