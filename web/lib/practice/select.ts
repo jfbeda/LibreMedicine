@@ -1,3 +1,4 @@
+import { rankQuestions, weightedShuffle } from "@/lib/quality/ranking";
 import { qualityScore, type RatingStats } from "@/lib/quality/wilson";
 import type { Question } from "@/lib/questions/types";
 
@@ -25,6 +26,8 @@ export type PracticeContext = {
   ratingStats: Map<string, RatingStats>;
   /** Difficulty level (1-5) shown for each question. */
   level: Map<string, number>;
+  /** How often a question should come up in random order (1 normal; lower if downvoted). Default 1. */
+  weight?: (id: string) => number;
 };
 
 /** Small seeded random number generator (mulberry32), so selections are testable. */
@@ -96,13 +99,10 @@ export function selectQuestions(
     }
   });
 
-  let ordered: Question[];
-  if (options.order === "random") {
-    ordered = shuffle(pool, random);
-  } else if (options.filter === "high-ranking") {
-    ordered = [...pool].sort((a, b) => score(b.id) - score(a.id) || a.id.localeCompare(b.id));
-  } else {
-    ordered = [...pool].sort((a, b) => a.id.localeCompare(b.id));
-  }
+  // Random: downvoted questions come up less often. Bank order: best-rated first (new ones in the middle).
+  const ordered =
+    options.order === "random"
+      ? weightedShuffle(pool, (q) => context.weight?.(q.id) ?? 1, random)
+      : rankQuestions(pool, context.ratingStats);
   return ordered.slice(0, options.count).map((q) => q.id);
 }

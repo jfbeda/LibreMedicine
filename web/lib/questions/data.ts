@@ -1,4 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
+import { getCommunityQuality, isOutOfBank, type CommunityQuality } from "@/lib/quality/community";
 import { createPublicClient } from "@/lib/supabase/public";
 import { loadQuestionsFromDir, loadQuestionValidator } from "./load";
 import { mergeBank, type BankRow, type MergedBank } from "./merge";
@@ -48,4 +49,13 @@ export async function getAllQuestions(): Promise<Question[]> {
 
 export async function getQuestion(id: string): Promise<Question | undefined> {
   return (await getAllQuestions()).find((q) => q.id === id);
+}
+
+/**
+ * Questions to list and practise: the bank minus questions hidden by low ratings or
+ * out of rotation after error reports. Direct links still work (with a notice).
+ */
+export async function getListedQuestions(): Promise<{ questions: Question[]; community: CommunityQuality }> {
+  const [all, community] = await Promise.all([getAllQuestions(), getCommunityQuality()]);
+  return { questions: all.filter((q) => !isOutOfBank(q, community)), community };
 }

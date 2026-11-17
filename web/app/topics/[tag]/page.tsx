@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getAllQuestions } from "@/lib/questions/data";
+import { getAllQuestions, getListedQuestions } from "@/lib/questions/data";
+import { rankQuestions } from "@/lib/quality/ranking";
 import { questionsForTopic, topicLabel, topicSummaries } from "@/lib/questions/topics";
 import { QuestionList, type QuestionListItem } from "./QuestionList";
 
@@ -27,7 +28,9 @@ export default async function TopicPage({ params }: { params: Params }) {
   const label = topicLabel(tag);
   if (!label) notFound();
 
-  const questions = questionsForTopic(await getAllQuestions(), tag);
+  // Best-rated first (new questions in the middle); hidden and out-of-rotation questions left out.
+  const { questions: listed, community } = await getListedQuestions();
+  const questions = rankQuestions(questionsForTopic(listed, tag), community.ratings);
   if (questions.length === 0) notFound();
 
   const items: QuestionListItem[] = questions.map((q) => ({

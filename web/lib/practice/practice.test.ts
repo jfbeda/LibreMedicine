@@ -88,6 +88,13 @@ describe("selectQuestions", () => {
     expect(selectQuestions(bank, options({ count: 2 }), emptyContext)).toHaveLength(2);
   });
 
+  it("leaves out zero-weight questions in random order and ranks bank order by quality", () => {
+    const ctx = { ...emptyContext, weight: (id: string) => (id === "resp-2" ? 0 : 1) };
+    expect(selectQuestions(bank, options({ order: "random" }), ctx, seededRandom(3))).not.toContain("resp-2");
+    const rated = { ...emptyContext, ratingStats: new Map([["resp-2", { count: 50, meanStars: 4.8 }]]) };
+    expect(selectQuestions(bank, options(), rated)[0]).toBe("resp-2");
+  });
+
   it("shuffles in random order, reproducibly with a seed, without repeats", () => {
     const a = selectQuestions(bank, options({ order: "random" }), emptyContext, seededRandom(42));
     const b = selectQuestions(bank, options({ order: "random" }), emptyContext, seededRandom(42));

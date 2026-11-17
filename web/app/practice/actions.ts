@@ -9,7 +9,8 @@ import { decodeSession, sessionQuery } from "@/lib/practice/session";
 import { getMyAttempts } from "@/lib/progress/data";
 import { latestAttempts } from "@/lib/progress/summary";
 import { getRatingStats } from "@/lib/quality/data";
-import { getWithdrawnIds } from "@/lib/moderation/status";
+import { getCommunityQuality, isOutOfBank } from "@/lib/quality/community";
+import { practiceWeight } from "@/lib/quality/ranking";
 import { getAllQuestions } from "@/lib/questions/data";
 import { TOPICS } from "@/lib/questions/topics";
 
@@ -32,13 +33,13 @@ export async function startPractice(_prev: PracticeFormState, formData: FormData
     TOPICS.map((t) => t.tag),
   );
 
-  // Questions out of rotation after several error reports are never practised.
-  const withdrawn = await getWithdrawnIds();
-  const questions = (await getAllQuestions()).filter((q) => !withdrawn.has(q.id));
+  // Questions hidden by low ratings or out of rotation after error reports are never practised.
+  const community = await getCommunityQuality();
+  const questions = (await getAllQuestions()).filter((q) => !isOutOfBank(q, community));
   const needsAttempts = options.filter === "unanswered" || options.filter === "wrong";
   const [mine, ratingStats, difficulty] = await Promise.all([
     needsAttempts ? getMyAttempts() : Promise.resolve(null),
-    options.filter === "high-ranking" ? getRatingStats() : Promise.resolve(new Map()),
+    getRatingStats(),
     getDifficultyData(questions),
   ]);
 
@@ -58,7 +59,12 @@ export async function startPractice(_prev: PracticeFormState, formData: FormData
     ]),
   );
 
-  const ids = selectQuestions(questions, options, { latestCorrect, ratingStats, level });
+  const ids = selectQuestions(questions, options, {
+    latestCorrect,
+    ratingStats,
+    level,
+    weight: (id) => practiceWeight(community.visibility(id)),
+  });
   if (ids.length === 0) {
     const hint =
       options.filter === "high-ranking"
