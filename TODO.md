@@ -169,36 +169,122 @@ All questions here must be written from scratch by you, in a single-best-answer 
   `/questions/[id]` shows an always-visible "Unreviewed draft" banner (when unreviewed), the stem and options; after answering it shows correct/incorrect in words and icons (not colour alone), the right answer, the explanation, references (or "needs a reference"), location, exam, last-reviewed date, and a "Next question" link within the topic. Answers are not saved yet (the attempts table is still parked). Follow wireframe 4.
   Done when: build, lint and tests pass, and all 20 question pages are prerendered.
 
+### Phase 9: Owner requests: labels, home page and layout (added 17 Nov 2026)
+
+- [ ] **9.1 Replace review warnings with a simple "Not reviewed" tag**
+  Owner's decision (17 Nov 2026): remove the warning banners and notices about clinical review (question page banner, `/topics` notice, landing "Early project" notice, the second footer sentence, "(not yet checked by a clinician)" text). Unreviewed questions just carry a small "Not reviewed" tag; reviewed ones carry "Reviewed". Remove the "Include unreviewed drafts" opt-in, so all questions show, and record in DECISIONS.md that this replaces D4. Keep `status: draft-needs-clinical-review` in the question files (CLAUDE.md rule) and keep the one-line "A study aid, not clinical advice" footer disclaimer.
+  Done when: no review warning text remains in `web/app` or `web/components` (grep), the tag shows on topic lists and question pages, and build, lint and tests pass.
+
+- [ ] **9.2 Home page for signed-in users**
+  When signed in, `/` shows one clear "Start questions" button (to `/practice` once 11.1 exists; `/topics` until then) instead of the login button. Signed-in users who open `/login` are sent to the same place (docs/design/screens.md). Keep the static shell fast: only the button area reads the session, inside Suspense.
+  Done when: logged-out visitors still see "Log in or sign up", signed-in users see "Start questions", and build and lint pass.
+
+- [ ] **9.3 Improve the website layout**
+  Review every page on mobile and desktop and tidy it up: a proper header nav for signed-in users (Home, Topics, Practice, My questions, Write a question) that collapses into a menu on mobile; consistent page widths, spacing and type sizes; desktop layouts from the wireframes (topic grid, explanation beside the options on wide screens); a footer with Manifesto and a Licences page (wireframe 1). Keep WCAG AA contrast and keyboard use (docs/design/design-notes.md). Log the layout choices in DECISIONS.md.
+  Done when: every page has been checked at phone and desktop widths, no horizontal scrolling on mobile, and build and lint pass.
+
+- [ ] **9.4 Email confirmation link that works on any device**
+  Add `/auth/confirm` using Supabase's `token_hash` + `verifyOtp` flow, so the link works in a different browser or on a phone. Update `docs/SETUP-supabase.md` with the one-line email template change (owner step; add to BLOCKERS.md until done). Keep `/auth/callback` for Google.
+  Done when: build, lint and tests pass, and the guide explains the template change.
+
+- [ ] **9.5 Harden login error messages**
+  Map error codes passed to `/login?error=` to fixed messages, so a crafted link can't show misleading text. Unknown codes show a generic message.
+  Done when: Vitest tests cover known and unknown codes, and build passes.
+
+### Phase 10: Saving answers, ratings and difficulty
+
+- [ ] **10.1 Attempts table**
+  Migration `0002_attempts.sql`: one row per answer (user, question id, chosen letter, correct, time). RLS: users insert and read only their own attempts; aggregate counts per question readable by signed-in users (view or function, no personal data). Extend the SQL check script. Add to BLOCKERS.md that the owner must run it.
+  Done when: SQL is complete and commented, and the check script covers it.
+
+- [ ] **10.2 Record answers**
+  Submitting an answer calls a Server Action that checks the answer on the server and saves the attempt (always verify the user inside the action). The client no longer needs the answer before submitting.
+  Done when: build, lint and tests pass (pure answer-check logic tested).
+
+- [ ] **10.3 Personal progress**
+  `/progress`: answer history, accuracy by topic (weak topics first), and a "revisit" list of questions answered wrongly. Show "answered · correct" counts on topic cards (wireframe 3).
+  Done when: build, lint and tests pass.
+
+- [ ] **10.4 Rating prompt and quality ranking**
+  After answering, sometimes ask the user to rate the question (clear? fair? useful explanation?), stored in a `ratings` table with RLS. Write the Wilson lower-bound score as a pure function with tests first, then use it to rank questions.
+  Done when: Wilson tests pass, migration is commented, and build passes.
+
+- [ ] **10.5 Difficulty from answers**
+  Elo-style rating of questions (and users) from attempts, starting from the author's estimate. Pure functions with tests first. While a question has few attempts, occasionally ask "how hard was this?" and stop once answer data takes over. Show measured difficulty instead of the estimate when there is enough data.
+  Done when: tests pass and build passes.
+
+### Phase 11: Ways to practise
+
+- [ ] **11.1 Practice modes**
+  `/practice`: start a session of N questions chosen by mode: random from the whole bank, one or more specialties, high-ranking only (by the 10.4 score), a difficulty range, unanswered only, or previously wrong only. Show "3 of 10" progress and a summary at the end. Pure selection functions with tests.
+  Done when: selection tests pass, and build and lint pass.
+
+### Phase 12: Writing questions
+
+- [ ] **12.1 Write a question (submission form)**
+  `/submit`: a form with every field in docs/question-format.md, a live preview, and the contributor confirmation checkbox (original work, released under CC BY-SA 4.0). Validate on client and server with the shared schema. Save to a `submissions` table (RLS: authors see their own; reviewers see all) with status pending / changes requested / accepted / rejected.
+  Done when: build, lint and tests pass, and the migration is commented.
+
+- [ ] **12.2 Turn accepted submissions into pull requests**
+  When a submission is ready, open a pull request adding the question file through the GitHub API. Needs a GitHub token or app from the owner: write setup steps in a doc and add to BLOCKERS.md.
+  Done when: code and tests for building the file and PR are in place, and the owner steps are documented.
+
+- [ ] **12.3 My questions**
+  `/my-questions`: the questions you have written, with their status (pending, changes requested, accepted, live), reviewer comments, and links to live questions with their stats. Link accepted question files back to their author's account.
+  Done when: build, lint and tests pass.
+
+### Phase 13: Review and quality control
+
+- [ ] **13.1 Report an error**
+  A "Report an error" button on every question asks for a reason and, ideally, a source. Reports go into a `reports` table (RLS) and appear in the review queue.
+  Done when: build passes and the migration is commented.
+
+- [ ] **13.2 Review queue**
+  `/review` and `/review/[id]` for reviewers: pending submissions and error reports; approve, request changes or reject, with comments. Approving marks a question reviewed with a `last_reviewed` date (through a PR). Reviewer access enforced by role in RLS and in every Server Action.
+  Done when: build, lint and tests pass.
+
+- [ ] **13.3 Trust levels**
+  Reviewer status can be earned through accepted submissions and accurate error reports, on top of the owner's allowlist (D5). Admins can promote and demote people from the app.
+  Done when: rules are pure functions with tests, and build passes.
+
+- [ ] **13.4 Automatic re-review**
+  Questions past a set age since `last_reviewed` go back to the review queue. Error reports above a threshold take a question out of rotation until re-reviewed. Questions that stay low-rated after many ratings are flagged for rewrite or removal. Log the thresholds chosen in DECISIONS.md.
+  Done when: rules are pure functions with tests, and build passes.
+
+### Phase 14: Engineering and launch preparation
+
+- [ ] **14.1 Continuous integration**
+  GitHub Actions workflow running the question validator, pytest, and `npm run build`, `lint` and `test` in `web/` on every push and pull request.
+  Done when: the workflow file is valid and the commands match docs/STATUS.md.
+
+- [ ] **14.2 Database types and local database tests**
+  Generate TypeScript types from the Supabase schema and use them in the client helpers. Set up the Supabase CLI so migrations and the SQL check scripts can run locally.
+  Done when: types are generated and build passes; setup steps are documented.
+
+- [ ] **14.3 Automated accessibility check**
+  Run an automated accessibility checker (for example axe) against the main pages and fix what it finds.
+  Done when: no serious or critical issues remain.
+
+- [ ] **14.4 Deployment guide**
+  `docs/SETUP-vercel.md`: beginner-friendly steps to deploy `web/` to Vercel (root directory, env vars, production redirect URLs in Supabase, Google redirect). Deploying is an owner step. Note that public launch still needs clinician review of the questions (CLAUDE.md).
+  Done when: the guide exists and BLOCKERS.md mentions the owner step.
+
+- [ ] **14.5 Open decisions brief**
+  `docs/OPEN-DECISIONS.md`: each open question in PLAN.md (next exam or country, MIT vs AGPL, reviewer bootstrap) and each "provisional, owner to confirm" item in DECISIONS.md, with options and a recommendation. Add to BLOCKERS.md.
+  Done when: every open item is listed with a recommendation.
+
+### Phase 15: Wrap up
+
+- [ ] **15.1 Check everything and update the status report**
+  Run every check (validator, pytest, and build, lint and tests in `web/`), fix failures, and update docs/STATUS.md and README.md.
+  Done when: all checks pass (or failures are in BLOCKERS.md) and STATUS.md is current.
+
+- [ ] **15.2 Add tasks that remain**
+  Re-read PLAN.md and add any new follow-up work as plain bullets in the Parked section below, NOT as `- [ ]` lines. Then tick this task.
+  Done when: Parked section is updated.
+
 ## Parked (not active: do not start these)
 
 When you are ready for the next stage, change a bullet to `- [ ]`.
 
-- Attempts table and recording answers (with row level security)
-- Rating prompt after answering, and Wilson lower-bound quality ranking (pure functions with tests first)
-- Difficulty rating from attempts (Elo-style first; IRT later), starting from the author's estimate
-- "Report an error" button feeding the review queue
-- Submission form that opens a pull request through the GitHub API
-- Review queue, trusted-reviewer permissions and trust levels
-- Resolve open questions in `PLAN.md`: next exam or country, MIT vs AGPL, reviewer bootstrap, unreviewed visibility
-
-Added in 7.2 (17 Nov 2026), from re-reading PLAN.md:
-
-- Personal progress page: answer history, weak topics, and a "revisit" list (PLAN.md, Accounts)
-- Early "how hard was this?" prompts while a question has few attempts, switched off once answer data takes over (PLAN.md, Difficulty)
-- Filter questions by difficulty in the topic browser (PLAN.md, Difficulty)
-- User setting to opt in to seeing unreviewed questions, default off per D4 (PLAN.md, Medical accuracy)
-- Stale-review check: questions past a set age since `last_reviewed` go back to the review queue (PLAN.md, Medical accuracy)
-- Retirement: flag questions that stay low-rated after many ratings for rewrite or removal (PLAN.md, Quality)
-- Error reports above a threshold pull a question out of rotation until re-reviewed (PLAN.md, Quality)
-- Contributor confirmation checkbox (original work, CC BY-SA 4.0) on the submission form (PLAN.md, Licensing)
-
-Found while building (17 Nov 2026):
-
-- Continuous integration: a GitHub Actions workflow running the question validator, pytest, and `npm run build`, `lint` and `test` in `web/`
-- Deploy to Vercel once the owner has a Supabase project (owner step), then add the production redirect URL
-- Test the profiles migration locally with the Supabase CLI and add SQL tests for the role-change trigger and RLS policies
-- Generate TypeScript database types from Supabase and use them in the client helpers
-- Signed-in users who open `/login` go straight to `/topics` (docs/design/screens.md), and the landing page shows "Start practising" for them, once `/topics` exists
-- Harden `/login?error=` by mapping error codes to fixed messages, so a crafted link can't show misleading text
-- Add a Licences page or link in the footer (wireframe 1 shows one)
-- Automated accessibility check (for example axe) on the landing, manifesto and login pages
+- (Empty: everything previously parked moved into Phases 9 to 14 on 17 Nov 2026. The "opt in to unreviewed questions" setting was dropped by the owner's decision in 9.1.)
