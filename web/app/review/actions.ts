@@ -8,6 +8,7 @@ import { getQuestion } from "@/lib/questions/data";
 import type { Question } from "@/lib/questions/types";
 import { parseDecision, todayInLondon } from "@/lib/review/decision";
 import { openPullRequestForSubmission } from "@/lib/submissions/publish";
+import type { Database, Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 
 export type ReviewResult = { ok: true; message: string; url?: string } | { ok: false; error: string };
@@ -41,17 +42,21 @@ export async function decideSubmission(
   if (!current) return { ok: false, error: "That submission couldn't be found." };
   if (current.status !== "pending") return { ok: false, error: "This submission has already been decided." };
   if (current.author_id === reviewer.id) return { ok: false, error: "You can't review your own question." };
-  if (parsed.clinicallyChecked && (current.content as Question).references.length === 0) {
+  if (parsed.clinicallyChecked && (current.content as unknown as Question).references.length === 0) {
     return { ok: false, error: "A question without a reference can't be marked clinically reviewed." };
   }
 
-  const update: Record<string, unknown> = {
+  const update: Database["public"]["Tables"]["submissions"]["Update"] = {
     status: parsed.decision === "accept" ? "accepted" : parsed.decision === "reject" ? "rejected" : "changes_requested",
     reviewer_comment: parsed.comment,
     reviewed_by: reviewer.id,
   };
   if (parsed.clinicallyChecked) {
-    update.content = { ...(current.content as Question), status: "reviewed", last_reviewed: todayInLondon() };
+    update.content = {
+      ...(current.content as unknown as Question),
+      status: "reviewed",
+      last_reviewed: todayInLondon(),
+    } as unknown as Json;
   }
 
   const { error } = await supabase.from("submissions").update(update).eq("id", submissionId);

@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isPublicPath } from "@/lib/auth/public-paths";
 import { safeNextPath } from "@/lib/auth/redirect";
 import { START_PATH } from "@/lib/auth/routes";
+import type { Database } from "@/lib/supabase/database.types";
 import { getSupabaseEnv, isSupabaseConfigured } from "@/lib/supabase/env";
 
 /**
@@ -20,7 +21,7 @@ export async function proxy(request: NextRequest) {
 
   if (isSupabaseConfigured()) {
     const { url, anonKey } = getSupabaseEnv();
-    const supabase = createServerClient(url, anonKey, {
+    const supabase = createServerClient<Database>(url, anonKey, {
       cookies: {
         getAll() {
           return request.cookies.getAll();
