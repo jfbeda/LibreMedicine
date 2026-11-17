@@ -43,6 +43,15 @@ You need:
 1. Open **Authentication**, then **Providers** (or **Sign In / Providers**).
 2. Make sure **Email** is enabled.
 3. Leave **Confirm email** on, so people must click a link in an email before their account works.
+4. Make the confirmation link work on any device. By default, the link only works in the same browser the person signed up in. To fix that:
+   1. Open **Authentication**, then **Emails** (or **Email Templates**), and choose **Confirm signup**.
+   2. In the message body, find `{{ .ConfirmationURL }}` and replace it with:
+
+      ```text
+      {{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email
+      ```
+
+   3. Save. The link now goes to the app's `/auth/confirm` page. This uses the **Site URL** from step 5, so keep that set to the address people actually use.
 
 Supabase's built-in email sender is limited to a small number of emails per hour, which is fine for testing. Before a real launch, set up your own email sender under **Authentication**, **SMTP Settings** (or **Emails**).
 

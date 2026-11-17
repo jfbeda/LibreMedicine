@@ -183,7 +183,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   Review every page on mobile and desktop and tidy it up: a proper header nav for signed-in users (Home, Topics, Practice, My questions, Write a question) that collapses into a menu on mobile; consistent page widths, spacing and type sizes; desktop layouts from the wireframes (topic grid, explanation beside the options on wide screens); a footer with Manifesto and a Licences page (wireframe 1). Keep WCAG AA contrast and keyboard use (docs/design/design-notes.md). Log the layout choices in DECISIONS.md.
   Done when: every page has been checked at phone and desktop widths, no horizontal scrolling on mobile, and build and lint pass.
 
-- [ ] **9.4 Email confirmation link that works on any device**
+- [x] **9.4 Email confirmation link that works on any device**
   Add `/auth/confirm` using Supabase's `token_hash` + `verifyOtp` flow, so the link works in a different browser or on a phone. Update `docs/SETUP-supabase.md` with the one-line email template change (owner step; add to BLOCKERS.md until done). Keep `/auth/callback` for Google.
   Done when: build, lint and tests pass, and the guide explains the template change.
 
