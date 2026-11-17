@@ -1,41 +1,57 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { AnswerDetails } from "@/components/AnswerDetails";
+import type { AnswerReveal } from "@/lib/questions/answer";
 import type { OptionLetter } from "@/lib/questions/types";
+import { submitAnswer } from "./actions";
 
 /**
- * Lets the user pick an option and submit, then shows the result.
+ * Lets the user pick an option and submit. The server checks the answer, saves the
+ * attempt and sends back the result with the explanation.
  * Right and wrong are shown with words and icons, not colour alone.
- * Answers are not saved yet (the attempts table is still to come).
  */
-export function QuestionPlayer({
-  options,
-  answer,
-  afterAnswer,
-}: {
-  options: [OptionLetter, string][];
-  answer: OptionLetter;
-  afterAnswer: ReactNode;
-}) {
+export function QuestionPlayer({ questionId, options }: { questionId: string; options: [OptionLetter, string][] }) {
   const [selected, setSelected] = useState<OptionLetter | null>(null);
-  const [submitted, setSubmitted] = useState(false);
+  const [reveal, setReveal] = useState<AnswerReveal | null>(null);
+  const [saved, setSaved] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
   const resultRef = useRef<HTMLParagraphElement>(null);
 
   // Move keyboard and screen-reader focus to the result once answered.
   useEffect(() => {
-    if (submitted) resultRef.current?.focus();
-  }, [submitted]);
+    if (reveal) resultRef.current?.focus();
+  }, [reveal]);
 
-  if (!submitted) {
+  function submit() {
+    if (!selected) return;
+    setError(null);
+    startTransition(async () => {
+      try {
+        const result = await submitAnswer(questionId, selected);
+        if (result.ok) {
+          setReveal(result.reveal);
+          setSaved(result.saved);
+        } else {
+          setError(result.error);
+        }
+      } catch {
+        setError("Something went wrong checking your answer. Please try again.");
+      }
+    });
+  }
+
+  if (!reveal) {
     return (
       <form
         className="stack reading"
         onSubmit={(e) => {
           e.preventDefault();
-          if (selected) setSubmitted(true);
+          submit();
         }}
       >
-        <fieldset className="options">
+        <fieldset className="options" disabled={pending}>
           <legend className="visually-hidden">Choose one answer</legend>
           {options.map(([letter, text]) => (
             <label key={letter} className={`option${selected === letter ? " option-selected" : ""}`}>
@@ -51,14 +67,20 @@ export function QuestionPlayer({
             </label>
           ))}
         </fieldset>
-        <button type="submit" className="button button-wide" disabled={!selected}>
-          Submit answer
+        {error && (
+          <p role="alert" className="notice notice-error">
+            <strong>Error: </strong>
+            {error}
+          </p>
+        )}
+        <button type="submit" className="button button-wide" disabled={!selected || pending}>
+          {pending ? "Checking…" : "Submit answer"}
         </button>
       </form>
     );
   }
 
-  const correct = selected === answer;
+  const { correct, chosen, answer } = reveal;
 
   return (
     <div className="answered-layout">
@@ -73,13 +95,13 @@ export function QuestionPlayer({
             <span aria-hidden="true">{correct ? "✓ " : "✗ "}</span>
             {correct ? "Correct." : "Incorrect."}
           </strong>{" "}
-          You chose {selected}.{!correct && ` The answer is ${answer}.`}
+          You chose {chosen}.{!correct && ` The answer is ${answer}.`}
         </p>
 
-        <ul className="options options-answered">
+        <ul className="options">
           {options.map(([letter, text]) => {
             const isAnswer = letter === answer;
-            const isChosenWrong = letter === selected && !isAnswer;
+            const isChosenWrong = letter === chosen && !isAnswer;
             return (
               <li
                 key={letter}
@@ -101,9 +123,17 @@ export function QuestionPlayer({
             );
           })}
         </ul>
+
+        {!saved && (
+          <p className="muted small">
+            Your answer couldn&apos;t be saved this time, so it won&apos;t count towards your progress.
+          </p>
+        )}
       </div>
 
-      <div className="stack">{afterAnswer}</div>
+      <div className="stack">
+        <AnswerDetails reveal={reveal} />
+      </div>
     </div>
   );
 }

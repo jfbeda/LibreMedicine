@@ -197,7 +197,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   Migration `0002_attempts.sql`: one row per answer (user, question id, chosen letter, correct, time). RLS: users insert and read only their own attempts; aggregate counts per question readable by signed-in users (view or function, no personal data). Extend the SQL check script. Add to BLOCKERS.md that the owner must run it.
   Done when: SQL is complete and commented, and the check script covers it.
 
-- [ ] **10.2 Record answers**
+- [x] **10.2 Record answers**
   Submitting an answer calls a Server Action that checks the answer on the server and saves the attempt (always verify the user inside the action). The client no longer needs the answer before submitting.
   Done when: build, lint and tests pass (pure answer-check logic tested).
 
