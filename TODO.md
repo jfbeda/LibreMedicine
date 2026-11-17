@@ -155,12 +155,24 @@ All questions here must be written from scratch by you, in a single-best-answer 
   Re-read `PLAN.md` and compare with what exists. Add any new follow-up work as plain bullets in the Parked section below, NOT as `- [ ]` lines, so the loop does not run on unattended. Then tick this task.
   Done when: Parked section is updated.
 
+### Phase 8: Questions in the app (moved from Parked on 17 Nov 2026, at the owner's request)
+
+- [ ] **8.1 Load questions into the app**
+  Build-time loader in `web/lib/questions/`: read `questions/*.md` (skipping `_` files, `LICENSE.md` and `README.md`), parse the YAML front matter, and validate it against `schema/question.schema.json` (reuse the schema, don't copy it), plus the filename-equals-`id` and answer-is-an-option rules. An invalid question must fail the build with a clear message. The Markdown body (reviewer notes) is not shown to students.
+  Done when: Vitest tests load all 20 questions and pass, and build and lint pass.
+
+- [ ] **8.2 Topic browser**
+  `/topics` lists the specialty topics with question counts (and how many are unreviewed). `/topics/[tag]` lists that topic's questions, each with a reviewed/unreviewed label and its difficulty estimate. Per D4, unreviewed drafts are hidden until the user ticks "Include unreviewed drafts", which is remembered in the browser. Follow wireframe 3.
+  Done when: build and lint pass, and every specialty with questions has a page.
+
+- [ ] **8.3 Question page**
+  `/questions/[id]` shows an always-visible "Unreviewed draft" banner (when unreviewed), the stem and options; after answering it shows correct/incorrect in words and icons (not colour alone), the right answer, the explanation, references (or "needs a reference"), location, exam, last-reviewed date, and a "Next question" link within the topic. Answers are not saved yet (the attempts table is still parked). Follow wireframe 4.
+  Done when: build, lint and tests pass, and all 20 question pages are prerendered.
+
 ## Parked (not active: do not start these)
 
 When you are ready for the next stage, change a bullet to `- [ ]`.
 
-- Load questions from `questions/*.md` into the app (build-time parser, reuse the schema)
-- Topic browser and question page with explanation and a clear "unreviewed" label
 - Attempts table and recording answers (with row level security)
 - Rating prompt after answering, and Wilson lower-bound quality ranking (pure functions with tests first)
 - Difficulty rating from attempts (Elo-style first; IRT later), starting from the author's estimate
