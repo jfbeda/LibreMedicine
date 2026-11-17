@@ -253,7 +253,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
 
 ### Phase 14: Engineering and launch preparation
 
-- [ ] **14.1 Continuous integration**
+- [x] **14.1 Continuous integration**
   GitHub Actions workflow running the question validator, pytest, and `npm run build`, `lint` and `test` in `web/` on every push and pull request.
   Done when: the workflow file is valid and the commands match docs/STATUS.md.
 
