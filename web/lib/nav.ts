@@ -14,4 +14,5 @@ export const MAIN_NAV: { href: string; label: string }[] = [
 export const FOOTER_NAV: { href: string; label: string }[] = [
   { href: "/manifesto", label: "Manifesto" },
   { href: "/licences", label: "Licences" },
+  { href: "/privacy", label: "Privacy" },
 ];
