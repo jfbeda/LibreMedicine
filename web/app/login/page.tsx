@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { loginErrorMessage } from "@/lib/auth/errors";
 import { safeNextPath } from "@/lib/auth/redirect";
@@ -27,7 +28,10 @@ export default function LoginPage({ searchParams }: { searchParams: SearchParams
   return (
     <main className="container narrow">
       <h1>Log in or create an account</h1>
-      <p className="muted">Use your email and a password, or your Google account.</p>
+      <p className="muted">
+        Use your email and a password, or your Google account. See what we store in our{" "}
+        <Link href="/privacy">privacy notice</Link>.
+      </p>
       <Suspense fallback={<LoginForm next={START_PATH} />}>
         <LoginFormWithParams searchParams={searchParams} />
       </Suspense>

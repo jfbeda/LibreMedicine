@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { getCurrentUser, getMyDisplayName } from "@/lib/auth/user";
 import { UsernameForm } from "./UsernameForm";
@@ -10,7 +11,11 @@ async function Account() {
   if (!user) return <p className="notice">Please log in to see your account.</p>;
   return (
     <div className="stack">
-      {user.email && <p className="muted">Signed in as {user.email} (never shown publicly).</p>}
+      {user.email && (
+        <p className="muted">
+          Signed in as {user.email} (never shown publicly). See our <Link href="/privacy">privacy notice</Link>.
+        </p>
+      )}
       <UsernameForm current={await getMyDisplayName()} />
     </div>
   );

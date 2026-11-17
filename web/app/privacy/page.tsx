@@ -1,0 +1,99 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ContactLink } from "@/components/ContactLink";
+
+export const metadata: Metadata = {
+  title: "Privacy · LibreMedicine",
+  description: "What LibreMedicine stores about you, why, and how to have it deleted.",
+};
+
+export default function PrivacyPage() {
+  return (
+    <main className="container prose">
+      <h1>Privacy</h1>
+      <p className="muted">Last updated: 17 November 2026. LibreMedicine is in an early beta.</p>
+
+      <p>
+        This page explains, in plain English, what LibreMedicine stores about you, why, and what you can ask us to do
+        with it. If anything is unclear, contact <ContactLink subject="Privacy question" />.
+      </p>
+
+      <h2>What we store</h2>
+      <ul>
+        <li>
+          <strong>Your account:</strong> your email address (and, if you use &ldquo;Continue with Google&rdquo;, the
+          name Google shares), a username if you set one, and your role on the site.
+        </li>
+        <li>
+          <strong>How you practise:</strong> the answers you give, the ratings and &ldquo;how hard was this?&rdquo;
+          votes you choose to give, and when.
+        </li>
+        <li>
+          <strong>What you contribute:</strong> questions you write, edits you make, images you upload, and error
+          reports you send.
+        </li>
+      </ul>
+      <p>
+        We don&apos;t use advertising, analytics or tracking tools. The only cookies are the ones needed to keep you
+        logged in.
+      </p>
+
+      <h2>Why</h2>
+      <ul>
+        <li>To let you log in and keep your progress.</li>
+        <li>To measure how hard each question is and rank the best ones, using everyone&apos;s answers and ratings.</li>
+        <li>To credit contributors, keep a history of changes, and deal with errors and misuse.</li>
+      </ul>
+
+      <h2>What&apos;s public and what isn&apos;t</h2>
+      <ul>
+        <li>
+          <strong>Public:</strong> questions (with the username of the writer, or &ldquo;Anonymous&rdquo; if they chose
+          that), uploaded images, the edit history of each question (shown with usernames, or &ldquo;A user&rdquo;), and
+          totals such as how many people answered a question or its average rating. Questions are released under{" "}
+          <Link href="/licences">CC BY-SA 4.0</Link>, so anyone may copy them.
+        </li>
+        <li>
+          <strong>Never public:</strong> your email address, your individual answers, ratings and votes, and the error
+          reports you send (only site admins see reports).
+        </li>
+      </ul>
+
+      <h2>Who else handles it</h2>
+      <ul>
+        <li>
+          <strong>Supabase</strong> stores the database, handles logins and stores uploaded images.
+        </li>
+        <li>
+          <strong>An email service</strong> sends sign-up and login emails.
+        </li>
+        <li>
+          <strong>Google</strong>, only if you choose &ldquo;Continue with Google&rdquo;.
+        </li>
+        <li>
+          <strong>The hosting provider</strong> that serves the website.
+        </li>
+      </ul>
+
+      <h2>How long we keep it</h2>
+      <p>
+        We keep your account and practice data while your account exists. Questions and edits you contribute stay in the
+        bank, because other people build on them.
+      </p>
+
+      <h2>Your choices</h2>
+      <ul>
+        <li>You can post questions anonymously, and you can change your username on the Account page.</li>
+        <li>
+          You can ask for a copy of your data, or for your account to be deleted, by contacting{" "}
+          <ContactLink subject="Data request" />. Deleting your account removes your email, answers, ratings and votes.
+          Questions and edits you made stay in the bank but are no longer linked to you.
+        </li>
+        <li>We&apos;ll reply within one month.</li>
+      </ul>
+
+      <h2>Changes</h2>
+      <p>If this page changes in a way that matters, we&apos;ll say so on the site.</p>
+    </main>
+  );
+}

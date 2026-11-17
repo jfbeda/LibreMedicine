@@ -171,3 +171,12 @@ All recorded 2026-11-17. Each is **provisional, owner to confirm**. Options and 
     - `npm run export-questions` keeps the image as a link to storage rather than copying the file into the repo.
     - Both are parked for later.
 - 2026-11-17 (16.9) All checks passed: 20 questions valid, 20 pytest tests, lint, type-check, 262 Vitest tests, build, and axe with no serious or critical issues. Rewrote `docs/STATUS.md` and updated README and CONTRIBUTING for the open model; every link resolves. Follow-ups went to Parked as plain bullets, as this task's own text asks. (CLAUDE.md's general rule says to add them as `- [ ]` lines, but that would restart the unattended loop on a long list; the owner can promote any bullet.) Outdated Parked items were updated: usernames are done, "review due" and "notify on review" no longer apply.
+- 2026-11-17 (17.1) `/privacy` (public, tested in `isPublicPath`) lists exactly what the code stores and shows, checked against the code:
+  - **Stored:** account email (and the name Google shares), username, role, answers, ratings and votes, questions, edits, images and reports.
+  - **Not used:** no analytics, ads or tracking; only login cookies.
+  - **Public:** questions with credit, images, edit history with usernames, totals.
+  - **Never public:** email, individual answers, ratings, votes and reports.
+  - **Processors:** Supabase, an email service, Google (optional), hosting.
+  - **Requests:** copies and deletions by email, with a reply within one month.
+
+  It makes no claim of compliance or certification. The address comes from `NEXT_PUBLIC_CONTACT_EMAIL`; until it's set, or if it's the example.com placeholder, the page says an address will be added. Linked from the footer, login and Account pages. Why: the beta collects students' personal data, and UK GDPR expects a clear notice and a way to ask for deletion.

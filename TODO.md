@@ -327,7 +327,7 @@ The owner's new direction: questions go straight into the bank. Bad questions ge
 
 Goal: a small, invite-only beta. Code changes are tasks below; steps only the owner can do are collected in a checklist (17.6) and BLOCKERS.md.
 
-- [ ] **17.1 Privacy notice**
+- [x] **17.1 Privacy notice**
   Add a public `/privacy` page (add it to `isPublicPath` with tests) in plain English: what's stored (email, username, answers, ratings, difficulty votes, error reports, questions and edits, uploaded images), why, where (Supabase, in the region the owner chose), what's public (questions, edit history names, totals), how long it's kept, and how to ask for a copy or deletion. The contact address comes from a `NEXT_PUBLIC_CONTACT_EMAIL` setting (placeholder in `.env.example`; add to BLOCKERS.md for the owner to set). Make no legal claims beyond what the site actually does. Link it from the footer, the login/sign-up page and the Account page.
   Done when: the page renders logged out, links work, tests pass, and the owner step is in BLOCKERS.md.
 
