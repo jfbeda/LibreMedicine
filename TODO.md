@@ -61,7 +61,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   At least 3 distinct conditions, mixed difficulty.
   Done when: 5 more files and the validator passes.
 
-- [ ] **2.4 Write 5 questions: obstetrics and gynaecology, emergency medicine, and prescribing safety**
+- [x] **2.4 Write 5 questions: obstetrics and gynaecology, emergency medicine, and prescribing safety**
   At least 3 distinct conditions, mixed difficulty. At least one should test a safe prescribing decision.
   Done when: 5 more files (20 total) and the validator passes.
 
