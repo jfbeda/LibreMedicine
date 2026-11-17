@@ -351,7 +351,7 @@ Goal: a small, invite-only beta. Code changes are tasks below; steps only the ow
   Write `docs/BETA-CHECKLIST.md`: a short, ordered list of the owner's steps before inviting testers, each with a link to the relevant guide. Run migrations 0009–0011 and `rls_check.sql`; click through the site signed in; finish the manifesto; set the contact email; set up the email sender; change the confirmation email template; deploy with `docs/SETUP-vercel.md` and set the Site URL; how to keep an eye on the Moderation page and restore vandalised questions. Also list what's fine to leave for later.
   Done when: the checklist exists, every link resolves, and BLOCKERS.md points to it.
 
-- [ ] **17.7 Check everything and add tasks that remain**
+- [x] **17.7 Check everything and add tasks that remain**
   Run every check (validator, pytest, lint, type-check, tests, build, a11y), update docs/STATUS.md and README.md, then add any follow-up work as plain bullets in Parked (NOT as `- [ ]` lines). Then tick this task.
   Done when: all checks pass (or failures are in BLOCKERS.md) and Parked is updated.
 
@@ -386,3 +386,10 @@ Found during Phase 16 (17 Nov 2026):
 - Copy uploaded images into the repository when running `npm run export-questions`, and clean up images no longer used by any question
 - Tidy leftovers from the review model: the `submissions` table, the `contributor`/`reviewer` role values, the `credit_contributor` trigger and the `user_trust_stats` name (a clean-up migration)
 - Let people report or flag an edit as vandalism, so admins can find bad edits quickly
+
+Found during Phase 17 (17 Nov 2026):
+
+- An admin "Hide question" button on the question or Moderation page (today admins can only restore versions or keep a question visible; hiding by hand needs SQL)
+- Change username credits to "Anonymous" automatically when an account is deleted (a database trigger), so deletion requests need one step instead of three
+- Let people download a copy of their own data from the Account page
+- A short "what's new" or changelog page so beta testers can see what changed
