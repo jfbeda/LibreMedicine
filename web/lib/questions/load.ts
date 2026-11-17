@@ -15,14 +15,16 @@ export async function loadQuestionsFromDir(
   questionsDir = path.join(REPO_ROOT, "questions"),
   schemaPath = path.join(REPO_ROOT, "schema", "question.schema.json"),
 ): Promise<Question[]> {
-  const validate = compileQuestionSchema(JSON.parse(await readFile(schemaPath, "utf8")));
-  const filenames = (await readdir(questionsDir)).filter(isQuestionFilename).sort();
+  // turbopackIgnore: these folders are included explicitly via outputFileTracingIncludes in next.config.ts.
+  const validate = compileQuestionSchema(JSON.parse(await readFile(/*turbopackIgnore: true*/ schemaPath, "utf8")));
+  const filenames = (await readdir(/*turbopackIgnore: true*/ questionsDir)).filter(isQuestionFilename).sort();
 
   const questions: Question[] = [];
   const problems: string[] = [];
   for (const filename of filenames) {
     try {
-      questions.push(parseQuestionFile(filename, await readFile(path.join(questionsDir, filename), "utf8"), validate));
+      const text = await readFile(path.join(/*turbopackIgnore: true*/ questionsDir, filename), "utf8");
+      questions.push(parseQuestionFile(filename, text, validate));
     } catch (error) {
       problems.push(error instanceof QuestionFileError ? error.message : `${filename}: ${String(error)}`);
     }

@@ -161,7 +161,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
   Build-time loader in `web/lib/questions/`: read `questions/*.md` (skipping `_` files, `LICENSE.md` and `README.md`), parse the YAML front matter, and validate it against `schema/question.schema.json` (reuse the schema, don't copy it), plus the filename-equals-`id` and answer-is-an-option rules. An invalid question must fail the build with a clear message. The Markdown body (reviewer notes) is not shown to students.
   Done when: Vitest tests load all 20 questions and pass, and build and lint pass.
 
-- [ ] **8.2 Topic browser**
+- [x] **8.2 Topic browser**
   `/topics` lists the specialty topics with question counts (and how many are unreviewed). `/topics/[tag]` lists that topic's questions, each with a reviewed/unreviewed label and its difficulty estimate. Per D4, unreviewed drafts are hidden until the user ticks "Include unreviewed drafts", which is remembered in the browser. Follow wireframe 3.
   Done when: build and lint pass, and every specialty with questions has a page.
 
