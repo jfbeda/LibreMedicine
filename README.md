@@ -2,7 +2,7 @@
 
 A free, open question bank for medical students, written and checked by its users.
 
-> **Status: early.** There is a question format, a validator and 20 seed questions. **None of the seed questions has been clinically reviewed yet**, so do not use them to study or to make clinical decisions. The web app is not built yet.
+> **Status: early.** There is a question format, a validator and 20 seed questions. **None of the seed questions has been clinically reviewed yet**, so do not use them to study or to make clinical decisions. The web app has a landing page, manifesto and login, but cannot show questions yet. See [docs/STATUS.md](docs/STATUS.md).
 
 ## What it is and why
 
@@ -34,7 +34,8 @@ The full design, including the reasons behind it, is in [PLAN.md](PLAN.md).
 | Validator and its tests | Done: [scripts/validate_questions.py](scripts/validate_questions.py), [scripts/tests/](scripts/tests/) |
 | Seed questions | 20 drafts, **all unreviewed**: [docs/seed-questions.md](docs/seed-questions.md) |
 | Clinical review checklist | Done: [docs/clinical-review-checklist.md](docs/clinical-review-checklist.md) |
-| Web app, login, answering, rating, submission form, review queue | Not started |
+| Web app: landing page, manifesto, login (email and Google), route protection | Built in [web/](web/); login not yet tested against a real Supabase project |
+| Answering, rating, submission form, review queue | Not started |
 
 Work in progress is tracked in [TODO.md](TODO.md). Choices made along the way are logged in [DECISIONS.md](DECISIONS.md), and things waiting on the project owner are in [BLOCKERS.md](BLOCKERS.md).
 
@@ -44,7 +45,9 @@ Work in progress is tracked in [TODO.md](TODO.md). Choices made along the way ar
 questions/      One Markdown file per question (YAML front matter)
 schema/         JSON Schema for a question file
 scripts/        Validator and its tests
-docs/           Format spec, review checklist, seed question list, design docs
+docs/           Format spec, review checklist, seed question list, design docs, status
+web/            Next.js web app (see web/README.md)
+supabase/       Database migrations
 PLAN.md         Project plan
 ```
 
@@ -59,7 +62,7 @@ python3 -m venv .venv
 .venv/bin/python -m pytest scripts/tests         # test the validator
 ```
 
-More detail is in the "Running checks" section of [docs/question-format.md](docs/question-format.md#running-checks).
+More detail is in the "Running checks" section of [docs/question-format.md](docs/question-format.md#running-checks). Web app checks are in [docs/STATUS.md](docs/STATUS.md#how-to-run-each-check).
 
 ## Planned stack
 

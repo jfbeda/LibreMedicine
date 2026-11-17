@@ -147,7 +147,7 @@ All questions here must be written from scratch by you, in a single-best-answer 
 
 ### Phase 7: Wrap up
 
-- [ ] **7.1 Check everything and write a status report**
+- [x] **7.1 Check everything and write a status report**
   Run the question validator, `pytest scripts/tests`, and in `web/` run build, lint and tests. Fix any failures. Create `docs/STATUS.md`: what is done, what is not, what needs the owner (accounts, clinician review, licence decision), and how to run each check.
   Done when: all checks pass (or failures are listed in `BLOCKERS.md`) and `STATUS.md` exists.
 
