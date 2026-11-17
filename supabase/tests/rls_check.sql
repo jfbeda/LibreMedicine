@@ -4,6 +4,7 @@
 --   0002_attempts.sql: attempts are private, immutable and counted once per person
 --   0003_ratings.sql: ratings are private, one per person per question, totals only
 --   0004_difficulty.sql: difficulty votes are private; shared data is pseudonymous or totals
+--   0005_submissions.sql: authors see and edit their own; only reviewers review
 -- Run it after every migration has been run.
 --
 -- How to run: paste the whole file into the Supabase SQL Editor and click Run.
@@ -424,6 +425,160 @@ begin
   begin
     perform 1 from public.first_attempts_for_difficulty() limit 1;
     raise exception 'FAIL: a logged-out visitor can call first_attempts_for_difficulty()';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+end $$;
+
+reset role;
+
+-- ===========================================================================
+-- Submissions (0005_submissions.sql)
+-- At this point user A is an admin (promoted above) and B is a reviewer.
+-- Make B a plain user for these checks, then add a third user C as reviewer.
+-- ===========================================================================
+
+update public.profiles set role = 'user' where id = '22222222-2222-2222-2222-222222222222';
+insert into auth.users (id, email) values ('33333333-3333-3333-3333-333333333333', 'rls-test-c@example.invalid');
+update public.profiles set role = 'reviewer' where id = '33333333-3333-3333-3333-333333333333';
+
+-- Act as B (plain user).
+do $$
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+end $$;
+set local role authenticated;
+
+-- B submits; trying to self-accept is overridden to pending.
+insert into public.submissions (question_id, content, status, reviewer_comment)
+values ('rls-check-submission-001', '{"stem": "test"}', 'accepted', 'I approve myself');
+
+do $$
+declare
+  s record;
+begin
+  select * into s from public.submissions where question_id = 'rls-check-submission-001';
+  if s.status <> 'pending' or s.reviewer_comment is not null then
+    raise exception 'FAIL: a new submission was not forced to pending without a review';
+  end if;
+
+  -- B can edit the content while pending.
+  update public.submissions set content = '{"stem": "edited"}' where question_id = 'rls-check-submission-001';
+  if not found then
+    raise exception 'FAIL: an author could not edit their pending submission';
+  end if;
+
+  -- B cannot approve it or write the review.
+  begin
+    update public.submissions set reviewer_comment = 'Looks great' where question_id = 'rls-check-submission-001';
+    raise exception 'FAIL: an author wrote their own review';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+
+  update public.submissions set status = 'accepted' where question_id = 'rls-check-submission-001';
+  if (select status from public.submissions where question_id = 'rls-check-submission-001') <> 'pending' then
+    raise exception 'FAIL: an author accepted their own submission';
+  end if;
+
+  -- B cannot submit in someone else's name.
+  begin
+    insert into public.submissions (author_id, question_id, content)
+    values ('11111111-1111-1111-1111-111111111111', 'rls-check-submission-002', '{}');
+    raise exception 'FAIL: a user submitted in someone else''s name';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+
+  -- B cannot delete it.
+  delete from public.submissions where question_id = 'rls-check-submission-001';
+  if found then
+    raise exception 'FAIL: an author deleted a submission';
+  end if;
+end $$;
+
+-- Act as C (reviewer): can see it and request changes.
+do $$
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', true);
+end $$;
+
+do $$
+begin
+  if (select count(*) from public.submissions where question_id = 'rls-check-submission-001') <> 1 then
+    raise exception 'FAIL: a reviewer cannot see a submission';
+  end if;
+  update public.submissions
+  set status = 'changes_requested', reviewer_comment = 'Please add a reference',
+      reviewed_by = '33333333-3333-3333-3333-333333333333'
+  where question_id = 'rls-check-submission-001';
+  if not found then
+    raise exception 'FAIL: a reviewer could not review a submission';
+  end if;
+end $$;
+
+-- Act as A (admin, not the author): can see it. Then as a stranger D: can't.
+do $$
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+  if (select count(*) from public.submissions where question_id = 'rls-check-submission-001') <> 1 then
+    raise exception 'FAIL: an admin cannot see a submission';
+  end if;
+end $$;
+
+reset role;
+insert into auth.users (id, email) values ('44444444-4444-4444-4444-444444444444', 'rls-test-d@example.invalid');
+set local role authenticated;
+
+do $$
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"44444444-4444-4444-4444-444444444444","role":"authenticated"}', true);
+  if (select count(*) from public.submissions where question_id = 'rls-check-submission-001') <> 0 then
+    raise exception 'FAIL: a user can see someone else''s submission';
+  end if;
+end $$;
+
+-- Back to B: after changes were requested, editing sends it back to pending.
+do $$
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+  update public.submissions set content = '{"stem": "edited again"}' where question_id = 'rls-check-submission-001';
+  if (select status from public.submissions where question_id = 'rls-check-submission-001') <> 'pending' then
+    raise exception 'FAIL: an author''s edit did not return the submission to pending';
+  end if;
+end $$;
+
+-- Once accepted (by C), B can no longer edit it.
+do $$
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', true);
+  update public.submissions set status = 'accepted' where question_id = 'rls-check-submission-001';
+
+  perform set_config('request.jwt.claims',
+    '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+  begin
+    update public.submissions set content = '{"stem": "late edit"}' where question_id = 'rls-check-submission-001';
+    raise exception 'FAIL: an author edited an accepted submission';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+end $$;
+
+-- Logged-out visitors get nothing.
+reset role;
+set local role anon;
+
+do $$
+begin
+  begin
+    perform 1 from public.submissions limit 1;
+    raise exception 'FAIL: a logged-out visitor can read submissions';
   exception when others then
     if sqlerrm like 'FAIL:%' then raise; end if;
   end;

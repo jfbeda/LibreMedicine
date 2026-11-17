@@ -6,6 +6,14 @@ import type { Question } from "./types";
 /** The repository root (web/ is one level below it). */
 export const REPO_ROOT = path.resolve(process.cwd(), "..");
 
+/** The default location of the shared JSON Schema. */
+export const SCHEMA_PATH = path.join(REPO_ROOT, "schema", "question.schema.json");
+
+/** Builds a validator from the shared schema file (schema/question.schema.json). */
+export async function loadQuestionValidator(schemaPath = SCHEMA_PATH) {
+  return compileQuestionSchema(JSON.parse(await readFile(/*turbopackIgnore: true*/ schemaPath, "utf8")));
+}
+
 /**
  * Loads every question in a directory, checked against the shared schema.
  * Throws one error listing every bad file, so a broken question fails the build.
@@ -13,10 +21,10 @@ export const REPO_ROOT = path.resolve(process.cwd(), "..");
  */
 export async function loadQuestionsFromDir(
   questionsDir = path.join(REPO_ROOT, "questions"),
-  schemaPath = path.join(REPO_ROOT, "schema", "question.schema.json"),
+  schemaPath = SCHEMA_PATH,
 ): Promise<Question[]> {
-  // turbopackIgnore: these folders are included explicitly via outputFileTracingIncludes in next.config.ts.
-  const validate = compileQuestionSchema(JSON.parse(await readFile(/*turbopackIgnore: true*/ schemaPath, "utf8")));
+  // The folders are included explicitly via outputFileTracingIncludes in next.config.ts.
+  const validate = await loadQuestionValidator(schemaPath);
   const filenames = (await readdir(/*turbopackIgnore: true*/ questionsDir)).filter(isQuestionFilename).sort();
 
   const questions: Question[] = [];

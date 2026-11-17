@@ -1,0 +1,336 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState, useTransition } from "react";
+import { Paragraphs } from "@/components/Paragraphs";
+import { OPTION_LETTERS, type OptionLetter } from "@/lib/questions/types";
+import { submissionProblems, type SubmissionInput } from "@/lib/submissions/build";
+import { submitQuestion } from "./actions";
+
+const CONFIRMATION =
+  "This question is my own original work. It is not copied or reworded from any question bank, textbook or past paper. I release it under the Creative Commons Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0).";
+
+const LEVELS = ["1 · Very easy", "2 · Easy", "3 · Medium", "4 · Hard", "5 · Very hard"];
+const MAX_REFERENCES = 5;
+
+const emptyReference = { title: "", publisher: "", year: "", url: "" };
+
+export function SubmitForm({ topics }: { topics: { tag: string; label: string }[] }) {
+  const [input, setInput] = useState<SubmissionInput>({
+    topic: "",
+    extraTags: "",
+    stem: "",
+    options: { A: "", B: "", C: "", D: "", E: "" },
+    answer: "",
+    explanation: "",
+    location: "UK",
+    exam: "UKMLA",
+    difficulty: "3",
+    references: [{ ...emptyReference }],
+    needsReference: false,
+    author: "",
+    originalWork: false,
+  });
+  const [serverProblems, setServerProblems] = useState<string[]>([]);
+  const [submittedId, setSubmittedId] = useState<string | null>(null);
+  const [triedSubmit, setTriedSubmit] = useState(false);
+  const [pending, startTransition] = useTransition();
+
+  const problems = useMemo(
+    () =>
+      submissionProblems(
+        input,
+        topics.map((t) => t.tag),
+      ),
+    [input, topics],
+  );
+
+  const set = <K extends keyof SubmissionInput>(key: K, value: SubmissionInput[K]) =>
+    setInput((prev) => ({ ...prev, [key]: value }));
+  const setOption = (letter: OptionLetter, value: string) =>
+    setInput((prev) => ({ ...prev, options: { ...prev.options, [letter]: value } }));
+  const setReference = (i: number, key: keyof typeof emptyReference, value: string) =>
+    setInput((prev) => ({
+      ...prev,
+      references: prev.references.map((r, j) => (j === i ? { ...r, [key]: value } : r)),
+    }));
+
+  if (submittedId) {
+    return (
+      <div className="stack">
+        <p role="status" className="notice notice-correct">
+          <strong>
+            <span aria-hidden="true">✓ </span>Thank you.
+          </strong>{" "}
+          Your question has been sent for review.
+        </p>
+        <p>
+          A reviewer will check it and may ask for changes. You can follow its progress on{" "}
+          <Link href="/my-questions">My questions</Link>.
+        </p>
+        <p className="row">
+          <button type="button" className="button" onClick={() => window.location.reload()}>
+            Write another question
+          </button>
+          <Link href="/practice">Back to practising</Link>
+        </p>
+      </div>
+    );
+  }
+
+  const filledOptions = OPTION_LETTERS.filter((l) => (input.options[l] ?? "").trim());
+
+  return (
+    <div className="submit-layout">
+      <form
+        className="stack practice-form"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          setTriedSubmit(true);
+          setServerProblems([]);
+          if (problems.length) return;
+          startTransition(async () => {
+            const result = await submitQuestion(input);
+            if (result.ok) setSubmittedId(result.questionId);
+            else setServerProblems(result.problems);
+          });
+        }}
+      >
+        <fieldset>
+          <legend>Topic</legend>
+          <div className="row">
+            <label className="field">
+              <span>Main topic</span>
+              <select value={input.topic} onChange={(e) => set("topic", e.target.value)} required>
+                <option value="">Choose…</option>
+                {topics.map((t) => (
+                  <option key={t.tag} value={t.tag}>
+                    {t.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field grow">
+              <span>
+                More tags <span className="muted small">(optional, comma-separated, e.g. asthma, acute care)</span>
+              </span>
+              <input value={input.extraTags} onChange={(e) => set("extraTags", e.target.value)} />
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Question</legend>
+          <label className="field">
+            <span>
+              Stem <span className="muted small">(the clinical scenario and the question)</span>
+            </span>
+            <textarea rows={8} value={input.stem} onChange={(e) => set("stem", e.target.value)} required />
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Options and answer</legend>
+          <p className="muted small">Write four or five options, then choose the one correct answer.</p>
+          <div className="stack">
+            {OPTION_LETTERS.map((letter) => (
+              <div key={letter} className="option-input">
+                <label className="field grow">
+                  <span>
+                    Option {letter} {letter === "E" && <span className="muted small">(optional)</span>}
+                  </span>
+                  <input value={input.options[letter] ?? ""} onChange={(e) => setOption(letter, e.target.value)} />
+                </label>
+                <label className="row small">
+                  <input
+                    type="radio"
+                    name="answer"
+                    value={letter}
+                    checked={input.answer === letter}
+                    onChange={() => set("answer", letter)}
+                    aria-label={`Option ${letter} is the correct answer`}
+                  />
+                  Correct
+                </label>
+              </div>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Explanation</legend>
+          <label className="field">
+            <span>
+              Why the answer is right, and why each other option is wrong{" "}
+              <span className="muted small">(leave a blank line between paragraphs)</span>
+            </span>
+            <textarea rows={8} value={input.explanation} onChange={(e) => set("explanation", e.target.value)} />
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>References</legend>
+          <p className="muted small">
+            Cite a source anyone can check, such as a national guideline or the BNF. Only cite sources you are sure
+            exist.
+          </p>
+          <div className="stack">
+            {input.references.map((r, i) => (
+              <div key={i} className="reference-row">
+                <label className="field grow">
+                  <span>Title</span>
+                  <input value={r.title} onChange={(e) => setReference(i, "title", e.target.value)} />
+                </label>
+                <label className="field">
+                  <span>Publisher</span>
+                  <input value={r.publisher} onChange={(e) => setReference(i, "publisher", e.target.value)} />
+                </label>
+                <label className="field year">
+                  <span>Year</span>
+                  <input inputMode="numeric" value={r.year} onChange={(e) => setReference(i, "year", e.target.value)} />
+                </label>
+                <label className="field grow">
+                  <span>
+                    Link <span className="muted small">(optional, https://)</span>
+                  </span>
+                  <input type="url" value={r.url} onChange={(e) => setReference(i, "url", e.target.value)} />
+                </label>
+                {input.references.length > 1 && (
+                  <button
+                    type="button"
+                    className="button button-secondary"
+                    onClick={() =>
+                      setInput((prev) => ({ ...prev, references: prev.references.filter((_, j) => j !== i) }))
+                    }
+                  >
+                    Remove
+                  </button>
+                )}
+              </div>
+            ))}
+            {input.references.length < MAX_REFERENCES && (
+              <p>
+                <button
+                  type="button"
+                  className="button button-secondary"
+                  onClick={() =>
+                    setInput((prev) => ({ ...prev, references: [...prev.references, { ...emptyReference }] }))
+                  }
+                >
+                  Add another reference
+                </button>
+              </p>
+            )}
+            <label className="row">
+              <input
+                type="checkbox"
+                checked={input.needsReference}
+                onChange={(e) => set("needsReference", e.target.checked)}
+              />
+              I can&apos;t add a reference yet (the question will be tagged &ldquo;needs-reference&rdquo;)
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Details</legend>
+          <div className="row">
+            <label className="field">
+              <span>Difficulty estimate</span>
+              <select value={input.difficulty} onChange={(e) => set("difficulty", e.target.value)}>
+                {LEVELS.map((l, i) => (
+                  <option key={l} value={i + 1}>
+                    {l}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              <span>Location</span>
+              <input value={input.location} onChange={(e) => set("location", e.target.value.toUpperCase())} />
+            </label>
+            <label className="field">
+              <span>Exam</span>
+              <input value={input.exam} onChange={(e) => set("exam", e.target.value.toUpperCase())} />
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Credit and licence</legend>
+          <div className="stack">
+            <label className="field">
+              <span>
+                Credit me as <span className="muted small">(shown publicly with the question)</span>
+              </span>
+              <input value={input.author} onChange={(e) => set("author", e.target.value)} autoComplete="name" />
+            </label>
+            <label className="row confirm">
+              <input
+                type="checkbox"
+                checked={input.originalWork}
+                onChange={(e) => set("originalWork", e.target.checked)}
+              />
+              <span>{CONFIRMATION}</span>
+            </label>
+          </div>
+        </fieldset>
+
+        {(triedSubmit && problems.length > 0) || serverProblems.length > 0 ? (
+          <div role="alert" className="notice notice-error">
+            <strong>Please fix these before submitting:</strong>
+            <ul>
+              {[...(triedSubmit ? problems : []), ...serverProblems].map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        <button type="submit" className="button button-large" disabled={pending}>
+          {pending ? "Sending…" : "Send for review"}
+        </button>
+      </form>
+
+      <aside className="submit-preview" aria-labelledby="preview-heading">
+        <h2 id="preview-heading">Preview</h2>
+        <div className="card stack">
+          {input.stem.trim() ? (
+            <div className="stem">
+              <Paragraphs text={input.stem} />
+            </div>
+          ) : (
+            <p className="muted">Your question will appear here as you write it.</p>
+          )}
+          {filledOptions.length > 0 && (
+            <ul className="options">
+              {filledOptions.map((l) => (
+                <li key={l} className={`option${input.answer === l ? " option-answer" : ""}`}>
+                  <span className="option-letter">{l}</span>
+                  <span>{input.options[l]}</span>
+                  {input.answer === l && (
+                    <span className="option-mark">
+                      <span aria-hidden="true">✓ </span>Answer
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          {input.explanation.trim() && (
+            <div>
+              <h3>Explanation</h3>
+              <Paragraphs text={input.explanation} />
+            </div>
+          )}
+        </div>
+        <p className="muted small">
+          {problems.length === 0
+            ? "Ready to send."
+            : `${problems.length} thing${problems.length === 1 ? "" : "s"} still to do.`}
+        </p>
+      </aside>
+    </div>
+  );
+}
