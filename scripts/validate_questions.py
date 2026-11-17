@@ -56,6 +56,9 @@ def parse_front_matter(text: str) -> dict:
         data = yaml.safe_load(block)
     except yaml.YAMLError as exc:
         raise FrontMatterError(f"invalid YAML: {exc}") from exc
+    except ValueError as exc:
+        # PyYAML raises a plain ValueError for impossible dates such as 2026-02-30.
+        raise FrontMatterError(f"invalid value in front matter (check dates): {exc}") from exc
     if not isinstance(data, dict):
         raise FrontMatterError("front matter must be a YAML mapping of fields")
     return data

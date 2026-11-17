@@ -92,6 +92,16 @@ def test_duplicate_ids_fail(tmp_path):
     assert vq.main(["validate", str(qdir)]) == 1
 
 
+def test_impossible_date_is_reported_not_crashed(tmp_path):
+    text = VALID.read_text().replace("last_reviewed: null", "last_reviewed: 2026-02-30")
+    qdir = tmp_path / "q"
+    qdir.mkdir()
+    (qdir / VALID.name).write_text(text)
+    errs = errors_for(qdir)
+    assert any("check dates" in e for e in errs), errs
+    assert vq.main(["validate", str(qdir)]) == 1
+
+
 def test_command_line_exit_code(tmp_path):
     qdir = make_dir(tmp_path, INVALID / "bad-original-work.md")
     result = subprocess.run(
