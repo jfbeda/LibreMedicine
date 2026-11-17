@@ -9,6 +9,7 @@ import { isReviewed, optionEntries } from "@/lib/questions/types";
 import { NextQuestion, SessionProgress, type TopicNext } from "./NextQuestion";
 import { QuestionPlayer } from "./QuestionPlayer";
 import { ReportError } from "./ReportError";
+import { WithdrawnGate } from "./WithdrawnGate";
 
 type Params = Promise<{ id: string }>;
 
@@ -43,12 +44,16 @@ export default async function QuestionPage({ params }: { params: Params }) {
         <ReviewBadge reviewed={isReviewed(q)} />
       </p>
 
-      <div className="prose stem reading">
-        <Paragraphs text={q.stem} />
-      </div>
+      <Suspense fallback={<p className="muted">Loading the question…</p>}>
+        <WithdrawnGate questionId={q.id}>
+          <div className="prose stem reading">
+            <Paragraphs text={q.stem} />
+          </div>
 
-      {/* Only the stem and options go to the browser; the answer comes back after submitting. */}
-      <QuestionPlayer questionId={q.id} options={optionEntries(q)} />
+          {/* Only the stem and options go to the browser; the answer comes back after submitting. */}
+          <QuestionPlayer questionId={q.id} options={optionEntries(q)} />
+        </WithdrawnGate>
+      </Suspense>
 
       <Suspense fallback={null}>
         <NextQuestion questionId={q.id} topics={topics} />

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getQuestion } from "@/lib/questions/data";
 import { isReviewed } from "@/lib/questions/types";
+import { todayInLondon } from "@/lib/review/decision";
+import { isReviewDue } from "@/lib/review/rereview";
 import { QuestionReviewView } from "../../QuestionReviewView";
 import { MarkReviewedButton } from "../../ReviewControls";
 import { ReviewerOnly } from "../../ReviewerOnly";
@@ -19,7 +21,7 @@ async function BankQuestionReview({ params }: { params: Params }) {
     <div className="stack">
       <QuestionReviewView question={question} />
       <div className="reading stack">
-        {isReviewed(question) ? (
+        {isReviewed(question) && !isReviewDue(question.last_reviewed, todayInLondon()) ? (
           <p className="notice">Already reviewed on {question.last_reviewed}.</p>
         ) : question.references.length === 0 ? (
           <p className="notice">This question needs a reference before it can be marked reviewed.</p>

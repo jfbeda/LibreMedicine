@@ -86,3 +86,13 @@ All recorded 2026-11-17. Each is **provisional, owner to confirm**.
   - The owner's allowlist (D5) is unchanged: admins can make anyone a reviewer.
   - Header links: "Review" for reviewers, "People" for admins.
   - Why: earning trust is in PLAN.md, but reviewer status gates medical accuracy, so a human decides.
+- 2026-11-17 (13.4) Re-review thresholds (in `web/lib/review/rereview.ts`, for the owner to tune):
+  - **Review due:** a reviewed question is due once `last_reviewed` is more than 365 days old (guidelines change).
+  - **Out of rotation:** open error reports from 3 different people. `question_open_reports()` counts distinct reporters and returns totals only.
+  - **Flagged low-rated:** at least 20 ratings with a mean under 0.4 on the 0-1 scale (about 2.6★).
+  - **What happens:**
+    - Withdrawn questions are left out of practice sessions.
+    - Opening one directly shows "This question is being checked" instead of the stem and options (design notes, rule 6). This moved the stem and options behind a Suspense boundary, so they now load just after the page shell.
+    - Due, withdrawn and low-rated questions get their own sections in `/review`.
+    - "Mark as clinically reviewed" also works on questions whose review is due.
+  - "Review due" appears only in the review queue, not on the public question page. Why: the page is prerendered, so a date check there would be fixed at build time.

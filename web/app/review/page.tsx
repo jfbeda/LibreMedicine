@@ -4,7 +4,16 @@ import { Suspense } from "react";
 import { getAllQuestions } from "@/lib/questions/data";
 import { topicsOf } from "@/lib/questions/topics";
 import { REPORT_REASONS } from "@/lib/reports/report";
+import { getRatingStats } from "@/lib/quality/data";
 import { getOpenReports, getPendingSubmissions, getUnpublishedSubmissions } from "@/lib/review/data";
+import { todayInLondon } from "@/lib/review/decision";
+import {
+  isReviewDue,
+  REVIEW_MAX_AGE_DAYS,
+  shouldFlagForRetirement,
+  WITHDRAW_AT_REPORTERS,
+} from "@/lib/review/rereview";
+import { getWithdrawnIds } from "@/lib/review/status";
 import { PublishButton, ReportResolver } from "./ReviewControls";
 import { ReviewerOnly } from "./ReviewerOnly";
 
@@ -18,18 +27,78 @@ function preview(stem: string, max = 110): string {
 }
 
 async function Queue() {
-  const [pending, unpublished, reports, questions] = await Promise.all([
+  const [pending, unpublished, reports, questions, withdrawn, ratings] = await Promise.all([
     getPendingSubmissions(),
     getUnpublishedSubmissions(),
     getOpenReports(),
     getAllQuestions(),
+    getWithdrawnIds(),
+    getRatingStats(),
   ]);
+  const today = todayInLondon();
+  const reviewDue = questions.filter((q) => q.status === "reviewed" && isReviewDue(q.last_reviewed, today));
+  const withdrawnQuestions = questions.filter((q) => withdrawn.has(q.id));
+  const lowRated = questions.filter((q) => shouldFlagForRetirement(ratings.get(q.id)));
   const byId = new Map(questions.map((q) => [q.id, q]));
   const awaitingClinical = questions.filter((q) => q.status !== "reviewed");
   const reasonLabel = (v: string) => REPORT_REASONS.find((r) => r.value === v)?.label ?? v;
 
   return (
     <div className="stack">
+      {withdrawnQuestions.length > 0 && (
+        <section aria-labelledby="withdrawn">
+          <h2 id="withdrawn">Out of rotation ({withdrawnQuestions.length})</h2>
+          <p className="muted small">
+            {WITHDRAW_AT_REPORTERS} or more people have open error reports on these. Resolve or dismiss the reports
+            below to bring a question back.
+          </p>
+          <ul className="history">
+            {withdrawnQuestions.map((q) => (
+              <li key={q.id} className="row spread">
+                <Link href={`/review/question/${q.id}`}>{preview(q.stem, 70)}</Link>
+                <span className="muted small">{q.id}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {reviewDue.length > 0 && (
+        <section aria-labelledby="due">
+          <h2 id="due">Review due ({reviewDue.length})</h2>
+          <p className="muted small">
+            Last reviewed more than {REVIEW_MAX_AGE_DAYS} days ago; guidelines may have changed.
+          </p>
+          <ul className="history">
+            {reviewDue.map((q) => (
+              <li key={q.id} className="row spread">
+                <Link href={`/review/question/${q.id}`}>{preview(q.stem, 70)}</Link>
+                <span className="muted small">last reviewed {q.last_reviewed}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {lowRated.length > 0 && (
+        <section aria-labelledby="low-rated">
+          <h2 id="low-rated">Low-rated: consider rewriting or removing ({lowRated.length})</h2>
+          <ul className="history">
+            {lowRated.map((q) => {
+              const r = ratings.get(q.id)!;
+              return (
+                <li key={q.id} className="row spread">
+                  <Link href={`/review/question/${q.id}`}>{preview(q.stem, 70)}</Link>
+                  <span className="muted small">
+                    {r.meanStars.toFixed(1)}★ from {r.count} ratings
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
       <section aria-labelledby="submissions">
         <h2 id="submissions">Written questions waiting ({pending.length})</h2>
         {pending.length === 0 ? (
