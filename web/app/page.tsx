@@ -1,23 +1,16 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { getCurrentUser, START_PATH } from "@/lib/auth/user";
-import { DISCLAIMER } from "@/lib/disclaimer";
 
 const steps = [
-  { title: "Write", text: "Anyone can add a question on a topic they know well. It goes straight into the bank." },
-  { title: "Answer", text: "Practise by topic and learn from a full explanation of every option." },
-  {
-    title: "Rate",
-    text: "Your answers and ratings measure difficulty, so the best questions rise and weak ones sink.",
-  },
-  {
-    title: "Improve",
-    text: "Spot a mistake? Fix it yourself or report it, so the next person gets a better question.",
-  },
+  { title: "Write", text: "Add a question on a topic you know well." },
+  { title: "Answer", text: "Practise by topic, with every option explained." },
+  { title: "Rate", text: "Your answers and ratings lift the best questions." },
+  { title: "Improve", text: "Fix a mistake so the next person gets it right." },
 ];
 
 /**
- * The main button: "Start questions" when signed in, "Log in or sign up" otherwise.
+ * The main button: "Start questions" when signed in, "Get started" otherwise.
  * Reads the session, so it streams in behind Suspense and the rest of the page stays static.
  */
 async function HomeAction() {
@@ -27,40 +20,83 @@ async function HomeAction() {
       Start questions
     </Link>
   ) : (
-    <Link href="/login" className="button">
-      Log in or sign up
+    <Link href="/login" className="button button-large">
+      Get started, it&apos;s free
     </Link>
+  );
+}
+
+/**
+ * A decorative sketch of a question card for wide screens: grey bars stand in for text,
+ * so it never shows medical content. Hidden from screen readers and on phones.
+ */
+function QuestionSketch() {
+  const options = [
+    { letter: "A", width: "62%" },
+    { letter: "B", width: "48%", correct: true },
+    { letter: "C", width: "70%" },
+    { letter: "D", width: "40%" },
+    { letter: "E", width: "56%" },
+  ];
+  return (
+    <div className="sketch" aria-hidden="true">
+      <div className="sketch-card">
+        <div className="sketch-head">
+          <span className="sketch-pill" />
+          <span className="sketch-stars">★★★★☆</span>
+        </div>
+        <span className="sketch-line" style={{ width: "92%" }} />
+        <span className="sketch-line" style={{ width: "84%" }} />
+        <span className="sketch-line" style={{ width: "58%" }} />
+        <ul className="sketch-options">
+          {options.map((o) => (
+            <li key={o.letter} className={o.correct ? "sketch-correct" : undefined}>
+              <b>{o.letter}</b>
+              <span className="sketch-line" style={{ width: o.width }} />
+              {o.correct && <i>✓</i>}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="sketch-card sketch-card-back" />
+    </div>
   );
 }
 
 export default function Home() {
   return (
-    <main className="container wide">
-      <section className="hero">
-        <h1>Free, open medical exam questions, written and checked by the people who use them.</h1>
-        <p className="lead muted">
-          LibreMedicine is a community-built question bank, starting with the UKMLA. Every question is openly licensed,
-          so it stays free for good.
-        </p>
-        <div className="row">
-          <Suspense fallback={<span className="button-placeholder" aria-hidden="true" />}>
-            <HomeAction />
-          </Suspense>
-          <Link href="/manifesto">Read the manifesto →</Link>
+    <main className="home">
+      <section className="hero" aria-labelledby="home-title">
+        <div className="container wide hero-inner">
+          <div className="hero-text">
+            <p className="eyebrow">Free · Open · Community-built</p>
+            <h1 id="home-title">
+              Medical exam questions, <span className="hero-accent">free for good.</span>
+            </h1>
+            <p className="lead">Written, checked and improved by the people who use them. Starting with the UKMLA.</p>
+            <div className="hero-actions">
+              <Suspense fallback={<span className="button-placeholder button-placeholder-large" aria-hidden="true" />}>
+                <HomeAction />
+              </Suspense>
+              <Link href="/manifesto" className="button button-secondary button-large">
+                Read the manifesto
+              </Link>
+            </div>
+          </div>
+          <QuestionSketch />
         </div>
-        <p className="small muted disclaimer">{DISCLAIMER}</p>
-      </section>
 
-      <section aria-labelledby="how-it-works">
-        <h2 id="how-it-works">How it works</h2>
-        <ol className="steps">
-          {steps.map((step) => (
-            <li key={step.title} className="card">
-              <h3>{step.title}</h3>
-              <p>{step.text}</p>
-            </li>
-          ))}
-        </ol>
+        <div className="container wide">
+          <h2 className="visually-hidden">How it works</h2>
+          <ol className="steps">
+            {steps.map((step) => (
+              <li key={step.title}>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
     </main>
   );
