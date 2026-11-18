@@ -370,7 +370,7 @@ Goal: a small, invite-only beta. Code changes are tasks below; steps only the ow
   After a question is answered, keep the current correct/incorrect highlighting and add a shaded bar inside each option that fills to the percentage of respondents who chose it, with the percentage shown as text (so it doesn't rely on colour alone). Use the existing `attempts` data (`chosen`), counting first attempts only, as `question_stats()` does; add a per-option count (a new function or an extension of `question_stats()` in a new migration, added to BLOCKERS.md for the owner to run). Hide the bars, or show "Not enough answers yet", below a small minimum number of responses. Check how stored letters map to options after alphabetical re-ordering and after edits that change option text; if old answers can be misattributed, store something stable or reset counts on such edits, and log the choice in DECISIONS.md.
   Done when: bars show correct percentages (tests for the counting), work in both themes and on mobile, axe reports no serious issues, and the migration is in BLOCKERS.md.
 
-- [ ] **18.4 Check everything and add tasks that remain**
+- [x] **18.4 Check everything and add tasks that remain**
   Run every check (validator, pytest, lint, type-check, tests, build, a11y), update docs/STATUS.md, then add any follow-up work as plain bullets in Parked (NOT as `- [ ]` lines). Then tick this task.
   Done when: all checks pass (or failures are in BLOCKERS.md) and Parked is updated.
 
@@ -412,3 +412,10 @@ Found during Phase 17 (17 Nov 2026):
 - Change username credits to "Anonymous" automatically when an account is deleted (a database trigger), so deletion requests need one step instead of three
 - Let people download a copy of their own data from the Account page
 - A short "what's new" or changelog page so beta testers can see what changed
+
+Found during Phase 18 (18 Nov 2026):
+
+- Warn on the Write a question form when the explanation calls the correct answer wrong (e.g. "\answerB is wrong" when B is marked correct), which can happen if the writer changes the answer after starting the template
+- Small "insert placeholder" buttons beside the explanation box (\correct, \answerA…), so writers don't have to type backslashes on a phone
+- Fill in `chosen_text` for attempts saved before migration 0012, using the question version that was live when each attempt was made, so early answers count in the bars
+- Show the "how others answered" bars when someone revisits a question they've already answered (today they appear only straight after answering)

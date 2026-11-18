@@ -1,25 +1,25 @@
 # Project status
 
-_Last updated: 17 November 2026 (after Phase 17: beta readiness)_
+_Last updated: 18 November 2026 (after Phase 18: practice, explanation placeholders and answer statistics)_
 
-LibreMedicine is an **open question bank**: questions go straight into the bank, anyone signed in can improve any question, and poor questions sink through ratings and error reports. There's no review step. The web app covers the whole loop (**write, answer, rate, improve**) and is ready for a small invite-only beta once the owner works through [BETA-CHECKLIST.md](BETA-CHECKLIST.md). It isn't deployed yet, and migrations 0009–0011 still need running on the live Supabase project.
+LibreMedicine is an **open question bank**: questions go straight into the bank, anyone signed in can improve any question, and poor questions sink through ratings and error reports. There's no review step. The web app covers the whole loop (**write, answer, rate, improve**) and is ready for a small invite-only beta once the owner works through [BETA-CHECKLIST.md](BETA-CHECKLIST.md). It isn't deployed yet, and migration 0012 (plus 0009–0011, if not run yet) needs running on the live Supabase project.
 
 ## What is done
 
 | Area | What exists | Where |
 | --- | --- | --- |
-| Question format | Spec, JSON Schema, commented template; options in alphabetical order; optional location, exam and image | [question-format.md](question-format.md), [schema/](../schema/), [questions/_template.md](../questions/_template.md) |
+| Question format | Spec, JSON Schema, commented template; options in alphabetical order; placeholders (`\correct`, `\answerA`–`\answerE`) so explanations name the right letter after re-sorting; optional location, exam and image | [question-format.md](question-format.md), [schema/](../schema/), [questions/_template.md](../questions/_template.md) |
 | Validator | Python checker (schema plus extra rules, including option order) with pytest tests | [scripts/](../scripts/) |
 | Seed questions | 20 original questions written by Claude (they keep `status: draft-needs-clinical-review`, a project rule), open to editing | [questions/](../questions/), [seed-questions.md](seed-questions.md) |
 | Accounts and privacy | Email and Google sign-in, confirmation links that work on any device, a username on the Account page; a plain-English privacy notice; account deletion by request; a community-written disclaimer on every page | [web/app/login/](../web/app/login/), [web/app/account/](../web/app/account/), [web/app/privacy/](../web/app/privacy/) |
-| Practising | Practice sessions (random, by topic, high-ranking, unanswered, previously wrong, by difficulty) with results; topic browser ranked by quality; question pages with server-checked answers and explanations | [web/app/practice/](../web/app/practice/), [web/app/topics/](../web/app/topics/), [web/app/questions/](../web/app/questions/) |
+| Practising | Practice sessions (random, by topic, high-ranking, unanswered, previously wrong, by difficulty) with results, and a Start button at the top and bottom of the form; topic browser ranked by quality; question pages with server-checked answers and explanations, and bars showing how others answered once 5 people have | [web/app/practice/](../web/app/practice/), [web/app/topics/](../web/app/topics/), [web/app/questions/](../web/app/questions/) |
 | Progress | Answer history, accuracy by topic, a revisit list | [web/app/progress/](../web/app/progress/) |
-| Writing and editing | "Write a question" goes straight into the bank (optional topic, exam, location and one image up to 1 MB; credit your username or post anonymously). Anyone signed in can edit any question; every version is kept, with admin restore. Edit links after answering and in the rating panel | [web/app/submit/](../web/app/submit/), [web/app/questions/[id]/edit/](../web/app/questions/%5Bid%5D/edit/) |
+| Writing and editing | "Write a question" goes straight into the bank, with an explanation template to fill in (optional topic, exam, location and one image up to 1 MB; credit your username or post anonymously). Anyone signed in can edit any question; every version is kept, with admin restore. Edit links after answering and in the rating panel | [web/app/submit/](../web/app/submit/), [web/app/questions/[id]/edit/](../web/app/questions/%5Bid%5D/edit/) |
 | Quality | Star ratings ranked by Wilson lower bound; low-rated questions shown less, then hidden (admins can keep one visible); error reports as flags, 3 people take a question out of rotation; difficulty measured with Elo | [web/lib/quality/](../web/lib/quality/), [web/lib/difficulty/](../web/lib/difficulty/) |
 | Moderation | Admin pages: Moderation (reports, out-of-rotation, hidden and sinking questions) and People (roles) | [web/app/moderation/](../web/app/moderation/), [web/app/admin/people/](../web/app/admin/people/) |
 | Repository sync | `npm run export-questions` copies site questions into `questions/` | [web/scripts/export-questions.mjs](../web/scripts/export-questions.mjs) |
-| Database | 11 migrations with row level security, and one SQL check script (119 checks) that rolls back | [supabase/migrations/](../supabase/migrations/), [supabase/tests/rls_check.sql](../supabase/tests/rls_check.sql) |
-| Quality checks | 270 web unit tests, type-checking against the database schema, an accessibility check (axe, light and dark), GitHub Actions on every push | [.github/workflows/ci.yml](../.github/workflows/ci.yml) |
+| Database | 12 migrations with row level security, and one SQL check script (121 checks) that rolls back | [supabase/migrations/](../supabase/migrations/), [supabase/tests/rls_check.sql](../supabase/tests/rls_check.sql) |
+| Quality checks | 287 web unit tests, 21 validator tests, type-checking against the database schema, an accessibility check (axe, light and dark), GitHub Actions on every push | [.github/workflows/ci.yml](../.github/workflows/ci.yml) |
 
 ## What is not done
 
@@ -30,14 +30,14 @@ See the Parked list in [TODO.md](../TODO.md). The main items:
 - Self-service account deletion (for now it's by email, with the steps in the beta checklist)
 - Exams other than the UKMLA
 
-Built but not yet tried live (they need migrations 0009–0011): writing straight into the bank, editing and history, ranking by ratings, hiding, image upload and the export script. The signed-in pages have only been checked by build, tests and prerendered screenshots, so a click-through is still needed.
+Built but not yet tried live: writing straight into the bank, editing and history, ranking by ratings, hiding, image upload and the export script (migrations 0009–0011), and the "how others answered" bars (migration 0012). The signed-in pages have only been checked by build, tests and prerendered screenshots, so a click-through is still needed.
 
 ## What needs the owner
 
 | Needed | Why | How |
 | --- | --- | --- |
 | **Work through the beta checklist** | Everything below, in order, plus moderation and deletion-request steps | [BETA-CHECKLIST.md](BETA-CHECKLIST.md) |
-| **Run migrations 0009–0011** | Writing, editing, ranking and images depend on them | Paste each file into the Supabase SQL Editor in order, then run [rls_check.sql](../supabase/tests/rls_check.sql): it should say `ALL CHECKS PASSED` |
+| **Run migration 0012** (and 0009–0011 if not done yet) | Writing, editing, ranking and images depend on 0009–0011; the answer bars on 0012 | Paste each file into the Supabase SQL Editor in order, then run [rls_check.sql](../supabase/tests/rls_check.sql): it should say `ALL CHECKS PASSED` |
 | **Click through the site** | Confirm the new features work while signed in | See the walkthrough in the chat, or try Write, Edit, History, Practise and Moderation |
 | **Contact email** | Shown on the Privacy and Account pages for questions and deletion requests | `NEXT_PUBLIC_CONTACT_EMAIL` in `web/.env.local` and on Vercel |
 | **Email sender (SMTP)** | The built-in sender can't cope with real sign-ups | Step 3b of [SETUP-supabase.md](SETUP-supabase.md) |
