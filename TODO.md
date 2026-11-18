@@ -392,7 +392,11 @@ Goal: a small, invite-only beta. Code changes are tasks below; steps only the ow
   Change this everywhere it's enforced: `schema/question.schema.json` (drop `required: ["title", "publisher"]`, add the "title or url" rule, for example with `anyOf`), the form checks in `lib/submissions/build.ts` ("Each reference needs a title and a publisher"), `buildQuestion` (which currently drops references without both), the Python validator if it has its own checks, and the Reference type (make `title` and `publisher` optional). Update how references are shown on the question page and in the preview so a missing part reads cleanly (for example the link itself as the text when there's no title, and no empty brackets when there's no publisher or year). Keep the `needs-reference` tag behaviour: a question with no usable reference still gets it. Update the format docs, the template comments and CONTRIBUTING.md. Existing questions stay valid.
   Done when: a reference with only a title, or only a link, saves and displays well, an empty or year-only reference is rejected or ignored as decided, tests cover the schema, validator and form rules, and all checks pass.
 
-- [ ] **19.4 Check everything and add tasks that remain**
+- [ ] **19.4 Uploaded image looks stretched in the uploader**
+  After uploading an image on the Write a question or edit form, the thumbnail in the uploader is stretched, though it looks right in the preview and on the question page. Likely cause: in `web/app/submit/ImageUpload.tsx` the `<img className="question-image">` sits inside `.stack` (a flex column, which stretches children to full width) while `.question-image` caps the height at 28rem, so the aspect ratio breaks. Fix so the image keeps its proportions (for example `align-self: flex-start` on the image, or `object-fit: contain`, without changing how it looks on the question page). Check with a tall image, a wide image and a small image, on phone and desktop.
+  Done when: the uploader shows images undistorted in all those cases, the preview and question page are unchanged, and build and lint pass.
+
+- [ ] **19.5 Check everything and add tasks that remain**
   Run every check (validator, pytest, lint, type-check, tests, build, a11y), update docs/STATUS.md, then add any follow-up work as plain bullets in Parked (NOT as `- [ ]` lines). Then tick this task.
   Done when: all checks pass (or failures are in BLOCKERS.md) and Parked is updated.
 
