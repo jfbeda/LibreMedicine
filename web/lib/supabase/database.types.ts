@@ -49,6 +49,7 @@ export type Database = {
           chosen: string;
           correct: boolean;
           created_at: string;
+          chosen_text: string | null;
         };
         Insert: {
           id?: never;
@@ -57,6 +58,7 @@ export type Database = {
           chosen: string;
           correct: boolean;
           created_at?: string;
+          chosen_text?: string | null;
         };
         Update: {
           id?: never;
@@ -65,6 +67,7 @@ export type Database = {
           chosen?: string;
           correct?: boolean;
           created_at?: string;
+          chosen_text?: string | null;
         };
         Relationships: [];
       };
@@ -253,6 +256,10 @@ export type Database = {
       question_stats: {
         Args: Record<PropertyKey, never>;
         Returns: { question_id: string; people: number; correct: number }[];
+      };
+      answer_choice_counts: {
+        Args: { p_question_id: string };
+        Returns: { chosen_text: string; people: number }[];
       };
       question_rating_stats: {
         Args: Record<PropertyKey, never>;

@@ -4,6 +4,8 @@ import { updateTag } from "next/cache";
 import { QUALITY_TAG } from "@/lib/quality/community";
 import { getCurrentUser } from "@/lib/auth/user";
 import { checkAnswer, type AnswerReveal } from "@/lib/questions/answer";
+import { answerDistribution } from "@/lib/questions/distribution";
+import { optionEntries } from "@/lib/questions/types";
 import { getAllQuestions, getQuestion } from "@/lib/questions/data";
 import { difficultyDisplay, shouldAskDifficulty } from "@/lib/difficulty/elo";
 import { getDifficultyData } from "@/lib/difficulty/data";
@@ -35,11 +37,18 @@ export async function submitAnswer(questionId: string, chosen: string): Promise<
   let askDifficulty = false;
   try {
     const supabase = await createClient();
-    const { error } = await supabase
+    const attempt = { question_id: question.id, chosen: reveal.chosen, correct: reveal.correct };
+    let { error } = await supabase
       .from("attempts")
-      .insert({ question_id: question.id, chosen: reveal.chosen, correct: reveal.correct });
+      .insert({ ...attempt, chosen_text: question.options[reveal.chosen] ?? null });
+    // Before migration 0012 runs there is no chosen_text column: save the attempt without it.
+    if (error && /chosen_text/.test(error.message)) ({ error } = await supabase.from("attempts").insert(attempt));
     saved = !error;
     if (error) console.error("Could not save attempt:", error.message);
+
+    // How everyone answered, by option text (missing until migration 0012 runs).
+    const counts = await supabase.rpc("answer_choice_counts", { p_question_id: question.id });
+    if (!counts.error && counts.data) reveal.distribution = answerDistribution(optionEntries(question), counts.data);
 
     // Sometimes ask for a rating, but never for a question this user has already rated.
     const rated = await supabase.from("ratings").select("question_id").eq("question_id", question.id).limit(1);

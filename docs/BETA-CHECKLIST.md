@@ -6,7 +6,7 @@ Your steps before inviting testers to a small, invite-only beta, in order. Each 
 
 ## Before inviting anyone
 
-1. **Run the newest database migrations.** In the Supabase SQL Editor, run `supabase/migrations/0009_open_bank.sql`, `0010_community_quality.sql` and `0011_question_images.sql`, in that order. Then run [`supabase/tests/rls_check.sql`](../supabase/tests/rls_check.sql): it should return `ALL CHECKS PASSED`.
+1. **Run the newest database migrations.** In the Supabase SQL Editor, run `supabase/migrations/0009_open_bank.sql`, `0010_community_quality.sql`, `0011_question_images.sql` and `0012_answer_choices.sql`, in that order (skip any you've already run). Then run [`supabase/tests/rls_check.sql`](../supabase/tests/rls_check.sql): it should return `ALL CHECKS PASSED`.
 2. **Set the contact address** people write to about privacy and deletion: add `NEXT_PUBLIC_CONTACT_EMAIL=you@yourdomain.org` to `web/.env.local` (and later to Vercel). Check it appears on the [privacy page](../web/app/privacy/page.tsx) at `/privacy`.
 3. **Set up a proper email sender** so sign-up emails don't fail: step 3b of [SETUP-supabase.md](SETUP-supabase.md).
 4. **Make confirmation links work on any device:** change the "Confirm signup" email template, step 3.4 of [SETUP-supabase.md](SETUP-supabase.md).

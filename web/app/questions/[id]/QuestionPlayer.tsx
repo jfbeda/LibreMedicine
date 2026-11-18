@@ -6,6 +6,7 @@ import { AnswerDetails } from "@/components/AnswerDetails";
 import type { AnswerReveal } from "@/lib/questions/answer";
 import type { OptionLetter } from "@/lib/questions/types";
 import { submitAnswer } from "./actions";
+import { AnsweredOptions } from "./AnsweredOptions";
 import { DifficultyPrompt } from "./DifficultyPrompt";
 import { RatingPrompt } from "./RatingPrompt";
 
@@ -87,7 +88,7 @@ export function QuestionPlayer({ questionId, options }: { questionId: string; op
     );
   }
 
-  const { correct, chosen, answer } = reveal;
+  const { correct, chosen, answer, distribution } = reveal;
 
   return (
     <div className="answered-layout">
@@ -105,31 +106,7 @@ export function QuestionPlayer({ questionId, options }: { questionId: string; op
           You chose {chosen}.{!correct && ` The answer is ${answer}.`}
         </p>
 
-        <ul className="options">
-          {options.map(([letter, text]) => {
-            const isAnswer = letter === answer;
-            const isChosenWrong = letter === chosen && !isAnswer;
-            return (
-              <li
-                key={letter}
-                className={`option${isAnswer ? " option-answer" : ""}${isChosenWrong ? " option-wrong" : ""}`}
-              >
-                <span className="option-letter">{letter}</span>
-                <span>{text}</span>
-                {isAnswer && (
-                  <span className="option-mark">
-                    <span aria-hidden="true">✓ </span>Answer
-                  </span>
-                )}
-                {isChosenWrong && (
-                  <span className="option-mark">
-                    <span aria-hidden="true">✗ </span>Your answer
-                  </span>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        <AnsweredOptions options={options} chosen={chosen} answer={answer} distribution={distribution} />
 
         {askRating && <RatingPrompt questionId={questionId} />}
         {askDifficulty && <DifficultyPrompt questionId={questionId} />}

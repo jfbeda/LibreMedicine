@@ -11,6 +11,7 @@
 --   0009_open_bank.sql: anyone signed in can save and edit; versions, privacy, rate limit, admin revert and hide
 --   0010_community_quality.sql: rating totals public; keep-visible overrides are admin-only
 --   0011_question_images.sql: image bucket limits; uploads only into your own folder
+--   0012_answer_choices.sql: per-option totals count first attempts only; not for logged-out visitors
 -- Run it after every migration has been run.
 --
 -- How to run: paste the whole file into the Supabase SQL Editor and click Run.
@@ -206,6 +207,25 @@ begin
   end if;
 end $$;
 
+-- Per-option totals (0012) count each person's FIRST attempt by option text.
+-- B answers "Apixaban", then "Warfarin"; only the first counts.
+insert into public.attempts (question_id, chosen, correct, chosen_text)
+values ('rls-check-question-002', 'A', true, 'Apixaban');
+insert into public.attempts (question_id, chosen, correct, chosen_text)
+values ('rls-check-question-002', 'D', false, 'Warfarin');
+
+do $$
+declare
+  n integer;
+  total integer;
+begin
+  select people into n from public.answer_choice_counts('rls-check-question-002') where chosen_text = 'Apixaban';
+  select coalesce(sum(people), 0) into total from public.answer_choice_counts('rls-check-question-002');
+  if n is distinct from 1 or total is distinct from 1 then
+    raise exception 'FAIL: answer_choice_counts() gave % for Apixaban and % in total, expected 1 and 1', n, total;
+  end if;
+end $$;
+
 -- Logged-out visitors can't read attempts or call the stats function.
 reset role;
 set local role anon;
@@ -222,6 +242,13 @@ begin
   begin
     perform 1 from public.question_stats() limit 1;
     raise exception 'FAIL: a logged-out visitor can call question_stats()';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+
+  begin
+    perform 1 from public.answer_choice_counts('rls-check-question-002') limit 1;
+    raise exception 'FAIL: a logged-out visitor can call answer_choice_counts()';
   exception when others then
     if sqlerrm like 'FAIL:%' then raise; end if;
   end;
