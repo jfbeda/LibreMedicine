@@ -198,3 +198,9 @@ All recorded 2026-11-17. Each is **provisional, owner to confirm**. Options and 
 
   `NEXT_PUBLIC_CONTACT_EMAIL` was added to the Vercel guide's env table, and BLOCKERS.md points to the checklist. Why: one page the owner can work through.
 - 2026-11-17 (17.7) All checks passed: 20 questions, 20 pytest tests, lint, type-check, 270 Vitest tests, build, and axe (now also covering `/privacy`) with no serious or critical issues. STATUS.md and README now point to the beta checklist. Follow-ups went to Parked as plain bullets (as the task asks): a manual hide button, automatic anonymising on deletion, self-service data download, a changelog page.
+- 2026-11-18 (layout clean-up, owner request) The home page is now a single full-screen hero: a short headline, one line of text, two buttons, and the four "How it works" steps cut to one line each in a strip along the bottom.
+  - **Disclaimer:** removed from the hero, since the footer already shows it on every page, including the home page.
+  - **Question card sketch:** wide screens show a decorative question card made of grey bars, not real text, so it never shows unreviewed medical content. It is hidden from screen readers and on phones.
+  - **Signed-out button:** now "Get started, it's free" (still goes to /login).
+  - **Site-wide:** the header stays at the top when scrolling, there is a small "+" mark before the name, buttons are at least 44px tall with hover states, the phone menu has larger tap targets, and the footer is tinted and stacks on phones. Pages have a bit more padding on tablets and up.
+  - Why: the owner asked for a cleaner, less wordy front page that fills the screen and works on mobile. Checked by screenshots at 390, 820, 1280 and 1440px in both themes. axe found no serious or critical issues.

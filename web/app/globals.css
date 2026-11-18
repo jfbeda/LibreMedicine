@@ -18,7 +18,14 @@
   --page: 44rem; /* reading width */
   --page-wide: 72rem; /* header, footer, grids */
   --gutter: 1rem;
-  --radius: 8px;
+  --radius: 10px;
+  --header-h: 4rem;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --gutter: 1.5rem;
+  }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -59,19 +66,30 @@ body {
     Arial,
     sans-serif;
   font-size: 1rem;
-  line-height: 1.55;
+  line-height: 1.6;
   overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 h1,
 h2,
 h3 {
-  line-height: 1.25;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
 h1 {
   font-size: 1.75rem;
   margin: 0.5rem 0 1rem;
+  letter-spacing: -0.025em;
+}
+
+@media (min-width: 48rem) {
+  h1 {
+    font-size: 2.1rem;
+  }
 }
 
 h2 {
@@ -98,6 +116,13 @@ a {
   max-width: var(--page);
   margin: 0 auto;
   padding: 1.5rem var(--gutter);
+}
+
+@media (min-width: 48rem) {
+  main.container {
+    padding-top: 2.5rem;
+    padding-bottom: 2.5rem;
+  }
 }
 
 .wide {
@@ -152,8 +177,13 @@ a {
 
 /* ---------- Header and navigation ---------- */
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   border-bottom: 1px solid var(--border);
-  background: var(--background);
+  background: color-mix(in srgb, var(--background) 85%, transparent);
+  backdrop-filter: saturate(1.4) blur(10px);
+  -webkit-backdrop-filter: saturate(1.4) blur(10px);
 }
 
 .header-bar {
@@ -161,15 +191,35 @@ a {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding-top: 0.75rem;
-  padding-bottom: 0.75rem;
+  min-height: var(--header-h);
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   font-weight: 800;
   font-size: 1.15rem;
+  letter-spacing: -0.02em;
   color: var(--foreground);
   text-decoration: none;
+}
+
+/* A small mark before the name: a rounded square with a plus. Decorative. */
+.brand::before {
+  content: "+";
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 7px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1;
 }
 
 .nav-links {
@@ -184,10 +234,21 @@ a {
 .nav-links a {
   font-weight: 600;
   text-decoration: none;
+  color: var(--foreground);
 }
 
 .nav-links a:hover {
-  text-decoration: underline;
+  color: var(--accent);
+}
+
+.nav-desktop > a {
+  color: var(--muted);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nav-desktop > a:hover {
+  color: var(--accent);
 }
 
 .nav-email {
@@ -239,7 +300,18 @@ a {
 
 .nav-links-stacked {
   flex-direction: column;
-  gap: 0.6rem;
+  gap: 0;
+}
+
+/* Comfortable tap targets in the phone menu. */
+.nav-links-stacked a,
+.nav-mobile-panel > a {
+  display: block;
+  padding: 0.55rem 0;
+}
+
+.nav-links-stacked li + li {
+  border-top: 1px solid var(--border);
 }
 
 /* Up to seven links: switch to the inline nav only when there's room. */
@@ -268,34 +340,67 @@ a {
 /* ---------- Footer ---------- */
 .site-footer {
   border-top: 1px solid var(--border);
-  margin-top: 2rem;
+  background: var(--surface);
 }
 
 .footer-bar {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1.5rem;
+  flex-direction: column;
+  gap: 0.6rem;
 }
 
 .footer-bar p {
   margin: 0;
 }
 
+.footer-bar .nav-links a {
+  color: var(--muted);
+}
+
+.footer-bar .nav-links a:hover {
+  color: var(--accent);
+}
+
+@media (min-width: 48rem) {
+  .footer-bar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+}
+
 /* ---------- Buttons and forms ---------- */
 .button {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem; /* 44px tap target */
   font: inherit;
   font-weight: 600;
   line-height: 1.2;
-  padding: 0.65rem 1.1rem;
+  padding: 0.6rem 1.1rem;
   border: 2px solid var(--accent);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--accent);
   color: var(--on-accent);
   text-decoration: none;
+  text-align: center;
   cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    transform 0.15s;
+}
+
+.button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 85%, var(--foreground));
+  border-color: color-mix(in srgb, var(--accent) 85%, var(--foreground));
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .button-secondary {
@@ -303,13 +408,25 @@ a {
   color: var(--accent);
 }
 
+.button-secondary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-color: var(--accent);
+}
+
 .button-wide {
   width: 100%;
 }
 
 .button-large {
-  font-size: 1.15rem;
-  padding: 0.85rem 1.6rem;
+  font-size: 1.1rem;
+  min-height: 3.25rem;
+  padding: 0.75rem 1.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
 }
 
 .button:disabled {
@@ -321,7 +438,12 @@ a {
 .button-placeholder {
   display: inline-block;
   width: 8rem;
-  height: 2.6rem;
+  height: 2.75rem;
+}
+
+.button-placeholder-large {
+  width: 13rem;
+  height: 3.25rem;
 }
 
 .field {
@@ -336,9 +458,15 @@ a {
   font-weight: 400;
   padding: 0.65rem 0.75rem;
   border: 1px solid var(--muted);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--background);
   color: var(--foreground);
+}
+
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+  border-color: var(--accent);
 }
 
 .divider {
@@ -386,6 +514,12 @@ a {
   height: 100%;
   color: var(--foreground);
   text-decoration: none;
+}
+
+.card-link {
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
 }
 
 .card-link:hover {
@@ -447,60 +581,262 @@ a {
 }
 
 /* ---------- Landing page ---------- */
+/* The hero fills the screen below the header; the footer sits just below the fold. */
 .hero {
-  padding: 1rem 0 1.5rem;
+  position: relative;
+  isolation: isolate;
+  min-height: calc(100vh - var(--header-h));
+  min-height: calc(100svh - var(--header-h));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-bottom: 1.5rem;
+  overflow: hidden;
+}
+
+/* Soft accent glow and a faint dot grid behind the text. Decorative only. */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(60rem 30rem at 85% -10%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+    radial-gradient(40rem 24rem at -10% 110%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%);
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(color-mix(in srgb, var(--foreground) 14%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse at 70% 30%, #000 0%, transparent 65%);
+  -webkit-mask-image: radial-gradient(ellipse at 70% 30%, #000 0%, transparent 65%);
+}
+
+.hero-inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 2.5rem;
+  padding-bottom: 0;
+}
+
+.eyebrow {
+  margin: 0 0 1rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
 }
 
 .hero h1 {
-  font-size: 1.85rem;
-  margin-top: 0;
+  font-size: clamp(2.3rem, 9vw, 4.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  max-width: 15ch;
+  margin: 0 0 1.25rem;
+}
+
+.hero-accent {
+  color: var(--accent);
 }
 
 .lead {
-  font-size: 1.125rem;
-  max-width: 40rem;
+  font-size: clamp(1.1rem, 2.4vw, 1.35rem);
+  line-height: 1.5;
+  color: var(--muted);
+  max-width: 34rem;
+  margin: 0 0 2rem;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* Wide screens: text on the left, a sketch of a question card on the right. */
+.sketch {
+  display: none;
+}
+
+@media (min-width: 60rem) {
+  .hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: center;
+    align-content: center;
+    gap: 3rem;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.75rem, 4.8vw, 4.5rem);
+    max-width: none;
+  }
+
+  .sketch {
+    display: block;
+    position: relative;
+    padding: 1.5rem 1.5rem 1.5rem 0;
+  }
+}
+
+.sketch-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--background);
+  box-shadow: 0 24px 60px -20px color-mix(in srgb, var(--accent) 35%, rgb(0 0 0 / 0.35));
+  transform: rotate(-2deg);
+}
+
+.sketch-card-back {
+  position: absolute;
+  inset: 0 0 3rem 2.5rem;
+  z-index: 0;
+  transform: rotate(4deg);
+  background: var(--surface);
+  box-shadow: none;
+  opacity: 0.8;
+}
+
+.sketch-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.4rem;
+}
+
+.sketch-pill {
+  width: 6rem;
+  height: 1.3rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.sketch-stars {
+  color: var(--accent);
+  letter-spacing: 0.1em;
+  font-size: 0.9rem;
+}
+
+.sketch-line {
+  display: block;
+  height: 0.6rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--foreground) 14%, transparent);
+}
+
+.sketch-options {
+  list-style: none;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.sketch-options li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.sketch-options b {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.sketch-options .sketch-line {
+  flex: none;
+}
+
+.sketch-options li.sketch-correct {
+  border: 2px solid var(--good);
+  background: color-mix(in srgb, var(--good) 10%, transparent);
+}
+
+.sketch-correct i {
+  margin-left: auto;
+  font-style: normal;
+  font-weight: 800;
+  color: var(--good);
+}
+
+/* Phones: full-width buttons, stacked. */
+@media (max-width: 30rem) {
+  .hero-actions .button,
+  .hero-actions .button-placeholder {
+    width: 100%;
+  }
 }
 
 .steps {
   list-style: none;
   counter-reset: step;
-  padding: 0;
+  padding: 1.5rem 0 0;
   margin: 0;
+  border-top: 1px solid var(--border);
   display: grid;
-  gap: 0.75rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 1.5rem;
 }
 
-.steps .card {
+.steps li {
   counter-increment: step;
 }
 
 .steps h3 {
-  margin: 0 0 0.25rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0 0 0.2rem;
+  font-size: 1rem;
 }
 
 .steps h3::before {
-  content: counter(step) ". ";
+  content: counter(step, decimal-leading-zero);
+  font-size: 0.8rem;
+  font-weight: 700;
   color: var(--accent);
+  font-variant-numeric: tabular-nums;
 }
 
 .steps p {
   margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--muted);
 }
 
-@media (min-width: 48rem) {
-  .hero h1 {
-    font-size: 2.4rem;
-    max-width: 44rem;
+@media (min-width: 60rem) {
+  .steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2rem;
   }
 
-  .steps {
-    grid-template-columns: repeat(2, 1fr);
+  .hero {
+    padding-bottom: 2.5rem;
   }
 }
 
-@media (min-width: 70rem) {
-  .steps {
-    grid-template-columns: repeat(4, 1fr);
+/* Short landscape phones: let the hero grow instead of squashing. */
+@media (max-height: 34rem) {
+  .hero {
+    min-height: 0;
   }
 }
 
