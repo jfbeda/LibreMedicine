@@ -2,7 +2,7 @@
 
 _Last updated: 18 November 2026 (after Phase 18: practice, explanation placeholders and answer statistics)_
 
-LibreMedicine is an **open question bank**: questions go straight into the bank, anyone signed in can improve any question, and poor questions sink through ratings and error reports. There's no review step. The web app covers the whole loop (**write, answer, rate, improve**) and is ready for a small invite-only beta once the owner works through [BETA-CHECKLIST.md](BETA-CHECKLIST.md). It isn't deployed yet, and migration 0012 (plus 0009–0011, if not run yet) needs running on the live Supabase project.
+LibreMedicine is an **open question bank**: questions go straight into the bank, anyone signed in can improve any question, and poor questions sink through ratings and error reports. There's no review step. The web app covers the whole loop (**write, answer, rate, improve**) and is ready for a small invite-only beta once the owner works through [BETA-CHECKLIST.md](BETA-CHECKLIST.md). It isn't deployed yet. All 12 migrations have been run on the live Supabase project, and the database checks pass.
 
 ## What is done
 
@@ -30,14 +30,13 @@ See the Parked list in [TODO.md](../TODO.md). The main items:
 - Self-service account deletion (for now it's by email, with the steps in the beta checklist)
 - Exams other than the UKMLA
 
-Built but not yet tried live: writing straight into the bank, editing and history, ranking by ratings, hiding, image upload and the export script (migrations 0009–0011), and the "how others answered" bars (migration 0012). The signed-in pages have only been checked by build, tests and prerendered screenshots, so a click-through is still needed.
+Their migrations are now live, but these haven't been clicked through on the real site yet: writing straight into the bank, editing and history, ranking by ratings, hiding, image upload, the export script, and the "how others answered" bars. The signed-in pages have only been checked by build, tests and prerendered screenshots, so a click-through is still needed.
 
 ## What needs the owner
 
 | Needed | Why | How |
 | --- | --- | --- |
 | **Work through the beta checklist** | Everything below, in order, plus moderation and deletion-request steps | [BETA-CHECKLIST.md](BETA-CHECKLIST.md) |
-| **Run migration 0012** (and 0009–0011 if not done yet) | Writing, editing, ranking and images depend on 0009–0011; the answer bars on 0012 | Paste each file into the Supabase SQL Editor in order, then run [rls_check.sql](../supabase/tests/rls_check.sql): it should say `ALL CHECKS PASSED` |
 | **Click through the site** | Confirm the new features work while signed in | See the walkthrough in the chat, or try Write, Edit, History, Practise and Moderation |
 | **Contact email** | Shown on the Privacy and Account pages for questions and deletion requests | `NEXT_PUBLIC_CONTACT_EMAIL` in `web/.env.local` and on Vercel |
 | **Email sender (SMTP)** | The built-in sender can't cope with real sign-ups | Step 3b of [SETUP-supabase.md](SETUP-supabase.md) |
