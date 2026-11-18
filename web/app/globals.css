@@ -1238,3 +1238,42 @@ label.option:hover {
   margin-top: 1rem;
   max-width: 40rem;
 }
+
+/* Practise: intro line with a Start button straight underneath. */
+.practice-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.practice-intro p {
+  margin: 0;
+}
+
+@media (max-width: 30rem) {
+  .practice-form > .button,
+  .practice-intro .button {
+    width: 100%;
+  }
+}
+
+/* Checkbox and radio labels: keep the box beside its text when the text wraps. */
+.practice-form label.row {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.practice-form label.row input {
+  flex: none;
+  margin-top: 0.35rem;
+}
+
+/* Long option text must not push selects wider than the screen. */
+.practice-form fieldset,
+.practice-form .field,
+.practice-form select {
+  max-width: 100%;
+  min-width: 0;
+}

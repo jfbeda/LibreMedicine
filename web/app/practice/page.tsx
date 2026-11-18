@@ -10,7 +10,6 @@ export default async function PracticePage() {
   return (
     <main className="container">
       <h1>Practise</h1>
-      <p className="muted">Pick what you want to work on, or just press Start for 10 random questions.</p>
       <PracticeForm topics={topics} />
     </main>
   );
