@@ -357,7 +357,7 @@ Goal: a small, invite-only beta. Code changes are tasks below; steps only the ow
 
 ### Phase 18: Owner requests: practice, explanations and answer statistics (added 18 Nov 2026)
 
-- [ ] **18.1 Start button at the top of Practise**
+- [x] **18.1 Start button at the top of Practise**
   On `/practice`, put a "Start" button directly below "Pick what you want to work on, or just press Start for 10 random questions." Keep the existing Start button at the bottom of the options. The top button starts with whatever is currently selected (10 random questions if nothing is chosen), exactly like the bottom one. Check that both work on mobile and with the keyboard.
   Done when: both buttons start a session with the same settings, and build, lint and tests pass.
 

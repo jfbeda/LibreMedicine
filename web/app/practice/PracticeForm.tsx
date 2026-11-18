@@ -14,9 +14,26 @@ const FILTERS = [
 
 export function PracticeForm({ topics }: { topics: { tag: string; label: string; total: number }[] }) {
   const [state, action, pending] = useActionState<PracticeFormState, FormData>(startPractice, {});
+  const startButton = (
+    <button type="submit" className="button button-large" disabled={pending}>
+      {pending ? "Choosing questions…" : "Start questions"}
+    </button>
+  );
 
   return (
     <form action={action} className="stack practice-form">
+      {/* Top: start straight away. Both buttons submit the whole form, so they use the same settings. */}
+      <div className="practice-intro">
+        <p className="muted">Pick what you want to work on below, or start now for 10 random questions.</p>
+        {startButton}
+        {state.error && (
+          <p className="notice notice-error">
+            <strong>Error: </strong>
+            {state.error}
+          </p>
+        )}
+      </div>
+
       <fieldset>
         <legend>Topics</legend>
         <p className="muted small">Leave all unticked for questions from every topic.</p>
@@ -102,9 +119,7 @@ export function PracticeForm({ topics }: { topics: { tag: string; label: string;
         </p>
       )}
 
-      <button type="submit" className="button button-large" disabled={pending}>
-        {pending ? "Choosing questions…" : "Start questions"}
-      </button>
+      {startButton}
     </form>
   );
 }
