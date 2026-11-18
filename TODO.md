@@ -396,6 +396,26 @@ Goal: a small, invite-only beta. Code changes are tasks below; steps only the ow
   Run every check (validator, pytest, lint, type-check, tests, build, a11y), update docs/STATUS.md, then add any follow-up work as plain bullets in Parked (NOT as `- [ ]` lines). Then tick this task.
   Done when: all checks pass (or failures are in BLOCKERS.md) and Parked is updated.
 
+### Phase 20: Owner request: community tags instead of fixed topics (added 18 Nov 2026)
+
+Goal: like Stack Exchange, questions carry tags chosen by their writers and editors, and the community's usage decides which tags matter. Specialties such as paediatrics stay, but as ordinary tags. Today `TOPICS` in `web/lib/questions/topics.ts` is a fixed list of 12 specialties that drives the editor's "Main topic" dropdown, the Topics page, the Practise topic boxes and progress-by-topic. Existing tags (e.g. `cardiovascular`, `paediatrics`) are kept as they are; don't rename them without logging why.
+
+- [ ] **20.1 One tags field in the question editor**
+  Replace "Main topic" and "More tags" with a single Tags field: type to add tags, with suggestions from tags already in the bank (most used first, with counts), and the option to create a new one. Show chosen tags as removable chips; it must work with the keyboard, screen readers and on phones. Keep tag rules (lower-case kebab-case, normalised as today, no duplicates) and set a sensible limit (for example 1 to 5 tags; log the choice). Keep the `needs-reference` tag automatic rather than user-chosen, and decide what replaces the `general` fallback tag (for example requiring at least one tag). Editing an existing question shows its current tags.
+  Done when: writing and editing use the new field, suggestions come from real tag counts, tests cover tag parsing and limits, and all checks pass.
+
+- [ ] **20.2 Tag counts and a tags page**
+  Work out tag counts from the whole bank (question files plus site questions, visible questions only) in one place. Add a page listing every tag with its number of questions, sorted by use, with a filter box (like Stack Exchange's Tags page). Every tag links to its question list, which must work for any tag, not only the old topics (today `/topics/[tag]` may only know the fixed list). Give tags a readable label (for example "emergency-medicine" shown as "Emergency medicine").
+  Done when: any tag has a working page, counts are right (tests), and the page works on mobile.
+
+- [ ] **20.3 Topics page: featured specialties plus top tags**
+  Make the Topics page two sections: **Specialties**, a short hand-picked list of featured tags (the current `TOPICS` list kept as "featured", for example paediatrics, cardiovascular), and **Top tags**, the most-used other tags, worked out from the counts, so tags the community starts using appear without code changes. Use the same featured-plus-top-tags choice on the Practise form's topic boxes, and decide what progress-by-topic (`lib/progress/summary.ts`) should group by. Link to the full tags page from both. Log the size of the top-tags list and any minimum count in DECISIONS.md.
+  Done when: both sections show with counts, a new tag used often enough appears under Top tags (test), Practise can start a session from any of them, and all checks pass.
+
+- [ ] **20.4 Check everything and add tasks that remain**
+  Run every check (validator, pytest, lint, type-check, tests, build, a11y), update docs/STATUS.md, the format docs and CONTRIBUTING.md for tags, then add any follow-up work as plain bullets in Parked (NOT as `- [ ]` lines), for example tag synonyms and merging, tag descriptions, and following tags. Then tick this task.
+  Done when: all checks pass (or failures are in BLOCKERS.md) and Parked is updated.
+
 ## Parked (not active: do not start these)
 
 When you are ready for the next stage, change a bullet to `- [ ]`.
