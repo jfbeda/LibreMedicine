@@ -1,3 +1,4 @@
+import { remapPlaceholders } from "./placeholders";
 import { OPTION_LETTERS, type OptionLetter, type Question } from "./types";
 
 /**
@@ -43,8 +44,10 @@ export function optionsAreSorted(options: Partial<Record<OptionLetter, string>>)
  * beginning "A:" to "E:" and runs until the next entry or a blank line. Text
  * before the first entry stays first; any text after the entries stays last.
  * Entries are separated by blank lines so each shows as its own paragraph.
+ * Placeholders such as \answerB are re-lettered too (task 18.2).
  */
-export function remapExplanation(explanation: string, mapping: Record<OptionLetter, OptionLetter>): string {
+export function remapExplanation(original: string, mapping: Record<OptionLetter, OptionLetter>): string {
+  const explanation = remapPlaceholders(original, mapping);
   const lines = explanation.replace(/\s+$/, "").split("\n");
   const before: string[] = [];
   const after: string[] = [];

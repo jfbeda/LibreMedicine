@@ -1,6 +1,7 @@
 import type { ValidateFunction } from "ajv";
 import { OPTION_LETTERS, type OptionLetter, type Question, type Reference } from "@/lib/questions/types";
 import { sortOptions } from "@/lib/questions/order";
+import { placeholderProblems } from "@/lib/questions/placeholders";
 import { TOPICS } from "@/lib/questions/topics";
 
 /** What the "Write a question" form collects (all strings, straight from the form). */
@@ -73,6 +74,8 @@ export function submissionProblems(input: SubmissionInput, validTopics: string[]
 
   if (!filled.includes(input.answer as OptionLetter)) problems.push("Choose which option is the correct answer.");
   if (!input.explanation.trim()) problems.push("Explain why the answer is right and why each other option is wrong.");
+  else if (input.explanation.includes("______")) problems.push("Fill in the blanks (______) in the explanation.");
+  problems.push(...placeholderProblems(input.explanation, filled));
 
   const difficulty = Number(input.difficulty);
   if (!Number.isInteger(difficulty) || difficulty < 1 || difficulty > 5)

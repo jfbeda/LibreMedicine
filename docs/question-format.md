@@ -26,7 +26,7 @@ All fields are required unless marked optional. No other fields are allowed.
 | `stem` | string | yes | The clinical vignette and the question being asked. Non-empty. Use a YAML block scalar (`|`) for multiple lines. |
 | `options` | mapping | yes | 4 or 5 answer options keyed by capital letter. Keys `A`, `B`, `C`, `D` are required; `E` is optional; no other keys. Each value is a non-empty string. Options must be in **alphabetical order** (ignoring case, numbers compared as numbers, so "2 mg" before "10 mg"); re-letter them and update `answer` to match. In the explanation, start each option's paragraph with its letter (`A: …`). |
 | `answer` | string | yes | Exactly one letter, `A` to `E`, which must be one of the keys in `options`. Single best answer only. |
-| `explanation` | string | yes | Why the answer is right **and** why each wrong option is wrong. Non-empty. Use a block scalar (`|`). |
+| `explanation` | string | yes | Why the answer is right **and** why each wrong option is wrong. Non-empty. Use a block scalar (`|`). Refer to options with placeholders, not bare letters (see below). |
 | `tags` | list of strings | yes | At least one topic tag. Lowercase kebab-case (`^[a-z0-9]+(-[a-z0-9]+)*$`), no duplicates. The special tag `needs-reference` marks a question with no references yet. |
 | `location` | string | no | Leave out if the question isn't tied to one region. Region whose guidance the question follows, as an upper-case code of 2 to 5 letters. Current value: `UK`. Others will follow (e.g. `US`, `AU`). |
 | `exam` | string | no | Leave out if it isn't aimed at one exam. Exam the question targets, upper-case letters, digits and hyphens (`^[A-Z0-9-]+$`). Current value: `UKMLA`. |
@@ -36,6 +36,17 @@ All fields are required unless marked optional. No other fields are allowed.
 | `image` | mapping | no | One optional image shown below the stem: `url` (an `https://` address; on the website, images are uploaded to the project's storage, up to 1 MB, JPEG, PNG or WebP) and `alt` (a short description for screen readers, up to 300 characters). |
 | `original_work` | boolean | yes | Must be `true`. By setting it, the contributor confirms the question is their own original work, not copied or reworded from any question bank, textbook or past paper, and that they release it under CC BY-SA 4.0. |
 | `last_reviewed` | date or null | no | Optional, from the earlier review model: a date as `YYYY-MM-DD`, or `null`. Must be a date if `status` is `reviewed`. |
+
+### Referring to options in the explanation
+
+Options are kept in alphabetical order, so their letters change when an option is added or reworded. A bare letter in a sentence ("Answer B is wrong") can end up pointing at the wrong option, so use a placeholder:
+
+| Placeholder | Becomes |
+|---|---|
+| `\correct` | the letter of the correct answer |
+| `\answerA` to `\answerE` | the letter of that option |
+
+For example, `Answer \answerC is wrong because it is second line.` shows as "Answer C is wrong because…", and if the options are re-lettered, the placeholder is rewritten to follow its option. A placeholder must name an option that exists, and anything else that starts `\answer` or `\correct` is reported as a typo by the validator and the website. The older style, a line starting with the letter and a colon (`C: …`), is still re-lettered automatically.
 
 ### Difficulty scale
 

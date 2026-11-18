@@ -167,3 +167,24 @@ def test_optional_image_is_accepted_and_checked(tmp_path):
     )
     (qdir / VALID.name).write_text(no_alt, encoding="utf-8")
     assert any("alt" in e for e in errors_for(qdir))
+
+
+def test_explanation_placeholders_are_checked(tmp_path):
+    """\\correct and \\answerA..E are fine; typos and missing options are errors."""
+    qdir = tmp_path / "questions"
+    qdir.mkdir()
+    text = VALID.read_text(encoding="utf-8")
+    original = "B is right because this is a test fixture. A, C, D and E are wrong."
+
+    def check(explanation: str) -> list[str]:
+        (qdir / VALID.name).write_text(text.replace(original, explanation), encoding="utf-8")
+        return errors_for(qdir)
+
+    assert check("Answer \\correct is right. Answer \\answerE is wrong.") == []
+    assert any("not a placeholder" in e for e in check("Answer \\answerF is wrong."))
+    assert any("not a placeholder" in e for e in check("Answer \\answer1 is wrong."))
+    assert any("not a placeholder" in e for e in check("Answer \\correctt is right."))
+
+    four = text.replace("  E: Option E\n", "")
+    (qdir / VALID.name).write_text(four.replace(original, "Answer \\answerE is wrong."), encoding="utf-8")
+    assert any("no option E" in e for e in errors_for(qdir))
