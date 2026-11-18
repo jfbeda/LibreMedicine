@@ -355,6 +355,25 @@ Goal: a small, invite-only beta. Code changes are tasks below; steps only the ow
   Run every check (validator, pytest, lint, type-check, tests, build, a11y), update docs/STATUS.md and README.md, then add any follow-up work as plain bullets in Parked (NOT as `- [ ]` lines). Then tick this task.
   Done when: all checks pass (or failures are in BLOCKERS.md) and Parked is updated.
 
+### Phase 18: Owner requests: practice, explanations and answer statistics (added 18 Nov 2026)
+
+- [ ] **18.1 Start button at the top of Practise**
+  On `/practice`, put a "Start" button directly below "Pick what you want to work on, or just press Start for 10 random questions." Keep the existing Start button at the bottom of the options. The top button starts with whatever is currently selected (10 random questions if nothing is chosen), exactly like the bottom one. Check that both work on mobile and with the keyboard.
+  Done when: both buttons start a session with the same settings, and build, lint and tests pass.
+
+- [ ] **18.2 Refer to answers by placeholder in explanations**
+  Options are re-ordered alphabetically (16.6), so an explanation that says "Answer A is wrong" can point to the wrong option once letters change. Add placeholders in the explanation text that are replaced with the displayed letter when the question is shown: `\correct` for the correct answer and `\answer1`…`\answer5` (or similar; pick a clear, documented syntax and log it in DECISIONS.md) referring to options by a stable identity rather than by displayed letter. Replace them everywhere explanations are rendered (question page, submit preview, history). Validate them: the validator (`scripts/validate_questions.py`) and the submit form should reject placeholders that point to an option that doesn't exist. Update the format docs and CONTRIBUTING.md, and convert existing questions whose explanations name letters.
+  On the Write a question form, pre-fill the explanation box with a template such as "Answer \correct is correct because ______" followed by one "Answer \answerN is wrong because ______" line per wrong option, updating sensibly when options are added or removed (don't overwrite text the user has already typed).
+  Done when: placeholders render as the right letters after re-ordering, invalid placeholders are rejected, the template pre-fills, tests cover the replacement and validation, and all checks pass.
+
+- [ ] **18.3 Show how others answered after answering**
+  After a question is answered, keep the current correct/incorrect highlighting and add a shaded bar inside each option that fills to the percentage of respondents who chose it, with the percentage shown as text (so it doesn't rely on colour alone). Use the existing `attempts` data (`chosen`), counting first attempts only, as `question_stats()` does; add a per-option count (a new function or an extension of `question_stats()` in a new migration, added to BLOCKERS.md for the owner to run). Hide the bars, or show "Not enough answers yet", below a small minimum number of responses. Check how stored letters map to options after alphabetical re-ordering and after edits that change option text; if old answers can be misattributed, store something stable or reset counts on such edits, and log the choice in DECISIONS.md.
+  Done when: bars show correct percentages (tests for the counting), work in both themes and on mobile, axe reports no serious issues, and the migration is in BLOCKERS.md.
+
+- [ ] **18.4 Check everything and add tasks that remain**
+  Run every check (validator, pytest, lint, type-check, tests, build, a11y), update docs/STATUS.md, then add any follow-up work as plain bullets in Parked (NOT as `- [ ]` lines). Then tick this task.
+  Done when: all checks pass (or failures are in BLOCKERS.md) and Parked is updated.
+
 ## Parked (not active: do not start these)
 
 When you are ready for the next stage, change a bullet to `- [ ]`.
