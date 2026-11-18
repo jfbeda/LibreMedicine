@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { Paragraphs } from "@/components/Paragraphs";
 import { OPTION_LETTERS, type OptionLetter } from "@/lib/questions/types";
-import { compareNatural } from "@/lib/questions/order";
+import { compareNatural, remapExplanation } from "@/lib/questions/order";
+import { explanationTemplate, fillPlaceholders, isUntouchedTemplate } from "@/lib/questions/placeholders";
 import { submissionProblems, type SubmissionInput } from "@/lib/submissions/build";
 import { ImageUpload } from "./ImageUpload";
 import { editQuestion, submitQuestion } from "./actions";
@@ -27,6 +28,19 @@ const withCurrent = (choices: string[], current: string) =>
   current && !choices.includes(current) ? [...choices, current] : choices;
 
 const emptyReference = { title: "", publisher: "", year: "", url: "" };
+
+/** Options the explanation template lists: A to D always, plus E once it's filled in. */
+const templateLetters = (options: SubmissionInput["options"]) =>
+  OPTION_LETTERS.filter((l, i) => i < 4 || (options[l] ?? "").trim() !== "");
+
+/**
+ * Keeps the explanation template in step with the options and answer, but only
+ * while the writer hasn't started filling it in (their own text is never replaced).
+ */
+function refreshTemplate(prev: SubmissionInput, next: SubmissionInput): SubmissionInput {
+  if (!isUntouchedTemplate(prev.explanation)) return next;
+  return { ...next, explanation: explanationTemplate(templateLetters(next.options), next.answer as OptionLetter | "") };
+}
 
 export function SubmitForm({
   topics,
@@ -61,7 +75,7 @@ export function SubmitForm({
       stem: "",
       options: { A: "", B: "", C: "", D: "", E: "" },
       answer: "",
-      explanation: "",
+      explanation: explanationTemplate(["A", "B", "C", "D"], ""),
       location: "UK",
       exam: "UKMLA",
       difficulty: "3",
@@ -89,7 +103,8 @@ export function SubmitForm({
   const set = <K extends keyof SubmissionInput>(key: K, value: SubmissionInput[K]) =>
     setInput((prev) => ({ ...prev, [key]: value }));
   const setOption = (letter: OptionLetter, value: string) =>
-    setInput((prev) => ({ ...prev, options: { ...prev.options, [letter]: value } }));
+    setInput((prev) => refreshTemplate(prev, { ...prev, options: { ...prev.options, [letter]: value } }));
+  const setAnswer = (letter: OptionLetter) => setInput((prev) => refreshTemplate(prev, { ...prev, answer: letter }));
   const setReference = (i: number, key: keyof typeof emptyReference, value: string) =>
     setInput((prev) => ({
       ...prev,
@@ -128,6 +143,15 @@ export function SubmitForm({
   // The preview shows options as students will see them: sorted alphabetically.
   const filledOptions = OPTION_LETTERS.filter((l) => (input.options[l] ?? "").trim()).sort((a, b) =>
     compareNatural(input.options[a] ?? "", input.options[b] ?? ""),
+  );
+  // Form letter -> letter students will see, so the preview explanation matches.
+  const displayLetter = Object.fromEntries(filledOptions.map((l, i) => [l, OPTION_LETTERS[i]])) as Record<
+    OptionLetter,
+    OptionLetter
+  >;
+  const previewExplanation = fillPlaceholders(
+    remapExplanation(input.explanation, displayLetter),
+    displayLetter[input.answer as OptionLetter] ?? "",
   );
 
   return (
@@ -189,7 +213,7 @@ export function SubmitForm({
           <legend>Options and answer</legend>
           <p className="muted small">
             Write four or five options, then choose the one correct answer. Options are shown to students in
-            alphabetical order, so in the explanation refer to them by name rather than by letter.
+            alphabetical order, so their letters may change.
           </p>
           <div className="stack">
             {OPTION_LETTERS.map((letter) => (
@@ -206,7 +230,7 @@ export function SubmitForm({
                     name="answer"
                     value={letter}
                     checked={input.answer === letter}
-                    onChange={() => set("answer", letter)}
+                    onChange={() => setAnswer(letter)}
                     aria-label={`Option ${letter} is the correct answer`}
                   />
                   Correct
@@ -218,12 +242,22 @@ export function SubmitForm({
 
         <fieldset id="section-explanation">
           <legend>Explanation</legend>
+          <p className="muted small" id="placeholder-help">
+            Because letters can change, write <code>\correct</code> for the correct answer and <code>\answerA</code> to{" "}
+            <code>\answerE</code> for an option, using the letters on this form. Students see the right letter. Replace
+            each ______ with your reasoning.
+          </p>
           <label className="field">
             <span>
               Why the answer is right, and why each other option is wrong{" "}
               <span className="muted small">(leave a blank line between paragraphs)</span>
             </span>
-            <textarea rows={8} value={input.explanation} onChange={(e) => set("explanation", e.target.value)} />
+            <textarea
+              rows={10}
+              value={input.explanation}
+              onChange={(e) => set("explanation", e.target.value)}
+              aria-describedby="placeholder-help"
+            />
           </label>
         </fieldset>
 
@@ -445,7 +479,7 @@ export function SubmitForm({
           {input.explanation.trim() && (
             <div>
               <h3>Explanation</h3>
-              <Paragraphs text={input.explanation} />
+              <Paragraphs text={previewExplanation} optionLines />
             </div>
           )}
         </div>

@@ -1,4 +1,5 @@
 import type { DifficultyDisplay } from "@/lib/difficulty/elo";
+import { fillPlaceholders } from "./placeholders";
 import type { OptionLetter, Question, Reference } from "./types";
 
 /** What the user sees after answering. Sent to the browser only after they submit. */
@@ -31,7 +32,7 @@ export function checkAnswer(question: Question, chosen: unknown): AnswerReveal |
     correct: chosen === question.answer,
     chosen,
     answer: question.answer,
-    explanation: question.explanation,
+    explanation: fillPlaceholders(question.explanation, question.answer),
     references: question.references,
     location: question.location,
     exam: question.exam,

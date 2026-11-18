@@ -38,13 +38,20 @@ answer: <A>
 
 # explanation: why the answer is right AND why each wrong option is wrong.
 # Name the source of key facts where you can, so anyone can check them.
+# Refer to options with placeholders, never bare letters, because letters change
+# when options are re-sorted: \correct is the correct answer, \answerA to \answerE
+# is that option. Leave the correct answer out of the "wrong" lines (this example
+# assumes the answer is B).
 explanation: |
-  <Why the correct answer is right.>
+  Answer \correct is correct because <reason>.
 
-  <Letter>: <why this option is wrong.>
-  <Letter>: <why this option is wrong.>
-  <Letter>: <why this option is wrong.>
-  <Letter>: <why this option is wrong.>
+  Answer \answerA is wrong because <reason>.
+
+  Answer \answerC is wrong because <reason>.
+
+  Answer \answerD is wrong because <reason>.
+
+  Answer \answerE is wrong because <reason>.
 
 # tags: at least one topic tag, lowercase-kebab-case, no duplicates.
 # Add the special tag needs-reference if references below is empty.

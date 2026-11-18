@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate LibreMedicine question files.
+r"""Validate LibreMedicine question files.
 
 Checks every questions/*.md (except files starting with "_", and
 LICENSE.md / README.md) against
@@ -13,6 +13,8 @@ schema/question.schema.json plus extra rules the schema cannot express:
   - explanation is not empty
   - a reviewed question has a last_reviewed date
   - options are in alphabetical order
+  - explanation placeholders (\correct, \answerA to \answerE) are valid and
+    point to options that exist
 
 Usage:
   python scripts/validate_questions.py [QUESTIONS_DIR]
@@ -35,6 +37,22 @@ DEFAULT_QUESTIONS_DIR = ROOT / "questions"
 SCHEMA_PATH = ROOT / "schema" / "question.schema.json"
 # Markdown files in questions/ that are documentation, not questions.
 NON_QUESTION_FILES = {"LICENSE.md", "README.md"}
+
+
+# Explanation placeholders (task 18.2); same rules as web/lib/questions/placeholders.ts.
+LOOKS_LIKE_PLACEHOLDER = re.compile(r"\\(?:correct|answer)[A-Za-z0-9]*", re.IGNORECASE)
+VALID_PLACEHOLDER = re.compile(r"\\(?:correct|answer[A-E])")
+
+
+def placeholder_errors(explanation: str, letters: set[str]) -> list[str]:
+    """Errors for placeholders that are misspelt or point to a missing option."""
+    errors: list[str] = []
+    for token in dict.fromkeys(LOOKS_LIKE_PLACEHOLDER.findall(explanation)):
+        if not VALID_PLACEHOLDER.fullmatch(token):
+            errors.append(f"explanation has '{token}', which is not a placeholder (use \\correct or \\answerA to \\answerE)")
+        elif token != "\\correct" and token[-1] not in letters:
+            errors.append(f"explanation refers to {token}, but there is no option {token[-1]}")
+    return errors
 
 
 class FrontMatterError(ValueError):
@@ -130,6 +148,8 @@ def check_question(path: Path, data: dict, validator: Draft202012Validator) -> l
     explanation = data.get("explanation")
     if not isinstance(explanation, str) or not explanation.strip():
         errors.append("explanation must not be empty")
+    elif isinstance(options, dict):
+        errors.extend(placeholder_errors(explanation, set(options)))
 
     if data.get("status") == "reviewed" and not data.get("last_reviewed"):
         errors.append("status is 'reviewed' but last_reviewed has no date")

@@ -160,3 +160,27 @@ describe("image", () => {
     expect("image" in buildQuestion(valid({ image: null }), "question-abc123")).toBe(false);
   });
 });
+
+describe("explanation placeholders (18.2)", () => {
+  it("rejects placeholders for options that don't exist, and unfilled blanks", () => {
+    expect(submissionProblems(valid({ explanation: "Answer \\answerE is wrong." }), topics)).toEqual([
+      "The explanation refers to \\answerE, but there is no option E.",
+    ]);
+    expect(submissionProblems(valid({ explanation: "Answer \\correct is correct because ______" }), topics)).toEqual([
+      "Fill in the blanks (______) in the explanation.",
+    ]);
+  });
+
+  it("keeps placeholders pointing at the same option when options are sorted on save", () => {
+    const q = buildQuestion(
+      valid({
+        explanation: "\\correct is right. \\answerA is wrong.",
+        options: { A: "Zinc", B: "Apple", C: "Kiwi", D: "Mango", E: "" },
+      }),
+      "respiratory-abc123",
+    );
+    expect(q.options).toEqual({ A: "Apple", B: "Kiwi", C: "Mango", D: "Zinc" });
+    expect(q.answer).toBe("A");
+    expect(q.explanation).toBe("\\correct is right. \\answerD is wrong.");
+  });
+});
