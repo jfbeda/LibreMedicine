@@ -1,4 +1,5 @@
 import type { DifficultyDisplay } from "@/lib/difficulty/elo";
+import type { AnswerDistribution } from "./distribution";
 import { fillPlaceholders } from "./placeholders";
 import type { OptionLetter, Question, Reference } from "./types";
 
@@ -14,6 +15,8 @@ export type AnswerReveal = {
   difficultyEstimate: number;
   /** Filled in by the server when difficulty data is available. */
   difficulty?: DifficultyDisplay;
+  /** How others answered (first attempts), when the data is available. */
+  distribution?: AnswerDistribution;
 };
 
 /** True if `value` is one of this question's option letters. */
