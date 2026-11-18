@@ -69,11 +69,13 @@ export default function Home() {
       <section className="hero" aria-labelledby="home-title">
         <div className="container wide hero-inner">
           <div className="hero-text">
-            <p className="eyebrow">Free · Open · Community-built</p>
             <h1 id="home-title">
               Medical exam questions, <span className="hero-accent">free for good.</span>
             </h1>
-            <p className="lead">Written, checked and improved by the people who use them. Starting with the UKMLA.</p>
+            <p className="lead">
+              A free, open-source question bank, written and improved by the people who use it. Starting with the
+              UKMLA.
+            </p>
             <div className="hero-actions">
               <Suspense fallback={<span className="button-placeholder button-placeholder-large" aria-hidden="true" />}>
                 <HomeAction />
@@ -82,6 +84,12 @@ export default function Home() {
                 Read the manifesto
               </Link>
             </div>
+            <ul className="hero-facts">
+              <li>Free, no subscription</li>
+              <li>
+                <Link href="/licences">Open source, code and questions</Link>
+              </li>
+            </ul>
           </div>
           <QuestionSketch />
         </div>

@@ -207,19 +207,26 @@ a {
   text-decoration: none;
 }
 
-/* A small mark before the name: a rounded square with a plus. Decorative. */
-.brand::before {
-  content: "+";
-  display: inline-grid;
-  place-items: center;
-  width: 1.6rem;
-  height: 1.6rem;
-  border-radius: 7px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: 1.2rem;
-  font-weight: 800;
-  line-height: 1;
+/* Logo: a Rod of Asclepius forming an "L" (components/Logo.tsx). */
+.logo-mark {
+  flex: none;
+  display: block;
+}
+
+.logo-tile {
+  fill: var(--accent);
+}
+
+.logo-gap {
+  stroke: var(--accent);
+}
+
+.logo-ink {
+  stroke: var(--on-accent);
+}
+
+.logo-head {
+  fill: var(--on-accent);
 }
 
 .nav-links {
@@ -626,15 +633,6 @@ a {
   padding-bottom: 0;
 }
 
-.eyebrow {
-  margin: 0 0 1rem;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-
 .hero h1 {
   font-size: clamp(2.3rem, 9vw, 4.75rem);
   line-height: 1.05;
@@ -774,6 +772,48 @@ a {
   font-style: normal;
   font-weight: 800;
   color: var(--good);
+}
+
+/* Three short facts under the buttons, each with a tick. */
+.hero-facts {
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.hero-facts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.hero-facts li::before {
+  content: "✓";
+  display: inline-grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--good);
+  background: color-mix(in srgb, var(--good) 15%, transparent);
+}
+
+.hero-facts a {
+  color: inherit;
+  text-decoration-color: color-mix(in srgb, var(--muted) 50%, transparent);
+  text-underline-offset: 0.2em;
+}
+
+.hero-facts a:hover {
+  color: var(--accent);
 }
 
 /* Phones: full-width buttons, stacked. */

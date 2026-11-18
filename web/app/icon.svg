@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- LibreMedicine: a Rod of Asclepius whose staff bends into an "L". Same drawing as components/Logo.tsx. -->
+  <rect width="32" height="32" rx="8" fill="#0b5cad"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12.5 5.5V25.5H23.5" stroke="#fff" stroke-width="3.2"/>
+    <path d="M17 20.5C13 21.5 8.6 19.5 8.6 17.2S16.6 14 16.6 11.8S10 8.6 15.6 6.8" stroke="#0b5cad" stroke-width="4"/>
+    <path d="M17 20.5C13 21.5 8.6 19.5 8.6 17.2S16.6 14 16.6 11.8S10 8.6 15.6 6.8" stroke="#fff" stroke-width="2"/>
+  </g>
+  <ellipse cx="16.2" cy="6.6" rx="1.8" ry="1.4" fill="#fff"/>
+</svg>

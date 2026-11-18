@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { signOut } from "@/app/login/actions";
 import { getCurrentUser, getMyRole } from "@/lib/auth/user";
+import { LogoMark } from "@/components/Logo";
 import { MAIN_NAV } from "@/lib/nav";
 
 function LoginLink() {
@@ -81,6 +82,7 @@ export function SiteHeader() {
     <header className="site-header">
       <div className="container wide header-bar">
         <Link href="/" className="brand">
+          <LogoMark />
           LibreMedicine
         </Link>
         <Suspense fallback={<span className="button-placeholder" aria-hidden="true" />}>
