@@ -409,15 +409,15 @@ Goal: like Stack Exchange, questions carry tags chosen by their writers and edit
   Replace "Main topic" and "More tags" with a single Tags field: type to add tags, with suggestions from tags already in the bank (most used first, with counts), and the option to create a new one. Show chosen tags as removable chips; it must work with the keyboard, screen readers and on phones. Keep tag rules (lower-case kebab-case, normalised as today, no duplicates) and set a sensible limit (for example 1 to 5 tags; log the choice). Keep the `needs-reference` tag automatic rather than user-chosen, and decide what replaces the `general` fallback tag (for example requiring at least one tag). Editing an existing question shows its current tags.
   Done when: writing and editing use the new field, suggestions come from real tag counts, tests cover tag parsing and limits, and all checks pass.
 
-- [ ] **20.2 Tag counts and a tags page**
+- [x] **20.2 Tag counts and a tags page**
   Work out tag counts from the whole bank (question files plus site questions, visible questions only) in one place. Add a page listing every tag with its number of questions, sorted by use, with a filter box (like Stack Exchange's Tags page). Every tag links to its question list, which must work for any tag, not only the old topics (today `/topics/[tag]` may only know the fixed list). Give tags a readable label (for example "emergency-medicine" shown as "Emergency medicine").
   Done when: any tag has a working page, counts are right (tests), and the page works on mobile.
 
-- [ ] **20.3 Topics page: featured specialties plus top tags**
+- [x] **20.3 Topics page: featured specialties plus top tags**
   Make the Topics page two sections: **Specialties**, a short hand-picked list of featured tags (the current `TOPICS` list kept as "featured", for example paediatrics, cardiovascular), and **Top tags**, the most-used other tags, worked out from the counts, so tags the community starts using appear without code changes. Use the same featured-plus-top-tags choice on the Practise form's topic boxes, and decide what progress-by-topic (`lib/progress/summary.ts`) should group by. Link to the full tags page from both. Log the size of the top-tags list and any minimum count in DECISIONS.md.
   Done when: both sections show with counts, a new tag used often enough appears under Top tags (test), Practise can start a session from any of them, and all checks pass.
 
-- [ ] **20.4 Check everything and add tasks that remain**
+- [x] **20.4 Check everything and add tasks that remain**
   Run every check (validator, pytest, lint, type-check, tests, build, a11y), update docs/STATUS.md, the format docs and CONTRIBUTING.md for tags, then add any follow-up work as new `- [ ]` tasks under "Follow-ups" (see "How to use this list"), for example tag synonyms and merging, tag descriptions, and following tags. Then tick this task.
   Done when: all checks pass (or failures are in BLOCKERS.md) and follow-ups are added as tasks.
 
@@ -458,6 +458,26 @@ Goal: the owner has chosen AGPL-3.0 for the code (D1 in `docs/OPEN-DECISIONS.md`
 ### Follow-ups
 
 Follow-up work found by "Check everything" tasks (see "How to use this list"). The first two were moved here from Parked by the owner on 28 Nov 2026.
+
+- [ ] **20.5 "Practise this tag" from any tag page**
+  Practise only offers Specialties and Top tags as checkboxes, so a rarer tag (for example `bronchiolitis`) can be browsed at `/topics/[tag]` but not practised. Add a "Practise these questions" button to `web/app/topics/[tag]/page.tsx` linking to `/practice?tag=<tag>`. In `web/app/practice/page.tsx`, read the `tag` search parameter (inside `<Suspense>`, as the page is otherwise static) and pass it to `PracticeForm`. If the tag isn't in either group, show it as an extra ticked checkbox at the top of the Topics box ("From the tag page"). If it is, tick its existing box. `startPractice` already accepts any tag in the bank (20.3).
+  Done when: from any tag page, one tap leads to Practise with that tag ticked, starting a session gives only questions with that tag (test for the parameter handling), and lint, build and a11y pass.
+
+- [ ] **20.6 Tag synonyms and merging (admins)**
+  As tags grow, duplicates will appear (`af` and `atrial-fibrillation`, `uti` and `urinary-tract-infection`). Let admins merge one tag into another from the Moderation page: a new migration with the next free number adds a `tag_synonyms` table (`from_tag` primary key, `to_tag`, `created_by`, `created_at`; only admins can write, anyone can read) and an admin-only `merge_tag(from, to)` function that saves a new version of each affected site or file question through the same path as `save_question` (summary "Merged tag x into y", not counted against the admin's 30-saves limit). The editor's suggestions and `cleanTags` (`web/lib/questions/tags.ts`) should then map a synonym to its target as you type ("af → atrial-fibrillation"). Add `rls_check.sql` checks, update `database.types.ts` and add a BLOCKERS.md line for the owner to run the migration. Log how question files are handled: they change only when `npm run export-questions` runs, so a merged tag may linger in `questions/` until then.
+  Done when: an admin can merge a tag, the affected questions show the new tag and a History entry, typing the old tag in the editor suggests the new one, there are database checks and unit tests, and lint, build and a11y pass.
+
+- [ ] **20.7 Tag descriptions**
+  Like Stack Exchange's tag wikis: a short plain-English description per tag (up to 300 characters, for example "Questions on recognising and managing atrial fibrillation, including anticoagulation"), shown at the top of `/topics/[tag]`, on the Tags page cards and under each suggestion in the editor's Tags box. Anyone signed in can edit a description and every version is kept, as with questions. That needs a new migration (`tag_descriptions` with history, rate-limited like `save_question`), `rls_check.sql` checks, `database.types.ts` and a BLOCKERS.md line. Keep it optional: tags with no description show nothing extra, and the app must still work before the migration runs. Descriptions are CC BY-SA 4.0 like questions; say so next to the edit box.
+  Done when: a description can be written and edited with history, it shows in the three places, the app works without the migration, and tests, lint, build and a11y pass.
+
+- [ ] **20.8 Follow tags**
+  Let a signed-in user follow tags (a "Follow" toggle on `/topics/[tag]` and on Tags page cards) and see them first on Practise as a "Your tags" group above Specialties, ticked by default. Needs a new migration (`tag_follows`: `user_id`, `tag`, private to the user, like `attempts`), `rls_check.sql` checks, `database.types.ts` and a BLOCKERS.md line. Add a "Your tags" section to the Account or Progress page to manage them. Without the migration, hide the toggle (degrade gracefully).
+  Done when: following and unfollowing works and persists, Practise shows followed tags first, other users can't read someone's follows (database check), and tests, lint, build and a11y pass.
+
+- [ ] **20.9 Progress for any tag**
+  Progress is grouped by featured specialty (20.3). Add an optional "Your tags" table to `/progress`: the 10 tags (other than featured and automatic ones) you've answered most questions in, with answered, correct and accuracy, using `topicProgress` in `web/lib/progress/summary.ts`. Only include a tag once you've answered at least 3 of its questions, so the numbers mean something. Log the threshold.
+  Done when: the table appears once there's enough data, the numbers match the attempts (unit tests), it works on a phone without sideways scrolling, and lint, build and a11y pass.
 
 - [ ] **22.1 Stop simultaneous edits overwriting each other**
   Today, if two people open the same question's edit page and both save, the second save silently replaces the first, and a minor edit is compared with whichever version is live, not the one the editor started from (known limit in DECISIONS.md, 19.1). Pass the version an edit started from (for example the latest `question_versions` id or number, in a hidden form field) to `save_question()`, and have the database refuse the save if a newer version exists. Change it in a new migration with the next free number (don't edit old ones; keep the existing arguments working with defaults, as 0013 did), add checks to `supabase/tests/rls_check.sql`, update `web/lib/supabase/database.types.ts`, and add a BLOCKERS.md line for the owner to run it. On a refused save, keep everything the person typed and explain plainly that someone else saved first, with a link to History to see their change; let them reload the latest version (warning that this discards their changes) or copy their text first. Questions from the files that have no database version yet count as version 0. Restoring a version (21.5) should follow the same rule. Before the migration runs, saving must work as it does today.

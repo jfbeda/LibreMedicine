@@ -55,6 +55,9 @@ export function ImageUpload({
         accept="image/jpeg,image/png,image/webp"
         className="visually-hidden"
         id="question-image"
+        // Opened by the visible Upload/Replace button, so it needs a name but no tab stop of its own.
+        aria-label="Image file"
+        tabIndex={-1}
         onChange={(e) => {
           const file = e.target.files?.[0];
           if (file) void upload(file);

@@ -4,6 +4,7 @@ import { updateTag } from "next/cache";
 import { getCurrentUser, getMyDisplayName } from "@/lib/auth/user";
 import { loadQuestionValidator } from "@/lib/questions/load";
 import { BANK_TAG, getAllQuestions, getFileQuestions, getQuestion } from "@/lib/questions/data";
+import { cleanTags } from "@/lib/questions/tags";
 import {
   ANONYMOUS,
   buildQuestion,
@@ -42,7 +43,7 @@ export async function submitQuestion(input: SubmissionInput): Promise<SubmitResu
 
   // Try a few ids in case of a (very unlikely) clash with the bank or another submission.
   for (let attempt = 0; attempt < 5; attempt++) {
-    const id = generateQuestionId(input.tags[0] ?? "");
+    const id = generateQuestionId(cleanTags(input.tags)[0]);
     if (existing.has(id)) continue;
     const question = buildQuestion({ ...input, author }, id);
     const invalid = schemaProblems(question, validate);

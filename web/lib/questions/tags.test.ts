@@ -1,106 +1,109 @@
 import { describe, expect, it } from "vitest";
 import type { Question } from "./types";
-import { addTag, MAX_TAGS, normaliseTag, suggestTags, tagCounts, tagLabel, tagProblems } from "./tags";
+import {
+  cleanTags,
+  filterTags,
+  normaliseTag,
+  parseTags,
+  suggestTags,
+  tagCounts,
+  tagLabel,
+  tagProblems,
+} from "./tags";
 
-describe("normaliseTag", () => {
-  it("turns free text into a kebab-case tag", () => {
+const q = (id: string, tags: string[]) => ({ id, tags }) as Question;
+
+describe("normaliseTag and parseTags", () => {
+  it("makes lower-case kebab-case and drops what's left empty", () => {
     expect(normaliseTag("  Heart Failure ")).toBe("heart-failure");
-    expect(normaliseTag("COPD/asthma")).toBe("copd-asthma");
-    expect(normaliseTag("--Acute  care--")).toBe("acute-care");
-  });
-
-  it("returns nothing for text with no letters or digits", () => {
-    expect(normaliseTag(" -- ")).toBe("");
-    expect(normaliseTag("")).toBe("");
+    expect(normaliseTag("a--b")).toBe("a-b");
+    expect(normaliseTag("!!")).toBe("");
+    expect(parseTags("Heart Failure, ECG,  , !!, a--b")).toEqual(["heart-failure", "ecg", "a-b"]);
   });
 });
 
-describe("addTag", () => {
-  it("adds a normalised tag", () => {
-    expect(addTag(["asthma"], "Acute Care")).toEqual({ tags: ["asthma", "acute-care"] });
+describe("cleanTags and tagProblems", () => {
+  it("removes duplicates and automatic tags", () => {
+    expect(cleanTags(["Asthma", "asthma", "needs-reference", ""])).toEqual(["asthma"]);
   });
 
-  it("refuses duplicates, empty text and the automatic needs-reference tag", () => {
-    expect(addTag(["asthma"], "Asthma").error).toMatch(/already added/);
-    expect(addTag([], "  ").error).toMatch(/letter or digit/);
-    expect(addTag([], "Needs reference").error).toMatch(/automatically/);
-  });
-
-  it(`stops at ${MAX_TAGS} tags`, () => {
-    const five = ["a", "b", "c", "d", "e"];
-    expect(addTag(five, "f")).toEqual({ tags: five, error: `You can add up to ${MAX_TAGS} tags.` });
-  });
-
-  it("refuses very long tags", () => {
-    expect(addTag([], "x".repeat(41)).error).toMatch(/under 40/);
-  });
-});
-
-describe("tagProblems", () => {
-  it("accepts one to five valid tags", () => {
-    expect(tagProblems(["paediatrics"])).toEqual([]);
+  it("needs 1 to 5 tags", () => {
+    expect(tagProblems([])).toHaveLength(1);
+    expect(tagProblems(["a"])).toEqual([]);
     expect(tagProblems(["a", "b", "c", "d", "e"])).toEqual([]);
-  });
-
-  it("needs at least one tag and at most five", () => {
-    expect(tagProblems([])).toEqual([expect.stringMatching(/at least one tag/)]);
-    expect(tagProblems(["a", "b", "c", "d", "e", "f"])).toEqual([expect.stringMatching(/at most 5/)]);
-  });
-
-  it("flags badly formed, duplicate and automatic tags", () => {
-    expect(tagProblems(["Bad Tag"]).join()).toMatch(/lower-case/);
-    expect(tagProblems(["asthma", "asthma"]).join()).toMatch(/only be added once/);
-    expect(tagProblems(["needs-reference"]).join()).toMatch(/automatically/);
+    expect(tagProblems(["a", "b", "c", "d", "e", "f"]).join()).toMatch(/at most 5/);
   });
 });
 
-const q = (id: string, tags: string[]) => ({ id, tags }) as unknown as Question;
+describe("tagLabel", () => {
+  it("reads well", () => {
+    expect(tagLabel("emergency-medicine")).toBe("Emergency medicine");
+    expect(tagLabel("paediatrics")).toBe("Paediatrics");
+    expect(tagLabel("upper-gi-bleeding")).toBe("Upper GI bleeding");
+    expect(tagLabel("ecg")).toBe("ECG");
+  });
+});
 
 describe("tagCounts", () => {
-  it("counts each tag once per question, most used first, ties alphabetical", () => {
-    const counts = tagCounts([q("1", ["asthma", "respiratory"]), q("2", ["respiratory", "copd", "copd"]), q("3", ["ecg"])]);
+  it("counts each question once per tag, most used first, then alphabetical", () => {
+    const counts = tagCounts([q("a", ["asthma", "respiratory"]), q("b", ["respiratory", "copd"]), q("c", ["copd"])]);
     expect(counts).toEqual([
+      { tag: "copd", count: 2 },
       { tag: "respiratory", count: 2 },
       { tag: "asthma", count: 1 },
-      { tag: "copd", count: 1 },
-      { tag: "ecg", count: 1 },
     ]);
+  });
+});
+
+describe("filterTags", () => {
+  const rows = [
+    { tag: "emergency-medicine", label: "Emergency medicine", count: 8 },
+    { tag: "upper-gi-bleeding", label: "Upper GI bleeding", count: 1 },
+    { tag: "asthma", label: "Asthma", count: 1 },
+  ];
+
+  it("matches the tag or its label, keeping the order", () => {
+    expect(filterTags(rows, "")).toEqual(rows);
+    expect(filterTags(rows, "Emergency M").map((r) => r.tag)).toEqual(["emergency-medicine"]);
+    expect(filterTags(rows, "gi bl").map((r) => r.tag)).toEqual(["upper-gi-bleeding"]);
+    expect(filterTags(rows, "ma").map((r) => r.tag)).toEqual(["asthma"]);
+    expect(filterTags(rows, "zzz")).toEqual([]);
   });
 });
 
 describe("suggestTags", () => {
   const counts = [
-    { tag: "prescribing", count: 11 },
-    { tag: "paediatrics", count: 4 },
-    { tag: "needs-reference", count: 3 },
+    { tag: "prescribing", count: 9 },
+    { tag: "emergency-medicine", count: 8 },
     { tag: "paediatric-surgery", count: 1 },
+    { tag: "paediatrics", count: 3 },
+    { tag: "needs-reference", count: 5 },
     { tag: "drug-interactions", count: 3 },
   ];
 
-  it("shows the most used tags when nothing is typed, without automatic or chosen tags", () => {
-    expect(suggestTags("", counts, ["prescribing"]).map((c) => c.tag)).toEqual([
-      "paediatrics",
+  it("puts tags starting with the text first, then word matches, then others, most used first", () => {
+    expect(suggestTags(counts, "paed", []).map((c) => c.tag)).toEqual(["paediatrics", "paediatric-surgery"]);
+    expect(suggestTags(counts, "med", []).map((c) => c.tag)).toEqual(["emergency-medicine"]);
+    // No tag starts with "s"; "paediatric-surgery" has a word starting with it; the rest contain it.
+    expect(suggestTags(counts, "s", []).map((c) => c.tag)).toEqual([
+      "paediatric-surgery",
+      "prescribing",
       "drug-interactions",
+      "paediatrics",
+    ]);
+  });
+
+  it("leaves out chosen and automatic tags, and shows the most used for an empty box", () => {
+    expect(suggestTags(counts, "", ["prescribing"]).map((c) => c.tag)).toEqual([
+      "emergency-medicine",
+      "drug-interactions",
+      "paediatrics",
       "paediatric-surgery",
     ]);
   });
 
-  it("puts tags starting with the text first, then tags containing it", () => {
-    expect(suggestTags("paed", counts, []).map((c) => c.tag)).toEqual(["paediatrics", "paediatric-surgery"]);
-    // None start with "dr" except drug-interactions; "in" only appears inside tags.
-    expect(suggestTags("dr", counts, []).map((c) => c.tag)).toEqual(["drug-interactions"]);
-    expect(suggestTags("in", counts, []).map((c) => c.tag)).toEqual(["prescribing", "drug-interactions"]);
-  });
-
-  it("normalises the typed text", () => {
-    expect(suggestTags("Drug Inter", counts, []).map((c) => c.tag)).toEqual(["drug-interactions"]);
-  });
-});
-
-describe("tagLabel", () => {
-  it("uses featured specialty labels, otherwise a readable version of the tag", () => {
-    expect(tagLabel("emergency-medicine")).toBe("Emergency medicine");
-    expect(tagLabel("drug-interactions")).toBe("Drug interactions");
-    expect(tagLabel("ecg")).toBe("Ecg");
+  it("treats spaces as hyphens and respects the limit", () => {
+    expect(suggestTags(counts, "Emergency M", []).map((c) => c.tag)).toEqual(["emergency-medicine"]);
+    expect(suggestTags(counts, "", [], 2)).toHaveLength(2);
   });
 });

@@ -2,11 +2,13 @@ import type { ValidateFunction } from "ajv";
 import { OPTION_LETTERS, type OptionLetter, type Question, type Reference } from "@/lib/questions/types";
 import { sortOptions } from "@/lib/questions/order";
 import { editorPlaceholderProblems, toBoxNumbers, toFileLetters } from "@/lib/questions/placeholders";
-import { AUTOMATIC_TAGS, tagProblems } from "@/lib/questions/tags";
+import { cleanTags, isAutoTag, tagProblems, TAG_PATTERN } from "@/lib/questions/tags";
 
-/** What the "Write a question" form collects (all strings, straight from the form). */
+export { parseTags } from "@/lib/questions/tags";
+
+/** What the "Write a question" form collects (strings straight from the form). */
 export type SubmissionInput = {
-  /** The writer's chosen tags (1 to 5, kebab-case). needs-reference is added automatically, not chosen. */
+  /** The writer's tags (1 to 5); needs-reference is added automatically, never chosen (task 20.1). */
   tags: string[];
   stem: string;
   options: Partial<Record<OptionLetter, string>>;
@@ -29,18 +31,15 @@ export type SubmissionInput = {
 /** The author shown for questions posted anonymously. */
 export const ANONYMOUS = "Anonymous";
 
-const TAG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-
-/** Longest tag used at the start of a new id (ids are capped at 80 characters). */
-const ID_PREFIX_LENGTH = 30;
-
-/** A new question id: "<first tag>-<6 random letters/digits>", e.g. "respiratory-k3f9q2". */
-export function generateQuestionId(tag: string, random: () => number = Math.random): string {
+/**
+ * A new question id: "<first tag>-<6 random letters/digits>", e.g. "respiratory-k3f9q2".
+ * Long tags fall back to "question", so ids stay short.
+ */
+export function generateQuestionId(tag: string | undefined, random: () => number = Math.random): string {
   const alphabet = "abcdefghijklmnopqrstuvwxyz0123456789";
   let suffix = "";
   for (let i = 0; i < 6; i++) suffix += alphabet[Math.floor(random() * alphabet.length)];
-  const short = tag.slice(0, ID_PREFIX_LENGTH).replace(/-+$/, "");
-  const prefix = TAG.test(short) ? short : "question";
+  const prefix = tag && TAG_PATTERN.test(tag) && tag.length <= 40 ? tag : "question";
   return `${prefix}-${suffix}`;
 }
 
@@ -49,7 +48,8 @@ export function generateQuestionId(tag: string, random: () => number = Math.rand
  * Returns a list of problems; empty means fine. The server also checks the JSON Schema.
  */
 export function submissionProblems(input: SubmissionInput): string[] {
-  const problems: string[] = [...tagProblems(input.tags)];
+  const problems: string[] = [];
+  problems.push(...tagProblems(input.tags));
   if (!input.stem.trim()) problems.push("Write the question (the stem).");
 
   const filled = OPTION_LETTERS.filter((l) => (input.options[l] ?? "").trim() !== "");
@@ -123,8 +123,7 @@ export function buildQuestion(input: SubmissionInput, id: string): Question {
     if (text) options[l] = text;
   }
   const references = buildReferences(input.references);
-  const chosen = [...new Set(input.tags)].filter((t) => !AUTOMATIC_TAGS.includes(t));
-  const tags = [...chosen, ...(references.length === 0 ? ["needs-reference"] : [])];
+  const tags = [...cleanTags(input.tags), ...(references.length === 0 ? ["needs-reference"] : [])];
 
   const question: Question = {
     id,
@@ -154,8 +153,7 @@ export function schemaProblems(question: Question, validate: ValidateFunction): 
 /** Turns a saved question back into form input, for editing. */
 export function questionToInput(q: Question): SubmissionInput {
   return {
-    // Every tag except the automatic ones, in the question's own order.
-    tags: q.tags.filter((t) => !AUTOMATIC_TAGS.includes(t)),
+    tags: q.tags.filter((t) => !isAutoTag(t)),
     stem: q.stem,
     options: { A: "", B: "", C: "", D: "", E: "", ...q.options },
     answer: q.answer,

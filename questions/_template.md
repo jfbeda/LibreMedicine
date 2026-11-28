@@ -53,8 +53,10 @@ explanation: |
 
   Answer \answerE is wrong because <reason>.
 
-# tags: at least one topic tag, lowercase-kebab-case, no duplicates.
-# Add the special tag needs-reference if references below is empty.
+# tags: 1 to 5 tags, lowercase-kebab-case, no duplicates, usually the
+# specialty and the condition. Reuse tags already in the bank where you can
+# (the site's Tags page lists them). Add the special tag needs-reference
+# if references below is empty (it doesn't count towards the 5).
 tags:
   - <specialty>
   - <condition>
