@@ -62,12 +62,57 @@ export function placeholderProblems(text: string, letters: OptionLetter[]): stri
   return [...problems];
 }
 
-/** A starting explanation: one line for the correct answer, one for each other option. */
+/*
+ * The website editor (task 19.2) labels option boxes 1 to 5, not A to E, so
+ * writers type \answer1 to \answer5 there (box numbers). Box N is option letter
+ * N in the file (1 = A … 5 = E). The editor's text is converted to letters on
+ * save and back to numbers when a question is loaded for editing, so the stored
+ * format, the validator and the question files keep using letters.
+ */
+
+/** A box-number placeholder as typed in the editor. */
+const BOX_PLACEHOLDER = /\\answer([1-5])(?![A-Za-z0-9])/g;
+
+/** Editor text -> file text: \answer1 … \answer5 become \answerA … \answerE. */
+export function toFileLetters(text: string): string {
+  return text.replace(BOX_PLACEHOLDER, (_, n: string) => `\\answer${OPTION_LETTERS[Number(n) - 1]}`);
+}
+
+/** File text -> editor text: \answerA … \answerE become \answer1 … \answer5. */
+export function toBoxNumbers(text: string): string {
+  return text.replace(PLACEHOLDER, (token, letter: OptionLetter | undefined) =>
+    letter ? `\\answer${OPTION_LETTERS.indexOf(letter) + 1}` : token,
+  );
+}
+
+/** Problems with the placeholders in editor text, given the option boxes that are filled (1 to 5). */
+export function editorPlaceholderProblems(text: string, boxes: number[]): string[] {
+  const problems = new Set<string>();
+  for (const [token] of text.matchAll(LOOKS_LIKE_PLACEHOLDER)) {
+    if (!/^\\(?:correct|answer[1-5])$/.test(token)) {
+      problems.add(
+        `The explanation has “${token}”, which isn't a placeholder. Use \\correct, or \\answer1 to \\answer5 for the option boxes.`,
+      );
+      continue;
+    }
+    const box = Number(token.slice("\\answer".length));
+    if (token !== "\\correct" && !boxes.includes(box)) {
+      problems.add(`The explanation refers to ${token}, but option ${box} is empty.`);
+    }
+  }
+  return [...problems];
+}
+
+/**
+ * A starting explanation for the editor: one line for the correct answer, one
+ * for each other option, using box numbers. `letters` are the filled boxes as
+ * letters (box 1 = A).
+ */
 export function explanationTemplate(letters: OptionLetter[], answer: OptionLetter | ""): string {
   const lines = [`Answer \\correct is correct because ______`];
-  for (const l of OPTION_LETTERS) {
-    if (letters.includes(l) && l !== answer) lines.push(`Answer \\answer${l} is wrong because ______`);
-  }
+  OPTION_LETTERS.forEach((l, i) => {
+    if (letters.includes(l) && l !== answer) lines.push(`Answer \\answer${i + 1} is wrong because ______`);
+  });
   return lines.join("\n\n");
 }
 
@@ -77,5 +122,5 @@ export function isUntouchedTemplate(text: string): boolean {
   if (!trimmed) return true;
   return trimmed
     .split(/\n\s*\n/)
-    .every((line) => /^Answer \\(?:correct is correct|answer[A-E] is wrong) because ______$/.test(line.trim()));
+    .every((line) => /^Answer \\(?:correct is correct|answer[1-5] is wrong) because ______$/.test(line.trim()));
 }

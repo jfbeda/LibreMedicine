@@ -7,9 +7,10 @@ import type { SubmissionInput } from "./build";
  * each reworded option is recorded as old text -> new text so earlier answers
  * follow it.
  *
- * Options are matched by their box on the edit form. The form is filled from the
- * saved question with the same letters (questionToInput), so box X before the
- * edit is option X of the saved question.
+ * Options are matched by their box on the edit form (numbered 1 to 5 on screen,
+ * keyed A to E inside the form). The form is filled from the saved question with
+ * the same letters (questionToInput), so box 2 before the edit is option B of
+ * the saved question.
  */
 
 /** One reworded option: the text before and after a minor edit. */

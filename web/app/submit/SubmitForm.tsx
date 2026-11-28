@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import { Paragraphs } from "@/components/Paragraphs";
 import { OPTION_LETTERS, type OptionLetter } from "@/lib/questions/types";
 import { compareNatural, remapExplanation } from "@/lib/questions/order";
-import { explanationTemplate, fillPlaceholders, isUntouchedTemplate } from "@/lib/questions/placeholders";
+import { explanationTemplate, fillPlaceholders, isUntouchedTemplate, toFileLetters } from "@/lib/questions/placeholders";
 import { submissionProblems, type SubmissionInput } from "@/lib/submissions/build";
 import { minorEditProblems } from "@/lib/submissions/minor";
 import { ImageUpload } from "./ImageUpload";
@@ -30,7 +30,7 @@ const withCurrent = (choices: string[], current: string) =>
 
 const emptyReference = { title: "", publisher: "", year: "", url: "" };
 
-/** Options the explanation template lists: A to D always, plus E once it's filled in. */
+/** Options the explanation template lists: boxes 1 to 4 always, plus 5 once it's filled in. */
 const templateLetters = (options: SubmissionInput["options"]) =>
   OPTION_LETTERS.filter((l, i) => i < 4 || (options[l] ?? "").trim() !== "");
 
@@ -154,8 +154,9 @@ export function SubmitForm({
     OptionLetter,
     OptionLetter
   >;
+  // The editor's box numbers (\answer1) become form letters, then the letters students will see.
   const previewExplanation = fillPlaceholders(
-    remapExplanation(input.explanation, displayLetter),
+    remapExplanation(toFileLetters(input.explanation), displayLetter),
     displayLetter[input.answer as OptionLetter] ?? "",
   );
 
@@ -218,14 +219,14 @@ export function SubmitForm({
           <legend>Options and answer</legend>
           <p className="muted small">
             Write four or five options, then choose the one correct answer. Options are shown to students in
-            alphabetical order, so their letters may change.
+            alphabetical order, lettered A to E, so the boxes here are numbered instead.
           </p>
           <div className="stack">
-            {OPTION_LETTERS.map((letter) => (
+            {OPTION_LETTERS.map((letter, i) => (
               <div key={letter} className="option-input">
                 <label className="field grow">
                   <span>
-                    Option {letter} {letter === "E" && <span className="muted small">(optional)</span>}
+                    Option {i + 1} {letter === "E" && <span className="muted small">(optional)</span>}
                   </span>
                   <input value={input.options[letter] ?? ""} onChange={(e) => setOption(letter, e.target.value)} />
                 </label>
@@ -236,7 +237,7 @@ export function SubmitForm({
                     value={letter}
                     checked={input.answer === letter}
                     onChange={() => setAnswer(letter)}
-                    aria-label={`Option ${letter} is the correct answer`}
+                    aria-label={`Option ${i + 1} is the correct answer`}
                   />
                   Correct
                 </label>
@@ -248,9 +249,9 @@ export function SubmitForm({
         <fieldset id="section-explanation">
           <legend>Explanation</legend>
           <p className="muted small" id="placeholder-help">
-            Because letters can change, write <code>\correct</code> for the correct answer and <code>\answerA</code> to{" "}
-            <code>\answerE</code> for an option, using the letters on this form. Students see the right letter. Replace
-            each ______ with your reasoning.
+            Because letters can change, write <code>\correct</code> for the correct answer and <code>\answer1</code> to{" "}
+            <code>\answer5</code> for an option, using the box numbers above. Students see the right letter. Replace each
+            ______ with your reasoning.
           </p>
           <label className="field">
             <span>

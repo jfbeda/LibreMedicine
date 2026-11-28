@@ -1,7 +1,7 @@
 import type { ValidateFunction } from "ajv";
 import { OPTION_LETTERS, type OptionLetter, type Question, type Reference } from "@/lib/questions/types";
 import { sortOptions } from "@/lib/questions/order";
-import { placeholderProblems } from "@/lib/questions/placeholders";
+import { editorPlaceholderProblems, toBoxNumbers, toFileLetters } from "@/lib/questions/placeholders";
 import { TOPICS } from "@/lib/questions/topics";
 
 /** What the "Write a question" form collects (all strings, straight from the form). */
@@ -68,14 +68,15 @@ export function submissionProblems(input: SubmissionInput, validTopics: string[]
 
   const filled = OPTION_LETTERS.filter((l) => (input.options[l] ?? "").trim() !== "");
   const expected = OPTION_LETTERS.slice(0, filled.length);
-  if (filled.length < 4) problems.push("Give at least four options (A to D).");
+  if (filled.length < 4) problems.push("Give at least four options (1 to 4).");
   else if (filled.join() !== expected.join())
-    problems.push("Fill the options in order, without gaps (A, B, C, D, then E).");
+    problems.push("Fill the options in order, without gaps (1, 2, 3, 4, then 5).");
 
   if (!filled.includes(input.answer as OptionLetter)) problems.push("Choose which option is the correct answer.");
   if (!input.explanation.trim()) problems.push("Explain why the answer is right and why each other option is wrong.");
   else if (input.explanation.includes("______")) problems.push("Fill in the blanks (______) in the explanation.");
-  problems.push(...placeholderProblems(input.explanation, filled));
+  // The editor numbers option boxes 1 to 5 (box 1 = A); placeholders use those numbers.
+  problems.push(...editorPlaceholderProblems(input.explanation, filled.map((l) => OPTION_LETTERS.indexOf(l) + 1)));
 
   const difficulty = Number(input.difficulty);
   if (!Number.isInteger(difficulty) || difficulty < 1 || difficulty > 5)
@@ -135,7 +136,7 @@ export function buildQuestion(input: SubmissionInput, id: string): Question {
     stem: input.stem.trim(),
     options,
     answer: input.answer as OptionLetter,
-    explanation: input.explanation.trim(),
+    explanation: toFileLetters(input.explanation.trim()),
     tags,
     ...(input.location.trim() ? { location: input.location.trim() } : {}),
     ...(input.exam.trim() ? { exam: input.exam.trim() } : {}),
@@ -164,7 +165,7 @@ export function questionToInput(q: Question): SubmissionInput {
     stem: q.stem,
     options: { A: "", B: "", C: "", D: "", E: "", ...q.options },
     answer: q.answer,
-    explanation: q.explanation,
+    explanation: toBoxNumbers(q.explanation),
     location: q.location ?? "",
     exam: q.exam ?? "",
     difficulty: String(q.difficulty_estimate),
