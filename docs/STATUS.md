@@ -40,7 +40,6 @@ Their migrations are now live, but these haven't been clicked through on the rea
 | --- | --- | --- |
 | **Run migration 0013** | Minor edits save as normal edits and don't keep the percentages until it runs | Step 1 of [BETA-CHECKLIST.md](BETA-CHECKLIST.md) |
 | **Run migrations 0014 and 0015** | Old image files are only fully cleaned up, and everyone can restore versions, once they run | [BLOCKERS.md](../BLOCKERS.md) |
-| **Licence text** | 21.1 (AGPL-3.0) and 21.2 (name policy) wait for the official licence file | [BLOCKERS.md](../BLOCKERS.md) |
 | **Work through the beta checklist** | Everything below, in order, plus moderation and deletion-request steps | [BETA-CHECKLIST.md](BETA-CHECKLIST.md) |
 | **Click through the site** | Confirm the new features work while signed in | See the walkthrough in the chat, or try Write, Edit, History, Practise and Moderation |
 | **Contact email** | Shown on the Privacy and Account pages for questions and deletion requests | `NEXT_PUBLIC_CONTACT_EMAIL` in `web/.env.local` and on Vercel |
@@ -49,7 +48,7 @@ Their migrations are now live, but these haven't been clicked through on the rea
 | **Google sign-in** (optional) | Hidden for now (email-only, 21.4); switch on later if wanted | Step 4 of [SETUP-supabase.md](SETUP-supabase.md) |
 | **Deploy** | The site isn't online | [SETUP-vercel.md](SETUP-vercel.md) |
 | **Generated database types** (optional) | Replace the hand-written types file | [SETUP-local-database.md](SETUP-local-database.md) |
-| **Decisions** | Code licence (MIT vs AGPL), next exam, tuning numbers | [OPEN-DECISIONS.md](OPEN-DECISIONS.md) |
+| **Decisions** | All decided on 28 Nov 2026 (code under AGPL-3.0-or-later, UKMLA only for now); tuning numbers kept until beta data | [OPEN-DECISIONS.md](OPEN-DECISIONS.md) |
 | **Manifesto** | Make sure it's ready before strangers read it (you're editing it) | [web/content/manifesto.md](../web/content/manifesto.md) |
 
 Everything waiting on you is also tracked in [BLOCKERS.md](../BLOCKERS.md).

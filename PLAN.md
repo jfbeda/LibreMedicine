@@ -70,10 +70,10 @@ Accuracy is the hardest problem and the main thing paid banks charge for. Withou
 
 ## Licensing and originality
 
-Questions are licensed CC BY-SA 4.0 and the code MIT or AGPL, to be decided.
+Questions are licensed CC BY-SA 4.0 and the code AGPL-3.0-or-later (decided by the owner on 28 Nov 2026).
 
 - **CC BY-SA for questions:** contributors keep credit, and anyone who copies or adapts the bank must keep it open under the same licence.
-- **Code licence:** MIT is the simplest. AGPL also forces anyone running a modified copy as a website to share their changes.
+- **AGPL for code:** anyone running a modified copy as a website must share their changes, so a closed, hosted fork of the platform isn't possible. This matches the share-alike questions.
 - **Original work only:** submissions must be the contributor's own. Questions copied or reworded from PassMedicine, Quesmed or textbooks are a copyright problem and could get the project taken down.
 - **Contributor agreement:** each submission includes a short confirmation that it is original and released under CC BY-SA.
 

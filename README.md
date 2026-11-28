@@ -98,10 +98,30 @@ LibreMedicine uses two licences, because questions and code are different kinds 
 | What | Licence | File |
 | --- | --- | --- |
 | Questions (`questions/*.md`) | Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0) | [questions/LICENSE.md](questions/LICENSE.md) |
-| Code (scripts, schema, app) | MIT, **provisional** | [LICENSE](LICENSE) |
+| Code (scripts, schema, app) | GNU Affero General Public License, version 3 or later (AGPL-3.0-or-later) | [LICENSE](LICENSE) |
 
 - **Questions, CC BY-SA 4.0:** anyone may copy and adapt the questions, but must credit the authors and keep anything they build from them under the same open licence. This keeps the bank open for good.
-- **Code, MIT:** a simple, permissive licence. It is **not final**: the project owner still needs to choose between MIT and AGPL. AGPL would also require anyone running a modified copy as a website to share their changes. See [PLAN.md](PLAN.md) and [DECISIONS.md](DECISIONS.md).
+- **Code, AGPL-3.0-or-later:** anyone may use, study, change and share the code. Anyone who runs a modified copy as a website must also offer its source code to the people using it, so the platform stays open too, like the questions. The source of this site is at https://github.com/jfbeda/LibreMedicine.
+
+Licence notice for the code:
+
+```text
+LibreMedicine: a free, open question bank for medical students.
+Copyright (C) 2026  LibreMedicine contributors
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+```
 
 ## Contributing
 

@@ -9,7 +9,9 @@ export default function LicencesPage() {
   return (
     <main className="container prose">
       <h1>Licences</h1>
-      <p>LibreMedicine is open in two parts, each under its own licence.</p>
+      <p>
+        LibreMedicine is open in two parts, each under its own licence: the questions and the code that runs this site.
+      </p>
 
       <h2>Questions: CC BY-SA 4.0</h2>
       <p>
@@ -33,11 +35,16 @@ export default function LicencesPage() {
         BY-SA. If you reuse an image, follow the licence named in its credit.
       </p>
 
-      <h2>Code: MIT (provisional)</h2>
+      <h2>Code: AGPL-3.0</h2>
       <p>
-        The website&apos;s code is currently under the MIT licence, which lets anyone use, copy and change it. This is
-        provisional: the project may move to the AGPL, which would also require anyone running a modified copy as a
-        website to share their changes.
+        The website&apos;s code is released under the{" "}
+        <a href="https://www.gnu.org/licenses/agpl-3.0.html">GNU Affero General Public License, version 3</a> or (at
+        your option) any later version. Anyone may use, study, change and share it. Anyone who runs a modified copy as a
+        website must also offer its source code to the people using it, so the platform stays open, like the questions.
+      </p>
+      <p>
+        <strong>Source code:</strong>{" "}
+        <a href="https://github.com/jfbeda/LibreMedicine">github.com/jfbeda/LibreMedicine</a>
       </p>
     </main>
   );
