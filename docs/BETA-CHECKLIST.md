@@ -7,13 +7,13 @@ The goal: put the website online and send friends a link. The website, the datab
 ## To get a link you can share
 
 1. **Put it online with Vercel.** Sign in to vercel.com with your GitHub account, import the LibreMedicine repository, and paste in your settings. The full steps are in [SETUP-vercel.md](SETUP-vercel.md). Include `NEXT_PUBLIC_CONTACT_EMAIL` with your contact address. Vercel gives you an address like `libremedicine.vercel.app`.
-2. **Tell Supabase the new address,** so logging in works on the live site: set the **Site URL** and redirect URLs (also in [SETUP-vercel.md](SETUP-vercel.md)).
+2. **Tell Supabase the new address,** so logging in works on the live site: set the **Site URL** and redirect URLs (also in [SETUP-vercel.md](SETUP-vercel.md)). The confirmation email link uses the Site URL, so this step is what makes sign-up links work.
 3. **Have a quick click around the live site:** sign up, set a username under **Account**, answer a few questions, and write one.
 4. **Send your friends the link.** Tell them two things:
-   - Open the confirmation email on the **same device and browser** they signed up on (otherwise the link fails; fixing that needs the email setup under "Later").
+   - The confirmation email comes from `libremedicine@gmail.com`; check spam if it doesn't arrive.
    - Questions are written by the community and may contain mistakes: use **Report an error** or **Edit** when something's wrong.
 
-Supabase's built-in email sender only manages a few emails an hour. That's fine for a handful of friends. If someone's confirmation email doesn't arrive, wait an hour, or create their account yourself: **Authentication**, **Users**, **Add user**, with auto-confirm ticked, then send them the password to change.
+Emails are sent through the project Gmail account (set up 28 Nov 2026). If someone's confirmation email never arrives, you can create their account yourself: **Authentication**, **Users**, **Add user**, with auto-confirm ticked, then send them the password to change.
 
 ## When you have a minute
 
@@ -63,7 +63,7 @@ Every so often, from `web/`: `npm run export-questions`, then run the validator 
 
 ## Later (before sharing widely)
 
-- **Your own domain and email sender.** Buy one domain for the project and use it for both the website address and email. Then set up an email sender such as Resend (step 3b of [SETUP-supabase.md](SETUP-supabase.md)), which lifts the few-emails-an-hour limit, and change the "Confirm signup" template (step 3.4) so confirmation links work on any device.
+- **Your own domain and a proper email sender (optional).** Emails currently go through a Gmail account, which works but may land in spam. If the site grows, buy one domain for the project and use it for both the website address and email, with a sender such as Resend (step 3b of [SETUP-supabase.md](SETUP-supabase.md)).
 - **Make error reports harder to abuse** and review the tuning numbers in [OPEN-DECISIONS.md](OPEN-DECISIONS.md) (both in TODO.md's Parked list).
 - Google sign-in: not planned for now (email only). To add it later, step 4 of [SETUP-supabase.md](SETUP-supabase.md).
 - Generated database types ([SETUP-local-database.md](SETUP-local-database.md)).
