@@ -2,15 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getMyDisplayName } from "@/lib/auth/user";
-import { getTagCounts, getTagSynonyms } from "@/lib/questions/data";
+import { getTagCounts, getTagDescriptions, getTagSynonyms } from "@/lib/questions/data";
 import { SubmitForm } from "./SubmitForm";
 
 export const metadata: Metadata = { title: "Write a question · LibreMedicine" };
 
 /** Reads the writer's username (for "Credit my username"), so it renders inside Suspense. */
 async function FormWithUsername() {
-  const [username, counts, synonyms] = await Promise.all([getMyDisplayName(), getTagCounts(), getTagSynonyms()]);
-  return <SubmitForm tagCounts={counts} tagSynonyms={synonyms} username={username} />;
+  const [username, counts, synonyms, { descriptions }] = await Promise.all([
+    getMyDisplayName(),
+    getTagCounts(),
+    getTagSynonyms(),
+    getTagDescriptions(),
+  ]);
+  return <SubmitForm tagCounts={counts} tagSynonyms={synonyms} tagDescriptions={descriptions} username={username} />;
 }
 
 export default function SubmitPage() {

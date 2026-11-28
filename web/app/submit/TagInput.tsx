@@ -23,6 +23,7 @@ export function TagInput({
   onChange,
   counts,
   synonyms = [],
+  descriptions = {},
 }: {
   value: string[];
   onChange: (tags: string[]) => void;
@@ -30,6 +31,8 @@ export function TagInput({
   counts: TagCount[];
   /** Merged tags (20.6): typing a synonym adds its main tag. */
   synonyms?: TagSynonym[];
+  /** Tag descriptions (20.7), shown under each suggestion. */
+  descriptions?: Record<string, string>;
 }) {
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -192,6 +195,9 @@ export function TagInput({
                     <span>
                       {o.tag}
                       {o.via && <span className="muted small"> (for {o.via})</span>}
+                      {descriptions[o.tag] && (
+                        <span className="tag-suggestion-description muted small">{descriptions[o.tag]}</span>
+                      )}
                     </span>
                     <span className="muted small">
                       {o.count} {o.count === 1 ? "question" : "questions"}

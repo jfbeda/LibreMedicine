@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { SubmitForm } from "@/app/submit/SubmitForm";
 import { getMyDisplayName } from "@/lib/auth/user";
-import { getQuestion, getTagCounts, getTagSynonyms } from "@/lib/questions/data";
+import { getQuestion, getTagCounts, getTagDescriptions, getTagSynonyms } from "@/lib/questions/data";
 import { questionToInput } from "@/lib/submissions/build";
 
 export const metadata: Metadata = { title: "Edit question · LibreMedicine" };
@@ -12,11 +12,12 @@ type Params = Promise<{ id: string }>;
 
 async function Editor({ params }: { params: Params }) {
   const { id } = await params;
-  const [question, counts, username, synonyms] = await Promise.all([
+  const [question, counts, username, synonyms, { descriptions }] = await Promise.all([
     getQuestion(id),
     getTagCounts(),
     getMyDisplayName(),
     getTagSynonyms(),
+    getTagDescriptions(),
   ]);
   if (!question) {
     return (
@@ -35,7 +36,7 @@ async function Editor({ params }: { params: Params }) {
         Anyone signed in can improve a question. Your changes go live straight away and are kept in the history, so they
         can be undone if needed.
       </p>
-      <SubmitForm tagCounts={counts} tagSynonyms={synonyms} initial={questionToInput(question)} editQuestionId={id} username={username} />
+      <SubmitForm tagCounts={counts} tagSynonyms={synonyms} tagDescriptions={descriptions} initial={questionToInput(question)} editQuestionId={id} username={username} />
     </>
   );
 }

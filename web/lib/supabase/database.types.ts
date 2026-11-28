@@ -252,6 +252,13 @@ export type Database = {
         Update: { keep_visible?: boolean; note?: string | null; updated_by?: string | null; updated_at?: string };
         Relationships: [];
       };
+      /** 0017: current tag descriptions. Readable by anyone; written only through save_tag_description(). */
+      tag_descriptions: {
+        Row: { tag: string; description: string; version: number; updated_at: string };
+        Insert: { tag: string; description: string };
+        Update: { description?: string };
+        Relationships: [];
+      };
       /** 0016: merged tags. Readable by anyone; written only through merge_tag(). */
       tag_synonyms: {
         Row: { from_tag: string; to_tag: string; created_at: string };
@@ -352,6 +359,13 @@ export type Database = {
       };
       /** Admin-only before 0015; anyone signed in after it, with an optional summary. */
       revert_question: { Args: { p_id: string; p_version: number; p_summary?: string | null }; Returns: number };
+      /** 0017: anyone signed in saves a tag's description (empty clears it); returns the new version. */
+      save_tag_description: { Args: { p_tag: string; p_description: string }; Returns: number };
+      /** 0017: versions of a tag's description, newest first, with usernames only. */
+      tag_description_history: {
+        Args: { p_tag: string };
+        Returns: { version: number; description: string; created_at: string; editor_name: string }[];
+      };
       /** 0016: admins merge p_from into p_to; returns how many questions changed. */
       merge_tag: { Args: { p_from: string; p_to: string; p_file_questions?: Json }; Returns: number };
       /** 0015: true once anyone signed in may restore (errors before the migration runs). */

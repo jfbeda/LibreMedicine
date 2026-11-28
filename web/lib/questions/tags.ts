@@ -41,6 +41,16 @@ export function parseTags(text: string): string[] {
     .filter((t) => t !== "");
 }
 
+/** Longest tag description (task 20.7), in characters. */
+export const MAX_TAG_DESCRIPTION = 300;
+
+/** Problems with a tag description; empty means fine. An empty description clears it. */
+export function tagDescriptionProblems(text: string): string[] {
+  return text.trim().length > MAX_TAG_DESCRIPTION
+    ? [`Keep the description under ${MAX_TAG_DESCRIPTION + 1} characters.`]
+    : [];
+}
+
 /** Merged tags (task 20.6): a synonym (from) and the tag it was merged into (to). */
 export type TagSynonym = { from: string; to: string };
 
@@ -107,11 +117,19 @@ export function tagCounts(questions: Question[]): TagCount[] {
  * The tags page's filter: keeps tags whose name or label contains what's typed
  * (spaces count as hyphens, case doesn't matter), in their original order.
  */
-export function filterTags<T extends { tag: string; label?: string }>(tags: T[], query: string): T[] {
+export function filterTags<T extends { tag: string; label?: string; description?: string }>(
+  tags: T[],
+  query: string,
+): T[] {
   const q = query.trim().toLowerCase();
   if (!q) return tags;
   const asTag = q.replace(/[^a-z0-9]+/g, "-");
-  return tags.filter((t) => t.tag.includes(asTag) || (t.label ?? "").toLowerCase().includes(q));
+  return tags.filter(
+    (t) =>
+      t.tag.includes(asTag) ||
+      (t.label ?? "").toLowerCase().includes(q) ||
+      (t.description ?? "").toLowerCase().includes(q),
+  );
 }
 
 /**
