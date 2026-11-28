@@ -397,7 +397,7 @@ Goal: a small, invite-only beta. Code changes are tasks below; steps only the ow
   After uploading an image on the Write a question or edit form, the thumbnail in the uploader is stretched, though it looks right in the preview and on the question page. Likely cause: in `web/app/submit/ImageUpload.tsx` the `<img className="question-image">` sits inside `.stack` (a flex column, which stretches children to full width) while `.question-image` caps the height at 28rem, so the aspect ratio breaks. Fix so the image keeps its proportions (for example `align-self: flex-start` on the image, or `object-fit: contain`, without changing how it looks on the question page). Check with a tall image, a wide image and a small image, on phone and desktop.
   Done when: the uploader shows images undistorted in all those cases, the preview and question page are unchanged, and build and lint pass.
 
-- [ ] **19.5 Check everything and add tasks that remain**
+- [x] **19.5 Check everything and add tasks that remain**
   Run every check (validator, pytest, lint, type-check, tests, build, a11y), update docs/STATUS.md, then add any follow-up work as new `- [ ]` tasks under "Follow-ups" (see "How to use this list"). Then tick this task.
   Done when: all checks pass (or failures are in BLOCKERS.md) and follow-ups are added as tasks.
 
@@ -426,7 +426,7 @@ Goal: like Stack Exchange, questions carry tags chosen by their writers and edit
 Goal: the owner has chosen AGPL-3.0 for the code (D1 in `docs/OPEN-DECISIONS.md`) and confirmed CC BY-SA 4.0 for the questions (D2). They also want the name "LibreMedicine" (and the logo) kept for the official project: forks are welcome under another name. And every image in a question must carry what its licence requires, so images (for example from Wikimedia Commons) can be used lawfully.
 
 - [ ] **21.1 Switch the code licence to AGPL-3.0**
-  Replace `LICENSE` with the official AGPL-3.0 text, copied unchanged from https://www.gnu.org/licenses/agpl-3.0.txt (never retype it from memory; if you can't fetch it, add a BLOCKERS.md line with the exact steps). Put the copyright line ("LibreMedicine contributors") in a short notice in README, not inside the licence text. Choose `AGPL-3.0-only` or `AGPL-3.0-or-later` and log the choice and why in DECISIONS.md. Add the matching `"license"` field to `web/package.json` (don't hand-edit package-lock.json). Update every place that says MIT or "provisional": README.md (Licences section), `web/app/licences/page.tsx`, PLAN.md (Licensing section), `docs/STATUS.md` and CRASHCOURSE.md. (`docs/OPEN-DECISIONS.md`, DECISIONS.md D1, BLOCKERS.md and PLAN.md's Open questions were already updated on 28 Nov 2026.) Add a line to CONTRIBUTING.md saying code contributions are under the same licence. AGPL expects people using the site to be able to get its source: add a "Source code" link on the `/licences` page (already linked from every page's footer), pointing at the repository. Don't add a separate footer link; the owner wants the footer kept clean. If the public repository address isn't known yet, add a BLOCKERS.md line and leave the link out rather than guessing.
+  Replace `LICENSE` with the official AGPL-3.0 text, copied unchanged from https://www.gnu.org/licenses/agpl-3.0.txt (never retype it from memory; if you can't fetch it, add a BLOCKERS.md line with the exact steps). Put the copyright line ("LibreMedicine contributors") in a short notice in README, not inside the licence text. Use **AGPL-3.0-or-later** (the owner's choice, 28 Nov 2026): the README notice says "version 3 of the License, or (at your option) any later version", as the GNU "How to Apply" instructions show. Add the matching `"license": "AGPL-3.0-or-later"` field to `web/package.json` (don't hand-edit package-lock.json). Update every place that says MIT or "provisional": README.md (Licences section), `web/app/licences/page.tsx`, PLAN.md (Licensing section), `docs/STATUS.md` and CRASHCOURSE.md. (`docs/OPEN-DECISIONS.md`, DECISIONS.md D1, BLOCKERS.md and PLAN.md's Open questions were already updated on 28 Nov 2026.) Add a line to CONTRIBUTING.md saying code contributions are under the same licence. AGPL expects people using the site to be able to get its source: add a "Source code" link on the `/licences` page (already linked from every page's footer), pointing at the public repository, https://github.com/jfbeda/LibreMedicine (made public by the owner on 28 Nov 2026). Don't add a separate footer link; the owner wants the footer kept clean. Also tick off "make the repository public" wherever `docs/BETA-CHECKLIST.md` and `docs/STATUS.md` list it.
   Done when: `grep -rw MIT` (excluding node_modules, .next and git history) finds no claim that the code is MIT, nothing calls the code licence provisional, the licences page and README say AGPL-3.0, and lint, build and a11y pass.
 
 - [ ] **21.2 Name and logo policy for "LibreMedicine"**
@@ -457,6 +457,8 @@ Goal: the owner has chosen AGPL-3.0 for the code (D1 in `docs/OPEN-DECISIONS.md`
 
 ### Follow-ups
 
+Follow-up work found by "Check everything" tasks (see "How to use this list"). The first two were moved here from Parked by the owner on 28 Nov 2026.
+
 - [ ] **20.5 "Practise this tag" from any tag page**
   Practise only offers Specialties and Top tags as checkboxes, so a rarer tag (for example `bronchiolitis`) can be browsed at `/topics/[tag]` but not practised. Add a "Practise these questions" button to `web/app/topics/[tag]/page.tsx` linking to `/practice?tag=<tag>`. In `web/app/practice/page.tsx`, read the `tag` search parameter (inside `<Suspense>`, as the page is otherwise static) and pass it to `PracticeForm`. If the tag isn't in either group, show it as an extra ticked checkbox at the top of the Topics box ("From the tag page"). If it is, tick its existing box. `startPractice` already accepts any tag in the bank (20.3).
   Done when: from any tag page, one tap leads to Practise with that tag ticked, starting a session gives only questions with that tag (test for the parameter handling), and lint, build and a11y pass.
@@ -476,6 +478,14 @@ Goal: the owner has chosen AGPL-3.0 for the code (D1 in `docs/OPEN-DECISIONS.md`
 - [ ] **20.9 Progress for any tag**
   Progress is grouped by featured specialty (20.3). Add an optional "Your tags" table to `/progress`: the 10 tags (other than featured and automatic ones) you've answered most questions in, with answered, correct and accuracy, using `topicProgress` in `web/lib/progress/summary.ts`. Only include a tag once you've answered at least 3 of its questions, so the numbers mean something. Log the threshold.
   Done when: the table appears once there's enough data, the numbers match the attempts (unit tests), it works on a phone without sideways scrolling, and lint, build and a11y pass.
+
+- [ ] **22.1 Stop simultaneous edits overwriting each other**
+  Today, if two people open the same question's edit page and both save, the second save silently replaces the first, and a minor edit is compared with whichever version is live, not the one the editor started from (known limit in DECISIONS.md, 19.1). Pass the version an edit started from (for example the latest `question_versions` id or number, in a hidden form field) to `save_question()`, and have the database refuse the save if a newer version exists. Change it in a new migration with the next free number (don't edit old ones; keep the existing arguments working with defaults, as 0013 did), add checks to `supabase/tests/rls_check.sql`, update `web/lib/supabase/database.types.ts`, and add a BLOCKERS.md line for the owner to run it. On a refused save, keep everything the person typed and explain plainly that someone else saved first, with a link to History to see their change; let them reload the latest version (warning that this discards their changes) or copy their text first. Questions from the files that have no database version yet count as version 0. Restoring a version (21.5) should follow the same rule. Before the migration runs, saving must work as it does today.
+  Done when: a save from an out-of-date edit page is refused with that message and nothing typed is lost (app tests for the form logic, database checks written), normal saves are unaffected, and lint, build and a11y pass.
+
+- [ ] **22.2 Reverting a minor edit also moves the answer counts back**
+  A minor edit records option renames (old text → new text) so earlier answers follow the reworded option (19.1, `followRenames` in `web/lib/questions/distribution.ts`). When a version is restored (by an admin today, by anyone after 21.5), no renames are recorded, so answers given between the minor edit and the restore stay with the edited text and drop out of the bars. When restoring, work out the reverse renames between the version being replaced and the restored version (only where options correspond box by box and the option count is the same, as the minor-edit rules require), record them on the new version, and let the counting follow them. Change the database in a new migration if `revert_question()` must store them (next free number; `rls_check.sql` checks; BLOCKERS.md line), or in the app if it can be done there. Add unit tests covering: answers before the edit, between the edit and the restore, and after the restore all count towards the restored text.
+  Done when: after restoring the version before a minor edit, the "how others answered" bars count all three groups of answers correctly (tests), normal edits and restores of normal edits behave as before, and all checks pass.
 
 ## Parked (not active: do not start these)
 
@@ -506,7 +516,6 @@ Found while building (17 Nov 2026):
 
 Found during Phase 16 (17 Nov 2026):
 
-- Edit conflicts: warn when someone else saved a newer version while you were editing (save_question could take the version you started from)
 - Show what changed between two versions in a question's history (a simple diff)
 - Copy uploaded images into the repository when running `npm run export-questions`, and clean up images no longer used by any question
 - Tidy leftovers from the review model: the `submissions` table, the `contributor`/`reviewer` role values, the `credit_contributor` trigger and the `user_trust_stats` name (a clean-up migration)
@@ -525,3 +534,8 @@ Found during Phase 18 (18 Nov 2026):
 - Small "insert placeholder" buttons beside the explanation box (\correct, \answerA…), so writers don't have to type backslashes on a phone
 - Fill in `chosen_text` for attempts saved before migration 0012, using the question version that was live when each attempt was made, so early answers count in the bars
 - Show the "how others answered" bars when someone revisits a question they've already answered (today they appear only straight after answering)
+
+Found during Phase 19 (28 Nov 2026):
+
+- Run `supabase/tests/rls_check.sql` against a local database in CI, so SQL changes such as 0013 are tested before the owner runs them (needs Docker and the Supabase CLI; see docs/SETUP-local-database.md)
+- Offer to convert explanations in the older "B: …" line style to placeholders when a question is opened in the editor, since the editor now numbers its option boxes

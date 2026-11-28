@@ -65,7 +65,7 @@ Each question is `questions/<id>.md`: YAML front matter between `---` lines, opt
 - Optional: `location` (e.g. `UK`), `exam` (e.g. `UKMLA`), `image` (`url` and `alt`), and the legacy `status` and `last_reviewed`.
 - **Options are always stored in alphabetical (natural) order** ("2 mg" before "10 mg"). When a question is saved on the site, `sortOptions` (`web/lib/questions/order.ts`) re-letters the options and updates the answer and the explanation to match. The validator rejects files whose options are out of order.
 - **Explanation placeholders** (task 18.2): `\correct` (the correct answer's letter) and `\answerA` to `\answerE` (that option's letter). They're re-lettered with the options and shown as plain letters (`web/lib/questions/placeholders.ts`). Bare letters in sentences can end up pointing at the wrong option. The older style, lines starting `B: …`, is also re-lettered automatically.
-- The 20 seed questions were written by Claude and keep `status: draft-needs-clinical-review`.
+- The 20 seed questions were written by Claude and keep `status: draft-needs-clinical-review`. They're test questions: the owner will replace them with good ones during the beta (28 Nov 2026), so don't spend effort polishing them or finding their references, but keep them valid, because tests and checks use them.
 
 ## 5. The web app (`web/`)
 
