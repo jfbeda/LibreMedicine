@@ -252,6 +252,13 @@ export type Database = {
         Update: { keep_visible?: boolean; note?: string | null; updated_by?: string | null; updated_at?: string };
         Relationships: [];
       };
+      /** 0016: merged tags. Readable by anyone; written only through merge_tag(). */
+      tag_synonyms: {
+        Row: { from_tag: string; to_tag: string; created_at: string };
+        Insert: { from_tag: string; to_tag: string };
+        Update: { to_tag?: string };
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -345,6 +352,8 @@ export type Database = {
       };
       /** Admin-only before 0015; anyone signed in after it, with an optional summary. */
       revert_question: { Args: { p_id: string; p_version: number; p_summary?: string | null }; Returns: number };
+      /** 0016: admins merge p_from into p_to; returns how many questions changed. */
+      merge_tag: { Args: { p_from: string; p_to: string; p_file_questions?: Json }; Returns: number };
       /** 0015: true once anyone signed in may restore (errors before the migration runs). */
       restore_available: { Args: Record<PropertyKey, never>; Returns: boolean };
       set_question_hidden: { Args: { p_id: string; p_hidden: boolean }; Returns: undefined };

@@ -15,6 +15,7 @@
 --   0013_minor_edits.sql: minor edits keep options and answer, record renames; totals by version
 --   0014_image_cleanup.sql: unused image files can be deleted; uploads in progress can't
 --   0015_restore_for_all.sql: anyone signed in can restore a version, rate-limited and credited
+--   0016_tag_synonyms.sql: only admins merge tags; questions get new versions; synonyms are public
 -- Run it after every migration has been run.
 --
 -- How to run: paste the whole file into the Supabase SQL Editor and click Run.
@@ -1266,6 +1267,88 @@ begin
   begin
     perform public.revert_question('rls-check-bank-001', 1);
     raise exception 'FAIL: a logged-out visitor restored a version';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+end $$;
+
+reset role;
+
+-- ===========================================================================
+-- Tag synonyms and merging (0016_tag_synonyms.sql). A is an admin, B a plain user.
+-- ===========================================================================
+
+set local role authenticated;
+
+do $$
+declare
+  n integer;
+begin
+  -- A question in the database whose tags contain the old tag AND the new one.
+  perform set_config('request.jwt.claims',
+    '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+  perform public.save_question('rls-check-merge-001',
+    '{"id": "rls-check-merge-001", "tags": ["af", "cardiovascular", "atrial-fibrillation"]}', 'Written');
+
+  -- B (not an admin) can't merge.
+  perform set_config('request.jwt.claims',
+    '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+  begin
+    perform public.merge_tag('af', 'atrial-fibrillation');
+    raise exception 'FAIL: a non-admin merged tags';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+
+  -- A merges, passing one question that's only in the files.
+  perform set_config('request.jwt.claims',
+    '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+  n := public.merge_tag('af', 'atrial-fibrillation',
+    '[{"id": "rls-check-merge-file", "tags": ["atrial-fibrillation", "prescribing"]}]');
+  if n <> 2 then
+    raise exception 'FAIL: merge_tag() changed % questions, expected 2', n;
+  end if;
+  if (select content->'tags' from public.bank_questions where id = 'rls-check-merge-001')
+     is distinct from '["atrial-fibrillation", "cardiovascular"]'::jsonb then
+    raise exception 'FAIL: merging did not replace the tag (keeping order, without duplicates)';
+  end if;
+  if (select summary from public.question_history('rls-check-merge-001') where version = 2)
+     is distinct from 'Merged tag af into atrial-fibrillation' then
+    raise exception 'FAIL: merging did not save a new version with a summary';
+  end if;
+  if not exists (select 1 from public.bank_questions where id = 'rls-check-merge-file' and source = 'file') then
+    raise exception 'FAIL: merging did not save the file-only question';
+  end if;
+  if (select to_tag from public.tag_synonyms where from_tag = 'af') is distinct from 'atrial-fibrillation' then
+    raise exception 'FAIL: merging did not record the synonym';
+  end if;
+
+  -- needs-reference can't be merged, and direct writes to the synonyms are refused.
+  begin
+    perform public.merge_tag('needs-reference', 'atrial-fibrillation');
+    raise exception 'FAIL: needs-reference was merged';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+  begin
+    insert into public.tag_synonyms (from_tag, to_tag) values ('x', 'y');
+    raise exception 'FAIL: a user wrote to tag_synonyms directly';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+end $$;
+
+reset role;
+set local role anon;
+
+do $$
+begin
+  if not exists (select 1 from public.tag_synonyms where from_tag = 'af') then
+    raise exception 'FAIL: a logged-out visitor cannot read tag synonyms';
+  end if;
+  begin
+    perform public.merge_tag('cardiovascular', 'cardiology');
+    raise exception 'FAIL: a logged-out visitor merged tags';
   exception when others then
     if sqlerrm like 'FAIL:%' then raise; end if;
   end;

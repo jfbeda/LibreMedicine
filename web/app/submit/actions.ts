@@ -3,7 +3,7 @@
 import { updateTag } from "next/cache";
 import { getCurrentUser, getMyDisplayName } from "@/lib/auth/user";
 import { loadQuestionValidator } from "@/lib/questions/load";
-import { BANK_TAG, getAllQuestions, getFileQuestions, getQuestion } from "@/lib/questions/data";
+import { BANK_TAG, getAllQuestions, getFileQuestions, getQuestion, getTagSynonyms } from "@/lib/questions/data";
 import { cleanTags } from "@/lib/questions/tags";
 import {
   ANONYMOUS,
@@ -22,9 +22,11 @@ import { createClient } from "@/lib/supabase/server";
 export type SubmitResult = { ok: true; questionId: string } | { ok: false; problems: string[] };
 
 /** Checks a written question (plain rules + the shared JSON Schema) and puts it straight into the bank. */
-export async function submitQuestion(input: SubmissionInput): Promise<SubmitResult> {
+export async function submitQuestion(sent: SubmissionInput): Promise<SubmitResult> {
   const user = await getCurrentUser();
   if (!user) return { ok: false, problems: ["Please log in again to submit a question."] };
+  // Merged tags are saved as their main tag (20.6).
+  const input = { ...sent, tags: cleanTags(sent.tags, await getTagSynonyms()) };
 
   const problems = submissionProblems(input);
   problems.push(...imageProblems(input.image, process.env.NEXT_PUBLIC_SUPABASE_URL));
@@ -79,12 +81,14 @@ export async function submitQuestion(input: SubmissionInput): Promise<SubmitResu
  */
 export async function editQuestion(
   questionId: string,
-  input: SubmissionInput,
+  sent: SubmissionInput,
   summary: string,
   minor = false,
 ): Promise<SubmitResult> {
   const user = await getCurrentUser();
   if (!user) return { ok: false, problems: ["Please log in again to edit this question."] };
+  // Merged tags are saved as their main tag (20.6).
+  const input = { ...sent, tags: cleanTags(sent.tags, await getTagSynonyms()) };
 
   const problems = submissionProblems(input);
   problems.push(...imageProblems(input.image, process.env.NEXT_PUBLIC_SUPABASE_URL));
