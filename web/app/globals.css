@@ -1121,6 +1121,106 @@ label.option:hover {
   width: 5.5rem;
 }
 
+/* Tags field (task 20.1): chips plus a combobox with suggestions. */
+.tag-input {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tag-label {
+  font-weight: 600;
+}
+
+.tag-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding-left: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.tag-chip button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tag-chip button:hover {
+  color: var(--bad);
+}
+
+.tag-combobox {
+  position: relative;
+}
+
+.tag-combobox input {
+  width: 100%;
+  font: inherit;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.tag-combobox input:focus {
+  border-color: var(--accent);
+}
+
+.tag-suggestions {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 0.25rem);
+  left: 0;
+  right: 0;
+  max-height: 18rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.25rem 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.15);
+}
+
+.tag-suggestions li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.75rem;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.tag-suggestions li:hover,
+.tag-suggestions li.active {
+  background: var(--surface);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
 .confirm {
   align-items: flex-start;
 }
