@@ -7,17 +7,17 @@ Purpose: things that can't be finished without the owner (accounts, keys, decisi
 The steps before a beta, in order, are in `docs/BETA-CHECKLIST.md`.
 
 - **Reference for `paeds-pyloric-stenosis-001`** (task 2.3). It has no reference and carries `needs-reference`. Needs: someone who can name a source they're certain of.
-- **Google sign-in not set up** (task 5.7). Email sign-up, confirmation and login work on the owner's Supabase project. Still to do: step 4 of `docs/SETUP-supabase.md` (Google Cloud OAuth client), then test "Continue with Google". Needs: the owner's Google account.
 - **Email template change for any-device confirmation** (task 9.4). The app's `/auth/confirm` route is built, but Supabase still sends the default link until the owner edits the "Confirm signup" email template (step 3.4 of `docs/SETUP-supabase.md`). Until then, confirmation links only work in the browser used to sign up. Needs: the owner, about 2 minutes in the Supabase dashboard.
 - **Generated database types and local database tests** (task 14.2). `web/lib/supabase/database.types.ts` is hand-written to match the migrations, and the app is type-checked against it. Generating it for real needs the owner's Supabase login; a local test database needs Docker, which isn't installed here. Needs: the owner (or a developer) to follow `docs/SETUP-local-database.md`.
 - **Deploying the site** (task 14.4). Needs: the owner to push to GitHub and follow `docs/SETUP-vercel.md` (Vercel account, root directory `web`, environment variables, live address in Supabase).
-- **Owner decisions** (task 14.5). Code licence (MIT vs AGPL), confirming the question licence and login methods, and the next exam. Needs: the owner to read `docs/OPEN-DECISIONS.md` and decide.
 - **Contact email address** (task 17.1). The Privacy and Account pages show a contact address for questions and deletion requests, read from `NEXT_PUBLIC_CONTACT_EMAIL`. Until it's set they say an address will be added soon. Needs: the owner to add `NEXT_PUBLIC_CONTACT_EMAIL=...` to `web/.env.local` and to the hosting settings.
 - **Run migration 0013** (task 19.1, minor edits). Needs: the owner to paste `supabase/migrations/0013_minor_edits.sql` into the Supabase SQL Editor and run it, then run `supabase/tests/rls_check.sql` and check it returns `ALL CHECKS PASSED`. Until then, minor edits save as normal edits and don't keep the answer percentages.
 - **Email sender (SMTP)** (task 17.4). Supabase's built-in sender only manages a few emails an hour, so beta sign-ups would fail. Needs: the owner to follow step 3b of `docs/SETUP-supabase.md` (an email service, a verified sending address, the SMTP details entered in Supabase).
 
 ## Resolved
 
+- **Owner decisions** (task 14.5). Resolved 28 Nov 2026: code licence AGPL-3.0 (task 21.1), question licence CC BY-SA 4.0 confirmed, email-only login for now (task 21.4), UKMLA only for now, tuning numbers kept until beta data. See `docs/OPEN-DECISIONS.md`.
+- **Google sign-in not set up** (task 5.7). Not needed for now: on 28 Nov 2026 the owner chose email-only login, and task 21.4 hides the Google button. To switch Google on later: step 4 of `docs/SETUP-supabase.md` (Google Cloud OAuth client), then turn on the setting from 21.4 and test "Continue with Google".
 - **Node.js is not installed** (5.1). Resolved 17 Nov 2026: the owner installed Node.js from nodejs.org (v26.13.1, npm 11.20.0). Tasks 5.1, 5.2, 5.4, 5.5, 5.6, 6.2 and 6.3 are done.
 - **Profiles migration untested** (5.3). Resolved 17 Nov 2026: run on the owner's Supabase project. Logged-out access is blocked (checked over the API), and `supabase/tests/rls_check.sql` passed in the SQL Editor (sign-up trigger, own-profile-only access, role guard, admin powers).
 - **Login untested live** (5.7). Partly resolved 17 Nov 2026: email sign-up, confirmation and login work. Google sign-in is still open (see above).
