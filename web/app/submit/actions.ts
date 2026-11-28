@@ -13,6 +13,7 @@ import {
   submissionProblems,
   type SubmissionInput,
 } from "@/lib/submissions/build";
+import { minorEditProblems, optionRenames } from "@/lib/submissions/minor";
 import { imageProblems } from "@/lib/images/image";
 import { createClient } from "@/lib/supabase/server";
 
@@ -72,8 +73,16 @@ export async function submitQuestion(input: SubmissionInput): Promise<SubmitResu
   return { ok: false, problems: ["Your question couldn't be saved right now. Please try again."] };
 }
 
-/** Saves an edit to any question (site or file) as a new version. Anyone signed in can edit. */
-export async function editQuestion(questionId: string, input: SubmissionInput, summary: string): Promise<SubmitResult> {
+/**
+ * Saves an edit to any question (site or file) as a new version. Anyone signed in can edit.
+ * A minor edit (typos, wording) needs no summary and keeps the answer counts (task 19.1).
+ */
+export async function editQuestion(
+  questionId: string,
+  input: SubmissionInput,
+  summary: string,
+  minor = false,
+): Promise<SubmitResult> {
   const user = await getCurrentUser();
   if (!user) return { ok: false, problems: ["Please log in again to edit this question."] };
 
@@ -84,12 +93,18 @@ export async function editQuestion(questionId: string, input: SubmissionInput, s
   problems.push(...imageProblems(input.image, process.env.NEXT_PUBLIC_SUPABASE_URL));
   if (problems.length) return { ok: false, problems };
   const note = summary.trim();
-  if (note.length < 3) return { ok: false, problems: ["Say briefly what you changed (for the history)."] };
+  if (!minor && note.length < 3) return { ok: false, problems: ["Say briefly what you changed (for the history)."] };
   if (note.length > 300) return { ok: false, problems: ["Keep the summary under 300 characters."] };
 
   const files = await getFileQuestions();
   const existing = await getQuestion(questionId);
   if (!existing) return { ok: false, problems: ["That question couldn't be found."] };
+
+  // Options are matched by form box, which questionToInput fills with the saved letters.
+  if (minor) {
+    const minorProblems = minorEditProblems(existing, input);
+    if (minorProblems.length) return { ok: false, problems: minorProblems };
+  }
 
   // Keep the original credit: editing doesn't change who wrote the question.
   const question = buildQuestion({ ...input, author: existing.author }, questionId);
@@ -97,18 +112,27 @@ export async function editQuestion(questionId: string, input: SubmissionInput, s
   if (invalid.length) return { ok: false, problems: invalid };
 
   const supabase = await createClient();
-  const { error } = await supabase.rpc("save_question", {
+  const save = {
     p_id: questionId,
     p_content: question,
     p_summary: note,
     p_source: files.some((q) => q.id === questionId) ? "file" : "site",
-  });
+  };
+  let { error } = minor
+    ? await supabase.rpc("save_question", { ...save, p_minor: true, p_renames: optionRenames(existing, input) })
+    : await supabase.rpc("save_question", save);
+  // Before migration 0013 runs, save_question has no p_minor: save it as a normal edit instead.
+  // (PGRST202 = no function with these arguments.)
+  if (minor && error?.code === "PGRST202") {
+    ({ error } = await supabase.rpc("save_question", { ...save, p_summary: note || "Minor edit" }));
+  }
   if (error) {
     console.error("Could not save edit:", error.message);
-    const limit = /Too many saves/.test(error.message);
+    // Messages written for people (the rate limit, the database's minor-edit rules) are shown as they are.
+    const readable = /Too many saves|minor edit can't/i.test(error.message);
     return {
       ok: false,
-      problems: [limit ? error.message : "Your changes couldn't be saved right now. Please try again later."],
+      problems: [readable ? error.message : "Your changes couldn't be saved right now. Please try again later."],
     };
   }
   updateTag(BANK_TAG);

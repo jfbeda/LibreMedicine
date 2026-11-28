@@ -12,6 +12,7 @@
 --   0010_community_quality.sql: rating totals public; keep-visible overrides are admin-only
 --   0011_question_images.sql: image bucket limits; uploads only into your own folder
 --   0012_answer_choices.sql: per-option totals count first attempts only; not for logged-out visitors
+--   0013_minor_edits.sql: minor edits keep options and answer, record renames; totals by version
 -- Run it after every migration has been run.
 --
 -- How to run: paste the whole file into the Supabase SQL Editor and click Run.
@@ -915,6 +916,113 @@ begin
   begin
     perform public.save_question('rls-check-bank-003', '{"id": "rls-check-bank-003"}');
     raise exception 'FAIL: a logged-out visitor saved a question';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+end $$;
+
+reset role;
+
+-- ===========================================================================
+-- Minor edits (0013_minor_edits.sql). B writes a question, then makes minor edits.
+-- ===========================================================================
+
+set local role authenticated;
+
+do $$
+declare
+  v integer;
+  base jsonb := '{"id": "rls-check-minor-001", "answer": "B",
+                  "options": {"A": "Apixaban", "B": "Aspirin", "C": "Heparin", "D": "Warfrin"}}';
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+  v := public.save_question('rls-check-minor-001', base, 'Written');
+
+  -- A minor edit fixing an option's spelling saves without a summary, with the rename recorded.
+  v := public.save_question('rls-check-minor-001',
+    jsonb_set(base, '{options,D}', '"Warfarin"'), null, 'site', true, '[{"from": "Warfrin", "to": "Warfarin"}]');
+  if v <> 2 then raise exception 'FAIL: a minor edit did not create version 2'; end if;
+  if (select minor from public.question_history('rls-check-minor-001') where version = 2) is distinct from true
+     or (select minor from public.question_history('rls-check-minor-001') where version = 1) is distinct from false then
+    raise exception 'FAIL: question_history() does not mark minor edits';
+  end if;
+  if (select count(*) from public.question_option_renames('rls-check-minor-001')
+      where version = 2 and renames = '[{"from": "Warfrin", "to": "Warfarin"}]') <> 1 then
+    raise exception 'FAIL: question_option_renames() did not return the minor edit''s rename';
+  end if;
+
+  -- A minor edit can't change the correct answer...
+  begin
+    perform public.save_question('rls-check-minor-001',
+      jsonb_set(jsonb_set(base, '{options,D}', '"Warfarin"'), '{answer}', '"A"'), null, 'site', true);
+    raise exception 'FAIL: a minor edit changed the correct answer';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+  -- ...or add an option...
+  begin
+    perform public.save_question('rls-check-minor-001',
+      jsonb_set(jsonb_set(base, '{options,D}', '"Warfarin"'), '{options,E}', '"Clopidogrel"'), null, 'site', true);
+    raise exception 'FAIL: a minor edit added an option';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+  -- ...or record a rename from text that wasn't an option.
+  begin
+    perform public.save_question('rls-check-minor-001',
+      jsonb_set(base, '{options,D}', '"Warfarin"'), null, 'site', true, '[{"from": "Clopidogrel", "to": "Warfarin"}]');
+    raise exception 'FAIL: a minor edit recorded a rename from a text that was not an option';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+  -- A normal edit can't record renames.
+  begin
+    perform public.save_question('rls-check-minor-001',
+      jsonb_set(base, '{options,D}', '"Warfarin"'), 'Edit', 'site', false, '[{"from": "Warfarin", "to": "Warfarin"}]');
+    raise exception 'FAIL: a normal edit recorded option renames';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+end $$;
+
+-- Per-option totals by version. (Everything in this transaction shares one
+-- timestamp, so version 1 and the first answers are moved back in time.)
+reset role;
+update public.question_versions set created_at = now() - interval '2 hours'
+where question_id = 'rls-check-minor-001' and version = 1;
+insert into public.attempts (user_id, question_id, chosen, correct, chosen_text, created_at) values
+  ('11111111-1111-1111-1111-111111111111', 'rls-check-minor-001', 'D', false, 'Warfrin', now() - interval '1 hour'),
+  ('22222222-2222-2222-2222-222222222222', 'rls-check-minor-001', 'D', false, 'Warfarin', now());
+
+set local role authenticated;
+
+do $$
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"44444444-4444-4444-4444-444444444444","role":"authenticated"}', true);
+  if (select count(*) from public.answer_choice_counts_by_version('rls-check-minor-001')
+      where (chosen_text, version, people) in (('Warfrin', 1, 1), ('Warfarin', 2, 1))) <> 2
+     or (select count(*) from public.answer_choice_counts_by_version('rls-check-minor-001')) <> 2 then
+    raise exception 'FAIL: answer_choice_counts_by_version() did not give each answer with its version';
+  end if;
+end $$;
+
+-- Logged-out visitors can't call the new functions.
+reset role;
+set local role anon;
+
+do $$
+begin
+  begin
+    perform 1 from public.answer_choice_counts_by_version('rls-check-minor-001') limit 1;
+    raise exception 'FAIL: a logged-out visitor can call answer_choice_counts_by_version()';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+  begin
+    perform 1 from public.question_option_renames('rls-check-minor-001') limit 1;
+    raise exception 'FAIL: a logged-out visitor can call question_option_renames()';
   exception when others then
     if sqlerrm like 'FAIL:%' then raise; end if;
   end;
