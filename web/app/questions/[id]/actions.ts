@@ -4,7 +4,7 @@ import { updateTag } from "next/cache";
 import { QUALITY_TAG } from "@/lib/quality/community";
 import { getCurrentUser } from "@/lib/auth/user";
 import { checkAnswer, type AnswerReveal } from "@/lib/questions/answer";
-import { answerDistribution } from "@/lib/questions/distribution";
+import { answerDistribution, followRenames, parseRenames } from "@/lib/questions/distribution";
 import { optionEntries } from "@/lib/questions/types";
 import { getAllQuestions, getQuestion } from "@/lib/questions/data";
 import { difficultyDisplay, shouldAskDifficulty } from "@/lib/difficulty/elo";
@@ -46,9 +46,21 @@ export async function submitAnswer(questionId: string, chosen: string): Promise<
     saved = !error;
     if (error) console.error("Could not save attempt:", error.message);
 
-    // How everyone answered, by option text (missing until migration 0012 runs).
-    const counts = await supabase.rpc("answer_choice_counts", { p_question_id: question.id });
-    if (!counts.error && counts.data) reveal.distribution = answerDistribution(optionEntries(question), counts.data);
+    // How everyone answered, by option text, carried through minor edits (0013).
+    // Falls back to plain text counts (0012), and to none before that.
+    const options = optionEntries(question);
+    const [versioned, renames] = await Promise.all([
+      supabase.rpc("answer_choice_counts_by_version", { p_question_id: question.id }),
+      supabase.rpc("question_option_renames", { p_question_id: question.id }),
+    ]);
+    if (!versioned.error && !renames.error && versioned.data && renames.data) {
+      const edits = renames.data.map((r) => ({ version: r.version, renames: parseRenames(r.renames) }));
+      const followed = followRenames(versioned.data, edits, options.map(([, text]) => text));
+      reveal.distribution = answerDistribution(options, followed);
+    } else {
+      const counts = await supabase.rpc("answer_choice_counts", { p_question_id: question.id });
+      if (!counts.error && counts.data) reveal.distribution = answerDistribution(options, counts.data);
+    }
 
     // Sometimes ask for a rating, but never for a question this user has already rated.
     const rated = await supabase.from("ratings").select("question_id").eq("question_id", question.id).limit(1);

@@ -219,6 +219,8 @@ export type Database = {
           editor_id: string | null;
           summary: string | null;
           created_at: string;
+          minor: boolean;
+          option_renames: Json;
         };
         Insert: {
           question_id: string;
@@ -226,6 +228,8 @@ export type Database = {
           content: Json;
           editor_id?: string | null;
           summary?: string | null;
+          minor?: boolean;
+          option_renames?: Json;
         };
         Update: { summary?: string | null };
         Relationships: [];
@@ -292,13 +296,36 @@ export type Database = {
           dismissed_reports: number;
         }[];
       };
+      answer_choice_counts_by_version: {
+        Args: { p_question_id: string };
+        Returns: { chosen_text: string; version: number; people: number }[];
+      };
+      question_option_renames: {
+        Args: { p_question_id: string };
+        Returns: { version: number; renames: Json }[];
+      };
       save_question: {
-        Args: { p_id: string; p_content: Json; p_summary?: string | null; p_source?: string };
+        Args: {
+          p_id: string;
+          p_content: Json;
+          p_summary?: string | null;
+          p_source?: string;
+          p_minor?: boolean;
+          p_renames?: Json;
+        };
         Returns: number;
       };
       question_history: {
         Args: { p_id: string };
-        Returns: { version: number; summary: string | null; created_at: string; editor_name: string; content: Json }[];
+        Returns: {
+          version: number;
+          summary: string | null;
+          created_at: string;
+          editor_name: string;
+          content: Json;
+          /** Missing until migration 0013 runs. */
+          minor?: boolean;
+        }[];
       };
       my_questions: {
         Args: Record<PropertyKey, never>;

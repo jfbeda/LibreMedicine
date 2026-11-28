@@ -376,7 +376,7 @@ Goal: a small, invite-only beta. Code changes are tasks below; steps only the ow
 
 ### Phase 19: Owner request: minor edits (added 18 Nov 2026)
 
-- [ ] **19.1 "Minor edit" option when editing a question**
+- [x] **19.1 "Minor edit" option when editing a question**
   On the edit form, add a "Minor edit" checkbox (for typos, wording and formatting) next to "What did you change?". When it's ticked, the summary becomes optional, and the history shows the version as a minor edit (store a flag on the version, for example a `minor` column on `question_versions` in a new migration, added to BLOCKERS.md for the owner to run; show it on the History page).
   A minor edit must not reset the "how others answered" percentages. Answers are counted by option text (18.3), so a minor edit that rewords an option would otherwise start that option from zero. Make counts follow the option through a minor edit, for example by recording old text → new text for each option, matched by its letter on the form, and having `answer_choice_counts` count both. A normal (not minor) edit keeps today's behaviour: a reworded option starts again.
   Decide and log in DECISIONS.md what a minor edit may not do. Suggested: it can't change which option is correct, or add or remove options (the form unticks the box, or the save is refused with a clear message). Admins can still revert misuse through History as today.

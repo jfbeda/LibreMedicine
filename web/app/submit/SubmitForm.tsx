@@ -7,6 +7,7 @@ import { OPTION_LETTERS, type OptionLetter } from "@/lib/questions/types";
 import { compareNatural, remapExplanation } from "@/lib/questions/order";
 import { explanationTemplate, fillPlaceholders, isUntouchedTemplate } from "@/lib/questions/placeholders";
 import { submissionProblems, type SubmissionInput } from "@/lib/submissions/build";
+import { minorEditProblems } from "@/lib/submissions/minor";
 import { ImageUpload } from "./ImageUpload";
 import { editQuestion, submitQuestion } from "./actions";
 
@@ -68,6 +69,7 @@ export function SubmitForm({
     section?.querySelector<HTMLElement>("textarea, input, select")?.focus({ preventScroll: true });
   }, []);
   const [summary, setSummary] = useState("");
+  const [minor, setMinor] = useState(false);
   const [input, setInput] = useState<SubmissionInput>(
     initial ?? {
       topic: "",
@@ -92,12 +94,15 @@ export function SubmitForm({
   const [pending, startTransition] = useTransition();
 
   const problems = useMemo(
-    () =>
-      submissionProblems(
+    () => [
+      ...submissionProblems(
         input,
         topics.map((t) => t.tag),
       ),
-    [input, topics],
+      // A minor edit keeps the same options and answer, compared box by box with the saved question.
+      ...(editing && minor && initial ? minorEditProblems(initial, input) : []),
+    ],
+    [input, topics, editing, minor, initial],
   );
 
   const set = <K extends keyof SubmissionInput>(key: K, value: SubmissionInput[K]) =>
@@ -166,7 +171,7 @@ export function SubmitForm({
           if (problems.length) return;
           startTransition(async () => {
             const result = editQuestionId
-              ? await editQuestion(editQuestionId, input, summary)
+              ? await editQuestion(editQuestionId, input, summary, minor)
               : await submitQuestion(input);
             if (result.ok) setSubmittedId(result.questionId);
             else setServerProblems(result.problems);
@@ -371,8 +376,16 @@ export function SubmitForm({
             {editing ? (
               <>
                 <p className="small muted">Written by {input.author}. Your edit is recorded in the history.</p>
+                <label className="row">
+                  <input type="checkbox" checked={minor} onChange={(e) => setMinor(e.target.checked)} />
+                  <span>
+                    Minor edit <span className="muted small">(typos, wording or formatting; same options and answer)</span>
+                  </span>
+                </label>
                 <label className="field">
-                  <span>What did you change?</span>
+                  <span>
+                    What did you change? {minor && <span className="muted small">(optional for a minor edit)</span>}
+                  </span>
                   <input
                     value={summary}
                     onChange={(e) => setSummary(e.target.value)}

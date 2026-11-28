@@ -56,6 +56,12 @@ async function History({ params }: { params: Params }) {
                   <strong>
                     Version {v.version}
                     {i === 0 && " (current)"}
+                    {v.minor && (
+                      <>
+                        {" "}
+                        <span className="badge badge-unreviewed">Minor edit</span>
+                      </>
+                    )}
                   </strong>
                   <span className="muted">
                     {v.editor_name} · {dateFormat.format(new Date(v.created_at))}
