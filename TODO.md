@@ -9,6 +9,7 @@ _Last updated: 17 November 2026_
 - Each task has indented notes underneath it. Read them in this file; the reminder you get between tasks only quotes the task title.
 - Never do human-only steps (creating accounts, API keys, deployments, clinician review). Where a task needs one, write the instructions in a doc, add a line to `BLOCKERS.md`, and carry on.
 - Only the `- [ ]` lines in the Tasks section count as work. The "Parked" section at the bottom is deliberately NOT active.
+- Follow-ups (owner's rule, 28 Nov 2026, matching `.claude/CLAUDE.md`): when a "Check everything" task finds follow-up work, add it as new `- [ ]` tasks, each with notes and a "Done when" line, under a "### Follow-ups" heading at the end of the Tasks section (create it if it isn't there). Don't add another "Check everything" task for them. Put only these in Parked or BLOCKERS.md instead: things that need the owner (an account, a decision, a deployment) and things that only matter for a public launch.
 - If a "Done when" check can't be run (no network, missing tool), say so in `BLOCKERS.md` and tick the task only if everything else in it is done.
 
 ## Tasks
@@ -397,8 +398,8 @@ Goal: a small, invite-only beta. Code changes are tasks below; steps only the ow
   Done when: the uploader shows images undistorted in all those cases, the preview and question page are unchanged, and build and lint pass.
 
 - [ ] **19.5 Check everything and add tasks that remain**
-  Run every check (validator, pytest, lint, type-check, tests, build, a11y), update docs/STATUS.md, then add any follow-up work as plain bullets in Parked (NOT as `- [ ]` lines). Then tick this task.
-  Done when: all checks pass (or failures are in BLOCKERS.md) and Parked is updated.
+  Run every check (validator, pytest, lint, type-check, tests, build, a11y), update docs/STATUS.md, then add any follow-up work as new `- [ ]` tasks under "Follow-ups" (see "How to use this list"). Then tick this task.
+  Done when: all checks pass (or failures are in BLOCKERS.md) and follow-ups are added as tasks.
 
 ### Phase 20: Owner request: community tags instead of fixed topics (added 18 Nov 2026)
 
@@ -417,8 +418,8 @@ Goal: like Stack Exchange, questions carry tags chosen by their writers and edit
   Done when: both sections show with counts, a new tag used often enough appears under Top tags (test), Practise can start a session from any of them, and all checks pass.
 
 - [ ] **20.4 Check everything and add tasks that remain**
-  Run every check (validator, pytest, lint, type-check, tests, build, a11y), update docs/STATUS.md, the format docs and CONTRIBUTING.md for tags, then add any follow-up work as plain bullets in Parked (NOT as `- [ ]` lines), for example tag synonyms and merging, tag descriptions, and following tags. Then tick this task.
-  Done when: all checks pass (or failures are in BLOCKERS.md) and Parked is updated.
+  Run every check (validator, pytest, lint, type-check, tests, build, a11y), update docs/STATUS.md, the format docs and CONTRIBUTING.md for tags, then add any follow-up work as new `- [ ]` tasks under "Follow-ups" (see "How to use this list"), for example tag synonyms and merging, tag descriptions, and following tags. Then tick this task.
+  Done when: all checks pass (or failures are in BLOCKERS.md) and follow-ups are added as tasks.
 
 ### Phase 21: Owner decisions of 28 Nov 2026: AGPL code licence, a name policy, image credits and email-only login
 
@@ -439,15 +440,20 @@ Goal: the owner has chosen AGPL-3.0 for the code (D1 in `docs/OPEN-DECISIONS.md`
   Both routes need a patient-privacy confirmation: the image doesn't show anything that could identify a patient (face, name, hospital number, dates, distinctive tattoos), or the patient has given written consent for open publication. Also remove hidden metadata (EXIF, including GPS location from phone photos) from uploads, for example by re-encoding in the browser before upload; check with a real phone photo, and log the method.
   Show a short credit line under the image on the question page and in the submit preview, for example "Image: Jane Doe, CC BY-SA 4.0, via Wikimedia Commons (cropped)", linking to the source and the licence. Keep it small and quiet, but readable and accessible.
   As this changes the question format, update together: `schema/question.schema.json`, `scripts/validate_questions.py` and its tests, `web/lib/submissions/build.ts` (and `submissionProblems`), `web/lib/images/image.ts`, `web/app/submit/ImageUpload.tsx` and `SubmitForm.tsx`, `web/app/questions/[id]/page.tsx`, `docs/question-format.md`, `questions/_template.md`, CONTRIBUTING.md (a short "Using images" section: where to find free images, and to take them from Wikimedia Commons, not English Wikipedia, which also hosts fair-use images that can't be reused) and the `/licences` page (images may carry their own licences, shown with each image). The new fields are required whenever `image` is present. No question file has an image today; if any site question in the database has one, make sure it still loads (for example by treating it as "credit missing" and showing a note asking editors to add it) rather than breaking the page, and log the approach.
-  Done when: an image can't be saved without full credit and the privacy confirmation, both routes work on phone and desktop with the keyboard and a screen reader, credits show under images, uploads have no EXIF data, tests cover the new rules (TypeScript and Python), and all checks pass.
+  **Old files must not stay public (owner's decision).** Today a replaced or removed image stays in the public `question-images` bucket, reachable by its link (16.8). When the writer replaces or removes an image, delete the old file from storage once the save succeeds, not when they click Replace or Remove: if they abandon an edit, the live question must keep its image. An image uploaded during the same form visit and then replaced can be deleted at once. Users can only delete in their own folder, so an editor replacing someone else's image needs another route, for example a storage policy or database function (in the same new migration as below) that lets a signed-in user delete a file no current question uses. Don't add a service-role key to the app. Log the choice. An image uploaded on a form that's then abandoned can't be deleted reliably; log that gap and keep the existing "clean up unused images" item in Parked. Let admins remove an image from any question: a "Remove image" action on the Moderation page or the question's History that saves a new version without the image and deletes the file (needs a storage policy allowing admins to delete anywhere: a new migration with the next free number, `rls_check.sql` checks and a BLOCKERS.md line for the owner to run it). Note that old versions in History still name the deleted file; show "image removed" there instead of a broken image.
+  Done when: an image can't be saved without full credit and the privacy confirmation, both routes work on phone and desktop with the keyboard and a screen reader, credits show under images, uploads have no EXIF data, replacing or removing an image deletes the old file, admins can remove any question's image, tests cover the new rules (TypeScript and Python), and all checks pass.
 
 - [ ] **21.4 Email-only login: hide "Continue with Google" behind a setting**
   The owner chose email and password login only, for now (D3). Today `web/app/login/LoginForm.tsx` always shows "Continue with Google", and Google isn't set up in Supabase, so the button fails ("Google sign-in couldn't start"). Show the Google button, its divider and any "or your Google account" wording only when a setting is on, for example `NEXT_PUBLIC_GOOGLE_LOGIN=true` (log the name), and make `signInWithGoogle` in `web/app/login/actions.ts` refuse when it's off. Off when unset, so it degrades gracefully like the other optional settings. Update the login page intro (`web/app/login/page.tsx`), the privacy page's Google mentions (`web/app/privacy/page.tsx`: say Google is only used if it's offered, or show those lines only when it's on), `web/.env.example` if there is one, and step 4 of `docs/SETUP-supabase.md` (add "then set the setting to true"). Keep the Google code so switching on later needs no code change.
   Done when: with the setting unset, the login and privacy pages don't offer or promise Google sign-in (check on phone and desktop); with it set to true, the button shows as before; a test covers the setting; and lint, build and a11y pass.
 
-- [ ] **21.5 Check everything and add tasks that remain**
-  Run every check (validator, pytest, lint, type-check, tests, build, a11y), update docs/STATUS.md, then add any follow-up work as plain bullets in Parked (NOT as `- [ ]` lines). Then tick this task.
-  Done when: all checks pass (or failures are in BLOCKERS.md) and Parked is updated.
+- [ ] **21.5 Anyone signed in can restore an old version**
+  Owner's decision (28 Nov 2026), changing 16.3: like Wikipedia, the community undoes vandalism itself. Today only admins see "Restore this version" on `/questions/[id]/history`, and `revert_question()` (migration 0009) is admin-only. Let any signed-in user restore a version. A restore saves a new version (nothing is lost), credits the person restoring in History, asks for a short summary (prefilled, for example "Restored the version from 3 Dec 2026"), and counts towards the 30-saves-an-hour limit. Hiding a question stays admin-only. Change it in the database, not only the UI: a new migration with the next free number (don't edit 0009), checks in `supabase/tests/rls_check.sql` (a normal user can restore, the rate limit applies, a logged-out user can't), `web/lib/supabase/database.types.ts`, and a BLOCKERS.md line for the owner to run the migration and `rls_check.sql`. Before the migration runs, keep the button admin-only so nothing breaks. Update `docs/BETA-CHECKLIST.md` (undoing vandalism) and the privacy or help wording if it says only admins can restore.
+  Done when: a signed-in non-admin can restore a version (database checks written, app tests pass), the History page shows who restored it, and lint, build and a11y pass.
+
+- [ ] **21.6 Check everything and add tasks that remain**
+  Run every check (validator, pytest, lint, type-check, tests, build, a11y), update docs/STATUS.md, then add any follow-up work as new `- [ ]` tasks under "Follow-ups" (see "How to use this list"). Then tick this task.
+  Done when: all checks pass (or failures are in BLOCKERS.md) and follow-ups are added as tasks.
 
 ## Parked (not active: do not start these)
 
@@ -455,6 +461,7 @@ When you are ready for the next stage, change a bullet to `- [ ]`.
 
 - (Everything previously parked moved into Phases 9 to 14 on 17 Nov 2026. The "opt in to unreviewed questions" setting was dropped by the owner's decision in 9.1.)
 - Register "LibreMedicine" as a UK trade mark through the UK Intellectual Property Office (owner's decision, not now; 28 Nov 2026)
+- Before a public launch, make error reports harder to abuse: today open reports from 3 different people take a question out of rotation, so three throwaway accounts could hide any question. Options: count only accounts older than a few days or with some activity, or have an admin confirm (owner's decision: keep as is for the invite-only beta; 28 Nov 2026)
 - After the beta, review the tuning numbers in `docs/OPEN-DECISIONS.md` (rating prompt rate, quality thresholds, difficulty thresholds, report limit, save rate limit) against real usage (owner's decision, 28 Nov 2026)
 - Move the difficulty (Elo) replay to a scheduled job that stores ratings, once the number of attempts makes replaying on every answer slow (found in 10.5)
 - Item response theory (IRT) difficulty model to replace Elo once there are enough answers (PLAN.md, Difficulty)
