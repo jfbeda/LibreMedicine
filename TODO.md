@@ -451,7 +451,7 @@ Goal: the owner has chosen AGPL-3.0 for the code (D1 in `docs/OPEN-DECISIONS.md`
   Owner's decision (28 Nov 2026), changing 16.3: like Wikipedia, the community undoes vandalism itself. Today only admins see "Restore this version" on `/questions/[id]/history`, and `revert_question()` (migration 0009) is admin-only. Let any signed-in user restore a version. A restore saves a new version (nothing is lost), credits the person restoring in History, asks for a short summary (prefilled, for example "Restored the version from 3 Dec 2026"), and counts towards the 30-saves-an-hour limit. Hiding a question stays admin-only. Change it in the database, not only the UI: a new migration with the next free number (don't edit 0009), checks in `supabase/tests/rls_check.sql` (a normal user can restore, the rate limit applies, a logged-out user can't), `web/lib/supabase/database.types.ts`, and a BLOCKERS.md line for the owner to run the migration and `rls_check.sql`. Before the migration runs, keep the button admin-only so nothing breaks. Update `docs/BETA-CHECKLIST.md` (undoing vandalism) and the privacy or help wording if it says only admins can restore.
   Done when: a signed-in non-admin can restore a version (database checks written, app tests pass), the History page shows who restored it, and lint, build and a11y pass.
 
-- [ ] **21.6 Check everything and add tasks that remain**
+- [x] **21.6 Check everything and add tasks that remain**
   Run every check (validator, pytest, lint, type-check, tests, build, a11y), update docs/STATUS.md, then add any follow-up work as new `- [ ]` tasks under "Follow-ups" (see "How to use this list"). Then tick this task.
   Done when: all checks pass (or failures are in BLOCKERS.md) and follow-ups are added as tasks.
 
@@ -486,6 +486,14 @@ Follow-up work found by "Check everything" tasks (see "How to use this list"). T
 - [ ] **22.2 Reverting a minor edit also moves the answer counts back**
   A minor edit records option renames (old text → new text) so earlier answers follow the reworded option (19.1, `followRenames` in `web/lib/questions/distribution.ts`). When a version is restored (by an admin today, by anyone after 21.5), no renames are recorded, so answers given between the minor edit and the restore stay with the edited text and drop out of the bars. When restoring, work out the reverse renames between the version being replaced and the restored version (only where options correspond box by box and the option count is the same, as the minor-edit rules require), record them on the new version, and let the counting follow them. Change the database in a new migration if `revert_question()` must store them (next free number; `rls_check.sql` checks; BLOCKERS.md line), or in the app if it can be done there. Add unit tests covering: answers before the edit, between the edit and the restore, and after the restore all count towards the restored text.
   Done when: after restoring the version before a minor edit, the "how others answered" bars count all three groups of answers correctly (tests), normal edits and restores of normal edits behave as before, and all checks pass.
+
+- [ ] **21.7 Export: don't write question files that would fail the validator**
+  `web/scripts/export-questions.mjs` copies every `bank_questions` row into `questions/` without checking it against the schema. A site question saved before image credits (21.3) has an image with only `url` and `alt`, so its exported file would fail `validate_questions.py` and CI. Before writing each file, check the content with the shared schema (as `lib/questions/load.ts` does). Skip a failing question with a clear line naming it and the problems ("Skipped x: image needs source, author, licence; add the credit on the site"), and finish with a count of skipped questions. Don't change what's in the database.
+  Done when: exporting a bank with one credit-less image writes every other question and names the skipped one (a test with a fake row), and the validator passes on the result.
+
+- [ ] **21.8 Moderation: list images that need a credit**
+  Site questions whose image was saved before credits load with "credit missing" (21.3, `withLegacyImage` in `lib/questions/merge.ts`), but nothing lists them. Add a short section to `/moderation`, "Images without a credit", listing each such question with links to the question and its edit page, so admins (or anyone they ask) can add the credit or remove the image. Hide the section when there are none.
+  Done when: a question with a credit-less image appears in the list (test of the selection logic), the section is hidden when there are none, and lint, build and a11y pass.
 
 ## Parked (not active: do not start these)
 
