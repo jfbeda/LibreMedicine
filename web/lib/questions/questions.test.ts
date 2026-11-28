@@ -11,6 +11,7 @@ import {
   featuredSummaries,
   nextInTopic,
   practicePreselect,
+  practiceSections,
   questionsForTopic,
   tagsOf,
   TOP_TAGS_MIN_COUNT,
@@ -96,6 +97,26 @@ describe("Topics sections (20.3)", () => {
     expect(specialties.length).toBeGreaterThan(0);
     expect(topTags.length).toBeGreaterThan(0);
     expect(topTags.every((t) => t.total >= TOP_TAGS_MIN_COUNT)).toBe(true);
+  });
+});
+
+describe("practiceSections (20.8)", () => {
+  const counts = [
+    { tag: "respiratory", count: 4 },
+    { tag: "drug-interactions", count: 3 },
+    { tag: "bronchiolitis", count: 1 },
+  ];
+
+  it("puts followed tags first, in follow order, and leaves them out of the other groups", () => {
+    const s = practiceSections(counts, ["bronchiolitis", "respiratory", "not-in-bank"]);
+    expect(s.yourTags.map((t) => t.tag)).toEqual(["bronchiolitis", "respiratory"]);
+    expect(s.yourTags[1]).toEqual({ tag: "respiratory", label: "Respiratory", total: 4 });
+    expect(s.specialties.map((t) => t.tag)).not.toContain("respiratory");
+    expect(s.topTags.map((t) => t.tag)).toEqual(["drug-interactions"]);
+  });
+
+  it("is the usual groups when nothing is followed", () => {
+    expect(practiceSections(counts, [])).toEqual({ yourTags: [], ...topicSections(counts) });
   });
 });
 

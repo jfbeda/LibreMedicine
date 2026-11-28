@@ -574,6 +574,37 @@ a {
   max-width: 24rem;
 }
 
+/* Tags page cards with a Follow toggle under the link (task 20.8). */
+.tag-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tag-card .card {
+  flex: 1;
+}
+
+.tag-card .follow-button {
+  align-self: flex-start;
+}
+
+.your-tags {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+  max-width: 32rem;
+}
+
+.follow-button {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 /* Tag descriptions (task 20.7). */
 .tag-card-description {
   color: var(--foreground);

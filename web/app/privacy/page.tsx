@@ -30,7 +30,7 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>How you practise:</strong> the answers you give, the ratings and &ldquo;how hard was this?&rdquo;
-          votes you choose to give, and when.
+          votes you choose to give, the tags you follow, and when.
         </li>
         <li>
           <strong>What you contribute:</strong> questions you write, edits you make, images you upload, and error
@@ -59,7 +59,8 @@ export default function PrivacyPage() {
           <Link href="/licences">CC BY-SA 4.0</Link>, so anyone may copy them.
         </li>
         <li>
-          <strong>Never public:</strong> your email address, your individual answers, ratings and votes, and the error
+          <strong>Never public:</strong> your email address, your individual answers, ratings and votes, the tags you
+          follow, and the error
           reports you send (only site admins see reports).
         </li>
       </ul>

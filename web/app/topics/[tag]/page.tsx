@@ -9,6 +9,8 @@ import { isAutoTag, TAG_PATTERN, tagCounts, tagLabel } from "@/lib/questions/tag
 import { questionsForTopic } from "@/lib/questions/topics";
 import { QuestionList, type QuestionListItem } from "./QuestionList";
 import { TagDescription } from "./TagDescription";
+import { FollowButton } from "@/app/tags/FollowButton";
+import { getMyFollows } from "@/lib/questions/follows";
 
 type Params = Promise<{ tag: string }>;
 
@@ -45,6 +47,12 @@ async function DescriptionHistory({ tag }: { tag: string }) {
       </ol>
     </details>
   );
+}
+
+/** Follow / Following for this tag (20.8). Reads the session, so it renders inside Suspense. */
+async function FollowThisTag({ tag }: { tag: string }) {
+  const { available, tags } = await getMyFollows();
+  return available ? <FollowButton tag={tag} initial={tags.includes(tag)} /> : null;
 }
 
 /** First sentence-ish of the stem, for the list. */
@@ -94,11 +102,14 @@ export default async function TopicPage({ params }: { params: Params }) {
         </>
       )}
       {!isAutoTag(tag) && (
-        <p>
+        <p className="row">
           {/* Opens Practise with this tag ticked, so a session can start from any tag (20.5). */}
           <Link href={`/practice?tag=${encodeURIComponent(tag)}`} className="button">
             Practise these questions
           </Link>
+          <Suspense fallback={null}>
+            <FollowThisTag tag={tag} />
+          </Suspense>
         </p>
       )}
       <QuestionList tag={tag} items={items} />

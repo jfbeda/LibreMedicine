@@ -59,6 +59,30 @@ export function topTagSummaries(
     .map((c) => ({ tag: c.tag, label: tagLabel(c.tag), total: c.count }));
 }
 
+/**
+ * Practise's groups with followed tags first (task 20.8): "Your tags" holds the followed
+ * tags that have questions, in the order they were followed, and they're left out of
+ * Specialties and Top tags so no box appears twice.
+ */
+export function practiceSections(
+  counts: TagCount[],
+  follows: string[],
+): { yourTags: TopicSummary[]; specialties: TopicSummary[]; topTags: TopicSummary[] } {
+  const { specialties, topTags } = topicSections(counts);
+  const followed = new Set(follows);
+  const yourTags = follows.flatMap((tag) => {
+    const c = counts.find((x) => x.tag === tag);
+    if (!c || isAutoTag(tag)) return [];
+    const featured = FEATURED_TAGS.find((f) => f.tag === tag);
+    return [{ tag, label: featured?.label ?? tagLabel(tag), total: c.count }];
+  });
+  return {
+    yourTags,
+    specialties: specialties.filter((t) => !followed.has(t.tag)),
+    topTags: topTags.filter((t) => !followed.has(t.tag)),
+  };
+}
+
 /** Both sections of the Topics page and the Practise form. */
 export function topicSections(counts: TagCount[]): { specialties: TopicSummary[]; topTags: TopicSummary[] } {
   return { specialties: featuredSummaries(counts), topTags: topTagSummaries(counts) };
