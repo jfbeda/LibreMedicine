@@ -9,6 +9,7 @@ import {
   resolveTag,
   suggestTags,
   tagCounts,
+  tagDescriptionProblems,
   tagLabel,
   tagProblems,
 } from "./tags";
@@ -57,6 +58,14 @@ describe("tagCounts", () => {
   });
 });
 
+describe("tagDescriptionProblems (20.7)", () => {
+  it("allows up to 300 characters, and empty (which clears it)", () => {
+    expect(tagDescriptionProblems("")).toEqual([]);
+    expect(tagDescriptionProblems("x".repeat(300))).toEqual([]);
+    expect(tagDescriptionProblems("x".repeat(301))).toHaveLength(1);
+  });
+});
+
 describe("tag synonyms (20.6)", () => {
   const synonyms = [{ from: "af", to: "atrial-fibrillation" }];
 
@@ -98,6 +107,9 @@ describe("filterTags", () => {
     expect(filterTags(rows, "gi bl").map((r) => r.tag)).toEqual(["upper-gi-bleeding"]);
     expect(filterTags(rows, "ma").map((r) => r.tag)).toEqual(["asthma"]);
     expect(filterTags(rows, "zzz")).toEqual([]);
+    // Descriptions are searched too (20.7).
+    const described = [{ tag: "af", label: "AF", description: "Atrial fibrillation and its anticoagulation" }];
+    expect(filterTags(described, "anticoag")).toHaveLength(1);
   });
 });
 

@@ -51,6 +51,7 @@ function refreshTemplate(prev: SubmissionInput, next: SubmissionInput): Submissi
 export function SubmitForm({
   tagCounts,
   tagSynonyms = [],
+  tagDescriptions = {},
   initial,
   editQuestionId,
   username,
@@ -59,6 +60,8 @@ export function SubmitForm({
   tagCounts: TagCount[];
   /** Merged tags (20.6), so typing a synonym adds its main tag. */
   tagSynonyms?: TagSynonym[];
+  /** Tag descriptions (20.7), shown under suggestions. */
+  tagDescriptions?: Record<string, string>;
   /** Starting values (used when editing). */
   initial?: SubmissionInput;
   /** When set, the form edits this existing question instead of adding a new one. */
@@ -193,7 +196,7 @@ export function SubmitForm({
       >
         <fieldset id="section-tags">
           <legend>Tags</legend>
-          <TagInput value={input.tags} onChange={(tags) => set("tags", tags)} counts={tagCounts} synonyms={tagSynonyms} />
+          <TagInput value={input.tags} onChange={(tags) => set("tags", tags)} counts={tagCounts} synonyms={tagSynonyms} descriptions={tagDescriptions} />
         </fieldset>
 
         <fieldset id="section-stem">

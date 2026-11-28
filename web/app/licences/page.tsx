@@ -22,6 +22,7 @@ export default function LicencesPage() {
       </p>
       <p>
         Contributors confirm that each question is their own original work and agree to release it under this licence.
+        Tag descriptions are released under the same licence.
       </p>
 
       <h2>Images</h2>

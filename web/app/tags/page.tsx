@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getTagCounts } from "@/lib/questions/data";
+import { getTagCounts, getTagDescriptions } from "@/lib/questions/data";
 import { tagLabel } from "@/lib/questions/tags";
 import { TagDirectory } from "./TagDirectory";
 
@@ -8,7 +8,8 @@ export const metadata: Metadata = { title: "Tags · LibreMedicine" };
 
 /** Every tag in the bank with its number of questions, most used first (task 20.2). */
 export default async function TagsPage() {
-  const tags = (await getTagCounts()).map((t) => ({ ...t, label: tagLabel(t.tag) }));
+  const [counts, { descriptions }] = await Promise.all([getTagCounts(), getTagDescriptions()]);
+  const tags = counts.map((t) => ({ ...t, label: tagLabel(t.tag), description: descriptions[t.tag] }));
   return (
     <main className="container wide">
       <p className="small">

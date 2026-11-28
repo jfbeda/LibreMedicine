@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { filterTags } from "@/lib/questions/tags";
 
-type Row = { tag: string; label: string; count: number };
+type Row = { tag: string; label: string; count: number; description?: string };
 
 /** The tag list with a filter box. Every tag links to its questions. */
 export function TagDirectory({ tags }: { tags: Row[] }) {
@@ -40,6 +40,7 @@ export function TagDirectory({ tags }: { tags: Row[] }) {
                 <span className="muted small">
                   <code>{t.tag}</code> · {t.count} {t.count === 1 ? "question" : "questions"}
                 </span>
+                {t.description && <span className="small tag-card-description">{t.description}</span>}
               </Link>
             </li>
           ))}

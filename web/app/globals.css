@@ -574,6 +574,27 @@ a {
   max-width: 24rem;
 }
 
+/* Tag descriptions (task 20.7). */
+.tag-card-description {
+  color: var(--foreground);
+}
+
+.tag-description {
+  max-width: var(--page);
+}
+
+/* Under each editor suggestion: up to two lines of the description. */
+.tag-suggestion-description {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tag-description p {
+  margin: 0;
+}
+
 .tag-filter input {
   width: 100%;
 }

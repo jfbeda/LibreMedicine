@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getAllQuestions, getListedQuestions } from "@/lib/questions/data";
+import { Suspense } from "react";
+import { getAllQuestions, getListedQuestions, getTagDescriptions } from "@/lib/questions/data";
+import { createClient } from "@/lib/supabase/server";
 import { rankQuestions } from "@/lib/quality/ranking";
 import { isAutoTag, TAG_PATTERN, tagCounts, tagLabel } from "@/lib/questions/tags";
 import { questionsForTopic } from "@/lib/questions/topics";
 import { QuestionList, type QuestionListItem } from "./QuestionList";
+import { TagDescription } from "./TagDescription";
 
 type Params = Promise<{ tag: string }>;
 
@@ -19,6 +22,31 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return { title: `${TAG_PATTERN.test(tag) ? tagLabel(tag) : "Tag"} · LibreMedicine` };
 }
 
+const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/London" });
+
+/** Earlier versions of the tag's description (20.7). Reads with the session, so it renders inside Suspense. */
+async function DescriptionHistory({ tag }: { tag: string }) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("tag_description_history", { p_tag: tag });
+  if (error || !data || data.length < 2) return null;
+  return (
+    <details className="small">
+      <summary>Description history ({data.length} versions)</summary>
+      <ol className="stack">
+        {data.map((v) => (
+          <li key={v.version}>
+            <span className="muted">
+              Version {v.version} · {v.editor_name} · {dateFormat.format(new Date(v.created_at))}
+            </span>
+            <br />
+            {v.description || <em>(description removed)</em>}
+          </li>
+        ))}
+      </ol>
+    </details>
+  );
+}
+
 /** First sentence-ish of the stem, for the list. */
 function preview(stem: string, max = 140): string {
   const flat = stem.replace(/\s+/g, " ").trim();
@@ -30,7 +58,10 @@ export default async function TopicPage({ params }: { params: Params }) {
   if (!TAG_PATTERN.test(tag)) notFound();
 
   // Best-rated first (new questions in the middle); hidden and out-of-rotation questions left out.
-  const { questions: listed, community } = await getListedQuestions();
+  const [{ questions: listed, community }, { available, descriptions }] = await Promise.all([
+    getListedQuestions(),
+    getTagDescriptions(),
+  ]);
   const questions = rankQuestions(questionsForTopic(listed, tag), community.ratings);
   if (questions.length === 0) notFound();
 
@@ -52,6 +83,16 @@ export default async function TopicPage({ params }: { params: Params }) {
           · {questions.length} {questions.length === 1 ? "question" : "questions"}
         </span>
       </h1>
+      {!isAutoTag(tag) && (
+        <>
+          <TagDescription tag={tag} initial={descriptions[tag] ?? ""} editable={available} />
+          {available && (
+            <Suspense fallback={null}>
+              <DescriptionHistory tag={tag} />
+            </Suspense>
+          )}
+        </>
+      )}
       {!isAutoTag(tag) && (
         <p>
           {/* Opens Practise with this tag ticked, so a session can start from any tag (20.5). */}

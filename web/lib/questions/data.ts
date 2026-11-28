@@ -70,6 +70,23 @@ export async function getTagCounts(): Promise<TagCount[]> {
   return tagCounts((await getListedQuestions()).questions);
 }
 
+/**
+ * Tag descriptions (task 20.7), cached with the bank, as { tag: description }, leaving
+ * out empty ones. `available` is false before migration 0017 runs, so editing is hidden.
+ */
+export async function getTagDescriptions(): Promise<{ available: boolean; descriptions: Record<string, string> }> {
+  "use cache";
+  cacheTag(BANK_TAG);
+  cacheLife("hours");
+  const supabase = createPublicClient();
+  if (!supabase) return { available: false, descriptions: {} };
+  const { data, error } = await supabase.from("tag_descriptions").select("tag, description");
+  if (error) return { available: false, descriptions: {} };
+  const descriptions: Record<string, string> = {};
+  for (const r of data ?? []) if (r.description.trim()) descriptions[r.tag] = r.description;
+  return { available: true, descriptions };
+}
+
 /** Merged tags (task 20.6), cached with the bank. Empty if unavailable (before migration 0016). */
 export async function getTagSynonyms(): Promise<TagSynonym[]> {
   "use cache";

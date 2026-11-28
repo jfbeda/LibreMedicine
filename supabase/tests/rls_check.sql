@@ -16,6 +16,7 @@
 --   0014_image_cleanup.sql: unused image files can be deleted; uploads in progress can't
 --   0015_restore_for_all.sql: anyone signed in can restore a version, rate-limited and credited
 --   0016_tag_synonyms.sql: only admins merge tags; questions get new versions; synonyms are public
+--   0017_tag_descriptions.sql: anyone signed in edits descriptions, with history and an hourly limit
 -- Run it after every migration has been run.
 --
 -- How to run: paste the whole file into the Supabase SQL Editor and click Run.
@@ -1349,6 +1350,79 @@ begin
   begin
     perform public.merge_tag('cardiovascular', 'cardiology');
     raise exception 'FAIL: a logged-out visitor merged tags';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+end $$;
+
+reset role;
+
+-- ===========================================================================
+-- Tag descriptions (0017_tag_descriptions.sql). B writes, D edits, C hits the limit.
+-- ===========================================================================
+
+set local role authenticated;
+
+do $$
+declare
+  v integer;
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+  v := public.save_tag_description('rls-check-tag', 'First description');
+  if v <> 1 then raise exception 'FAIL: a new tag description did not start at version 1'; end if;
+
+  perform set_config('request.jwt.claims',
+    '{"sub":"44444444-4444-4444-4444-444444444444","role":"authenticated"}', true);
+  v := public.save_tag_description('rls-check-tag', 'Better description');
+  if v <> 2 or (select description from public.tag_descriptions where tag = 'rls-check-tag') <> 'Better description' then
+    raise exception 'FAIL: another user could not improve a tag description';
+  end if;
+  if (select count(*) from public.tag_description_history('rls-check-tag')) <> 2 then
+    raise exception 'FAIL: tag_description_history() did not return both versions';
+  end if;
+  if (select count(*) from public.tag_description_versions where tag = 'rls-check-tag') <> 0 then
+    raise exception 'FAIL: a non-admin can read raw tag description versions';
+  end if;
+
+  begin
+    perform public.save_tag_description('rls-check-tag', repeat('x', 301));
+    raise exception 'FAIL: a description over 300 characters was accepted';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+  begin
+    insert into public.tag_descriptions (tag, description) values ('rls-check-direct', 'x');
+    raise exception 'FAIL: a user wrote to tag_descriptions directly';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+
+  -- The hourly limit: C saves 30 times; the next is refused.
+  perform set_config('request.jwt.claims',
+    '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', true);
+  for i in 1..30 loop
+    perform public.save_tag_description('rls-check-tag-2', 'Description ' || i);
+  end loop;
+  begin
+    perform public.save_tag_description('rls-check-tag-2', 'One too many');
+    raise exception 'FAIL: the hourly limit for tag descriptions was not applied';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+end $$;
+
+reset role;
+set local role anon;
+
+do $$
+begin
+  if not exists (select 1 from public.tag_descriptions where tag = 'rls-check-tag') then
+    raise exception 'FAIL: a logged-out visitor cannot read tag descriptions';
+  end if;
+  begin
+    perform public.save_tag_description('rls-check-tag', 'Vandalism');
+    raise exception 'FAIL: a logged-out visitor edited a tag description';
   exception when others then
     if sqlerrm like 'FAIL:%' then raise; end if;
   end;
