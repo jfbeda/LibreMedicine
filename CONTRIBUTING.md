@@ -4,6 +4,8 @@ Thank you for helping build a free question bank. This guide covers writing a qu
 
 You can write a question in two ways: with the **Write a question** form on the website (no git needed; it goes straight into the bank), or as a pull request on this repository using the steps below.
 
+Questions are released under CC BY-SA 4.0 (see below). Code contributions are released under the same licence as the rest of the code, the GNU Affero General Public License, version 3 or later (AGPL-3.0-or-later; see [LICENSE](LICENSE)).
+
 ## Originality rules (read first)
 
 **Every question must be your own original work.**

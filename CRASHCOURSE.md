@@ -7,7 +7,7 @@ Read this first when you join this repository. It tells you what the project is,
 LibreMedicine is a free, open question bank for medical students: single-best-answer (SBA) questions, written and improved by the people who use it. The first target exam is the UK Medical Licensing Assessment (UKMLA).
 
 - **Open bank, no review step.** A question goes live as soon as it's written. Anyone signed in can edit any question, and every version is kept. Poor questions sink through ratings and error reports.
-- **Everything openly licensed.** Questions are CC BY-SA 4.0. The code is MIT for now (possibly AGPL later; see `docs/OPEN-DECISIONS.md`).
+- **Everything openly licensed.** Questions are CC BY-SA 4.0. The code is AGPL-3.0-or-later (decided 28 Nov 2026); the source is public at https://github.com/jfbeda/LibreMedicine.
 - **Status:** built but not yet deployed. All 12 database migrations have been run on the owner's live Supabase project, and `supabase/tests/rls_check.sql` passes. The next milestone is a small invite-only beta (`docs/BETA-CHECKLIST.md`).
 
 The owner (the human you work for) is a UK medical student. They give requests in plain English and expect you to work autonomously.
