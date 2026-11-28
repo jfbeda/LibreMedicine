@@ -41,12 +41,28 @@ export function parseTags(text: string): string[] {
     .filter((t) => t !== "");
 }
 
+/** Merged tags (task 20.6): a synonym (from) and the tag it was merged into (to). */
+export type TagSynonym = { from: string; to: string };
+
+/** The tag to save for what was typed: the main tag if it's a merged synonym. */
+export function resolveTag(tag: string, synonyms: TagSynonym[] = []): string {
+  return synonyms.find((s) => s.from === tag)?.to ?? tag;
+}
+
 /**
- * The writer's tags as they will be stored: normalised, without duplicates or
- * empty entries, and without automatic tags (the site adds those itself).
+ * The writer's tags as they will be stored: normalised, merged synonyms replaced by
+ * their main tag, without duplicates or empty entries, and without automatic tags
+ * (the site adds those itself).
  */
-export function cleanTags(tags: string[]): string[] {
-  return [...new Set(tags.map(normaliseTag))].filter((t) => t !== "" && !isAutoTag(t));
+export function cleanTags(tags: string[], synonyms: TagSynonym[] = []): string[] {
+  return [...new Set(tags.map((t) => resolveTag(normaliseTag(t), synonyms)))].filter(
+    (t) => t !== "" && !isAutoTag(t),
+  );
+}
+
+/** Tags with `from` replaced by `to`, keeping order and removing duplicates (as merge_tag does in SQL). */
+export function replaceTag(tags: string[], from: string, to: string): string[] {
+  return [...new Set(tags.map((t) => (t === from ? to : t)))];
 }
 
 /** Plain-language problems with a writer's chosen tags; empty means fine. */
@@ -104,20 +120,32 @@ export function filterTags<T extends { tag: string; label?: string }>(tags: T[],
  * group most used first. Chosen and automatic tags are left out. An empty query
  * gives the most used tags.
  */
-export function suggestTags(counts: TagCount[], query: string, chosen: string[], limit = 8): TagCount[] {
+export function suggestTags(
+  counts: TagCount[],
+  query: string,
+  chosen: string[],
+  limit = 8,
+  synonyms: TagSynonym[] = [],
+): (TagCount & { via?: string })[] {
   const q = query
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+/, "");
-  const available = counts.filter((c) => !chosen.includes(c.tag) && !isAutoTag(c.tag));
+  const merged = new Set(synonyms.map((s) => s.from));
+  const available = counts.filter((c) => !chosen.includes(c.tag) && !isAutoTag(c.tag) && !merged.has(c.tag));
   if (!q) return [...available].sort(byUse).slice(0, limit);
   const rank = (tag: string) =>
     tag.startsWith(q) ? 0 : tag.includes(`-${q}`) ? 1 : tag.includes(q) ? 2 : -1;
-  return available
+  // A merged synonym that starts with what's typed suggests its main tag first ("af → atrial-fibrillation").
+  const viaSynonym = synonyms
+    .filter((s) => s.from.startsWith(q) && !chosen.includes(s.to))
+    .map((s) => ({ tag: s.to, count: counts.find((c) => c.tag === s.to)?.count ?? 0, via: s.from }));
+  const direct = available
     .map((c) => ({ c, r: rank(c.tag) }))
     .filter((x) => x.r >= 0)
     .sort((a, b) => a.r - b.r || byUse(a.c, b.c))
-    .slice(0, limit)
     .map((x) => x.c);
+  const seen = new Set<string>();
+  return [...viaSynonym, ...direct].filter((s) => !seen.has(s.tag) && seen.add(s.tag)).slice(0, limit);
 }

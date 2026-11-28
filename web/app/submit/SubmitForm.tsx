@@ -9,7 +9,7 @@ import { compareNatural, remapExplanation } from "@/lib/questions/order";
 import { explanationTemplate, fillPlaceholders, isUntouchedTemplate, toFileLetters } from "@/lib/questions/placeholders";
 import { ANONYMOUS, buildReferences, submissionProblems, type SubmissionInput } from "@/lib/submissions/build";
 import { minorEditProblems } from "@/lib/submissions/minor";
-import type { TagCount } from "@/lib/questions/tags";
+import type { TagCount, TagSynonym } from "@/lib/questions/tags";
 import { ImageUpload } from "./ImageUpload";
 import { ImageCredit } from "@/components/ImageCredit";
 import { buildImage, imageCreditProblems } from "@/lib/images/credit";
@@ -50,12 +50,15 @@ function refreshTemplate(prev: SubmissionInput, next: SubmissionInput): Submissi
 
 export function SubmitForm({
   tagCounts,
+  tagSynonyms = [],
   initial,
   editQuestionId,
   username,
 }: {
   /** Tags already in the bank with their counts, most used first (for suggestions). */
   tagCounts: TagCount[];
+  /** Merged tags (20.6), so typing a synonym adds its main tag. */
+  tagSynonyms?: TagSynonym[];
   /** Starting values (used when editing). */
   initial?: SubmissionInput;
   /** When set, the form edits this existing question instead of adding a new one. */
@@ -190,7 +193,7 @@ export function SubmitForm({
       >
         <fieldset id="section-tags">
           <legend>Tags</legend>
-          <TagInput value={input.tags} onChange={(tags) => set("tags", tags)} counts={tagCounts} />
+          <TagInput value={input.tags} onChange={(tags) => set("tags", tags)} counts={tagCounts} synonyms={tagSynonyms} />
         </fieldset>
 
         <fieldset id="section-stem">

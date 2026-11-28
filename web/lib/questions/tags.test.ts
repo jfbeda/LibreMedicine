@@ -5,6 +5,8 @@ import {
   filterTags,
   normaliseTag,
   parseTags,
+  replaceTag,
+  resolveTag,
   suggestTags,
   tagCounts,
   tagLabel,
@@ -52,6 +54,34 @@ describe("tagCounts", () => {
       { tag: "respiratory", count: 2 },
       { tag: "asthma", count: 1 },
     ]);
+  });
+});
+
+describe("tag synonyms (20.6)", () => {
+  const synonyms = [{ from: "af", to: "atrial-fibrillation" }];
+
+  it("saves a merged synonym as its main tag, without duplicates", () => {
+    expect(resolveTag("af", synonyms)).toBe("atrial-fibrillation");
+    expect(resolveTag("copd", synonyms)).toBe("copd");
+    expect(cleanTags(["AF", "atrial-fibrillation", "copd"], synonyms)).toEqual(["atrial-fibrillation", "copd"]);
+  });
+
+  it("replaces a tag in place, keeping order and dropping duplicates", () => {
+    expect(replaceTag(["af", "cardiovascular", "atrial-fibrillation"], "af", "atrial-fibrillation")).toEqual([
+      "atrial-fibrillation",
+      "cardiovascular",
+    ]);
+  });
+
+  it("suggests the main tag when a synonym is typed, and never the synonym itself", () => {
+    const counts = [
+      { tag: "atrial-fibrillation", count: 3 },
+      { tag: "af", count: 1 },
+      { tag: "afterload", count: 1 },
+    ];
+    const s = suggestTags(counts, "af", [], 8, synonyms);
+    expect(s[0]).toEqual({ tag: "atrial-fibrillation", count: 3, via: "af" });
+    expect(s.map((x) => x.tag)).toEqual(["atrial-fibrillation", "afterload"]);
   });
 });
 

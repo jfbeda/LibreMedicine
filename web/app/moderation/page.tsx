@@ -5,9 +5,11 @@ import { getMyRole } from "@/lib/auth/user";
 import { WITHDRAW_AT_REPORTERS } from "@/lib/moderation/flags";
 import { getOpenReports } from "@/lib/moderation/reports";
 import { getCommunityQuality } from "@/lib/quality/community";
-import { getAllQuestions } from "@/lib/questions/data";
+import { getAllQuestions, getTagSynonyms } from "@/lib/questions/data";
+import { isAutoTag, tagCounts } from "@/lib/questions/tags";
 import { REPORT_REASONS } from "@/lib/reports/report";
 import { KeepVisibleButton } from "./KeepVisibleButton";
+import { MergeTagsForm } from "./MergeTagsForm";
 import { ReportResolver } from "./ReportResolver";
 
 export const metadata: Metadata = { title: "Moderation · LibreMedicine" };
@@ -22,11 +24,14 @@ function preview(stem: string, max = 90): string {
 async function Moderation() {
   if ((await getMyRole()) !== "admin") return <p className="notice">This page is for admins.</p>;
 
-  const [reports, questions, community] = await Promise.all([
+  const [reports, questions, community, synonyms] = await Promise.all([
     getOpenReports(),
     getAllQuestions(),
     getCommunityQuality(),
+    getTagSynonyms(),
   ]);
+  // Every tag on any question (hidden-by-rating ones too), for the merge form's suggestions.
+  const tags = tagCounts(questions).filter((t) => !isAutoTag(t.tag));
   const { ratings, withdrawn } = community;
   const byId = new Map(questions.map((q) => [q.id, q]));
   const withdrawnQuestions = questions.filter((q) => withdrawn.has(q.id));
@@ -141,6 +146,28 @@ async function Moderation() {
           </ul>
         </section>
       )}
+
+      <section aria-labelledby="merge-tags" className="stack">
+        <h2 id="merge-tags">Merge tags</h2>
+        <p className="muted small reading">
+          When two tags mean the same thing (for example af and atrial-fibrillation), merge one into the other. Every
+          question with the old tag gets the kept one, saved as a new version, and the editor suggests the kept tag when
+          someone types the old one.
+        </p>
+        <MergeTagsForm tags={tags} />
+        {synonyms.length > 0 && (
+          <details>
+            <summary className="small">Merged so far ({synonyms.length})</summary>
+            <ul className="small">
+              {synonyms.map((s) => (
+                <li key={s.from}>
+                  {s.from} → <Link href={`/topics/${s.to}`}>{s.to}</Link>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </section>
     </div>
   );
 }

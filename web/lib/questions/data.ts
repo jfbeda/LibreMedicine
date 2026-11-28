@@ -3,7 +3,7 @@ import { getCommunityQuality, isOutOfBank, type CommunityQuality } from "@/lib/q
 import { createPublicClient } from "@/lib/supabase/public";
 import { loadQuestionsFromDir, loadQuestionValidator } from "./load";
 import { mergeBank, type BankRow, type MergedBank } from "./merge";
-import { tagCounts, type TagCount } from "./tags";
+import { tagCounts, type TagCount, type TagSynonym } from "./tags";
 import type { Question } from "./types";
 
 /** Cache tag for everything read from the question bank. Server Actions call updateTag(BANK_TAG) after a save. */
@@ -68,4 +68,16 @@ export async function getListedQuestions(): Promise<{ questions: Question[]; com
  */
 export async function getTagCounts(): Promise<TagCount[]> {
   return tagCounts((await getListedQuestions()).questions);
+}
+
+/** Merged tags (task 20.6), cached with the bank. Empty if unavailable (before migration 0016). */
+export async function getTagSynonyms(): Promise<TagSynonym[]> {
+  "use cache";
+  cacheTag(BANK_TAG);
+  cacheLife("hours");
+  const supabase = createPublicClient();
+  if (!supabase) return [];
+  const { data, error } = await supabase.from("tag_synonyms").select("from_tag, to_tag");
+  if (error) return [];
+  return (data ?? []).map((r) => ({ from: r.from_tag, to: r.to_tag }));
 }

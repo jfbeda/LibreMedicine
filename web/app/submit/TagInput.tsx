@@ -1,7 +1,15 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { isAutoTag, MAX_TAGS, normaliseTag, suggestTags, type TagCount } from "@/lib/questions/tags";
+import {
+  isAutoTag,
+  MAX_TAGS,
+  normaliseTag,
+  resolveTag,
+  suggestTags,
+  type TagCount,
+  type TagSynonym,
+} from "@/lib/questions/tags";
 
 /**
  * The editor's Tags field (task 20.1): type to add tags, with suggestions from tags
@@ -14,11 +22,14 @@ export function TagInput({
   value,
   onChange,
   counts,
+  synonyms = [],
 }: {
   value: string[];
   onChange: (tags: string[]) => void;
   /** Tag counts from the bank, most used first. */
   counts: TagCount[];
+  /** Merged tags (20.6): typing a synonym adds its main tag. */
+  synonyms?: TagSynonym[];
 }) {
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -30,18 +41,21 @@ export function TagInput({
   const full = value.length >= MAX_TAGS;
   const typed = normaliseTag(text);
   const known = new Map(counts.map((c) => [c.tag, c.count]));
-  const matches = suggestTags(counts, text, value);
-  // Offer to create the typed tag when it's new (not in the bank and not chosen).
-  const options: { tag: string; count: number | null }[] = [
-    ...matches.map((m) => ({ tag: m.tag, count: m.count as number | null })),
-    ...(typed && !known.has(typed) && !value.includes(typed) && !isAutoTag(typed) ? [{ tag: typed, count: null }] : []),
+  const matches = suggestTags(counts, text, value, 8, synonyms);
+  // Offer to create the typed tag when it's new (not in the bank, not chosen, not a merged synonym).
+  const isSynonym = synonyms.some((s) => s.from === typed);
+  const options: { tag: string; count: number | null; via?: string }[] = [
+    ...matches.map((m) => ({ tag: m.tag, count: m.count as number | null, via: m.via })),
+    ...(typed && !known.has(typed) && !isSynonym && !value.includes(typed) && !isAutoTag(typed)
+      ? [{ tag: typed, count: null }]
+      : []),
   ];
   const showList = open && !full && options.length > 0;
   const listId = `${id}-list`;
   const optionId = (i: number) => `${id}-option-${i}`;
 
   function add(raw: string) {
-    const tag = normaliseTag(raw);
+    const tag = resolveTag(normaliseTag(raw), synonyms);
     setText("");
     setActive(-1);
     if (!tag) return;
@@ -112,7 +126,7 @@ export function TagInput({
               const rest = parts.pop() ?? "";
               let tags = value;
               for (const p of parts) {
-                const tag = normaliseTag(p);
+                const tag = resolveTag(normaliseTag(p), synonyms);
                 if (tag && !isAutoTag(tag) && !tags.includes(tag) && tags.length < MAX_TAGS) tags = [...tags, tag];
               }
               if (tags !== value) {
@@ -175,7 +189,10 @@ export function TagInput({
                   </span>
                 ) : (
                   <>
-                    <span>{o.tag}</span>
+                    <span>
+                      {o.tag}
+                      {o.via && <span className="muted small"> (for {o.via})</span>}
+                    </span>
                     <span className="muted small">
                       {o.count} {o.count === 1 ? "question" : "questions"}
                     </span>
