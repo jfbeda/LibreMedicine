@@ -6,15 +6,16 @@ Purpose: things that can't be finished without the owner (accounts, keys, decisi
 
 The steps before a beta, in order, are in `docs/BETA-CHECKLIST.md`.
 
-- **Email template change for any-device confirmation** (task 9.4). The app's `/auth/confirm` route is built, but Supabase still sends the default link until the owner edits the "Confirm signup" email template (step 3.4 of `docs/SETUP-supabase.md`). Until then, confirmation links only work in the browser used to sign up. Needs: the owner, about 2 minutes in the Supabase dashboard.
 - **Generated database types and local database tests** (task 14.2). `web/lib/supabase/database.types.ts` is hand-written to match the migrations, and the app is type-checked against it. Generating it for real needs the owner's Supabase login; a local test database needs Docker, which isn't installed here. Needs: the owner (or a developer) to follow `docs/SETUP-local-database.md`.
 - **Deploying the site** (task 14.4). The repository is public on GitHub (28 Nov 2026); push again before deploying so it's up to date. Needs: the owner to follow `docs/SETUP-vercel.md` (Vercel account, root directory `web`, environment variables, live address in Supabase).
 - **Contact email address** (task 17.1). The Privacy and Account pages show a contact address for questions and deletion requests, read from `NEXT_PUBLIC_CONTACT_EMAIL`. Until it's set they say an address will be added soon. Needs: the owner to add `NEXT_PUBLIC_CONTACT_EMAIL=...` to `web/.env.local` and to the hosting settings.
 - **Run migration 0013** (task 19.1, minor edits). Needs: the owner to paste `supabase/migrations/0013_minor_edits.sql` into the Supabase SQL Editor and run it, then run `supabase/tests/rls_check.sql` and check it returns `ALL CHECKS PASSED`. Until then, minor edits save as normal edits and don't keep the answer percentages.
-- **Email sender (SMTP)** (task 17.4). Postponed by the owner on 28 Nov 2026: the site is shared with a handful of friends first, which Supabase's built-in sender (a few emails an hour) can handle. Needed before sharing widely, together with a project domain. Then: step 3b of `docs/SETUP-supabase.md`, and the email template change (9.4, below).
 - **Official AGPL-3.0 text for `LICENSE`** (task 21.1, and 21.2, which depends on it). The licence must be copied unchanged from gnu.org, never retyped from memory, and downloading it was declined in the session on 28 Nov 2026. Everything else in 21.1 is waiting too, so the repository never says AGPL while `LICENSE` still holds the MIT text. Needs: the owner to run, from the repository root, `curl -fsSL https://www.gnu.org/licenses/agpl-3.0.txt -o LICENSE` (or save that page as `LICENSE` from a browser), then say "LICENSE is in" or allow `curl` to gnu.org; Claude then finishes 21.1 and 21.2.
 
 ## Resolved
+
+- **Email sender (SMTP)** (task 17.4). Resolved 28 Nov 2026: Supabase sends auth emails through a project Gmail account (`libremedicine@gmail.com`, an app password, `smtp.gmail.com` port 465). Supabase warns that Gmail is meant for personal email, so some messages may land in spam; fine for sharing with friends. Before sharing widely, consider a project domain and a transactional sender (step 3b of `docs/SETUP-supabase.md`).
+- **Email template change for any-device confirmation** (task 9.4). Resolved 28 Nov 2026: the owner changed the "Confirm signup" template to the `/auth/confirm` link. It uses the Supabase **Site URL**, which must be changed to the live address when the site is deployed.
 
 - **Reference for `paeds-pyloric-stenosis-001`** (task 2.3). Not needed for now: on 28 Nov 2026 the owner said the 20 seed questions are test questions they'll replace with good ones during the beta. It keeps its `needs-reference` tag.
 

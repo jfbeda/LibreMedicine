@@ -57,6 +57,8 @@ Supabase's built-in email sender only sends a few emails an hour and is meant fo
 
 ### 3b. Set up a proper email sender (SMTP)
 
+**Free option with no domain (what this project uses as of 28 Nov 2026):** a dedicated Gmail account. Turn on 2-Step Verification in that Google account, create an **App password** (search "App passwords" in the account settings), then in Supabase's **SMTP Settings** use host `smtp.gmail.com`, port `465`, the full Gmail address as both username and sender email, and the app password (without spaces). Supabase warns that Gmail is meant for personal email, so some messages may land in spam. That's fine for a small group. The steps below are for a transactional sender with your own domain, for when the site grows.
+
 1. **Choose an email service** that offers SMTP, for example Resend, Postmark, Brevo or Amazon SES. Several have a free tier that's plenty for a beta.
 2. **Verify a sending address.** Most services ask you to prove you own the domain you'll send from (for example `noreply@yourdomain.org`) by adding a few DNS records they give you (usually SPF and DKIM). This also stops your emails landing in spam. If you don't have a domain yet, the service's own test domain may work for a small beta; check its limits.
 3. **Copy the SMTP details** the service gives you: host, port (usually 587), username and password (often an API key).
