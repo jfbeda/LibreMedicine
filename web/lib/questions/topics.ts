@@ -1,12 +1,12 @@
-import { isAutoTag, tagLabel } from "./tags";
+import { isAutoTag, tagLabel, type TagCount } from "./tags";
 import type { Question } from "./types";
 
 /**
- * Specialty tags shown in the topic browser, in display order.
- * Other tags (e.g. "asthma", "investigations") stay on the question but are not topics.
- * To add a topic, add its tag here.
+ * Featured specialties: a short hand-picked list of ordinary tags, shown first on the
+ * Topics and Practise pages and used to group progress (task 20.3). To feature a
+ * tag, add it here. Every other tag still has its own page and can reach Top tags.
  */
-export const TOPICS: { tag: string; label: string }[] = [
+export const FEATURED_TAGS: { tag: string; label: string }[] = [
   { tag: "cardiovascular", label: "Cardiovascular" },
   { tag: "respiratory", label: "Respiratory" },
   { tag: "gastroenterology", label: "Gastroenterology" },
@@ -21,6 +21,10 @@ export const TOPICS: { tag: string; label: string }[] = [
   { tag: "prescribing", label: "Prescribing" },
 ];
 
+/** How many tags "Top tags" shows, and how many questions a tag needs to appear there. */
+export const TOP_TAGS_LIMIT = 12;
+export const TOP_TAGS_MIN_COUNT = 2;
+
 export type TopicSummary = { tag: string; label: string; total: number };
 
 /** Questions with a tag (any tag, not only featured ones), sorted by id. */
@@ -28,24 +32,47 @@ export function questionsForTopic(questions: Question[], tag: string): Question[
   return questions.filter((q) => q.tags.includes(tag)).sort((a, b) => a.id.localeCompare(b.id));
 }
 
-/** Topics that have at least one question, with counts. */
-export function topicSummaries(questions: Question[]): TopicSummary[] {
-  return TOPICS.flatMap(({ tag, label }) => {
-    const inTopic = questionsForTopic(questions, tag);
-    if (inTopic.length === 0) return [];
-    return [{ tag, label, total: inTopic.length }];
+/** Featured specialties that have at least one question, in FEATURED_TAGS order, with counts. */
+export function featuredSummaries(counts: TagCount[]): TopicSummary[] {
+  const byTag = new Map(counts.map((c) => [c.tag, c.count]));
+  return FEATURED_TAGS.flatMap(({ tag, label }) => {
+    const total = byTag.get(tag) ?? 0;
+    return total > 0 ? [{ tag, label, total }] : [];
   });
 }
 
-/** The topics a question belongs to, in TOPICS order. */
+/**
+ * The most used tags that aren't featured or automatic, with at least
+ * TOP_TAGS_MIN_COUNT questions, most used first. Tags the community starts using
+ * show up here without code changes.
+ */
+export function topTagSummaries(
+  counts: TagCount[],
+  limit = TOP_TAGS_LIMIT,
+  minCount = TOP_TAGS_MIN_COUNT,
+): TopicSummary[] {
+  const featured = new Set(FEATURED_TAGS.map((t) => t.tag));
+  return counts
+    .filter((c) => !featured.has(c.tag) && !isAutoTag(c.tag) && c.count >= minCount)
+    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag))
+    .slice(0, limit)
+    .map((c) => ({ tag: c.tag, label: tagLabel(c.tag), total: c.count }));
+}
+
+/** Both sections of the Topics page and the Practise form. */
+export function topicSections(counts: TagCount[]): { specialties: TopicSummary[]; topTags: TopicSummary[] } {
+  return { specialties: featuredSummaries(counts), topTags: topTagSummaries(counts) };
+}
+
+/** The featured specialties a question belongs to, in FEATURED_TAGS order. */
 export function topicsOf(question: Question): { tag: string; label: string }[] {
-  return TOPICS.filter((t) => question.tags.includes(t.tag));
+  return FEATURED_TAGS.filter((t) => question.tags.includes(t.tag));
 }
 
 /**
- * All of a question's tags with labels: featured specialties first (in TOPICS order),
- * then its other tags as written, leaving out automatic tags like needs-reference.
- * Used to follow whichever tag the reader came from (task 20.2).
+ * All of a question's tags with labels: featured specialties first (in FEATURED_TAGS
+ * order), then its other tags as written, leaving out automatic tags like
+ * needs-reference. Used to follow whichever tag the reader came from (task 20.2).
  */
 export function tagsOf(question: Question): { tag: string; label: string; featured: boolean }[] {
   const featured = topicsOf(question).map((t) => ({ ...t, featured: true }));
