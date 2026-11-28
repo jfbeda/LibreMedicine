@@ -7,10 +7,12 @@ import { ReferenceList } from "@/components/ReferenceList";
 import { OPTION_LETTERS, type OptionLetter } from "@/lib/questions/types";
 import { compareNatural, remapExplanation } from "@/lib/questions/order";
 import { explanationTemplate, fillPlaceholders, isUntouchedTemplate, toFileLetters } from "@/lib/questions/placeholders";
-import { buildReferences, submissionProblems, type SubmissionInput } from "@/lib/submissions/build";
+import { ANONYMOUS, buildReferences, submissionProblems, type SubmissionInput } from "@/lib/submissions/build";
 import { minorEditProblems } from "@/lib/submissions/minor";
 import type { TagCount } from "@/lib/questions/tags";
 import { ImageUpload } from "./ImageUpload";
+import { ImageCredit } from "@/components/ImageCredit";
+import { buildImage, imageCreditProblems } from "@/lib/images/credit";
 import { TagInput } from "./TagInput";
 import { editQuestion, submitQuestion } from "./actions";
 
@@ -162,6 +164,11 @@ export function SubmitForm({
 
   const previewReferences = buildReferences(input.references);
 
+  // Own-work images are credited like a new question (username or Anonymous), or to the editor.
+  const ownWorkName = (editing || input.credit === "username") && username ? username : ANONYMOUS;
+  const previewImage =
+    input.image && imageCreditProblems(input.image).length === 0 ? buildImage(input.image, ownWorkName) : null;
+
   return (
     <div className="submit-layout">
       <form
@@ -194,7 +201,12 @@ export function SubmitForm({
             </span>
             <textarea rows={8} value={input.stem} onChange={(e) => set("stem", e.target.value)} required />
           </label>
-          <ImageUpload value={input.image} onChange={(image) => set("image", image)} />
+          <ImageUpload
+            value={input.image}
+            onChange={(image) => set("image", image)}
+            savedUrl={initial?.image?.url}
+            ownWorkCredit={ownWorkName === ANONYMOUS ? "Anonymous" : `your username (${ownWorkName})`}
+          />
         </fieldset>
 
         <fieldset>
@@ -456,8 +468,15 @@ export function SubmitForm({
             <div className="stem">
               <Paragraphs text={input.stem} />
               {input.image && (
-                // eslint-disable-next-line @next/next/no-img-element -- user images from our own storage bucket
-                <img src={input.image.url} alt={input.image.alt} className="question-image" />
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- user images from our own storage bucket */}
+                  <img src={input.image.url} alt={input.image.alt} className="question-image" />
+                  {previewImage ? (
+                    <ImageCredit image={previewImage} />
+                  ) : (
+                    <p className="image-credit-line">The image credit appears here once it&apos;s filled in.</p>
+                  )}
+                </>
               )}
             </div>
           ) : (

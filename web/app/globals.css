@@ -1377,6 +1377,30 @@ label.option:hover {
   margin-top: 0.75rem;
 }
 
+/* Image credit (task 21.3): small and quiet, right under the image, but readable. */
+.image-credit-line {
+  margin: -0.5rem 0 1rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.image-credit-line a {
+  color: inherit;
+}
+
+.image-credit {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem 1rem;
+  margin: 0;
+}
+
+.image-credit legend {
+  font-weight: 600;
+  padding: 0 0.25rem;
+}
+
 .disclaimer {
   margin-top: 1rem;
   max-width: 40rem;

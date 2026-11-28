@@ -2,22 +2,93 @@
 
 import { updateTag } from "next/cache";
 import { getCurrentUser, getMyRole } from "@/lib/auth/user";
-import { BANK_TAG } from "@/lib/questions/data";
+import { deleteUnusedImage } from "@/lib/images/storage";
+import { loadQuestionValidator } from "@/lib/questions/load";
+import { BANK_TAG, getFileQuestions, getQuestion } from "@/lib/questions/data";
+import type { Question } from "@/lib/questions/types";
+import { schemaProblems } from "@/lib/submissions/build";
 import { createClient } from "@/lib/supabase/server";
 
 export type RevertResult = { ok: true; version: number } | { ok: false; error: string };
 
-/** Admins restore an earlier version (saved as a new version, so nothing is lost). */
+/** True if the image file can still be loaded (a replaced or removed image's file is deleted, 21.3). */
+async function imageStillStored(url: string): Promise<boolean> {
+  try {
+    return (await fetch(url, { method: "HEAD", cache: "no-store" })).ok;
+  } catch {
+    return true; // can't tell (offline): keep the image rather than drop it by mistake
+  }
+}
+
+/**
+ * Admins restore an earlier version (saved as a new version, so nothing is lost).
+ * If that version's image file has since been deleted, it's restored without the
+ * image, so the live question never shows a broken picture. If the restore swaps
+ * the image, the one being replaced is deleted, as with an edit.
+ */
 export async function revertQuestion(questionId: string, version: number): Promise<RevertResult> {
   if (!(await getCurrentUser()) || (await getMyRole()) !== "admin") {
     return { ok: false, error: "Only admins can restore old versions." };
   }
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("revert_question", { p_id: questionId, p_version: version });
-  if (error || typeof data !== "number") {
-    console.error("Could not revert:", error?.message);
-    return { ok: false, error: "That version couldn't be restored." };
+  const current = await getQuestion(questionId);
+  const { data: history } = await supabase.rpc("question_history", { p_id: questionId });
+  const restored = history?.find((v) => v.version === version)?.content as unknown as Question | undefined;
+
+  let newVersion: number | null = null;
+  if (restored?.image && restored.image.url !== current?.image?.url && !(await imageStillStored(restored.image.url))) {
+    const withoutImage = { ...restored };
+    delete withoutImage.image;
+    const { data, error } = await supabase.rpc("save_question", {
+      p_id: questionId,
+      p_content: withoutImage,
+      p_summary: `Restored version ${version}, without its image (the image file had been deleted)`,
+      p_source: (await getFileQuestions()).some((q) => q.id === questionId) ? "file" : "site",
+    });
+    if (!error && typeof data === "number") newVersion = data;
+    else console.error("Could not restore without the image:", error?.message);
+  } else {
+    const { data, error } = await supabase.rpc("revert_question", { p_id: questionId, p_version: version });
+    if (!error && typeof data === "number") newVersion = data;
+    else console.error("Could not revert:", error?.message);
+  }
+  if (newVersion === null) return { ok: false, error: "That version couldn't be restored." };
+
+  updateTag(BANK_TAG);
+  if (current?.image && current.image.url !== restored?.image?.url) await deleteUnusedImage(supabase, current.image.url);
+  return { ok: true, version: newVersion };
+}
+
+export type RemoveImageResult = { ok: true } | { ok: false; error: string };
+
+/**
+ * Admins remove a question's image (task 21.3): saves a new version without the
+ * image, then deletes the file so it's no longer public.
+ */
+export async function removeQuestionImage(questionId: string): Promise<RemoveImageResult> {
+  if (!(await getCurrentUser()) || (await getMyRole()) !== "admin") {
+    return { ok: false, error: "Only admins can remove an image this way. Anyone can remove it by editing." };
+  }
+  const question = await getQuestion(questionId);
+  if (!question?.image) return { ok: false, error: "This question has no image." };
+
+  const withoutImage = { ...question };
+  delete withoutImage.image;
+  const invalid = schemaProblems(withoutImage, await loadQuestionValidator());
+  if (invalid.length) return { ok: false, error: "The question couldn't be saved without its image." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("save_question", {
+    p_id: questionId,
+    p_content: withoutImage,
+    p_summary: "Removed the image (admin)",
+    p_source: (await getFileQuestions()).some((q) => q.id === questionId) ? "file" : "site",
+  });
+  if (error) {
+    console.error("Could not remove image:", error.message);
+    return { ok: false, error: /Too many saves/.test(error.message) ? error.message : "The image couldn't be removed." };
   }
   updateTag(BANK_TAG);
-  return { ok: true, version: data };
+  await deleteUnusedImage(supabase, question.image.url);
+  return { ok: true };
 }

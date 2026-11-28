@@ -30,7 +30,8 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>What you contribute:</strong> questions you write, edits you make, images you upload, and error
-          reports you send.
+          reports you send. Before an image is uploaded, your browser removes its hidden data, such as where and when a
+          photo was taken and on what device. When an image is replaced or removed, its file is deleted.
         </li>
       </ul>
       <p>

@@ -24,6 +24,14 @@ export default function LicencesPage() {
         Contributors confirm that each question is their own original work and agree to release it under this licence.
       </p>
 
+      <h2>Images</h2>
+      <p>
+        An image in a question may carry its own licence, shown in the credit under the image with a link to its
+        source and licence. Images drawn by contributors are released under CC BY-SA 4.0, like the questions. Other
+        images are used under licences that allow anyone to reuse and change them: public domain, CC0, CC BY or CC
+        BY-SA. If you reuse an image, follow the licence named in its credit.
+      </p>
+
       <h2>Code: MIT (provisional)</h2>
       <p>
         The website&apos;s code is currently under the MIT licence, which lets anyone use, copy and change it. This is

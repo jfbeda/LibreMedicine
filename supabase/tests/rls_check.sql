@@ -13,6 +13,7 @@
 --   0011_question_images.sql: image bucket limits; uploads only into your own folder
 --   0012_answer_choices.sql: per-option totals count first attempts only; not for logged-out visitors
 --   0013_minor_edits.sql: minor edits keep options and answer, record renames; totals by version
+--   0014_image_cleanup.sql: unused image files can be deleted; uploads in progress can't
 -- Run it after every migration has been run.
 --
 -- How to run: paste the whole file into the Supabase SQL Editor and click Run.
@@ -1137,6 +1138,66 @@ begin
     insert into storage.objects (bucket_id, name)
     values ('question-images', '22222222-2222-2222-2222-222222222222/rlscheckimage004.png');
     raise exception 'FAIL: a logged-out visitor uploaded an image';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+end $$;
+
+reset role;
+
+-- ===========================================================================
+-- Image clean-up (0014_image_cleanup.sql). A file becomes deletable by anyone
+-- signed in only once it was saved in a question and no current question uses it.
+-- ===========================================================================
+
+do $$
+begin
+  if (select count(*) from pg_policies
+      where schemaname = 'storage' and tablename = 'objects' and cmd = 'DELETE'
+        and policyname in ('Users delete question images no question uses', 'Admins delete any question image')) <> 2 then
+    raise exception 'FAIL: the image clean-up delete rules are missing';
+  end if;
+end $$;
+
+set local role authenticated;
+
+do $$
+declare
+  img text := '22222222-2222-2222-2222-222222222222/rlscheckimage010.png';
+  url text := 'https://example.supabase.co/storage/v1/object/public/question-images/' || img;
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+
+  -- A file nobody has saved in a question (an upload in progress) can't be deleted by others.
+  if public.question_image_deletable(img) then
+    raise exception 'FAIL: an image never saved in a question counts as deletable';
+  end if;
+
+  -- Saved in a question: in use, so not deletable.
+  perform public.save_question('rlscheck-image-001',
+    jsonb_build_object('id', 'rlscheck-image-001', 'image', jsonb_build_object('url', url, 'alt', 'x')),
+    'With an image', 'site');
+  if public.question_image_deletable(img) then
+    raise exception 'FAIL: an image a current question uses counts as deletable';
+  end if;
+
+  -- Replaced by a version without the image: now unused, so deletable.
+  perform public.save_question('rlscheck-image-001',
+    jsonb_build_object('id', 'rlscheck-image-001'), 'Removed the image', 'site');
+  if not public.question_image_deletable(img) then
+    raise exception 'FAIL: an image no question uses any more is not deletable';
+  end if;
+end $$;
+
+reset role;
+set local role anon;
+
+do $$
+begin
+  begin
+    perform public.question_image_deletable('x/y.png');
+    raise exception 'FAIL: a logged-out visitor can call question_image_deletable()';
   exception when others then
     if sqlerrm like 'FAIL:%' then raise; end if;
   end;

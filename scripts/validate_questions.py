@@ -11,6 +11,8 @@ schema/question.schema.json plus extra rules the schema cannot express:
   - original_work is true
   - an empty references list requires the needs-reference tag
   - each reference has a title or a url (publisher and year are optional)
+  - an image has its credit: source, author, licence (CC-BY-SA-4.0 for own work),
+    a source_url for someone else's image, and the patient-privacy confirmation
   - explanation is not empty
   - a reviewed question has a last_reviewed date
   - options are in alphabetical order
@@ -150,6 +152,19 @@ def check_question(path: Path, data: dict, validator: Draft202012Validator) -> l
         for i, ref in enumerate(refs):
             if isinstance(ref, dict) and not ref.get("title") and not ref.get("url"):
                 errors.append(f"references[{i}] needs a title or a url")
+
+    image = data.get("image")
+    if isinstance(image, dict):
+        # Image credits (task 21.3), in plain words; the schema checks the same rules.
+        if image.get("privacy_confirmed") is not True:
+            errors.append("image.privacy_confirmed must be true (no identifiable patient, or written consent)")
+        if image.get("source") == "own-work" and image.get("licence") != "CC-BY-SA-4.0":
+            errors.append("an own-work image must be licensed CC-BY-SA-4.0, like the question")
+        if image.get("source") == "external" and not image.get("source_url"):
+            errors.append("an external image needs source_url, the page it came from")
+        for field in ("source", "author", "licence"):
+            if not image.get(field):
+                errors.append(f"image needs {field} (who made it and under what licence)")
 
     explanation = data.get("explanation")
     if not isinstance(explanation, str) or not explanation.strip():

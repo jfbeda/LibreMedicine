@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ImageCredit } from "@/components/ImageCredit";
 import { Paragraphs } from "@/components/Paragraphs";
 import { DISCLAIMER } from "@/lib/disclaimer";
 import { getAllQuestions, getQuestion } from "@/lib/questions/data";
@@ -51,8 +52,11 @@ export default async function QuestionPage({ params }: { params: Params }) {
           <div className="prose stem reading">
             <Paragraphs text={q.stem} />
             {q.image && (
-              // eslint-disable-next-line @next/next/no-img-element -- user images from our own storage bucket
-              <img src={q.image.url} alt={q.image.alt} className="question-image" loading="lazy" />
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element -- user images from our own storage bucket */}
+                <img src={q.image.url} alt={q.image.alt} className="question-image" loading="lazy" />
+                <ImageCredit image={q.image} />
+              </>
             )}
           </div>
 

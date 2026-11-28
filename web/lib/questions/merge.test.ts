@@ -62,4 +62,23 @@ describe("mergeBank", () => {
     expect(m.questions).toHaveLength(20);
     expect(m.invalid.sort()).toEqual(["broken-001", "y-001", "z-001"]);
   });
+
+  it("keeps a site question whose image was saved before credits, marked credit missing (21.3)", () => {
+    const base = files[0];
+    const url = "https://abc.supabase.co/storage/v1/object/public/question-images/x/abcdefghijklmnop.png";
+    const old = { ...base, id: "old-image-001", image: { url, alt: "Chest X-ray" } } as unknown as Question;
+    const m = mergeBank(files, [row(old)], validate);
+    expect(m.invalid).toEqual([]);
+    expect(m.questions.find((q) => q.id === "old-image-001")?.image).toEqual({
+      url,
+      alt: "Chest X-ray",
+      credit_missing: true,
+    });
+  });
+
+  it("still skips a row whose image is broken in other ways", () => {
+    const base = files[0];
+    const bad = { ...base, id: "bad-image-001", image: { url: "http://x", alt: "" } } as unknown as Question;
+    expect(mergeBank(files, [row(bad)], validate).invalid).toEqual(["bad-image-001"]);
+  });
 });

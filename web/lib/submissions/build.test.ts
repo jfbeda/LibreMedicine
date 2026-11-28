@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { ValidateFunction } from "ajv";
 import { loadQuestionValidator } from "@/lib/questions/load";
 import { seededRandom } from "@/lib/practice/select";
+import { newImageInput, type ImageInput } from "@/lib/images/credit";
 import {
   buildQuestion,
   generateQuestionId,
@@ -207,21 +208,84 @@ describe("optional fields", () => {
   });
 });
 
-describe("image", () => {
-  const image = {
-    url: "https://abc.supabase.co/storage/v1/object/public/question-images/11111111-1111-1111-1111-111111111111/abcdefghijklmnop.png",
-    alt: "  Chest X-ray  ",
+describe("image (with credits, 21.3)", () => {
+  const url =
+    "https://abc.supabase.co/storage/v1/object/public/question-images/11111111-1111-1111-1111-111111111111/abcdefghijklmnop.png";
+  const own: ImageInput = {
+    ...newImageInput(url, "  Chest X-ray  "),
+    source: "own-work",
+    ownWorkConfirmed: true,
+    privacyConfirmed: true,
+  };
+  const external: ImageInput = {
+    ...newImageInput(url, "ECG"),
+    source: "external",
+    author: " Jane Doe ",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Example.jpg",
+    licence: "CC-BY-SA-3.0",
+    changes: "cropped",
+    privacyConfirmed: true,
   };
 
-  it("is kept with a trimmed description, passes the schema and round-trips", () => {
-    const q = buildQuestion(valid({ image }), "question-abc123");
-    expect(q.image).toEqual({ url: image.url, alt: "Chest X-ray" });
+  it("stores an own-work image as CC BY-SA 4.0, credited as the server says, and passes the schema", () => {
+    const q = buildQuestion(valid({ image: own, imageAuthor: "jdoe" }), "question-abc123");
+    expect(q.image).toEqual({
+      url,
+      alt: "Chest X-ray",
+      source: "own-work",
+      author: "jdoe",
+      licence: "CC-BY-SA-4.0",
+      privacy_confirmed: true,
+    });
     expect(schemaProblems(q, validate)).toEqual([]);
-    expect(questionToInput(q).image).toEqual(q.image);
   });
 
-  it("needs a description", () => {
-    expect(submissionProblems(valid({ image: { ...image, alt: " " } })).join()).toMatch(/Describe the image/);
+  it("credits an own-work image to the question's author when no image author is set", () => {
+    expect(buildQuestion(valid({ image: own }), "question-abc123").image).toMatchObject({ author: "Dr Example" });
+  });
+
+  it("stores someone else's image with its source, licence and changes, and passes the schema", () => {
+    const q = buildQuestion(valid({ image: external }), "question-abc123");
+    expect(q.image).toEqual({
+      url,
+      alt: "ECG",
+      source: "external",
+      author: "Jane Doe",
+      licence: "CC-BY-SA-3.0",
+      source_url: "https://commons.wikimedia.org/wiki/File:Example.jpg",
+      changes: "cropped",
+      privacy_confirmed: true,
+    });
+    expect(schemaProblems(q, validate)).toEqual([]);
+  });
+
+  it("round-trips through the edit form with its confirmations ticked", () => {
+    for (const image of [own, external]) {
+      const q = buildQuestion(valid({ image, imageAuthor: "jdoe" }), "question-abc123");
+      const back = questionToInput(q);
+      expect(back.image?.privacyConfirmed).toBe(true);
+      expect(submissionProblems({ ...back, originalWork: true })).toEqual([]);
+      expect(buildQuestion({ ...back, originalWork: true, imageAuthor: "jdoe" }, q.id)).toEqual(q);
+    }
+  });
+
+  it.each([
+    [{ alt: " " }, /Describe the image/],
+    [{ source: "" as const }, /made the image yourself/],
+    [{ privacyConfirmed: false }, /identify a patient/],
+    [{ source: "own-work" as const, ownWorkConfirmed: false }, /own work/],
+    [{ author: "" }, /who made the image/],
+    [{ sourceUrl: "http://example.org/x" }, /source page/],
+    [{ licence: "CC-BY-NC-4.0" }, /licence from the list/],
+  ] as [Partial<ImageInput>, RegExp][])("refuses an image with %j", (change, pattern) => {
+    expect(submissionProblems(valid({ image: { ...external, ...change } })).join(" ")).toMatch(pattern);
+  });
+
+  it("asks for a credit when editing a question whose image was saved without one", () => {
+    const q = { ...buildQuestion(valid(), "question-abc123"), image: { url, alt: "Old", credit_missing: true as const } };
+    const back = questionToInput(q);
+    expect(back.image?.source).toBe("");
+    expect(submissionProblems({ ...back, originalWork: true }).join(" ")).toMatch(/made the image yourself/);
   });
 
   it("is left out when there isn't one", () => {

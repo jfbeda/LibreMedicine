@@ -304,6 +304,11 @@ export type Database = {
         Args: { p_question_id: string };
         Returns: { version: number; renames: Json }[];
       };
+      /** 0014: true when an image file was saved in a question but no current question uses it. */
+      question_image_deletable: {
+        Args: { p_name: string };
+        Returns: boolean;
+      };
       save_question: {
         Args: {
           p_id: string;

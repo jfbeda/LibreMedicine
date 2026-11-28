@@ -36,6 +36,15 @@ The full format is in [docs/question-format.md](docs/question-format.md). In sho
    - `original_work` must be `true` (see above).
 3. **Optionally add notes for other editors** below the closing `---`, for example why you chose a distractor or which fact you are least sure of.
 
+## Using images
+
+A question can have one image (an ECG, an X-ray, a rash). Add it on the website: the upload removes hidden data such as where a photo was taken, and asks for the credit, which is shown under the image.
+
+- **Your own image:** you keep the copyright and release it under CC BY-SA 4.0, like the question.
+- **Someone else's image:** it must be under a licence that lets anyone reuse and change it: public domain, CC0, CC BY or CC BY-SA. Give the creator's name, the image's own page and its licence, and say what you changed (for example "cropped"). Images marked non-commercial (NC) or no-derivatives (ND), "all rights reserved" or just found through a search engine can't be used.
+- **Where to look:** [Wikimedia Commons](https://commons.wikimedia.org) has many free medical images, each with its licence on its page. Take images from Commons itself, not from English Wikipedia, which also holds "fair use" images that can't be reused.
+- **Patient privacy:** never use an image that could identify a patient (face, name, hospital number, dates, distinctive tattoos) unless they have given written consent for open publication.
+
 ## Checking your question
 
 You need Python 3. From the repository root, the first time only:

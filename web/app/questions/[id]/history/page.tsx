@@ -5,6 +5,7 @@ import { getMyRole } from "@/lib/auth/user";
 import { getQuestion } from "@/lib/questions/data";
 import type { Question } from "@/lib/questions/types";
 import { createClient } from "@/lib/supabase/server";
+import { RemoveImageButton } from "./RemoveImageButton";
 import { RevertButton } from "./RevertButton";
 
 export const metadata: Metadata = { title: "Question history · LibreMedicine" };
@@ -44,6 +45,7 @@ async function History({ params }: { params: Params }) {
         {question && " · "}
         {question && <Link href={`/questions/${id}/edit`}>Edit</Link>}
       </p>
+      {role === "admin" && question?.image && <RemoveImageButton questionId={id} />}
       {!data || data.length === 0 ? (
         <p className="muted">No edits yet. {question ? "This is the original version from the question files." : ""}</p>
       ) : (
@@ -72,6 +74,13 @@ async function History({ params }: { params: Params }) {
                   <summary className="small">Show this version</summary>
                   <p className="small">{preview(content.stem ?? "")}</p>
                   <p className="small muted">Answer: {content.answer}</p>
+                  {/* Images aren't shown here: a replaced image's file is deleted, so it would be broken. */}
+                  {content.image && (
+                    <p className="small muted">
+                      Image: &ldquo;{content.image.alt}&rdquo;
+                      {content.image.url !== question?.image?.url && " (image removed: no longer on the question)"}
+                    </p>
+                  )}
                 </details>
                 {role === "admin" && i > 0 && <RevertButton questionId={id} version={v.version} />}
               </li>

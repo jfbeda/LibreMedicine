@@ -96,6 +96,58 @@ def test_reference_without_title_or_link_fails(tmp_path, refs_yaml):
     assert any("needs a title or a url" in e for e in errs), errs
 
 
+OWN_IMAGE = """image:
+  url: https://abc.supabase.co/storage/v1/object/public/question-images/x/abcdefghijklmnop.png
+  alt: Chest X-ray
+  source: own-work
+  author: Anonymous
+  licence: CC-BY-SA-4.0
+  privacy_confirmed: true
+"""
+
+EXTERNAL_IMAGE = """image:
+  url: https://abc.supabase.co/storage/v1/object/public/question-images/x/abcdefghijklmnop.jpg
+  alt: ECG showing atrial fibrillation
+  source: external
+  author: Jane Doe
+  licence: CC-BY-SA-3.0
+  source_url: https://commons.wikimedia.org/wiki/File:Example.jpg
+  title: Atrial fibrillation ECG
+  changes: cropped
+  privacy_confirmed: true
+"""
+
+
+def _with_image(tmp_path: Path, image_yaml: str) -> list[str]:
+    text = VALID.read_text().replace("original_work: true", image_yaml + "original_work: true")
+    qdir = tmp_path / "q"
+    qdir.mkdir()
+    (qdir / VALID.name).write_text(text)
+    return errors_for(qdir)
+
+
+@pytest.mark.parametrize("image_yaml", [OWN_IMAGE, EXTERNAL_IMAGE])
+def test_image_with_full_credit_is_valid(tmp_path, image_yaml):
+    """Both image routes (task 21.3) pass with their credit."""
+    assert _with_image(tmp_path, image_yaml) == []
+
+
+@pytest.mark.parametrize(
+    "image_yaml, expected",
+    [
+        (OWN_IMAGE.replace("licence: CC-BY-SA-4.0", "licence: CC-BY-4.0"), "own-work image must be licensed"),
+        (EXTERNAL_IMAGE.replace("  source_url: https://commons.wikimedia.org/wiki/File:Example.jpg\n", ""), "needs source_url"),
+        (OWN_IMAGE.replace("  privacy_confirmed: true\n", ""), "privacy_confirmed must be true"),
+        (OWN_IMAGE.replace("  author: Anonymous\n", ""), "image needs author"),
+        (EXTERNAL_IMAGE.replace("licence: CC-BY-SA-3.0", "licence: CC-BY-NC-4.0"), "schema: image.licence"),
+        ("image:\n  url: https://example.org/x.png\n  alt: An old image with no credit\n", "image needs source"),
+    ],
+)
+def test_image_without_full_credit_fails(tmp_path, image_yaml, expected):
+    errs = _with_image(tmp_path, image_yaml)
+    assert any(expected in e for e in errs), errs
+
+
 @pytest.mark.parametrize(
     "fixture, expected",
     [
@@ -173,21 +225,24 @@ def test_natural_key_matches_the_website_sort():
 
 
 def test_optional_image_is_accepted_and_checked(tmp_path):
-    """A question may carry one image (url + alt text); a missing alt text is an error."""
+    """A question may carry one image (url, alt text and its credit); a missing alt text is an error."""
     qdir = tmp_path / "questions"
     qdir.mkdir()
     text = VALID.read_text(encoding="utf-8")
+    credit = "  source: own-work\n  author: Anonymous\n  licence: CC-BY-SA-4.0\n  privacy_confirmed: true\n"
     with_image = text.replace(
         "original_work: true",
         "image:\n  url: https://abc.supabase.co/storage/v1/object/public/question-images/x/y.png\n"
-        "  alt: Chest X-ray showing a left-sided pneumothorax\noriginal_work: true",
+        "  alt: Chest X-ray showing a left-sided pneumothorax\n" + credit + "original_work: true",
     )
     (qdir / VALID.name).write_text(with_image, encoding="utf-8")
     assert errors_for(qdir) == []
 
     no_alt = text.replace(
         "original_work: true",
-        "image:\n  url: https://abc.supabase.co/storage/v1/object/public/question-images/x/y.png\noriginal_work: true",
+        "image:\n  url: https://abc.supabase.co/storage/v1/object/public/question-images/x/y.png\n"
+        + credit
+        + "original_work: true",
     )
     (qdir / VALID.name).write_text(no_alt, encoding="utf-8")
     assert any("alt" in e for e in errors_for(qdir))
