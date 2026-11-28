@@ -2,8 +2,11 @@ import { describe, expect, it } from "vitest";
 import { checkAnswer } from "./answer";
 import { sortOptions } from "./order";
 import {
+  editorPlaceholderProblems,
   explanationTemplate,
   fillPlaceholders,
+  toBoxNumbers,
+  toFileLetters,
   isUntouchedTemplate,
   placeholderProblems,
   remapPlaceholders,
@@ -53,13 +56,13 @@ describe("placeholderProblems", () => {
 });
 
 describe("explanationTemplate", () => {
-  it("lists the correct answer first, then each other option", () => {
+  it("lists the correct answer first, then each other option, by box number", () => {
     expect(explanationTemplate(["A", "B", "C", "D"], "B")).toBe(
       [
         "Answer \\correct is correct because ______",
-        "Answer \\answerA is wrong because ______",
-        "Answer \\answerC is wrong because ______",
-        "Answer \\answerD is wrong because ______",
+        "Answer \\answer1 is wrong because ______",
+        "Answer \\answer3 is wrong because ______",
+        "Answer \\answer4 is wrong because ______",
       ].join("\n\n"),
     );
   });
@@ -69,6 +72,34 @@ describe("explanationTemplate", () => {
     expect(isUntouchedTemplate(t)).toBe(true);
     expect(isUntouchedTemplate("")).toBe(true);
     expect(isUntouchedTemplate(t.replace("______", "it lowers risk"))).toBe(false);
+  });
+});
+
+describe("box numbers in the editor (task 19.2)", () => {
+  it("converts box numbers to file letters and back", () => {
+    const editor = "Answer \\correct is right. \\answer1 and \\answer5 are wrong.";
+    const file = "Answer \\correct is right. \\answerA and \\answerE are wrong.";
+    expect(toFileLetters(editor)).toBe(file);
+    expect(toBoxNumbers(file)).toBe(editor);
+    expect(toBoxNumbers(toFileLetters(editor))).toBe(editor);
+  });
+
+  it("leaves anything that isn't a valid placeholder alone", () => {
+    expect(toFileLetters("\\answer6 \\answer12 \\answerA \\correctly")).toBe("\\answer6 \\answer12 \\answerA \\correctly");
+    expect(toBoxNumbers("\\answerF \\answerAB \\answer1")).toBe("\\answerF \\answerAB \\answer1");
+  });
+
+  it("accepts box numbers for filled boxes only", () => {
+    expect(editorPlaceholderProblems("\\correct \\answer1 \\answer4", [1, 2, 3, 4])).toEqual([]);
+    expect(editorPlaceholderProblems("\\answer5", [1, 2, 3, 4])).toEqual([
+      "The explanation refers to \\answer5, but option 5 is empty.",
+    ]);
+  });
+
+  it("rejects letters and typos in the editor, pointing to box numbers", () => {
+    const problems = editorPlaceholderProblems("\\answerB \\answer6 \\Correct", [1, 2, 3, 4]);
+    expect(problems).toHaveLength(3);
+    for (const p of problems) expect(p).toContain("\\answer1 to \\answer5");
   });
 });
 

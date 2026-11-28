@@ -161,10 +161,10 @@ describe("image", () => {
   });
 });
 
-describe("explanation placeholders (18.2)", () => {
+describe("explanation placeholders (18.2, box numbers from 19.2)", () => {
   it("rejects placeholders for options that don't exist, and unfilled blanks", () => {
-    expect(submissionProblems(valid({ explanation: "Answer \\answerE is wrong." }), topics)).toEqual([
-      "The explanation refers to \\answerE, but there is no option E.",
+    expect(submissionProblems(valid({ explanation: "Answer \\answer5 is wrong." }), topics)).toEqual([
+      "The explanation refers to \\answer5, but option 5 is empty.",
     ]);
     expect(submissionProblems(valid({ explanation: "Answer \\correct is correct because ______" }), topics)).toEqual([
       "Fill in the blanks (______) in the explanation.",
@@ -174,13 +174,43 @@ describe("explanation placeholders (18.2)", () => {
   it("keeps placeholders pointing at the same option when options are sorted on save", () => {
     const q = buildQuestion(
       valid({
-        explanation: "\\correct is right. \\answerA is wrong.",
+        explanation: "\\correct is right. \\answer1 is wrong.",
         options: { A: "Zinc", B: "Apple", C: "Kiwi", D: "Mango", E: "" },
       }),
       "respiratory-abc123",
     );
     expect(q.options).toEqual({ A: "Apple", B: "Kiwi", C: "Mango", D: "Zinc" });
     expect(q.answer).toBe("A");
+    // Box 1 held "Zinc", which is option D once sorted.
     expect(q.explanation).toBe("\\correct is right. \\answerD is wrong.");
+  });
+
+  it("shows box numbers when editing an existing question, and saves letters that follow the options", () => {
+    const saved = buildQuestion(
+      valid({
+        explanation: "\\correct is right. \\answer4 is wrong.",
+        options: { A: "Apple", B: "Kiwi", C: "Mango", D: "Zinc", E: "" },
+        answer: "A",
+      }),
+      "respiratory-abc123",
+    );
+    expect(saved.explanation).toBe("\\correct is right. \\answerD is wrong.");
+
+    const form = questionToInput(saved);
+    expect(form.explanation).toBe("\\correct is right. \\answer4 is wrong.");
+
+    // The editor renames "Zinc" (box 4) to "Banana", which sorts to B.
+    const edited = buildQuestion(
+      { ...form, options: { ...form.options, D: "Banana" }, originalWork: true },
+      saved.id,
+    );
+    expect(edited.options).toEqual({ A: "Apple", B: "Banana", C: "Kiwi", D: "Mango" });
+    expect(edited.explanation).toBe("\\correct is right. \\answerB is wrong.");
+  });
+
+  it("rejects letter placeholders in the editor", () => {
+    expect(submissionProblems(valid({ explanation: "\\answerA is wrong." }), topics).join()).toContain(
+      "\\answer1 to \\answer5",
+    );
   });
 });

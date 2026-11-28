@@ -28,7 +28,7 @@ The full format is in [docs/question-format.md](docs/question-format.md). In sho
 1. **Copy the template.** Copy [questions/_template.md](questions/_template.md) to `questions/<your-id>.md`. The filename must equal the `id` field, for example `questions/cardio-af-rate-control-001.md`.
 2. **Fill in every field.** The template has a comment for each one. Key points:
    - `options` has 4 or 5 lettered options (`A` to `D`, optionally `E`) in alphabetical order, and `answer` is exactly one of those letters.
-   - `explanation` says why the answer is right **and** why each wrong option is wrong. Refer to options with placeholders (`\correct`, `\answerA` to `\answerE`) rather than bare letters, because letters change when options are re-sorted. On the website, the explanation box starts with a template that does this for you.
+   - `explanation` says why the answer is right **and** why each wrong option is wrong. Refer to options with placeholders (`\correct`, `\answerA` to `\answerE`) rather than bare letters, because letters change when options are re-sorted. In question files, placeholders use letters. The website editor numbers its option boxes 1 to 5 instead, so there you type `\answer1` to `\answer5`. The site converts them to letters when it saves. On the website, the explanation box starts with a template that does this for you.
    - `location` (the region whose guidance you followed, e.g. `UK`) and `exam` (e.g. `UKMLA`) are optional.
    - `difficulty_estimate` is your guess on the 1 to 5 scale in the spec.
    - `references` lists sources you are **certain** exist. If you have none yet, use `references: []` and add the `needs-reference` tag.
