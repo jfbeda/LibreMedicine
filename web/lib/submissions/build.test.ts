@@ -12,10 +12,8 @@ import {
   type SubmissionInput,
 } from "./build";
 
-const topics = ["respiratory", "cardiovascular"];
 const valid = (over: Partial<SubmissionInput> = {}): SubmissionInput => ({
-  topic: "respiratory",
-  extraTags: "Asthma, Acute Care",
+  tags: ["respiratory", "asthma", "acute-care"],
   stem: "  A 20-year-old has wheeze. What next?  ",
   options: { A: "One", B: "Two", C: "Three", D: "Four", E: "" },
   answer: "B",
@@ -38,7 +36,7 @@ beforeAll(async () => {
 
 describe("submissionProblems", () => {
   it("accepts a complete question", () => {
-    expect(submissionProblems(valid(), topics)).toEqual([]);
+    expect(submissionProblems(valid())).toEqual([]);
   });
 
   it.each([
@@ -53,11 +51,14 @@ describe("submissionProblems", () => {
     [{ references: [{ title: "", publisher: "", year: "2024", url: "" }] }, /title or a link/],
     [{ references: [{ title: "T", publisher: "P", year: "", url: "http://x" }] }, /https/],
     [{ credit: "someone" as "username" }, /credit/],
-    [{ topic: "made-up-topic" }, /topic/],
+    [{ tags: [] }, /at least one tag/],
+    [{ tags: ["a", "b", "c", "d", "e", "f"] }, /at most 5 tags/],
+    [{ tags: ["needs-reference"] }, /at least one tag/],
+    [{ tags: ["x".repeat(36)] }, /under 36 characters/],
     [{ location: "uk" }, /Location/],
     [{ originalWork: false }, /original work/],
   ] as [Partial<SubmissionInput>, RegExp][])("flags %j", (over, pattern) => {
-    expect(submissionProblems(valid(over), topics).join(" ")).toMatch(pattern);
+    expect(submissionProblems(valid(over)).join(" ")).toMatch(pattern);
   });
 });
 
@@ -67,7 +68,7 @@ describe("optional reference title and publisher (19.3)", () => {
   it("accepts a reference with only a title, or only a link, and both pass the schema", () => {
     for (const r of [ref({ title: "Some guideline" }), ref({ url: "https://example.org/guide" })]) {
       const input = valid({ references: [r] });
-      expect(submissionProblems(input, topics)).toEqual([]);
+      expect(submissionProblems(input)).toEqual([]);
       const q = buildQuestion(input, "respiratory-abc123");
       expect(q.references).toHaveLength(1);
       expect(q.tags).not.toContain("needs-reference");
@@ -82,7 +83,7 @@ describe("optional reference title and publisher (19.3)", () => {
 
   it("ignores a completely empty row", () => {
     const input = valid({ references: [ref({ title: "Some guideline" }), ref({})] });
-    expect(submissionProblems(input, topics)).toEqual([]);
+    expect(submissionProblems(input)).toEqual([]);
     expect(buildQuestion(input, "respiratory-abc123").references).toEqual([{ title: "Some guideline" }]);
   });
 
@@ -136,6 +137,7 @@ describe("helpers", () => {
     const id = generateQuestionId("respiratory", seededRandom(7));
     expect(id).toMatch(/^respiratory-[a-z0-9]{6}$/);
     expect(generateQuestionId("BAD TOPIC", seededRandom(7))).toMatch(/^question-[a-z0-9]{6}$/);
+    expect(generateQuestionId(undefined, seededRandom(7))).toMatch(/^question-[a-z0-9]{6}$/);
   });
 });
 
@@ -151,30 +153,51 @@ describe("questionToInput", () => {
     const q = buildQuestion(valid({ references: [], needsReference: true }), "respiratory-abc123");
     const back = questionToInput(q);
     expect(back.needsReference).toBe(true);
-    expect(back.extraTags).not.toContain("needs-reference");
+    expect(back.tags).not.toContain("needs-reference");
+  });
+
+  it("shows an existing question's current tags, without needs-reference", () => {
+    const q = { ...buildQuestion(valid({ references: [], needsReference: true }), "x-abc123") };
+    expect(q.tags).toEqual(["respiratory", "asthma", "acute-care", "needs-reference"]);
+    expect(questionToInput(q).tags).toEqual(["respiratory", "asthma", "acute-care"]);
+  });
+
+  it("keeps an old 'general' tag as an ordinary tag the editor can remove", () => {
+    const q = { ...buildQuestion(valid(), "x-abc123"), tags: ["general"] };
+    expect(questionToInput(q).tags).toEqual(["general"]);
+  });
+});
+
+describe("tags (20.1)", () => {
+  it("normalises, removes duplicates and drops needs-reference typed by hand", () => {
+    const q = buildQuestion(valid({ tags: ["Heart Failure", "heart-failure", "needs-reference", "ECG"] }), "x-abc123");
+    expect(q.tags).toEqual(["heart-failure", "ecg"]);
+  });
+
+  it("allows up to 5 tags, plus the automatic needs-reference", () => {
+    const tags = ["a", "b", "c", "d", "e"];
+    const input = valid({ tags, references: [], needsReference: true });
+    expect(submissionProblems(input)).toEqual([]);
+    const q = buildQuestion(input, "a-abc123");
+    expect(q.tags).toEqual([...tags, "needs-reference"]);
+    expect(schemaProblems(q, validate)).toEqual([]);
+  });
+
+  it("counts tags after cleaning, so duplicates don't use up the limit", () => {
+    expect(submissionProblems(valid({ tags: ["a", "A", "b", "c", "d", "e"] }))).toEqual([]);
   });
 });
 
 describe("optional fields", () => {
-  it("accepts no main topic, exam or location", () => {
-    const input = valid({ topic: "", exam: "", location: "" });
-    expect(submissionProblems(input, topics)).toEqual([]);
+  it("accepts no exam or location", () => {
+    const input = valid({ exam: "", location: "" });
+    expect(submissionProblems(input)).toEqual([]);
   });
 
   it("leaves out empty exam and location, and still passes the schema", () => {
     const q = buildQuestion(valid({ exam: "", location: "" }), "question-abc123");
     expect("exam" in q).toBe(false);
     expect("location" in q).toBe(false);
-    expect(schemaProblems(q, validate)).toEqual([]);
-  });
-
-  it("keeps other tags when there's no main topic", () => {
-    expect(buildQuestion(valid({ topic: "", extraTags: "asthma" }), "question-abc123").tags).toEqual(["asthma"]);
-  });
-
-  it("tags a question with no tags at all as general", () => {
-    const q = buildQuestion(valid({ topic: "", extraTags: "" }), "question-abc123");
-    expect(q.tags).toEqual(["general"]);
     expect(schemaProblems(q, validate)).toEqual([]);
   });
 
@@ -198,7 +221,7 @@ describe("image", () => {
   });
 
   it("needs a description", () => {
-    expect(submissionProblems(valid({ image: { ...image, alt: " " } }), topics).join()).toMatch(/Describe the image/);
+    expect(submissionProblems(valid({ image: { ...image, alt: " " } })).join()).toMatch(/Describe the image/);
   });
 
   it("is left out when there isn't one", () => {
@@ -208,10 +231,10 @@ describe("image", () => {
 
 describe("explanation placeholders (18.2, box numbers from 19.2)", () => {
   it("rejects placeholders for options that don't exist, and unfilled blanks", () => {
-    expect(submissionProblems(valid({ explanation: "Answer \\answer5 is wrong." }), topics)).toEqual([
+    expect(submissionProblems(valid({ explanation: "Answer \\answer5 is wrong." }))).toEqual([
       "The explanation refers to \\answer5, but option 5 is empty.",
     ]);
-    expect(submissionProblems(valid({ explanation: "Answer \\correct is correct because ______" }), topics)).toEqual([
+    expect(submissionProblems(valid({ explanation: "Answer \\correct is correct because ______" }))).toEqual([
       "Fill in the blanks (______) in the explanation.",
     ]);
   });
@@ -254,7 +277,7 @@ describe("explanation placeholders (18.2, box numbers from 19.2)", () => {
   });
 
   it("rejects letter placeholders in the editor", () => {
-    expect(submissionProblems(valid({ explanation: "\\answerA is wrong." }), topics).join()).toContain(
+    expect(submissionProblems(valid({ explanation: "\\answerA is wrong." })).join()).toContain(
       "\\answer1 to \\answer5",
     );
   });

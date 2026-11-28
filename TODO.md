@@ -405,7 +405,7 @@ Goal: a small, invite-only beta. Code changes are tasks below; steps only the ow
 
 Goal: like Stack Exchange, questions carry tags chosen by their writers and editors, and the community's usage decides which tags matter. Specialties such as paediatrics stay, but as ordinary tags. Today `TOPICS` in `web/lib/questions/topics.ts` is a fixed list of 12 specialties that drives the editor's "Main topic" dropdown, the Topics page, the Practise topic boxes and progress-by-topic. Existing tags (e.g. `cardiovascular`, `paediatrics`) are kept as they are; don't rename them without logging why.
 
-- [ ] **20.1 One tags field in the question editor**
+- [x] **20.1 One tags field in the question editor**
   Replace "Main topic" and "More tags" with a single Tags field: type to add tags, with suggestions from tags already in the bank (most used first, with counts), and the option to create a new one. Show chosen tags as removable chips; it must work with the keyboard, screen readers and on phones. Keep tag rules (lower-case kebab-case, normalised as today, no duplicates) and set a sensible limit (for example 1 to 5 tags; log the choice). Keep the `needs-reference` tag automatic rather than user-chosen, and decide what replaces the `general` fallback tag (for example requiring at least one tag). Editing an existing question shows its current tags.
   Done when: writing and editing use the new field, suggestions come from real tag counts, tests cover tag parsing and limits, and all checks pass.
 
