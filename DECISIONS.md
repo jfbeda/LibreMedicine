@@ -23,6 +23,10 @@ Reviewing this log on 2026-11-28, the owner also decided:
 - **Old images:** a replaced or removed image is deleted from storage once the save succeeds, and admins can remove any question's image (changes 16.8; part of task 21.3).
 - **Follow-ups:** "Check everything" tasks add follow-up work as new `- [ ]` tasks under "Follow-ups", as `.claude/CLAUDE.md` says, not as Parked bullets (reverses the practice noted in 16.9; TODO.md, "How to use this list").
 - The entries for tasks 12.1 to 13.4 describe the review step that 16.1 removed; they're kept as history.
+- **Code licence variant:** AGPL-3.0-or-later (task 21.1).
+- **Repository:** made public at https://github.com/jfbeda/LibreMedicine, and the history was pushed after a check for secrets (none found).
+- **Contact email:** the owner will use their personal address for `NEXT_PUBLIC_CONTACT_EMAIL`, set by them (no code change).
+- **Follow-ups from Phase 19:** edit clashes (22.1) and keeping answer counts when a minor edit is reverted (22.2) became tasks; the other two stay in Parked.
 
 ## Build log
 

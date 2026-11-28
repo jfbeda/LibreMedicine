@@ -10,7 +10,7 @@ Your steps before inviting testers to a small, invite-only beta, in order. Each 
 2. **Set the contact address** people write to about privacy and deletion: add `NEXT_PUBLIC_CONTACT_EMAIL=you@yourdomain.org` to `web/.env.local` (and later to Vercel). Check it appears on the [privacy page](../web/app/privacy/page.tsx) at `/privacy`.
 3. **Set up a proper email sender** so sign-up emails don't fail: step 3b of [SETUP-supabase.md](SETUP-supabase.md).
 4. **Make confirmation links work on any device:** change the "Confirm signup" email template, step 3.4 of [SETUP-supabase.md](SETUP-supabase.md).
-5. **Finish the manifesto:** [manifesto-notes.md](manifesto-notes.md) lists what to fix in `web/content/manifesto.md`, with suggested wording.
+5. **Finish the manifesto** (`web/content/manifesto.md`). Worth a last look: the "review" wording (there's no formal review step; "community review" would be clearer), the claim that other banks have "dubious review processes", and whether you want your full name on the page.
 6. **Click through the site, signed in** (`npm run dev` in `web/`):
    - set a username under **Account**
    - write a question with an image, then open it from **My questions**
@@ -18,7 +18,7 @@ Your steps before inviting testers to a small, invite-only beta, in order. Each 
    - do a practice session to the end, rating a question when asked
    - report an error, then close the report on **Moderation**
    - with a second account (`youraddress+test@gmail.com` works with Gmail), edit the first account's question, then restore the old version as admin
-7. **If the manifesto says the code is open,** make the GitHub repository public (or change the wording).
+7. ~~**If the manifesto says the code is open,** make the GitHub repository public (or change the wording).~~ Done 28 Nov 2026: https://github.com/jfbeda/LibreMedicine is public. Push from time to time (`git push`) so it stays up to date.
 8. **Deploy:** follow [SETUP-vercel.md](SETUP-vercel.md). Add `NEXT_PUBLIC_CONTACT_EMAIL` to the environment variables, and set the Supabase **Site URL** and redirect URLs to the live address.
 9. **Invite testers.** Tell them it's a beta, that questions are community-written and may contain errors, and to use **Report an error** or **Edit** when something's wrong.
 
