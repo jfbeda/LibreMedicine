@@ -420,6 +420,22 @@ Goal: like Stack Exchange, questions carry tags chosen by their writers and edit
   Run every check (validator, pytest, lint, type-check, tests, build, a11y), update docs/STATUS.md, the format docs and CONTRIBUTING.md for tags, then add any follow-up work as plain bullets in Parked (NOT as `- [ ]` lines), for example tag synonyms and merging, tag descriptions, and following tags. Then tick this task.
   Done when: all checks pass (or failures are in BLOCKERS.md) and Parked is updated.
 
+### Phase 21: Owner request: AGPL code licence and a name policy (added 28 Nov 2026)
+
+Goal: the owner has chosen AGPL-3.0 for the code (D1 in `docs/OPEN-DECISIONS.md`) and confirmed CC BY-SA 4.0 for the questions (D2). They also want the name "LibreMedicine" (and the logo) kept for the official project: forks are welcome under another name.
+
+- [ ] **21.1 Switch the code licence to AGPL-3.0**
+  Replace `LICENSE` with the official AGPL-3.0 text, copied unchanged from https://www.gnu.org/licenses/agpl-3.0.txt (never retype it from memory; if you can't fetch it, add a BLOCKERS.md line with the exact steps). Put the copyright line ("LibreMedicine contributors") in a short notice in README, not inside the licence text. Choose `AGPL-3.0-only` or `AGPL-3.0-or-later` and log the choice and why in DECISIONS.md. Add the matching `"license"` field to `web/package.json` (don't hand-edit package-lock.json). Update every place that says MIT or "provisional": README.md (Licences section), `web/app/licences/page.tsx`, PLAN.md (Licensing), `docs/OPEN-DECISIONS.md` (mark D1 and D2 decided), `docs/STATUS.md`, CRASHCOURSE.md, DECISIONS.md (add a dated note under D1; don't rewrite the old row) and BLOCKERS.md (mark the licence part of "Owner decisions" resolved). Add a line to CONTRIBUTING.md saying code contributions are under the same licence. AGPL expects people using the site to be able to get its source, so add a "Source code" link to the site footer pointing at the repository; if the public repository address isn't known yet, add a BLOCKERS.md line and leave the link out rather than guessing.
+  Done when: `grep -rw MIT` (excluding node_modules, .next and git history) finds no claim that the code is MIT, nothing calls the code licence provisional, the licences page and README say AGPL-3.0, and lint, build and a11y pass.
+
+- [ ] **21.2 Name and logo policy for "LibreMedicine"**
+  Add a short section, "The LibreMedicine name and logo", to the `/licences` page and README. In plain English: the licences cover the code and questions, not the name or logo; anyone may fork, but a fork must use a different name and logo and must not suggest it is the official project; factual mentions such as "based on LibreMedicine" are fine. AGPL-3.0 section 7(e) lets a licensor decline trademark rights for trade names, so also state the policy as an additional term next to the licence notice in README (not by editing the licence text). Log the wording in DECISIONS.md. Registering "LibreMedicine" as a UK trade mark is optional and the owner's call: add a BLOCKERS.md line saying so (done through the UK Intellectual Property Office; don't quote fees or timescales).
+  Done when: the policy is on `/licences` and in README, the BLOCKERS.md line exists, and lint, build and a11y pass.
+
+- [ ] **21.3 Check everything and add tasks that remain**
+  Run every check (validator, pytest, lint, type-check, tests, build, a11y), update docs/STATUS.md, then add any follow-up work as plain bullets in Parked (NOT as `- [ ]` lines). Then tick this task.
+  Done when: all checks pass (or failures are in BLOCKERS.md) and Parked is updated.
+
 ## Parked (not active: do not start these)
 
 When you are ready for the next stage, change a bullet to `- [ ]`.
