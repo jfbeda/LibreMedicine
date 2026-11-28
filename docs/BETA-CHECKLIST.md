@@ -65,7 +65,7 @@ Every so often, from `web/`: `npm run export-questions`, then run the validator 
 
 ## Fine to leave for later
 
-- Google sign-in (step 4 of [SETUP-supabase.md](SETUP-supabase.md))
-- The code licence decision and the other items in [OPEN-DECISIONS.md](OPEN-DECISIONS.md)
+- Google sign-in: not planned for now (email only, decided 28 Nov 2026). To add it later, step 4 of [SETUP-supabase.md](SETUP-supabase.md)
+- Reviewing the tuning numbers in [OPEN-DECISIONS.md](OPEN-DECISIONS.md), once the beta has produced real data
 - Generated database types ([SETUP-local-database.md](SETUP-local-database.md))
 - Everything in the Parked list in [TODO.md](../TODO.md)

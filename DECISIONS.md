@@ -2,18 +2,20 @@
 
 Purpose: a log of non-obvious choices made while building LibreMedicine (what, when, why), so the owner can review and confirm or reverse them.
 
-## Provisional defaults (owner to confirm)
+## Owner decisions
 
-All recorded 2026-11-17. Each is **provisional, owner to confirm**. Options and recommendations: [docs/OPEN-DECISIONS.md](docs/OPEN-DECISIONS.md).
+First recorded 2026-11-17 as provisional defaults; all decided by the owner by 2026-11-28. Summary: [docs/OPEN-DECISIONS.md](docs/OPEN-DECISIONS.md).
 
 | # | Decision | Reason |
 | --- | --- | --- |
-| D1 | Code licence: **MIT** | PLAN.md names MIT as the simplest option; easy to switch to AGPL before outside code contributions arrive. |
-| D2 | Question licence: **CC BY-SA 4.0** | Stated in PLAN.md; keeps credit with contributors and keeps adaptations open. |
-| D3 | Login: **email and Google** (no university SSO yet) | Both are built into Supabase Auth; university SSO needs per-institution setup. |
-| D4 | ~~Unreviewed questions are hidden unless the user opts in~~ **Replaced by the owner on 17 Nov 2026:** shown to everyone with a "Not reviewed" tag (task 9.1). | Owner's decision. |
-| D5 | First reviewers: **an allowlist of maintainers set by the owner** | Solves the bootstrap problem before any trust levels have been earned. |
-| D6 | First exam **UKMLA**; **location tag on every question** | Decided in PLAN.md; the location tag lets the bank widen to other countries without changing format. |
+| D1 | ~~Code licence: MIT~~ **Decided by the owner on 28 Nov 2026: AGPL-3.0** (task 21.1). | Stops a closed, hosted fork of the platform, matching the share-alike questions; easiest to switch now, before outside code contributions. |
+| D2 | Question licence: **CC BY-SA 4.0**. **Confirmed by the owner on 28 Nov 2026.** | Keeps credit with contributors and keeps adaptations open; compatible with Wikimedia Commons images, including edited ones. |
+| D3 | ~~Login: email and Google~~ **Decided by the owner on 28 Nov 2026: email and password only, for now**; Google hidden behind a setting (task 21.4). No university SSO unless a university partners. | Owner's decision; Google needs a Google Cloud setup the owner isn't doing yet. |
+| D4 | ~~Unreviewed questions are hidden unless the user opts in~~ **Replaced by the owner on 17 Nov 2026:** shown to everyone with a "Not reviewed" tag (task 9.1). Later replaced again: no review step at all (task 16.1). | Owner's decision. |
+| D5 | ~~First reviewers: an allowlist of maintainers set by the owner~~ **No longer applies:** the owner removed the review step on 17 Nov 2026 (task 16.1). | Owner's decision. |
+| D6 | Exam: **UKMLA**, with a **location tag on every question**. **Confirmed by the owner on 28 Nov 2026: UKMLA only for now.** | The location tag lets the bank widen to other countries without changing format; widen once UKMLA topics are well covered. |
+
+Also on 2026-11-28 the owner decided: the name "LibreMedicine" and the logo are kept for the official project (task 21.2), with no trade mark registration for now; images must carry full credits and a patient-privacy confirmation (task 21.3); and the tuning numbers in `docs/OPEN-DECISIONS.md` stay as they are until there's beta data.
 
 ## Build log
 

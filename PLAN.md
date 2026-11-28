@@ -98,7 +98,7 @@ Proposed stack, open to change:
 
 ## Open questions
 
-- Decided: the UKMLA is the first exam, with location tags to widen later. Which exam or country comes next?
-- Code licence: MIT or AGPL?
-- Which login methods: email only, or Google and university accounts too?
+- Decided: the UKMLA is the first exam, with location tags to widen later. Decided 28 Nov 2026: UKMLA only for now; choose the next exam once UKMLA topics are well covered, following where contributors are.
+- Decided 28 Nov 2026: the code licence is AGPL-3.0.
+- Decided 28 Nov 2026: email and password login only for now; Google can be switched on later, and university accounts only with a partner university.
 - Decided: there is no review step; questions go straight into the bank and the community edits and votes on them.
