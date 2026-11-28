@@ -19,8 +19,9 @@ import { promisify } from "node:util";
 const run = promisify(execFile);
 const WEB = path.resolve(import.meta.dirname, "..");
 const CHROME = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const APP_PORT = 3199;
-const SERVE_PORT = 3198;
+// Override with A11Y_APP_PORT / A11Y_SERVE_PORT to run two checks at once (e.g. from two working copies).
+const APP_PORT = Number(process.env.A11Y_APP_PORT ?? 3199);
+const SERVE_PORT = Number(process.env.A11Y_SERVE_PORT ?? 3198);
 
 const PUBLIC_PAGES = ["/", "/manifesto", "/licences", "/privacy", "/login"];
 const PRERENDERED_PAGES = {
