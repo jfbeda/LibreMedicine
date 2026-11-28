@@ -397,7 +397,7 @@ Goal: a small, invite-only beta. Code changes are tasks below; steps only the ow
   After uploading an image on the Write a question or edit form, the thumbnail in the uploader is stretched, though it looks right in the preview and on the question page. Likely cause: in `web/app/submit/ImageUpload.tsx` the `<img className="question-image">` sits inside `.stack` (a flex column, which stretches children to full width) while `.question-image` caps the height at 28rem, so the aspect ratio breaks. Fix so the image keeps its proportions (for example `align-self: flex-start` on the image, or `object-fit: contain`, without changing how it looks on the question page). Check with a tall image, a wide image and a small image, on phone and desktop.
   Done when: the uploader shows images undistorted in all those cases, the preview and question page are unchanged, and build and lint pass.
 
-- [ ] **19.5 Check everything and add tasks that remain**
+- [x] **19.5 Check everything and add tasks that remain**
   Run every check (validator, pytest, lint, type-check, tests, build, a11y), update docs/STATUS.md, then add any follow-up work as new `- [ ]` tasks under "Follow-ups" (see "How to use this list"). Then tick this task.
   Done when: all checks pass (or failures are in BLOCKERS.md) and follow-ups are added as tasks.
 
@@ -503,3 +503,10 @@ Found during Phase 18 (18 Nov 2026):
 - Small "insert placeholder" buttons beside the explanation box (\correct, \answerA…), so writers don't have to type backslashes on a phone
 - Fill in `chosen_text` for attempts saved before migration 0012, using the question version that was live when each attempt was made, so early answers count in the bars
 - Show the "how others answered" bars when someone revisits a question they've already answered (today they appear only straight after answering)
+
+Found during Phase 19 (28 Nov 2026):
+
+- Run `supabase/tests/rls_check.sql` against a local database in CI, so SQL changes such as 0013 are tested before the owner runs them (needs Docker and the Supabase CLI; see docs/SETUP-local-database.md)
+- When an admin reverts a minor edit, record the reverse renames too, so answers given between the edit and the revert also follow the restored text
+- Offer to convert explanations in the older "B: …" line style to placeholders when a question is opened in the editor, since the editor now numbers its option boxes
+- Pass the version an edit started from to `save_question`, so a minor edit (and any edit) can be refused if someone else saved in between
