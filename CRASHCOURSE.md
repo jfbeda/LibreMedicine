@@ -21,7 +21,7 @@ These come from `.claude/CLAUDE.md` and `TODO.md`. They override your defaults.
 - Don't ask the owner questions mid-task. Pick the most reasonable option and log each non-obvious choice (what and why) in `DECISIONS.md`.
 - Commit after each completed task with a clear message (the convention is `NN.N: Short description`).
 - If a task needs something only the owner can do (an account, a key, a deployment, a decision), write it in `BLOCKERS.md` with exact steps, and carry on with everything else.
-- The "Check everything and add tasks that remain" task at the end of each phase: run every check, update `docs/STATUS.md`, add follow-ups as plain bullets under **Parked** (never as `- [ ]`), then tick it. Parked items aren't active work.
+- The "Check everything and add tasks that remain" task at the end of each phase: run every check, update `docs/STATUS.md`, add follow-ups as new `- [ ]` tasks under a "Follow-ups" heading at the end of the Tasks section (the owner's rule since 28 Nov 2026; details in `TODO.md`, "How to use this list"), then tick it. Don't add another "check everything" task for them. Only owner-only or launch-only items go under **Parked**, which isn't active work.
 - When the owner asks you to "add to the todo list", add a well-specified task (what, where in the code, suggested approach, a "Done when" line) to the right phase, commit it, and **don't start it** unless they say so.
 
 **Medical content (important)**

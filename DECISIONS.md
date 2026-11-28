@@ -17,6 +17,13 @@ First recorded 2026-11-17 as provisional defaults; all decided by the owner by 2
 
 Also on 2026-11-28 the owner decided: the name "LibreMedicine" and the logo are kept for the official project (task 21.2), with no trade mark registration for now; images must carry full credits and a patient-privacy confirmation (task 21.3); and the tuning numbers in `docs/OPEN-DECISIONS.md` stay as they are until there's beta data.
 
+Reviewing this log on 2026-11-28, the owner also decided:
+- **Restoring versions:** anyone signed in can restore an old version, not only admins (changes 16.3; task 21.5).
+- **Error reports:** 3 different reporters still take a question out of rotation during the invite-only beta; tighten it before a public launch (Parked).
+- **Old images:** a replaced or removed image is deleted from storage once the save succeeds, and admins can remove any question's image (changes 16.8; part of task 21.3).
+- **Follow-ups:** "Check everything" tasks add follow-up work as new `- [ ]` tasks under "Follow-ups", as `.claude/CLAUDE.md` says, not as Parked bullets (reverses the practice noted in 16.9; TODO.md, "How to use this list").
+- The entries for tasks 12.1 to 13.4 describe the review step that 16.1 removed; they're kept as history.
+
 ## Build log
 
 - 2026-11-17 (1.1) All question fields, including stem and explanation, live in YAML front matter; the Markdown body is optional reviewer notes. Why: one schema can validate everything, and no custom body parser is needed.
