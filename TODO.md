@@ -471,7 +471,7 @@ Follow-up work found by "Check everything" tasks (see "How to use this list"). T
   Like Stack Exchange's tag wikis: a short plain-English description per tag (up to 300 characters, for example "Questions on recognising and managing atrial fibrillation, including anticoagulation"), shown at the top of `/topics/[tag]`, on the Tags page cards and under each suggestion in the editor's Tags box. Anyone signed in can edit a description and every version is kept, as with questions. That needs a new migration (`tag_descriptions` with history, rate-limited like `save_question`), `rls_check.sql` checks, `database.types.ts` and a BLOCKERS.md line. Keep it optional: tags with no description show nothing extra, and the app must still work before the migration runs. Descriptions are CC BY-SA 4.0 like questions; say so next to the edit box.
   Done when: a description can be written and edited with history, it shows in the three places, the app works without the migration, and tests, lint, build and a11y pass.
 
-- [ ] **20.8 Follow tags**
+- [x] **20.8 Follow tags**
   Let a signed-in user follow tags (a "Follow" toggle on `/topics/[tag]` and on Tags page cards) and see them first on Practise as a "Your tags" group above Specialties, ticked by default. Needs a new migration (`tag_follows`: `user_id`, `tag`, private to the user, like `attempts`), `rls_check.sql` checks, `database.types.ts` and a BLOCKERS.md line. Add a "Your tags" section to the Account or Progress page to manage them. Without the migration, hide the toggle (degrade gracefully).
   Done when: following and unfollowing works and persists, Practise shows followed tags first, other users can't read someone's follows (database check), and tests, lint, build and a11y pass.
 

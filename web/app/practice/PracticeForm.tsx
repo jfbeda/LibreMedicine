@@ -14,7 +14,18 @@ const FILTERS = [
   { value: "wrong", label: "Ones I got wrong last time" },
 ];
 
-function TopicBoxes({ legend, topics, ticked }: { legend: string; topics: TopicSummary[]; ticked?: string }) {
+function TopicBoxes({
+  legend,
+  topics,
+  ticked,
+  allTicked = false,
+}: {
+  legend: string;
+  topics: TopicSummary[];
+  ticked?: string;
+  /** Tick every box (Your tags, 20.8). */
+  allTicked?: boolean;
+}) {
   if (topics.length === 0) return null;
   return (
     <fieldset className="topic-group">
@@ -22,7 +33,7 @@ function TopicBoxes({ legend, topics, ticked }: { legend: string; topics: TopicS
       <div className="checkbox-grid">
         {topics.map((t) => (
           <label key={t.tag} className="row">
-            <input type="checkbox" name="topics" value={t.tag} defaultChecked={t.tag === ticked} />
+            <input type="checkbox" name="topics" value={t.tag} defaultChecked={allTicked || t.tag === ticked} />
             <span>
               {t.label} <span className="muted small">({t.total})</span>
             </span>
@@ -34,10 +45,13 @@ function TopicBoxes({ legend, topics, ticked }: { legend: string; topics: TopicS
 }
 
 export function PracticeForm({
+  yourTags = [],
   specialties,
   topTags,
   preselect,
 }: {
+  /** Tags the user follows (20.8), shown first and ticked. */
+  yourTags?: TopicSummary[];
   specialties: TopicSummary[];
   topTags: TopicSummary[];
   /** A tag to tick, from a tag page's "Practise these questions" (20.5); `extra` if it's in neither group. */
@@ -71,6 +85,7 @@ export function PracticeForm({
         </p>
         <div className="stack">
           {preselect?.extra && <TopicBoxes legend="From the tag page" topics={[preselect]} ticked={preselect.tag} />}
+          <TopicBoxes legend="Your tags" topics={yourTags} allTicked />
           <TopicBoxes legend="Specialties" topics={specialties} ticked={preselect?.tag} />
           <TopicBoxes legend="Top tags" topics={topTags} ticked={preselect?.tag} />
           <p className="small">

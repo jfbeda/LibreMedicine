@@ -252,6 +252,13 @@ export type Database = {
         Update: { keep_visible?: boolean; note?: string | null; updated_by?: string | null; updated_at?: string };
         Relationships: [];
       };
+      /** 0018: tags each user follows; private to the user. */
+      tag_follows: {
+        Row: { user_id: string; tag: string; created_at: string };
+        Insert: { tag: string; user_id?: string };
+        Update: { tag?: string };
+        Relationships: [];
+      };
       /** 0017: current tag descriptions. Readable by anyone; written only through save_tag_description(). */
       tag_descriptions: {
         Row: { tag: string; description: string; version: number; updated_at: string };

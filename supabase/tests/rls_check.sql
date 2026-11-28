@@ -17,6 +17,7 @@
 --   0015_restore_for_all.sql: anyone signed in can restore a version, rate-limited and credited
 --   0016_tag_synonyms.sql: only admins merge tags; questions get new versions; synonyms are public
 --   0017_tag_descriptions.sql: anyone signed in edits descriptions, with history and an hourly limit
+--   0018_tag_follows.sql: follows are private; users change only their own
 -- Run it after every migration has been run.
 --
 -- How to run: paste the whole file into the Supabase SQL Editor and click Run.
@@ -1423,6 +1424,66 @@ begin
   begin
     perform public.save_tag_description('rls-check-tag', 'Vandalism');
     raise exception 'FAIL: a logged-out visitor edited a tag description';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+end $$;
+
+reset role;
+
+-- ===========================================================================
+-- Following tags (0018_tag_follows.sql). Follows are private to each user.
+-- ===========================================================================
+
+set local role authenticated;
+
+do $$
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+  insert into public.tag_follows (tag) values ('asthma'), ('copd');
+  if (select count(*) from public.tag_follows) <> 2 then
+    raise exception 'FAIL: a user could not follow tags';
+  end if;
+  begin
+    insert into public.tag_follows (user_id, tag) values ('44444444-4444-4444-4444-444444444444', 'asthma');
+    raise exception 'FAIL: a user followed a tag for someone else';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+  begin
+    insert into public.tag_follows (tag) values ('needs-reference');
+    raise exception 'FAIL: needs-reference could be followed';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+  delete from public.tag_follows where tag = 'copd';
+  if (select count(*) from public.tag_follows) <> 1 then
+    raise exception 'FAIL: a user could not unfollow a tag';
+  end if;
+
+  -- D can't see or remove B's follows.
+  perform set_config('request.jwt.claims',
+    '{"sub":"44444444-4444-4444-4444-444444444444","role":"authenticated"}', true);
+  if exists (select 1 from public.tag_follows) then
+    raise exception 'FAIL: a user can see someone else''s follows';
+  end if;
+  delete from public.tag_follows where tag = 'asthma';
+  perform set_config('request.jwt.claims',
+    '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+  if not exists (select 1 from public.tag_follows where tag = 'asthma') then
+    raise exception 'FAIL: a user removed someone else''s follow';
+  end if;
+end $$;
+
+reset role;
+set local role anon;
+
+do $$
+begin
+  begin
+    perform 1 from public.tag_follows;
+    raise exception 'FAIL: a logged-out visitor can read follows';
   exception when others then
     if sqlerrm like 'FAIL:%' then raise; end if;
   end;
