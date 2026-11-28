@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactLink } from "@/components/ContactLink";
+import { googleLoginEnabled } from "@/lib/auth/google";
 
 export const metadata: Metadata = {
   title: "Privacy · LibreMedicine",
@@ -8,6 +9,8 @@ export const metadata: Metadata = {
 };
 
 export default function PrivacyPage() {
+  // Google sign-in is only mentioned when it's offered (task 21.4).
+  const google = googleLoginEnabled();
   return (
     <main className="container prose">
       <h1>Privacy</h1>
@@ -21,8 +24,9 @@ export default function PrivacyPage() {
       <h2>What we store</h2>
       <ul>
         <li>
-          <strong>Your account:</strong> your email address (and, if you use &ldquo;Continue with Google&rdquo;, the
-          name Google shares), a username if you set one, and your role on the site.
+          <strong>Your account:</strong> your email address
+          {google && <> (and, if you use &ldquo;Continue with Google&rdquo;, the name Google shares)</>}, a username if
+          you set one, and your role on the site.
         </li>
         <li>
           <strong>How you practise:</strong> the answers you give, the ratings and &ldquo;how hard was this?&rdquo;
@@ -68,9 +72,11 @@ export default function PrivacyPage() {
         <li>
           <strong>An email service</strong> sends sign-up and login emails.
         </li>
-        <li>
-          <strong>Google</strong>, only if you choose &ldquo;Continue with Google&rdquo;.
-        </li>
+        {google && (
+          <li>
+            <strong>Google</strong>, only if you choose &ldquo;Continue with Google&rdquo;.
+          </li>
+        )}
         <li>
           <strong>The hosting provider</strong> that serves the website.
         </li>

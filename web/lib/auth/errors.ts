@@ -26,6 +26,7 @@ export const LOGIN_ERROR_MESSAGES = {
   missing_code: "The sign-in link is missing its code. Please try again.",
   link_incomplete: "This confirmation link is incomplete. Please use the link from your latest email.",
   google_failed: "Google sign-in couldn't start. Please try again.",
+  google_off: "Signing in with Google isn't available. Please use your email and a password.",
   auth_failed: GENERIC_MESSAGE,
   // Supabase codes
   invalid_credentials: "That email and password don't match. Check them and try again.",

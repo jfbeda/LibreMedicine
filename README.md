@@ -75,7 +75,7 @@ This is a proposal and may change.
 | Part | Choice |
 | --- | --- |
 | Web app | Next.js (TypeScript) |
-| Database and login | Supabase (Postgres and Auth), email and Google sign-in |
+| Database and login | Supabase (Postgres and Auth), email and password sign-in (Google sign-in can be switched on) |
 | Question content | Markdown and YAML files in this repository |
 | Hosting | Vercel and Supabase free tiers |
 
