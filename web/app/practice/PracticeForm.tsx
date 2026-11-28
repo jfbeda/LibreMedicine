@@ -14,7 +14,7 @@ const FILTERS = [
   { value: "wrong", label: "Ones I got wrong last time" },
 ];
 
-function TopicBoxes({ legend, topics }: { legend: string; topics: TopicSummary[] }) {
+function TopicBoxes({ legend, topics, ticked }: { legend: string; topics: TopicSummary[]; ticked?: string }) {
   if (topics.length === 0) return null;
   return (
     <fieldset className="topic-group">
@@ -22,7 +22,7 @@ function TopicBoxes({ legend, topics }: { legend: string; topics: TopicSummary[]
       <div className="checkbox-grid">
         {topics.map((t) => (
           <label key={t.tag} className="row">
-            <input type="checkbox" name="topics" value={t.tag} />
+            <input type="checkbox" name="topics" value={t.tag} defaultChecked={t.tag === ticked} />
             <span>
               {t.label} <span className="muted small">({t.total})</span>
             </span>
@@ -33,7 +33,16 @@ function TopicBoxes({ legend, topics }: { legend: string; topics: TopicSummary[]
   );
 }
 
-export function PracticeForm({ specialties, topTags }: { specialties: TopicSummary[]; topTags: TopicSummary[] }) {
+export function PracticeForm({
+  specialties,
+  topTags,
+  preselect,
+}: {
+  specialties: TopicSummary[];
+  topTags: TopicSummary[];
+  /** A tag to tick, from a tag page's "Practise these questions" (20.5); `extra` if it's in neither group. */
+  preselect?: (TopicSummary & { extra: boolean }) | null;
+}) {
   const [state, action, pending] = useActionState<PracticeFormState, FormData>(startPractice, {});
   const startButton = (
     <button type="submit" className="button button-large" disabled={pending}>
@@ -61,8 +70,9 @@ export function PracticeForm({ specialties, topTags }: { specialties: TopicSumma
           Leave all unticked for questions from every topic. Ticking several gives questions with any of them.
         </p>
         <div className="stack">
-          <TopicBoxes legend="Specialties" topics={specialties} />
-          <TopicBoxes legend="Top tags" topics={topTags} />
+          {preselect?.extra && <TopicBoxes legend="From the tag page" topics={[preselect]} ticked={preselect.tag} />}
+          <TopicBoxes legend="Specialties" topics={specialties} ticked={preselect?.tag} />
+          <TopicBoxes legend="Top tags" topics={topTags} ticked={preselect?.tag} />
           <p className="small">
             <Link href="/tags">Browse all tags</Link>
           </p>

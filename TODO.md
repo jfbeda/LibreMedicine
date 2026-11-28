@@ -459,7 +459,7 @@ Goal: the owner has chosen AGPL-3.0 for the code (D1 in `docs/OPEN-DECISIONS.md`
 
 Follow-up work found by "Check everything" tasks (see "How to use this list"). The first two were moved here from Parked by the owner on 28 Nov 2026.
 
-- [ ] **20.5 "Practise this tag" from any tag page**
+- [x] **20.5 "Practise this tag" from any tag page**
   Practise only offers Specialties and Top tags as checkboxes, so a rarer tag (for example `bronchiolitis`) can be browsed at `/topics/[tag]` but not practised. Add a "Practise these questions" button to `web/app/topics/[tag]/page.tsx` linking to `/practice?tag=<tag>`. In `web/app/practice/page.tsx`, read the `tag` search parameter (inside `<Suspense>`, as the page is otherwise static) and pass it to `PracticeForm`. If the tag isn't in either group, show it as an extra ticked checkbox at the top of the Topics box ("From the tag page"). If it is, tick its existing box. `startPractice` already accepts any tag in the bank (20.3).
   Done when: from any tag page, one tap leads to Practise with that tag ticked, starting a session gives only questions with that tag (test for the parameter handling), and lint, build and a11y pass.
 
