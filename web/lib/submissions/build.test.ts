@@ -49,7 +49,8 @@ describe("submissionProblems", () => {
     [{ explanation: "" }, /Explain/],
     [{ difficulty: "7" }, /difficulty/],
     [{ references: [], needsReference: false }, /reference/],
-    [{ references: [{ title: "T", publisher: "", year: "", url: "" }] }, /title and a publisher/],
+    [{ references: [{ title: "", publisher: "P", year: "", url: "" }] }, /title or a link/],
+    [{ references: [{ title: "", publisher: "", year: "2024", url: "" }] }, /title or a link/],
     [{ references: [{ title: "T", publisher: "P", year: "", url: "http://x" }] }, /https/],
     [{ credit: "someone" as "username" }, /credit/],
     [{ topic: "made-up-topic" }, /topic/],
@@ -57,6 +58,50 @@ describe("submissionProblems", () => {
     [{ originalWork: false }, /original work/],
   ] as [Partial<SubmissionInput>, RegExp][])("flags %j", (over, pattern) => {
     expect(submissionProblems(valid(over), topics).join(" ")).toMatch(pattern);
+  });
+});
+
+describe("optional reference title and publisher (19.3)", () => {
+  const ref = (r: Partial<SubmissionInput["references"][number]>) => ({ title: "", publisher: "", year: "", url: "", ...r });
+
+  it("accepts a reference with only a title, or only a link, and both pass the schema", () => {
+    for (const r of [ref({ title: "Some guideline" }), ref({ url: "https://example.org/guide" })]) {
+      const input = valid({ references: [r] });
+      expect(submissionProblems(input, topics)).toEqual([]);
+      const q = buildQuestion(input, "respiratory-abc123");
+      expect(q.references).toHaveLength(1);
+      expect(q.tags).not.toContain("needs-reference");
+      expect(schemaProblems(q, validate)).toEqual([]);
+    }
+  });
+
+  it("stores only the parts given", () => {
+    const q = buildQuestion(valid({ references: [ref({ url: " https://example.org/guide " })] }), "respiratory-abc123");
+    expect(q.references).toEqual([{ url: "https://example.org/guide" }]);
+  });
+
+  it("ignores a completely empty row", () => {
+    const input = valid({ references: [ref({ title: "Some guideline" }), ref({})] });
+    expect(submissionProblems(input, topics)).toEqual([]);
+    expect(buildQuestion(input, "respiratory-abc123").references).toEqual([{ title: "Some guideline" }]);
+  });
+
+  it("still tags needs-reference when no usable reference is left", () => {
+    const q = buildQuestion(valid({ references: [ref({})], needsReference: true }), "respiratory-abc123");
+    expect(q.references).toEqual([]);
+    expect(q.tags).toContain("needs-reference");
+  });
+
+  it("the schema refuses a stored reference with neither title nor url", () => {
+    const q = buildQuestion(valid(), "respiratory-abc123");
+    expect(schemaProblems({ ...q, references: [{ publisher: "NICE", year: 2024 }] }, validate)).not.toEqual([]);
+  });
+
+  it("round-trips a link-only reference through the edit form", () => {
+    const q = buildQuestion(valid({ references: [ref({ url: "https://example.org/guide" })] }), "respiratory-abc123");
+    const back = questionToInput(q);
+    expect(back.references).toEqual([ref({ url: "https://example.org/guide" })]);
+    expect(buildQuestion({ ...back, originalWork: true }, q.id)).toEqual(q);
   });
 });
 

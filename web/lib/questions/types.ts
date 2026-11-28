@@ -4,9 +4,10 @@ export type OptionLetter = "A" | "B" | "C" | "D" | "E";
 
 export type QuestionStatus = "draft-needs-clinical-review" | "reviewed";
 
+/** A reference needs a title or a url; publisher and year are optional (task 19.3). */
 export type Reference = {
-  title: string;
-  publisher: string;
+  title?: string;
+  publisher?: string;
   year?: number;
   url?: string;
 };

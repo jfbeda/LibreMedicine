@@ -31,7 +31,7 @@ All fields are required unless marked optional. No other fields are allowed.
 | `location` | string | no | Leave out if the question isn't tied to one region. Region whose guidance the question follows, as an upper-case code of 2 to 5 letters. Current value: `UK`. Others will follow (e.g. `US`, `AU`). |
 | `exam` | string | no | Leave out if it isn't aimed at one exam. Exam the question targets, upper-case letters, digits and hyphens (`^[A-Z0-9-]+$`). Current value: `UKMLA`. |
 | `difficulty_estimate` | integer | yes | Author's estimate on a **1 to 5 scale** (see below). It is only a starting point; real difficulty will be measured from answers. |
-| `references` | list of objects | yes | Sources supporting the answer. May be an empty list `[]` **only if** `tags` includes `needs-reference`. Each item has `title` (string, required), `publisher` (string, required), and optionally `year` (integer) and `url` (string, `https://...`). Only cite sources you are certain exist. |
+| `references` | list of objects | yes | Sources supporting the answer. May be an empty list `[]` **only if** `tags` includes `needs-reference`. Each item has a `title` (string) or a `url` (string, `https://...`), or both, and optionally `publisher` (string) and `year` (integer). A publisher or year alone isn't enough to identify a source. On screen, a reference without a title shows its link as the text, and missing parts are simply left out. Only cite sources you are certain exist. |
 | `author` | string | yes | Name or handle of the person who wrote the question, or `Anonymous` if they chose not to be credited. Non-empty. |
 | `image` | mapping | no | One optional image shown below the stem: `url` (an `https://` address; on the website, images are uploaded to the project's storage, up to 1 MB, JPEG, PNG or WebP) and `alt` (a short description for screen readers, up to 300 characters). |
 | `original_work` | boolean | yes | Must be `true`. By setting it, the contributor confirms the question is their own original work, not copied or reworded from any question bank, textbook or past paper, and that they release it under CC BY-SA 4.0. |
@@ -81,7 +81,7 @@ Check every question (files starting with `_` are skipped):
 .venv/bin/python scripts/validate_questions.py
 ```
 
-It prints `OK` and exits 0 when all questions are valid. Otherwise it lists each failing file with its errors and exits 1. On top of the JSON Schema, it checks that the filename equals `id`, ids are unique, `answer` is one of the option letters, `original_work` is `true`, empty `references` comes with the `needs-reference` tag, `explanation` is not empty, options are in alphabetical order, and a question with `status: reviewed` has a `last_reviewed` date.
+It prints `OK` and exits 0 when all questions are valid. Otherwise it lists each failing file with its errors and exits 1. On top of the JSON Schema, it checks that the filename equals `id`, ids are unique, `answer` is one of the option letters, `original_work` is `true`, empty `references` comes with the `needs-reference` tag, each reference has a title or a url, `explanation` is not empty, options are in alphabetical order, and a question with `status: reviewed` has a `last_reviewed` date.
 
 Run the validator's own tests:
 

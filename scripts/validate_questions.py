@@ -10,6 +10,7 @@ schema/question.schema.json plus extra rules the schema cannot express:
   - answer is one of the option letters
   - original_work is true
   - an empty references list requires the needs-reference tag
+  - each reference has a title or a url (publisher and year are optional)
   - explanation is not empty
   - a reviewed question has a last_reviewed date
   - options are in alphabetical order
@@ -144,6 +145,11 @@ def check_question(path: Path, data: dict, validator: Draft202012Validator) -> l
     if refs == [] or refs is None:
         if "needs-reference" not in tags:
             errors.append("references is empty, so tags must include 'needs-reference'")
+    elif isinstance(refs, list):
+        # Title and publisher are optional, but each reference needs a title or a url.
+        for i, ref in enumerate(refs):
+            if isinstance(ref, dict) and not ref.get("title") and not ref.get("url"):
+                errors.append(f"references[{i}] needs a title or a url")
 
     explanation = data.get("explanation")
     if not isinstance(explanation, str) or not explanation.strip():

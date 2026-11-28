@@ -578,6 +578,11 @@ a {
   color: var(--muted);
 }
 
+/* A bare link used as a reference's text can be long: let it wrap on phones. */
+.reference-list a {
+  overflow-wrap: anywhere;
+}
+
 /* ---------- Long-form text ---------- */
 .prose {
   max-width: var(--page);

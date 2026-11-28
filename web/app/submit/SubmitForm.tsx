@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { Paragraphs } from "@/components/Paragraphs";
+import { ReferenceList } from "@/components/ReferenceList";
 import { OPTION_LETTERS, type OptionLetter } from "@/lib/questions/types";
 import { compareNatural, remapExplanation } from "@/lib/questions/order";
 import { explanationTemplate, fillPlaceholders, isUntouchedTemplate, toFileLetters } from "@/lib/questions/placeholders";
-import { submissionProblems, type SubmissionInput } from "@/lib/submissions/build";
+import { buildReferences, submissionProblems, type SubmissionInput } from "@/lib/submissions/build";
 import { minorEditProblems } from "@/lib/submissions/minor";
 import { ImageUpload } from "./ImageUpload";
 import { editQuestion, submitQuestion } from "./actions";
@@ -160,6 +161,8 @@ export function SubmitForm({
     displayLetter[input.answer as OptionLetter] ?? "",
   );
 
+  const previewReferences = buildReferences(input.references);
+
   return (
     <div className="submit-layout">
       <form
@@ -271,21 +274,27 @@ export function SubmitForm({
           <legend>References</legend>
           <p className="muted small">
             Cite a source anyone can check, such as a national guideline or the BNF. Only cite sources you are sure
-            exist.
+            exist. Each reference needs a title or a link; pasting just a link is fine.
           </p>
           <div className="stack">
             {input.references.map((r, i) => (
               <div key={i} className="reference-row">
                 <label className="field grow">
-                  <span>Title</span>
+                  <span>
+                    Title <span className="muted small">(optional with a link)</span>
+                  </span>
                   <input value={r.title} onChange={(e) => setReference(i, "title", e.target.value)} />
                 </label>
                 <label className="field">
-                  <span>Publisher</span>
+                  <span>
+                    Publisher <span className="muted small">(optional)</span>
+                  </span>
                   <input value={r.publisher} onChange={(e) => setReference(i, "publisher", e.target.value)} />
                 </label>
                 <label className="field year">
-                  <span>Year</span>
+                  <span>
+                    Year <span className="muted small">(optional)</span>
+                  </span>
                   <input inputMode="numeric" value={r.year} onChange={(e) => setReference(i, "year", e.target.value)} />
                 </label>
                 <label className="field grow">
@@ -494,6 +503,12 @@ export function SubmitForm({
             <div>
               <h3>Explanation</h3>
               <Paragraphs text={previewExplanation} optionLines />
+            </div>
+          )}
+          {previewReferences.length > 0 && (
+            <div>
+              <h3>References</h3>
+              <ReferenceList references={previewReferences} />
             </div>
           )}
         </div>

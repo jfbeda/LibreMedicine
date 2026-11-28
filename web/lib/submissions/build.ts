@@ -82,9 +82,11 @@ export function submissionProblems(input: SubmissionInput, validTopics: string[]
   if (!Number.isInteger(difficulty) || difficulty < 1 || difficulty > 5)
     problems.push("Choose a difficulty from 1 to 5.");
 
-  const refs = input.references.filter((r) => r.title.trim() || r.publisher.trim());
-  if (refs.some((r) => !r.title.trim() || !r.publisher.trim()))
-    problems.push("Each reference needs a title and a publisher.");
+  // A completely empty row is ignored. Anything else needs a title or a link (task 19.3).
+  const refs = input.references.filter(
+    (r) => r.title.trim() || r.publisher.trim() || r.year.trim() || r.url.trim(),
+  );
+  if (refs.some((r) => !r.title.trim() && !r.url.trim())) problems.push("Each reference needs a title or a link.");
   if (refs.some((r) => r.url.trim() && !/^https:\/\/\S+$/.test(r.url.trim())))
     problems.push("Reference links must start with https://.");
   if (refs.some((r) => r.year.trim() && !/^(19|20|21)\d\d$/.test(r.year.trim())))
@@ -110,6 +112,21 @@ export function submissionProblems(input: SubmissionInput, validTopics: string[]
 }
 
 /**
+ * The form's reference rows as stored references: rows with a title or a link,
+ * trimmed, with empty parts left out (task 19.3). Also used by the live preview.
+ */
+export function buildReferences(rows: SubmissionInput["references"]): Reference[] {
+  return rows
+    .filter((r) => r.title.trim() || r.url.trim())
+    .map((r) => ({
+      ...(r.title.trim() ? { title: r.title.trim() } : {}),
+      ...(r.publisher.trim() ? { publisher: r.publisher.trim() } : {}),
+      ...(r.year.trim() ? { year: Number(r.year.trim()) } : {}),
+      ...(r.url.trim() ? { url: r.url.trim() } : {}),
+    }));
+}
+
+/**
  * Builds the question exactly as it will appear in the file's front matter, with
  * its options sorted alphabetically (the answer and explanation letters follow).
  */
@@ -119,14 +136,7 @@ export function buildQuestion(input: SubmissionInput, id: string): Question {
     const text = (input.options[l] ?? "").trim();
     if (text) options[l] = text;
   }
-  const references: Reference[] = input.references
-    .filter((r) => r.title.trim() && r.publisher.trim())
-    .map((r) => ({
-      title: r.title.trim(),
-      publisher: r.publisher.trim(),
-      ...(r.year.trim() ? { year: Number(r.year.trim()) } : {}),
-      ...(r.url.trim() ? { url: r.url.trim() } : {}),
-    }));
+  const references = buildReferences(input.references);
   const named = [...new Set([...(input.topic ? [input.topic] : []), ...parseTags(input.extraTags)])];
   const tags = [...(named.length ? named : [FALLBACK_TAG]), ...(references.length === 0 ? ["needs-reference"] : [])];
 
@@ -172,8 +182,8 @@ export function questionToInput(q: Question): SubmissionInput {
     references:
       q.references.length > 0
         ? q.references.map((r) => ({
-            title: r.title,
-            publisher: r.publisher,
+            title: r.title ?? "",
+            publisher: r.publisher ?? "",
             year: r.year ? String(r.year) : "",
             url: r.url ?? "",
           }))

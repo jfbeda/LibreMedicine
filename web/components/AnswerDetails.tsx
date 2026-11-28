@@ -1,4 +1,5 @@
 import { Paragraphs } from "@/components/Paragraphs";
+import { ReferenceList } from "@/components/ReferenceList";
 import type { AnswerReveal } from "@/lib/questions/answer";
 
 function difficultySource(reveal: AnswerReveal): string {
@@ -20,14 +21,7 @@ export function AnswerDetails({ reveal }: { reveal: AnswerReveal }) {
       <section aria-labelledby="references">
         <h2 id="references">References</h2>
         {reveal.references.length > 0 ? (
-          <ul>
-            {reveal.references.map((r, i) => (
-              <li key={i}>
-                {r.url ? <a href={r.url}>{r.title}</a> : r.title} ({r.publisher}
-                {r.year ? `, ${r.year}` : ""})
-              </li>
-            ))}
-          </ul>
+          <ReferenceList references={reveal.references} />
         ) : (
           <p className="muted">No reference yet.</p>
         )}
