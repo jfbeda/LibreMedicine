@@ -13,7 +13,7 @@ Supabase's dashboard changes from time to time. If a menu name below doesn't mat
 You need:
 
 - A Supabase account (free): https://supabase.com
-- A Google account, for setting up "Continue with Google"
+- A Google account, only if you want "Continue with Google" (optional, step 4)
 - The repository on your computer, with Node.js installed
 
 ## 1. Create a Supabase project
@@ -67,9 +67,11 @@ Supabase's built-in email sender only sends a few emails an hour and is meant fo
 6. Optional: under **Authentication**, **Rate Limits**, you can now raise the number of emails allowed per hour.
 7. **Test it:** sign up with a new email address and check the confirmation email arrives (and isn't in spam).
 
-## 4. Turn on Google login
+## 4. Turn on Google login (optional)
 
-This has two halves: create credentials in Google Cloud, then paste them into Supabase.
+The site offers email and password login only, for now (owner's choice, 28 Nov 2026). "Continue with Google" stays hidden until you set `NEXT_PUBLIC_GOOGLE_LOGIN=true`. Skip this step unless you want Google login.
+
+This has three parts: create credentials in Google Cloud, paste them into Supabase, then switch the button on.
 
 ### 4a. In Supabase: find the callback address
 
@@ -89,6 +91,11 @@ This has two halves: create credentials in Google Cloud, then paste them into Su
 
 1. In the Google provider page from step 4a, turn Google **on**.
 2. Paste the **Client ID** and **Client secret**, then **Save**.
+
+### 4d. Switch on the button
+
+1. Add `NEXT_PUBLIC_GOOGLE_LOGIN=true` to `web/.env.local`, and to the environment variables on Vercel.
+2. Restart `npm run dev` (or redeploy on Vercel): the setting is read when the site is built. "Continue with Google" then appears on the login page, and the privacy notice mentions Google.
 
 ## 5. Set the redirect URLs
 
@@ -127,7 +134,7 @@ If you later install the Supabase command-line tool, `supabase db push` can run 
 2. Open http://localhost:3000/login and sign up with your own email address.
 3. Click the confirmation link in the email.
 4. Back in Supabase, open **Table Editor**, `profiles`. There should be one row with your user id and role `user`.
-5. Try **Continue with Google** as well.
+5. If you switched Google on in step 4, try **Continue with Google** as well.
 
 ## 8. Make yourself the first admin
 

@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { NOT_CONFIGURED_MESSAGE, friendlyAuthError, loginErrorPath } from "@/lib/auth/errors";
+import { googleLoginEnabled } from "@/lib/auth/google";
 import { safeNextPath } from "@/lib/auth/redirect";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
@@ -60,6 +61,10 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
 }
 
 export async function signInWithGoogle(formData: FormData): Promise<void> {
+  // Refused unless the setting is on, even if someone calls the action directly (21.4).
+  if (!googleLoginEnabled()) {
+    redirect(loginErrorPath("google_off"));
+  }
   if (!isSupabaseConfigured()) {
     redirect(loginErrorPath("not_configured"));
   }
