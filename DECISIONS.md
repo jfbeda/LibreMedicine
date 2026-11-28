@@ -23,6 +23,11 @@ Reviewing this log on 2026-11-28, the owner also decided:
 - **Old images:** a replaced or removed image is deleted from storage once the save succeeds, and admins can remove any question's image (changes 16.8; part of task 21.3).
 - **Follow-ups:** "Check everything" tasks add follow-up work as new `- [ ]` tasks under "Follow-ups", as `.claude/CLAUDE.md` says, not as Parked bullets (reverses the practice noted in 16.9; TODO.md, "How to use this list").
 - The entries for tasks 12.1 to 13.4 describe the review step that 16.1 removed; they're kept as history.
+- **Code licence variant:** AGPL-3.0-or-later (task 21.1).
+- **Repository:** made public at https://github.com/jfbeda/LibreMedicine, and the history was pushed after a check for secrets (none found).
+- **Contact email:** the owner will use their personal address for `NEXT_PUBLIC_CONTACT_EMAIL`, set by them (no code change).
+- **Follow-ups from Phase 19:** edit clashes (22.1) and keeping answer counts when a minor edit is reverted (22.2) became tasks; the other two stay in Parked.
+- **Seed questions:** the 20 existing questions are test questions the owner will replace during the beta, so the missing pyloric stenosis reference is no longer a blocker.
 
 ## Build log
 
@@ -254,6 +259,7 @@ Reviewing this log on 2026-11-28, the owner also decided:
   - **Cause confirmed:** the uploader's image sits in `.stack` (a flex column), which stretched it to full width while `.question-image` capped its height at 28rem.
   - **Fix:** `.image-upload .question-image { align-self: flex-start; object-fit: contain; }`, scoped to the uploader, so the preview and question page are untouched.
   - **Checked:** a scratch page (not in the repo) loaded the real `globals.css` with the uploader's and the preview's markup, and headless Chrome measured each image against its real proportions. It used tall (600×1600), wide (2000×600) and small (120×80) images at phone (358px) and desktop (760px) content widths. Before the fix, tall images were stretched sideways by 113% (phone) and 353% (desktop), and small ones were enlarged to full width. After the fix, every case is undistorted and the same size as in the preview. The preview's sizes didn't change.
+- 2026-11-28 (19.5) All checks passed: 20 questions valid, 25 pytest tests, lint, type-check, 314 Vitest tests, build, and axe with no serious or critical issues. The SQL check script couldn't be run (no database here); running 0013 and the script is in BLOCKERS.md. STATUS.md and README.md are updated (README no longer says only the first migration has run). The owner deleted `docs/manifesto-notes.md` in their working tree, so STATUS.md now points to the manifesto itself. BETA-CHECKLIST.md step 5 still links to the notes file, but the owner is editing that checklist, so it was left for them. Four follow-ups went to Parked as plain bullets.
 - 2026-11-28 (20.1) One tags field in the question editor.
   - **Worked on a separate branch:** another Claude session was working through Phase 19 in the main folder at the same time, so Phase 20 was done in a separate working copy (`../LibreMedicine-phase20`, branch `phase-20-tags`) to keep the two from editing the same files. The owner merges the branch.
   - **One module for tags:** `lib/questions/tags.ts` normalises tags (lower-case kebab-case, as before), cleans a list (no duplicates, no empty entries, no automatic tags), counts tags across the bank and makes suggestions. `parseTags` moved there; `build.ts` re-exports it.
