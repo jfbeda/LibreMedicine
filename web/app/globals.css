@@ -1235,6 +1235,13 @@ label.option:hover {
   border-radius: var(--radius);
 }
 
+/* In the uploader the image sits in a flex column (.stack), which would stretch
+   it to full width while max-height caps its height. Keep its own proportions. */
+.image-upload .question-image {
+  align-self: flex-start;
+  object-fit: contain;
+}
+
 .image-upload {
   margin-top: 0.75rem;
 }
