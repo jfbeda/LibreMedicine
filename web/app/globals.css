@@ -540,6 +540,7 @@ a {
 }
 
 .topic-grid,
+.tag-directory,
 .question-list {
   list-style: none;
   padding: 0;
@@ -558,6 +559,23 @@ a {
   .topic-grid {
     grid-template-columns: repeat(3, 1fr);
   }
+}
+
+/* Tags page (task 20.2): many small cards, so more per row. */
+.tag-directory {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+}
+
+.tag-directory code {
+  overflow-wrap: anywhere;
+}
+
+.tag-filter {
+  max-width: 24rem;
+}
+
+.tag-filter input {
+  width: 100%;
 }
 
 /* ---------- Review tag ---------- */

@@ -1,3 +1,4 @@
+import { isAutoTag, tagLabel } from "./tags";
 import type { Question } from "./types";
 
 /**
@@ -22,11 +23,7 @@ export const TOPICS: { tag: string; label: string }[] = [
 
 export type TopicSummary = { tag: string; label: string; total: number };
 
-export function topicLabel(tag: string): string | undefined {
-  return TOPICS.find((t) => t.tag === tag)?.label;
-}
-
-/** Questions tagged with a topic, sorted by id. */
+/** Questions with a tag (any tag, not only featured ones), sorted by id. */
 export function questionsForTopic(questions: Question[], tag: string): Question[] {
   return questions.filter((q) => q.tags.includes(tag)).sort((a, b) => a.id.localeCompare(b.id));
 }
@@ -43,6 +40,19 @@ export function topicSummaries(questions: Question[]): TopicSummary[] {
 /** The topics a question belongs to, in TOPICS order. */
 export function topicsOf(question: Question): { tag: string; label: string }[] {
   return TOPICS.filter((t) => question.tags.includes(t.tag));
+}
+
+/**
+ * All of a question's tags with labels: featured specialties first (in TOPICS order),
+ * then its other tags as written, leaving out automatic tags like needs-reference.
+ * Used to follow whichever tag the reader came from (task 20.2).
+ */
+export function tagsOf(question: Question): { tag: string; label: string; featured: boolean }[] {
+  const featured = topicsOf(question).map((t) => ({ ...t, featured: true }));
+  const others = question.tags
+    .filter((t) => !isAutoTag(t) && !featured.some((f) => f.tag === t))
+    .map((tag) => ({ tag, label: tagLabel(tag), featured: false }));
+  return [...featured, ...others];
 }
 
 /** The question after this one in a topic, or null if it is the last. */

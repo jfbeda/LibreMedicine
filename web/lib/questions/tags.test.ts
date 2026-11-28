@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import type { Question } from "./types";
-import { cleanTags, normaliseTag, parseTags, suggestTags, tagCounts, tagLabel, tagProblems } from "./tags";
+import {
+  cleanTags,
+  filterTags,
+  normaliseTag,
+  parseTags,
+  suggestTags,
+  tagCounts,
+  tagLabel,
+  tagProblems,
+} from "./tags";
 
 const q = (id: string, tags: string[]) => ({ id, tags }) as Question;
 
@@ -43,6 +52,22 @@ describe("tagCounts", () => {
       { tag: "respiratory", count: 2 },
       { tag: "asthma", count: 1 },
     ]);
+  });
+});
+
+describe("filterTags", () => {
+  const rows = [
+    { tag: "emergency-medicine", label: "Emergency medicine", count: 8 },
+    { tag: "upper-gi-bleeding", label: "Upper GI bleeding", count: 1 },
+    { tag: "asthma", label: "Asthma", count: 1 },
+  ];
+
+  it("matches the tag or its label, keeping the order", () => {
+    expect(filterTags(rows, "")).toEqual(rows);
+    expect(filterTags(rows, "Emergency M").map((r) => r.tag)).toEqual(["emergency-medicine"]);
+    expect(filterTags(rows, "gi bl").map((r) => r.tag)).toEqual(["upper-gi-bleeding"]);
+    expect(filterTags(rows, "ma").map((r) => r.tag)).toEqual(["asthma"]);
+    expect(filterTags(rows, "zzz")).toEqual([]);
   });
 });
 

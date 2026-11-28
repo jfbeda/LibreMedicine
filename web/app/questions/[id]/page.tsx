@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { Paragraphs } from "@/components/Paragraphs";
 import { DISCLAIMER } from "@/lib/disclaimer";
 import { getAllQuestions, getQuestion } from "@/lib/questions/data";
-import { nextInTopic, topicsOf } from "@/lib/questions/topics";
+import { nextInTopic, tagsOf, topicsOf } from "@/lib/questions/topics";
 import { optionEntries } from "@/lib/questions/types";
 import { NextQuestion, SessionProgress, type TopicNext } from "./NextQuestion";
 import { QuestionPlayer } from "./QuestionPlayer";
@@ -31,14 +31,17 @@ export default async function QuestionPage({ params }: { params: Params }) {
   const q = all.find((question) => question.id === id);
   if (!q) notFound();
 
-  const topics: TopicNext[] = topicsOf(q).map((t) => ({
+  // Any of the question's tags can be followed (?topic=asthma from /topics/asthma), but only
+  // featured specialties are named before answering: a condition tag could give the answer away.
+  const topics: TopicNext[] = tagsOf(q).map((t) => ({
     ...t,
     nextId: nextInTopic(all, t.tag, q.id)?.id ?? null,
   }));
+  const specialty = topicsOf(q)[0];
 
   return (
     <main className="container wide stack question-page">
-      <h1 className="visually-hidden">{topics[0] ? `${topics[0].label} question` : "Question"}</h1>
+      <h1 className="visually-hidden">{specialty ? `${specialty.label} question` : "Question"}</h1>
       <Suspense fallback={null}>
         <SessionProgress questionId={q.id} />
       </Suspense>

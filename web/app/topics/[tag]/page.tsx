@@ -3,18 +3,20 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAllQuestions, getListedQuestions } from "@/lib/questions/data";
 import { rankQuestions } from "@/lib/quality/ranking";
-import { questionsForTopic, topicLabel, topicSummaries } from "@/lib/questions/topics";
+import { TAG_PATTERN, tagCounts, tagLabel } from "@/lib/questions/tags";
+import { questionsForTopic } from "@/lib/questions/topics";
 import { QuestionList, type QuestionListItem } from "./QuestionList";
 
 type Params = Promise<{ tag: string }>;
 
+/** Every tag in the bank gets a page, not only the featured specialties (task 20.2). */
 export async function generateStaticParams() {
-  return topicSummaries(await getAllQuestions()).map((t) => ({ tag: t.tag }));
+  return tagCounts(await getAllQuestions()).map((t) => ({ tag: t.tag }));
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { tag } = await params;
-  return { title: `${topicLabel(tag) ?? "Topic"} · LibreMedicine` };
+  return { title: `${TAG_PATTERN.test(tag) ? tagLabel(tag) : "Tag"} · LibreMedicine` };
 }
 
 /** First sentence-ish of the stem, for the list. */
@@ -25,8 +27,7 @@ function preview(stem: string, max = 140): string {
 
 export default async function TopicPage({ params }: { params: Params }) {
   const { tag } = await params;
-  const label = topicLabel(tag);
-  if (!label) notFound();
+  if (!TAG_PATTERN.test(tag)) notFound();
 
   // Best-rated first (new questions in the middle); hidden and out-of-rotation questions left out.
   const { questions: listed, community } = await getListedQuestions();
@@ -41,11 +42,12 @@ export default async function TopicPage({ params }: { params: Params }) {
 
   return (
     <main className="container">
-      <p className="small">
+      <p className="row small">
         <Link href="/topics">← Topics</Link>
+        <Link href="/tags">All tags</Link>
       </p>
       <h1>
-        {label}{" "}
+        {tagLabel(tag)}{" "}
         <span className="muted small">
           · {questions.length} {questions.length === 1 ? "question" : "questions"}
         </span>

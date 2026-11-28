@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { decodeSession, sessionPosition } from "@/lib/practice/session";
 
-export type TopicNext = { tag: string; label: string; nextId: string | null };
+/** A tag the reader can follow from this question; `featured` = a specialty, safe to name before answering. */
+export type TopicNext = { tag: string; label: string; featured: boolean; nextId: string | null };
 
 /** Reads ?session= and ?t= from the URL and finds this question's place in the session. */
 function useSession(questionId: string) {
@@ -34,9 +35,9 @@ export function SessionProgress({ questionId }: { questionId: string }) {
 
 /**
  * "Next question" at the bottom of the page. In a practice session it follows the
- * session and ends at the results; otherwise it follows the topic the user came from
- * (?topic=...), falling back to the question's first topic. Reads the URL, so it
- * renders inside Suspense.
+ * session and ends at the results; otherwise it follows the tag the user came from
+ * (?topic=..., any tag), falling back to the question's first featured specialty.
+ * Reads the URL, so it renders inside Suspense.
  */
 export function NextQuestion({ questionId, topics }: { questionId: string; topics: TopicNext[] }) {
   const s = useSession(questionId);
@@ -59,7 +60,7 @@ export function NextQuestion({ questionId, topics }: { questionId: string; topic
     );
   }
 
-  const current = topics.find((t) => t.tag === fromTopic) ?? topics[0];
+  const current = topics.find((t) => t.tag === fromTopic) ?? topics.find((t) => t.featured);
   if (!current) return null;
 
   return (
