@@ -46,6 +46,24 @@ export default function LicencesPage() {
         <strong>Source code:</strong>{" "}
         <a href="https://github.com/jfbeda/LibreMedicine">github.com/jfbeda/LibreMedicine</a>
       </p>
+
+      <h2>The LibreMedicine name and logo</h2>
+      <p>
+        The licences above cover the code and the questions. They don&apos;t cover the name &ldquo;LibreMedicine&rdquo;
+        or its logo, which are kept for the official project.
+      </p>
+      <ul>
+        <li>
+          <strong>Forks are welcome.</strong> You may copy and change the code and questions under their licences, but a
+          fork must use a different name and logo, and must not suggest that it is the official LibreMedicine or
+          endorsed by it.
+        </li>
+        <li>
+          <strong>Mentioning us is fine.</strong> Factual statements such as &ldquo;based on LibreMedicine&rdquo; or
+          &ldquo;questions from LibreMedicine (CC BY-SA 4.0)&rdquo; are welcome, and the question licence asks you to
+          credit the source.
+        </li>
+      </ul>
     </main>
   );
 }
