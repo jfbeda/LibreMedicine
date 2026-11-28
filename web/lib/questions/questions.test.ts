@@ -6,7 +6,16 @@ import type { ValidateFunction } from "ajv";
 import { loadQuestionsFromDir, REPO_ROOT } from "./load";
 import { compileQuestionSchema, isQuestionFilename, parseQuestionFile, splitFrontMatter } from "./parse";
 import { tagCounts } from "./tags";
-import { nextInTopic, questionsForTopic, tagsOf, topicSummaries, TOPICS } from "./topics";
+import {
+  FEATURED_TAGS,
+  featuredSummaries,
+  nextInTopic,
+  questionsForTopic,
+  tagsOf,
+  TOP_TAGS_MIN_COUNT,
+  topicSections,
+  topTagSummaries,
+} from "./topics";
 import { optionEntries, type Question } from "./types";
 
 describe("the real question bank", () => {
@@ -23,8 +32,8 @@ describe("the real question bank", () => {
     expect(new Set(questions.map((q) => q.id)).size).toBe(questions.length);
   });
 
-  it("puts every question in at least one topic", () => {
-    const topicTags = TOPICS.map((t) => t.tag);
+  it("puts every question in at least one featured specialty", () => {
+    const topicTags = FEATURED_TAGS.map((t) => t.tag);
     const orphans = questions.filter((q) => !q.tags.some((tag) => topicTags.includes(tag))).map((q) => q.id);
     expect(orphans).toEqual([]);
   });
@@ -33,8 +42,8 @@ describe("the real question bank", () => {
     expect(questions.every((q) => q.status === "draft-needs-clinical-review")).toBe(true);
   });
 
-  it("counts topics correctly", () => {
-    const summaries = topicSummaries(questions);
+  it("counts featured specialties correctly", () => {
+    const summaries = featuredSummaries(tagCounts(questions));
     for (const s of summaries) {
       expect(s.total).toBe(questionsForTopic(questions, s.tag).length);
     }
@@ -49,6 +58,43 @@ describe("the real question bank", () => {
     expect(counts.find((c) => c.tag === "prescribing")?.count).toBe(
       questions.filter((q) => q.tags.includes("prescribing")).length,
     );
+  });
+});
+
+describe("Topics sections (20.3)", () => {
+  const make = (id: string, tags: string[]) => ({ id, tags }) as Question;
+
+  it("keeps featured specialties in their fixed order, leaving out empty ones", () => {
+    const counts = tagCounts([make("a", ["respiratory"]), make("b", ["cardiovascular", "respiratory"])]);
+    expect(featuredSummaries(counts).map((s) => s.tag)).toEqual(["cardiovascular", "respiratory"]);
+  });
+
+  it("shows a new tag under Top tags once enough questions use it, with no code change", () => {
+    const bank = [make("a", ["respiratory", "sepsis"])];
+    expect(topTagSummaries(tagCounts(bank)).map((t) => t.tag)).not.toContain("sepsis");
+    for (let i = 1; i < TOP_TAGS_MIN_COUNT; i++) bank.push(make(`b${i}`, ["sepsis"]));
+    expect(topTagSummaries(tagCounts(bank))).toContainEqual({ tag: "sepsis", label: "Sepsis", total: TOP_TAGS_MIN_COUNT });
+  });
+
+  it("leaves featured and automatic tags out of Top tags, most used first, up to the limit", () => {
+    const counts = [
+      { tag: "prescribing", count: 9 },
+      { tag: "needs-reference", count: 7 },
+      { tag: "investigations", count: 3 },
+      { tag: "anticoagulation", count: 4 },
+      { tag: "diabetes", count: 3 },
+      { tag: "asthma", count: 1 },
+    ];
+    expect(topTagSummaries(counts).map((t) => t.tag)).toEqual(["anticoagulation", "diabetes", "investigations"]);
+    expect(topTagSummaries(counts, 2)).toHaveLength(2);
+    expect(topTagSummaries(counts, 12, 1).map((t) => t.tag)).toContain("asthma");
+  });
+
+  it("gives the real bank both sections", async () => {
+    const { specialties, topTags } = topicSections(tagCounts(await loadQuestionsFromDir()));
+    expect(specialties.length).toBeGreaterThan(0);
+    expect(topTags.length).toBeGreaterThan(0);
+    expect(topTags.every((t) => t.total >= TOP_TAGS_MIN_COUNT)).toBe(true);
   });
 });
 

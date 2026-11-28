@@ -413,7 +413,7 @@ Goal: like Stack Exchange, questions carry tags chosen by their writers and edit
   Work out tag counts from the whole bank (question files plus site questions, visible questions only) in one place. Add a page listing every tag with its number of questions, sorted by use, with a filter box (like Stack Exchange's Tags page). Every tag links to its question list, which must work for any tag, not only the old topics (today `/topics/[tag]` may only know the fixed list). Give tags a readable label (for example "emergency-medicine" shown as "Emergency medicine").
   Done when: any tag has a working page, counts are right (tests), and the page works on mobile.
 
-- [ ] **20.3 Topics page: featured specialties plus top tags**
+- [x] **20.3 Topics page: featured specialties plus top tags**
   Make the Topics page two sections: **Specialties**, a short hand-picked list of featured tags (the current `TOPICS` list kept as "featured", for example paediatrics, cardiovascular), and **Top tags**, the most-used other tags, worked out from the counts, so tags the community starts using appear without code changes. Use the same featured-plus-top-tags choice on the Practise form's topic boxes, and decide what progress-by-topic (`lib/progress/summary.ts`) should group by. Link to the full tags page from both. Log the size of the top-tags list and any minimum count in DECISIONS.md.
   Done when: both sections show with counts, a new tag used often enough appears under Top tags (test), Practise can start a session from any of them, and all checks pass.
 

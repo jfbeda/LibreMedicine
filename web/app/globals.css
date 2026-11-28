@@ -1087,6 +1087,19 @@ label.option:hover {
   gap: 0.5rem 1rem;
 }
 
+/* Practise: Specialties and Top tags as groups inside the Topics box (task 20.3). */
+.practice-form .topic-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.practice-form .topic-group legend {
+  padding: 0;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
 @media (min-width: 36rem) {
   .checkbox-grid {
     grid-template-columns: repeat(2, 1fr);
