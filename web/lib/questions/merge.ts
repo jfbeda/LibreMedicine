@@ -16,6 +16,25 @@ export type MergedBank = {
 };
 
 /**
+ * The question if it passes the schema. A site question saved before image credits
+ * existed (task 21.3) has an image with only a url and alt: if everything else is
+ * valid, it's kept, with the image marked "credit missing" so the page can ask
+ * editors to add the credit. Returns null if the content is invalid.
+ */
+export function withLegacyImage(content: Question, validate: ValidateFunction): Question | null {
+  // (A plain boolean check: ajv's type guard would narrow `content` to never below.)
+  const isValid = (data: unknown): boolean => Boolean(validate(data));
+  if (isValid(content)) return content;
+  const image = content?.image as { url?: unknown; alt?: unknown; source?: unknown } | undefined;
+  if (!image || image.source !== undefined || typeof image.url !== "string" || typeof image.alt !== "string") return null;
+  if (!/^https:\/\/\S+$/.test(image.url) || !image.alt.trim() || Object.keys(image).length !== 2) return null;
+  const withoutImage = { ...content };
+  delete withoutImage.image;
+  if (!isValid(withoutImage)) return null;
+  return { ...withoutImage, image: { url: image.url, alt: image.alt, credit_missing: true } };
+}
+
+/**
  * Merges the question files with the database rows. A database row replaces the
  * file with the same id (that's how seed questions get edited); hidden rows remove
  * the question entirely; rows that fail the schema are skipped and reported, so
@@ -33,8 +52,8 @@ export function mergeBank(files: Question[], rows: BankRow[], validate: Validate
       byId.delete(row.id);
       continue;
     }
-    const content = row.content as Question;
-    if (!validate(content) || content.id !== row.id || content.options[content.answer] === undefined) {
+    const content = withLegacyImage(row.content as Question, validate);
+    if (!content || content.id !== row.id || content.options[content.answer] === undefined) {
       invalid.push(row.id);
       continue;
     }

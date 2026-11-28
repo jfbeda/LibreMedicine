@@ -1,5 +1,7 @@
 /** Types for one question, matching schema/question.schema.json (format version 1). */
 
+import type { LegacyQuestionImage, QuestionImage } from "@/lib/images/credit";
+
 export type OptionLetter = "A" | "B" | "C" | "D" | "E";
 
 export type QuestionStatus = "draft-needs-clinical-review" | "reviewed";
@@ -27,8 +29,12 @@ export type Question = {
   difficulty_estimate: number;
   references: Reference[];
   author: string;
-  /** Optional single image shown below the stem (task 16.8). */
-  image?: { url: string; alt: string };
+  /**
+   * Optional single image shown below the stem (task 16.8), with its credit and
+   * licence (21.3). A site question saved before credits existed loads with a
+   * LegacyQuestionImage instead, so the page still works (see merge.ts).
+   */
+  image?: QuestionImage | LegacyQuestionImage;
   original_work: true;
   last_reviewed?: string | null;
 };

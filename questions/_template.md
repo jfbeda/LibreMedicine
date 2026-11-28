@@ -88,6 +88,25 @@ references:
 # author: your name or handle.
 author: <your-name-or-handle>
 
+# image (optional, usually added on the website): one picture shown below the
+# stem, with its credit. Leave it out if there's no image. For someone else's
+# image use source: external, their name as author, its licence (public-domain,
+# CC0-1.0, CC-BY-2.0/2.5/3.0/4.0 or CC-BY-SA-2.0/2.5/3.0/4.0; never NC or ND)
+# and source_url (its own page, e.g. on Wikimedia Commons). For your own image
+# use source: own-work, licence: CC-BY-SA-4.0 and your name as author.
+# privacy_confirmed: true means nothing in it could identify a patient, or the
+# patient gave written consent for open publication.
+# image:
+#   url: <https://...>
+#   alt: <Short description for screen readers>
+#   source: external
+#   author: <Creator's name>
+#   licence: CC-BY-SA-4.0
+#   source_url: <https://commons.wikimedia.org/wiki/File:...>
+#   title: <Optional title>
+#   changes: <Optional, e.g. cropped>
+#   privacy_confirmed: true
+
 # original_work: must be true. By setting it you confirm this question is
 # your own original work, not copied or reworded from any question bank,
 # textbook or past paper, and you release it under CC BY-SA 4.0.

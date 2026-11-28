@@ -102,13 +102,44 @@
       "pattern": "\\S"
     },
     "image": {
+      "$comment": "One optional image with its credit and licence (task 21.3). Own work is released under CC BY-SA 4.0; someone else's image needs its source page.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["url", "alt"],
+      "required": ["url", "alt", "source", "author", "licence", "privacy_confirmed"],
       "properties": {
         "url": { "type": "string", "pattern": "^https://\\S+$" },
-        "alt": { "type": "string", "minLength": 1, "maxLength": 300, "pattern": "\\S" }
-      }
+        "alt": { "type": "string", "minLength": 1, "maxLength": 300, "pattern": "\\S" },
+        "source": { "enum": ["own-work", "external"] },
+        "author": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S" },
+        "licence": {
+          "enum": [
+            "public-domain",
+            "CC0-1.0",
+            "CC-BY-2.0",
+            "CC-BY-2.5",
+            "CC-BY-3.0",
+            "CC-BY-4.0",
+            "CC-BY-SA-2.0",
+            "CC-BY-SA-2.5",
+            "CC-BY-SA-3.0",
+            "CC-BY-SA-4.0"
+          ]
+        },
+        "source_url": { "type": "string", "pattern": "^https://\\S+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 300, "pattern": "\\S" },
+        "changes": { "type": "string", "minLength": 1, "maxLength": 300, "pattern": "\\S" },
+        "privacy_confirmed": { "const": true }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "source": { "const": "own-work" } } },
+          "then": { "properties": { "licence": { "const": "CC-BY-SA-4.0" } } }
+        },
+        {
+          "if": { "properties": { "source": { "const": "external" } } },
+          "then": { "required": ["source_url"] }
+        }
+      ]
     },
     "original_work": {
       "type": "boolean",

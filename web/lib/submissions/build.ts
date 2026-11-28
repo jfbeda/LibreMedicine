@@ -3,6 +3,7 @@ import { OPTION_LETTERS, type OptionLetter, type Question, type Reference } from
 import { sortOptions } from "@/lib/questions/order";
 import { editorPlaceholderProblems, toBoxNumbers, toFileLetters } from "@/lib/questions/placeholders";
 import { cleanTags, isAutoTag, tagProblems, TAG_PATTERN } from "@/lib/questions/tags";
+import { buildImage, imageCreditProblems, imageToInput, type ImageInput } from "@/lib/images/credit";
 
 export { parseTags } from "@/lib/questions/tags";
 
@@ -19,8 +20,14 @@ export type SubmissionInput = {
   difficulty: string;
   references: { title: string; publisher: string; year: string; url: string }[];
   needsReference: boolean;
-  /** Optional image (uploaded to storage first) with its text description. */
-  image?: { url: string; alt: string } | null;
+  /** Optional image (uploaded to storage first) with its description, credit and confirmations (21.3). */
+  image?: ImageInput | null;
+  /**
+   * Who an own-work image is credited to. Set by the server: for a new question the
+   * question's credit, for an edit the editor's username (or the existing credit if
+   * the image didn't change). Falls back to `author`.
+   */
+  imageAuthor?: string;
   /** How to credit the writer. The server turns this into `author` (username or "Anonymous"). */
   credit: "username" | "anonymous";
   /** The credited name. Set by the server for new questions; kept as-is when editing. */
@@ -89,6 +96,7 @@ export function submissionProblems(input: SubmissionInput): string[] {
     const alt = input.image.alt.trim();
     if (!alt) problems.push("Describe the image in a few words, for people using screen readers.");
     if (alt.length > 300) problems.push("Keep the image description under 300 characters.");
+    problems.push(...imageCreditProblems(input.image));
   }
   if (input.credit !== "username" && input.credit !== "anonymous") {
     problems.push("Choose whether to credit your username or post anonymously.");
@@ -138,7 +146,7 @@ export function buildQuestion(input: SubmissionInput, id: string): Question {
     difficulty_estimate: Number(input.difficulty),
     references,
     author: input.author.trim(),
-    ...(input.image ? { image: { url: input.image.url, alt: input.image.alt.trim() } } : {}),
+    ...(input.image ? { image: buildImage(input.image, (input.imageAuthor ?? input.author).trim()) } : {}),
     original_work: true,
   };
   return sortOptions(question).question;
@@ -171,7 +179,7 @@ export function questionToInput(q: Question): SubmissionInput {
           }))
         : [{ title: "", publisher: "", year: "", url: "" }],
     needsReference: q.references.length === 0,
-    image: q.image ?? null,
+    image: q.image ? imageToInput(q.image) : null,
     credit: q.author === ANONYMOUS ? "anonymous" : "username",
     author: q.author,
     originalWork: false, // the author confirms again on every edit

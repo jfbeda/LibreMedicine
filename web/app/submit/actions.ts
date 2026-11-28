@@ -15,6 +15,8 @@ import {
 } from "@/lib/submissions/build";
 import { minorEditProblems, optionRenames } from "@/lib/submissions/minor";
 import { imageProblems } from "@/lib/images/image";
+import { isLegacyImage } from "@/lib/images/credit";
+import { deleteUnusedImage } from "@/lib/images/storage";
 import { createClient } from "@/lib/supabase/server";
 
 export type SubmitResult = { ok: true; questionId: string } | { ok: false; problems: string[] };
@@ -45,7 +47,8 @@ export async function submitQuestion(input: SubmissionInput): Promise<SubmitResu
   for (let attempt = 0; attempt < 5; attempt++) {
     const id = generateQuestionId(cleanTags(input.tags)[0]);
     if (existing.has(id)) continue;
-    const question = buildQuestion({ ...input, author }, id);
+    // An own-work image is credited like the question (username or "Anonymous").
+    const question = buildQuestion({ ...input, author, imageAuthor: author }, id);
     const invalid = schemaProblems(question, validate);
     if (invalid.length) return { ok: false, problems: invalid };
 
@@ -100,8 +103,14 @@ export async function editQuestion(
     if (minorProblems.length) return { ok: false, problems: minorProblems };
   }
 
-  // Keep the original credit: editing doesn't change who wrote the question.
-  const question = buildQuestion({ ...input, author: existing.author }, questionId);
+  // Keep the original credit: editing doesn't change who wrote the question. An own-work
+  // image keeps its credit if it's the same image; a new one is credited to this editor.
+  const sameImage = existing.image && input.image && existing.image.url === input.image.url;
+  const imageAuthor =
+    sameImage && existing.image && !isLegacyImage(existing.image) && existing.image.source === "own-work"
+      ? existing.image.author
+      : ((await getMyDisplayName()) ?? ANONYMOUS);
+  const question = buildQuestion({ ...input, author: existing.author, imageAuthor }, questionId);
   const invalid = schemaProblems(question, await loadQuestionValidator());
   if (invalid.length) return { ok: false, problems: invalid };
 
@@ -130,5 +139,10 @@ export async function editQuestion(
     };
   }
   updateTag(BANK_TAG);
+  // The old image is no longer used once the edit is saved: delete its file (not before,
+  // so an abandoned edit never takes the image away from the live question).
+  if (existing.image && existing.image.url !== question.image?.url) {
+    await deleteUnusedImage(supabase, existing.image.url);
+  }
   return { ok: true, questionId };
 }

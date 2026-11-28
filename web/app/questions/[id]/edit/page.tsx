@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { SubmitForm } from "@/app/submit/SubmitForm";
+import { getMyDisplayName } from "@/lib/auth/user";
 import { getQuestion, getTagCounts } from "@/lib/questions/data";
 import { questionToInput } from "@/lib/submissions/build";
 
@@ -11,7 +12,7 @@ type Params = Promise<{ id: string }>;
 
 async function Editor({ params }: { params: Params }) {
   const { id } = await params;
-  const [question, counts] = await Promise.all([getQuestion(id), getTagCounts()]);
+  const [question, counts, username] = await Promise.all([getQuestion(id), getTagCounts(), getMyDisplayName()]);
   if (!question) {
     return (
       <p>
@@ -29,7 +30,7 @@ async function Editor({ params }: { params: Params }) {
         Anyone signed in can improve a question. Your changes go live straight away and are kept in the history, so they
         can be undone if needed.
       </p>
-      <SubmitForm tagCounts={counts} initial={questionToInput(question)} editQuestionId={id} />
+      <SubmitForm tagCounts={counts} initial={questionToInput(question)} editQuestionId={id} username={username} />
     </>
   );
 }
