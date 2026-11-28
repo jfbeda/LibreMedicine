@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { PRACTICE_SIZES } from "@/lib/practice/select";
+import type { TopicSummary } from "@/lib/questions/topics";
 import { startPractice, type PracticeFormState } from "./actions";
 
 const LEVELS = ["1 · Very easy", "2 · Easy", "3 · Medium", "4 · Hard", "5 · Very hard"];
@@ -12,7 +14,26 @@ const FILTERS = [
   { value: "wrong", label: "Ones I got wrong last time" },
 ];
 
-export function PracticeForm({ topics }: { topics: { tag: string; label: string; total: number }[] }) {
+function TopicBoxes({ legend, topics }: { legend: string; topics: TopicSummary[] }) {
+  if (topics.length === 0) return null;
+  return (
+    <fieldset className="topic-group">
+      <legend>{legend}</legend>
+      <div className="checkbox-grid">
+        {topics.map((t) => (
+          <label key={t.tag} className="row">
+            <input type="checkbox" name="topics" value={t.tag} />
+            <span>
+              {t.label} <span className="muted small">({t.total})</span>
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+export function PracticeForm({ specialties, topTags }: { specialties: TopicSummary[]; topTags: TopicSummary[] }) {
   const [state, action, pending] = useActionState<PracticeFormState, FormData>(startPractice, {});
   const startButton = (
     <button type="submit" className="button button-large" disabled={pending}>
@@ -36,16 +57,15 @@ export function PracticeForm({ topics }: { topics: { tag: string; label: string;
 
       <fieldset>
         <legend>Topics</legend>
-        <p className="muted small">Leave all unticked for questions from every topic.</p>
-        <div className="checkbox-grid">
-          {topics.map((t) => (
-            <label key={t.tag} className="row">
-              <input type="checkbox" name="topics" value={t.tag} />
-              <span>
-                {t.label} <span className="muted small">({t.total})</span>
-              </span>
-            </label>
-          ))}
+        <p className="muted small">
+          Leave all unticked for questions from every topic. Ticking several gives questions with any of them.
+        </p>
+        <div className="stack">
+          <TopicBoxes legend="Specialties" topics={specialties} />
+          <TopicBoxes legend="Top tags" topics={topTags} />
+          <p className="small">
+            <Link href="/tags">Browse all tags</Link>
+          </p>
         </div>
       </fieldset>
 

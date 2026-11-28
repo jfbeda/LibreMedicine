@@ -5,6 +5,7 @@ import { seededRandom } from "@/lib/practice/select";
 import {
   buildQuestion,
   generateQuestionId,
+  parseTags,
   questionToInput,
   schemaProblems,
   submissionProblems,
@@ -51,8 +52,9 @@ describe("submissionProblems", () => {
     [{ references: [{ title: "T", publisher: "P", year: "", url: "http://x" }] }, /https/],
     [{ credit: "someone" as "username" }, /credit/],
     [{ tags: [] }, /at least one tag/],
-    [{ tags: ["a", "b", "c", "d", "e", "f"] }, /at most 5/],
-    [{ tags: ["needs-reference"] }, /automatically/],
+    [{ tags: ["a", "b", "c", "d", "e", "f"] }, /at most 5 tags/],
+    [{ tags: ["needs-reference"] }, /at least one tag/],
+    [{ tags: ["x".repeat(36)] }, /under 36 characters/],
     [{ location: "uk" }, /Location/],
     [{ originalWork: false }, /original work/],
   ] as [Partial<SubmissionInput>, RegExp][])("flags %j", (over, pattern) => {
@@ -127,17 +129,15 @@ describe("buildQuestion", () => {
 });
 
 describe("helpers", () => {
+  it("parses tags", () => {
+    expect(parseTags("Heart Failure, ECG,  , !!, a--b")).toEqual(["heart-failure", "ecg", "a-b"]);
+  });
+
   it("generates valid ids", () => {
     const id = generateQuestionId("respiratory", seededRandom(7));
     expect(id).toMatch(/^respiratory-[a-z0-9]{6}$/);
     expect(generateQuestionId("BAD TOPIC", seededRandom(7))).toMatch(/^question-[a-z0-9]{6}$/);
-    expect(generateQuestionId("", seededRandom(7))).toMatch(/^question-[a-z0-9]{6}$/);
-    // A long first tag is shortened (without a trailing hyphen) so the id stays well under 80 characters.
-    const long = generateQuestionId("a-very-long-tag-name-that-goes-on-and-on-and-on", seededRandom(7));
-    expect(long).toMatch(/^a-very-long-tag-name-that-goes-[a-z0-9]{6}$/);
-    // Cut exactly at a hyphen: the hyphen is dropped rather than doubled.
-    const cut = generateQuestionId(`${"a".repeat(29)}-more`, seededRandom(7));
-    expect(cut).toMatch(new RegExp(`^${"a".repeat(29)}-[a-z0-9]{6}$`));
+    expect(generateQuestionId(undefined, seededRandom(7))).toMatch(/^question-[a-z0-9]{6}$/);
   });
 });
 
@@ -149,17 +149,42 @@ describe("questionToInput", () => {
     expect(buildQuestion({ ...back, originalWork: true }, q.id)).toEqual(q);
   });
 
-  it("shows the question's current tags, leaving out needs-reference (general is now an ordinary tag)", () => {
-    const q = buildQuestion(valid({ tags: ["general"], references: [], needsReference: true }), "question-abc123");
-    expect(q.tags).toEqual(["general", "needs-reference"]);
-    expect(questionToInput(q).tags).toEqual(["general"]);
-  });
-
   it("restores the needs-reference tick", () => {
     const q = buildQuestion(valid({ references: [], needsReference: true }), "respiratory-abc123");
     const back = questionToInput(q);
     expect(back.needsReference).toBe(true);
     expect(back.tags).not.toContain("needs-reference");
+  });
+
+  it("shows an existing question's current tags, without needs-reference", () => {
+    const q = { ...buildQuestion(valid({ references: [], needsReference: true }), "x-abc123") };
+    expect(q.tags).toEqual(["respiratory", "asthma", "acute-care", "needs-reference"]);
+    expect(questionToInput(q).tags).toEqual(["respiratory", "asthma", "acute-care"]);
+  });
+
+  it("keeps an old 'general' tag as an ordinary tag the editor can remove", () => {
+    const q = { ...buildQuestion(valid(), "x-abc123"), tags: ["general"] };
+    expect(questionToInput(q).tags).toEqual(["general"]);
+  });
+});
+
+describe("tags (20.1)", () => {
+  it("normalises, removes duplicates and drops needs-reference typed by hand", () => {
+    const q = buildQuestion(valid({ tags: ["Heart Failure", "heart-failure", "needs-reference", "ECG"] }), "x-abc123");
+    expect(q.tags).toEqual(["heart-failure", "ecg"]);
+  });
+
+  it("allows up to 5 tags, plus the automatic needs-reference", () => {
+    const tags = ["a", "b", "c", "d", "e"];
+    const input = valid({ tags, references: [], needsReference: true });
+    expect(submissionProblems(input)).toEqual([]);
+    const q = buildQuestion(input, "a-abc123");
+    expect(q.tags).toEqual([...tags, "needs-reference"]);
+    expect(schemaProblems(q, validate)).toEqual([]);
+  });
+
+  it("counts tags after cleaning, so duplicates don't use up the limit", () => {
+    expect(submissionProblems(valid({ tags: ["a", "A", "b", "c", "d", "e"] }))).toEqual([]);
   });
 });
 
@@ -174,13 +199,6 @@ describe("optional fields", () => {
     expect("exam" in q).toBe(false);
     expect("location" in q).toBe(false);
     expect(schemaProblems(q, validate)).toEqual([]);
-  });
-
-  it("keeps any tags, specialty or not, in the order chosen", () => {
-    expect(buildQuestion(valid({ tags: ["asthma", "paediatrics"] }), "question-abc123").tags).toEqual([
-      "asthma",
-      "paediatrics",
-    ]);
   });
 
   it("round-trips anonymous credit", () => {

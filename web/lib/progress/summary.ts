@@ -1,4 +1,4 @@
-import { TOPICS } from "@/lib/questions/topics";
+import { FEATURED_TAGS } from "@/lib/questions/topics";
 import type { Question } from "@/lib/questions/types";
 
 export type Attempt = {
@@ -19,7 +19,7 @@ export type TopicProgress = {
 export type ProgressSummary = {
   answered: number;
   correct: number;
-  topics: TopicProgress[]; // topics with at least one question, in TOPICS order
+  topics: TopicProgress[]; // featured specialties with at least one question, in FEATURED_TAGS order
   weakTopics: TopicProgress[]; // attempted topics, lowest accuracy first
   revisit: Question[]; // latest attempt wrong, most recent first
   recent: { attempt: Attempt; question: Question | undefined }[]; // newest first
@@ -63,7 +63,9 @@ export function summarizeProgress(questions: Question[], attempts: Attempt[], re
   const byId = new Map(questions.map((q) => [q.id, q]));
   const latest = latestAttempts(attempts.filter((a) => byId.has(a.question_id)));
 
-  const topics = TOPICS.map((t) => topicProgress(questions, latest, t)).filter((t) => t.total > 0);
+  // Grouped by featured specialty (task 20.3): a stable, short list that's comparable over time,
+  // unlike top tags, which change as the community tags questions.
+  const topics = FEATURED_TAGS.map((t) => topicProgress(questions, latest, t)).filter((t) => t.total > 0);
   const weakTopics = topics
     .filter((t) => t.answered > 0)
     .sort((a, b) => accuracy(a) - accuracy(b) || b.answered - a.answered || a.label.localeCompare(b.label));

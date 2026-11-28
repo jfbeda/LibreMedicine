@@ -53,6 +53,12 @@ describe("selectQuestions", () => {
     ]);
   });
 
+  it("filters by any tag, not only specialties (20.3)", () => {
+    const tagged = [...bank, q("resp-3", ["respiratory", "asthma"]), q("paeds-1", ["paediatrics", "asthma"])];
+    const chosen = normalizeOptions({ topics: ["asthma"] }, ["asthma", "respiratory"]);
+    expect(selectQuestions(tagged, chosen, emptyContext).sort()).toEqual(["paeds-1", "resp-3"]);
+  });
+
   it("filters by difficulty, using measured levels when known", () => {
     expect(selectQuestions(bank, options({ minLevel: 4, maxLevel: 5 }), emptyContext)).toEqual(["cardio-2", "resp-2"]);
     const measured = { ...emptyContext, level: new Map([["resp-1", 4.2]]) };

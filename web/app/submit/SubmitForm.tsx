@@ -9,9 +9,9 @@ import { compareNatural, remapExplanation } from "@/lib/questions/order";
 import { explanationTemplate, fillPlaceholders, isUntouchedTemplate, toFileLetters } from "@/lib/questions/placeholders";
 import { buildReferences, submissionProblems, type SubmissionInput } from "@/lib/submissions/build";
 import { minorEditProblems } from "@/lib/submissions/minor";
+import type { TagCount } from "@/lib/questions/tags";
 import { ImageUpload } from "./ImageUpload";
 import { TagInput } from "./TagInput";
-import type { TagCount } from "@/lib/questions/tags";
 import { editQuestion, submitQuestion } from "./actions";
 
 const EDIT_CONFIRMATION =
@@ -47,13 +47,13 @@ function refreshTemplate(prev: SubmissionInput, next: SubmissionInput): Submissi
 }
 
 export function SubmitForm({
-  tagSuggestions,
+  tagCounts,
   initial,
   editQuestionId,
   username,
 }: {
-  /** Tags already in the bank, with how many questions use each (for suggestions). */
-  tagSuggestions: TagCount[];
+  /** Tags already in the bank with their counts, most used first (for suggestions). */
+  tagCounts: TagCount[];
   /** Starting values (used when editing). */
   initial?: SubmissionInput;
   /** When set, the form edits this existing question instead of adding a new one. */
@@ -183,16 +183,7 @@ export function SubmitForm({
       >
         <fieldset id="section-tags">
           <legend>Tags</legend>
-          <p className="muted small" id="tags-help">
-            Tags help people find the question. Add a specialty (for example paediatrics) and anything more
-            specific (for example asthma). Choose from tags already in use, or create a new one.
-          </p>
-          <TagInput
-            value={input.tags}
-            onChange={(tags) => set("tags", tags)}
-            suggestions={tagSuggestions}
-            describedBy="tags-help"
-          />
+          <TagInput value={input.tags} onChange={(tags) => set("tags", tags)} counts={tagCounts} />
         </fieldset>
 
         <fieldset id="section-stem">

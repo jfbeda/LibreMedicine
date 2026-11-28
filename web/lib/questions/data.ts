@@ -3,6 +3,7 @@ import { getCommunityQuality, isOutOfBank, type CommunityQuality } from "@/lib/q
 import { createPublicClient } from "@/lib/supabase/public";
 import { loadQuestionsFromDir, loadQuestionValidator } from "./load";
 import { mergeBank, type BankRow, type MergedBank } from "./merge";
+import { tagCounts, type TagCount } from "./tags";
 import type { Question } from "./types";
 
 /** Cache tag for everything read from the question bank. Server Actions call updateTag(BANK_TAG) after a save. */
@@ -58,4 +59,13 @@ export async function getQuestion(id: string): Promise<Question | undefined> {
 export async function getListedQuestions(): Promise<{ questions: Question[]; community: CommunityQuality }> {
   const [all, community] = await Promise.all([getAllQuestions(), getCommunityQuality()]);
   return { questions: all.filter((q) => !isOutOfBank(q, community)), community };
+}
+
+/**
+ * How many listed questions carry each tag, most used first (task 20.2). The one
+ * source for tag counts: the tags page, the Topics page, Practise and the editor's
+ * suggestions all use it, so their numbers agree with the question lists.
+ */
+export async function getTagCounts(): Promise<TagCount[]> {
+  return tagCounts((await getListedQuestions()).questions);
 }

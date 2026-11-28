@@ -540,6 +540,7 @@ a {
 }
 
 .topic-grid,
+.tag-directory,
 .question-list {
   list-style: none;
   padding: 0;
@@ -558,6 +559,23 @@ a {
   .topic-grid {
     grid-template-columns: repeat(3, 1fr);
   }
+}
+
+/* Tags page (task 20.2): many small cards, so more per row. */
+.tag-directory {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+}
+
+.tag-directory code {
+  overflow-wrap: anywhere;
+}
+
+.tag-filter {
+  max-width: 24rem;
+}
+
+.tag-filter input {
+  width: 100%;
 }
 
 /* ---------- Review tag ---------- */
@@ -1069,6 +1087,19 @@ label.option:hover {
   gap: 0.5rem 1rem;
 }
 
+/* Practise: Specialties and Top tags as groups inside the Topics box (task 20.3). */
+.practice-form .topic-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.practice-form .topic-group legend {
+  padding: 0;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
 @media (min-width: 36rem) {
   .checkbox-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -1119,6 +1150,106 @@ label.option:hover {
 
 .reference-row .year input {
   width: 5.5rem;
+}
+
+/* Tags field (task 20.1): chips plus a combobox with suggestions. */
+.tag-input {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tag-label {
+  font-weight: 600;
+}
+
+.tag-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding-left: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.tag-chip button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tag-chip button:hover {
+  color: var(--bad);
+}
+
+.tag-combobox {
+  position: relative;
+}
+
+.tag-combobox input {
+  width: 100%;
+  font: inherit;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.tag-combobox input:focus {
+  border-color: var(--accent);
+}
+
+.tag-suggestions {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 0.25rem);
+  left: 0;
+  right: 0;
+  max-height: 18rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.25rem 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.15);
+}
+
+.tag-suggestions li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.75rem;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.tag-suggestions li:hover,
+.tag-suggestions li.active {
+  background: var(--surface);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
 .confirm {
@@ -1233,114 +1364,6 @@ label.option:hover {
   margin: 0.5rem 0 1rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-}
-
-/* ---------- Tags field (task 20.1) ---------- */
-.tag-input {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.tag-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.tag-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.15rem;
-  padding-left: 0.65rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  font-size: 0.9rem;
-  overflow-wrap: anywhere;
-}
-
-/* 44px tap target for removing a tag, though the chip itself looks small. */
-.tag-chip button {
-  min-width: 44px;
-  min-height: 44px;
-  border: 0;
-  background: transparent;
-  color: var(--foreground);
-  font-size: 1.2rem;
-  line-height: 1;
-  cursor: pointer;
-  border-radius: 999px;
-}
-
-.tag-chip button:hover {
-  color: var(--bad);
-}
-
-.tag-combobox {
-  position: relative;
-}
-
-/* Same look as other form inputs (.field input); it sits outside the label so the list can follow it. */
-.tag-combobox input {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 44px;
-  font: inherit;
-  font-weight: 400;
-  padding: 0.65rem 0.75rem;
-  border: 1px solid var(--muted);
-  border-radius: 8px;
-  background: var(--background);
-  color: var(--foreground);
-}
-
-.tag-combobox input:focus {
-  border-color: var(--accent);
-}
-
-.tag-suggestions {
-  position: absolute;
-  z-index: 10;
-  top: calc(100% + 2px);
-  left: 0;
-  right: 0;
-  max-height: 18rem;
-  overflow-y: auto;
-  margin: 0;
-  padding: 0.25rem 0;
-  list-style: none;
-  background: var(--background);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
-}
-
-.tag-suggestions li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  min-height: 44px;
-  padding: 0.25rem 0.75rem;
-  cursor: pointer;
-  overflow-wrap: anywhere;
-}
-
-/* The highlighted suggestion: an outline as well as a tint, so it isn't colour alone. */
-.tag-suggestions li.active,
-.tag-suggestions li:hover {
-  background: var(--surface);
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-
-.tag-error {
-  margin: 0;
-  color: var(--bad);
 }
 
 /* In the uploader the image sits in a flex column (.stack), which would stretch

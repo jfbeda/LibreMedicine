@@ -11,8 +11,7 @@ import { latestAttempts } from "@/lib/progress/summary";
 import { getRatingStats } from "@/lib/quality/data";
 import { getCommunityQuality, isOutOfBank } from "@/lib/quality/community";
 import { practiceWeight } from "@/lib/quality/ranking";
-import { getAllQuestions } from "@/lib/questions/data";
-import { TOPICS } from "@/lib/questions/topics";
+import { getAllQuestions, getTagCounts } from "@/lib/questions/data";
 
 export type PracticeFormState = { error?: string };
 
@@ -30,7 +29,8 @@ export async function startPractice(_prev: PracticeFormState, formData: FormData
       count: formData.get("count"),
       order: formData.get("order"),
     },
-    TOPICS.map((t) => t.tag),
+    // Any tag in the bank can be practised: specialties, top tags or any other (task 20.3).
+    (await getTagCounts()).map((t) => t.tag),
   );
 
   // Questions hidden by low ratings or out of rotation after error reports are never practised.
