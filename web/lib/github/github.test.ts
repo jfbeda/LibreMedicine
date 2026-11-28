@@ -6,8 +6,7 @@ import { buildQuestion, type SubmissionInput } from "@/lib/submissions/build";
 import { questionToFile } from "./question-file";
 
 const input: SubmissionInput = {
-  topic: "respiratory",
-  extraTags: "",
+  tags: ["respiratory"],
   stem: "Line one of the stem.\n\nWhat is the answer?",
   options: { A: "No", B: "yes", C: "On", D: "1.5", E: "A: tricky: colons" },
   answer: "B",

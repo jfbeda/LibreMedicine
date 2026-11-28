@@ -4,7 +4,6 @@ import { updateTag } from "next/cache";
 import { getCurrentUser, getMyDisplayName } from "@/lib/auth/user";
 import { loadQuestionValidator } from "@/lib/questions/load";
 import { BANK_TAG, getAllQuestions, getFileQuestions, getQuestion } from "@/lib/questions/data";
-import { TOPICS } from "@/lib/questions/topics";
 import {
   ANONYMOUS,
   buildQuestion,
@@ -24,10 +23,7 @@ export async function submitQuestion(input: SubmissionInput): Promise<SubmitResu
   const user = await getCurrentUser();
   if (!user) return { ok: false, problems: ["Please log in again to submit a question."] };
 
-  const problems = submissionProblems(
-    input,
-    TOPICS.map((t) => t.tag),
-  );
+  const problems = submissionProblems(input);
   problems.push(...imageProblems(input.image, process.env.NEXT_PUBLIC_SUPABASE_URL));
   if (problems.length) return { ok: false, problems };
 
@@ -46,7 +42,7 @@ export async function submitQuestion(input: SubmissionInput): Promise<SubmitResu
 
   // Try a few ids in case of a (very unlikely) clash with the bank or another submission.
   for (let attempt = 0; attempt < 5; attempt++) {
-    const id = generateQuestionId(input.topic);
+    const id = generateQuestionId(input.tags[0] ?? "");
     if (existing.has(id)) continue;
     const question = buildQuestion({ ...input, author }, id);
     const invalid = schemaProblems(question, validate);
@@ -86,10 +82,7 @@ export async function editQuestion(
   const user = await getCurrentUser();
   if (!user) return { ok: false, problems: ["Please log in again to edit this question."] };
 
-  const problems = submissionProblems(
-    input,
-    TOPICS.map((t) => t.tag),
-  );
+  const problems = submissionProblems(input);
   problems.push(...imageProblems(input.image, process.env.NEXT_PUBLIC_SUPABASE_URL));
   if (problems.length) return { ok: false, problems };
   const note = summary.trim();
