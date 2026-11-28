@@ -10,6 +10,8 @@ import { explanationTemplate, fillPlaceholders, isUntouchedTemplate, toFileLette
 import { buildReferences, submissionProblems, type SubmissionInput } from "@/lib/submissions/build";
 import { minorEditProblems } from "@/lib/submissions/minor";
 import { ImageUpload } from "./ImageUpload";
+import { TagInput } from "./TagInput";
+import type { TagCount } from "@/lib/questions/tags";
 import { editQuestion, submitQuestion } from "./actions";
 
 const EDIT_CONFIRMATION =
@@ -45,12 +47,13 @@ function refreshTemplate(prev: SubmissionInput, next: SubmissionInput): Submissi
 }
 
 export function SubmitForm({
-  topics,
+  tagSuggestions,
   initial,
   editQuestionId,
   username,
 }: {
-  topics: { tag: string; label: string }[];
+  /** Tags already in the bank, with how many questions use each (for suggestions). */
+  tagSuggestions: TagCount[];
   /** Starting values (used when editing). */
   initial?: SubmissionInput;
   /** When set, the form edits this existing question instead of adding a new one. */
@@ -73,8 +76,7 @@ export function SubmitForm({
   const [minor, setMinor] = useState(false);
   const [input, setInput] = useState<SubmissionInput>(
     initial ?? {
-      topic: "",
-      extraTags: "",
+      tags: [],
       stem: "",
       options: { A: "", B: "", C: "", D: "", E: "" },
       answer: "",
@@ -96,14 +98,11 @@ export function SubmitForm({
 
   const problems = useMemo(
     () => [
-      ...submissionProblems(
-        input,
-        topics.map((t) => t.tag),
-      ),
+      ...submissionProblems(input),
       // A minor edit keeps the same options and answer, compared box by box with the saved question.
       ...(editing && minor && initial ? minorEditProblems(initial, input) : []),
     ],
-    [input, topics, editing, minor, initial],
+    [input, editing, minor, initial],
   );
 
   const set = <K extends keyof SubmissionInput>(key: K, value: SubmissionInput[K]) =>
@@ -182,29 +181,18 @@ export function SubmitForm({
           });
         }}
       >
-        <fieldset>
-          <legend>Topic</legend>
-          <div className="row">
-            <label className="field">
-              <span>
-                Main topic <span className="muted small">(optional)</span>
-              </span>
-              <select value={input.topic} onChange={(e) => set("topic", e.target.value)} required>
-                <option value="">None</option>
-                {topics.map((t) => (
-                  <option key={t.tag} value={t.tag}>
-                    {t.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="field grow">
-              <span>
-                More tags <span className="muted small">(optional, comma-separated, e.g. asthma, acute care)</span>
-              </span>
-              <input value={input.extraTags} onChange={(e) => set("extraTags", e.target.value)} />
-            </label>
-          </div>
+        <fieldset id="section-tags">
+          <legend>Tags</legend>
+          <p className="muted small" id="tags-help">
+            Tags help people find the question. Add a specialty (for example paediatrics) and anything more
+            specific (for example asthma). Choose from tags already in use, or create a new one.
+          </p>
+          <TagInput
+            value={input.tags}
+            onChange={(tags) => set("tags", tags)}
+            suggestions={tagSuggestions}
+            describedBy="tags-help"
+          />
         </fieldset>
 
         <fieldset id="section-stem">

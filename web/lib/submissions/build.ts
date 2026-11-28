@@ -2,12 +2,12 @@ import type { ValidateFunction } from "ajv";
 import { OPTION_LETTERS, type OptionLetter, type Question, type Reference } from "@/lib/questions/types";
 import { sortOptions } from "@/lib/questions/order";
 import { editorPlaceholderProblems, toBoxNumbers, toFileLetters } from "@/lib/questions/placeholders";
-import { TOPICS } from "@/lib/questions/topics";
+import { AUTOMATIC_TAGS, tagProblems } from "@/lib/questions/tags";
 
 /** What the "Write a question" form collects (all strings, straight from the form). */
 export type SubmissionInput = {
-  topic: string;
-  extraTags: string;
+  /** The writer's chosen tags (1 to 5, kebab-case). needs-reference is added automatically, not chosen. */
+  tags: string[];
   stem: string;
   options: Partial<Record<OptionLetter, string>>;
   answer: string;
@@ -29,31 +29,18 @@ export type SubmissionInput = {
 /** The author shown for questions posted anonymously. */
 export const ANONYMOUS = "Anonymous";
 
-/** Tag given to a question that has no other tags. */
-export const FALLBACK_TAG = "general";
-
 const TAG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
-/** Turns free text like "Heart Failure, ECG" into tags: ["heart-failure", "ecg"]. */
-export function parseTags(text: string): string[] {
-  return text
-    .split(",")
-    .map((t) =>
-      t
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, ""),
-    )
-    .filter((t) => TAG.test(t));
-}
+/** Longest tag used at the start of a new id (ids are capped at 80 characters). */
+const ID_PREFIX_LENGTH = 30;
 
-/** A new question id: "<topic>-<6 random letters/digits>", e.g. "respiratory-k3f9q2". */
-export function generateQuestionId(topic: string, random: () => number = Math.random): string {
+/** A new question id: "<first tag>-<6 random letters/digits>", e.g. "respiratory-k3f9q2". */
+export function generateQuestionId(tag: string, random: () => number = Math.random): string {
   const alphabet = "abcdefghijklmnopqrstuvwxyz0123456789";
   let suffix = "";
   for (let i = 0; i < 6; i++) suffix += alphabet[Math.floor(random() * alphabet.length)];
-  const prefix = TAG.test(topic) ? topic : "question";
+  const short = tag.slice(0, ID_PREFIX_LENGTH).replace(/-+$/, "");
+  const prefix = TAG.test(short) ? short : "question";
   return `${prefix}-${suffix}`;
 }
 
@@ -61,9 +48,8 @@ export function generateQuestionId(topic: string, random: () => number = Math.ra
  * The plain-language checks, shared by the browser (as you type) and the server.
  * Returns a list of problems; empty means fine. The server also checks the JSON Schema.
  */
-export function submissionProblems(input: SubmissionInput, validTopics: string[]): string[] {
-  const problems: string[] = [];
-  if (input.topic && !validTopics.includes(input.topic)) problems.push("Choose a topic from the list, or none.");
+export function submissionProblems(input: SubmissionInput): string[] {
+  const problems: string[] = [...tagProblems(input.tags)];
   if (!input.stem.trim()) problems.push("Write the question (the stem).");
 
   const filled = OPTION_LETTERS.filter((l) => (input.options[l] ?? "").trim() !== "");
@@ -137,8 +123,8 @@ export function buildQuestion(input: SubmissionInput, id: string): Question {
     if (text) options[l] = text;
   }
   const references = buildReferences(input.references);
-  const named = [...new Set([...(input.topic ? [input.topic] : []), ...parseTags(input.extraTags)])];
-  const tags = [...(named.length ? named : [FALLBACK_TAG]), ...(references.length === 0 ? ["needs-reference"] : [])];
+  const chosen = [...new Set(input.tags)].filter((t) => !AUTOMATIC_TAGS.includes(t));
+  const tags = [...chosen, ...(references.length === 0 ? ["needs-reference"] : [])];
 
   const question: Question = {
     id,
@@ -167,11 +153,9 @@ export function schemaProblems(question: Question, validate: ValidateFunction): 
 
 /** Turns a saved question back into form input, for editing. */
 export function questionToInput(q: Question): SubmissionInput {
-  const topicTags = TOPICS.map((t) => t.tag);
-  const topic = q.tags.find((t) => topicTags.includes(t)) ?? "";
   return {
-    topic,
-    extraTags: q.tags.filter((t) => t !== topic && t !== "needs-reference" && t !== FALLBACK_TAG).join(", "),
+    // Every tag except the automatic ones, in the question's own order.
+    tags: q.tags.filter((t) => !AUTOMATIC_TAGS.includes(t)),
     stem: q.stem,
     options: { A: "", B: "", C: "", D: "", E: "", ...q.options },
     answer: q.answer,

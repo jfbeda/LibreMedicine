@@ -1235,6 +1235,114 @@ label.option:hover {
   border-radius: var(--radius);
 }
 
+/* ---------- Tags field (task 20.1) ---------- */
+.tag-input {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.tag-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding-left: 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+/* 44px tap target for removing a tag, though the chip itself looks small. */
+.tag-chip button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 999px;
+}
+
+.tag-chip button:hover {
+  color: var(--bad);
+}
+
+.tag-combobox {
+  position: relative;
+}
+
+/* Same look as other form inputs (.field input); it sits outside the label so the list can follow it. */
+.tag-combobox input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  font: inherit;
+  font-weight: 400;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.tag-combobox input:focus {
+  border-color: var(--accent);
+}
+
+.tag-suggestions {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  max-height: 18rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.25rem 0;
+  list-style: none;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
+}
+
+.tag-suggestions li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  min-height: 44px;
+  padding: 0.25rem 0.75rem;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+/* The highlighted suggestion: an outline as well as a tint, so it isn't colour alone. */
+.tag-suggestions li.active,
+.tag-suggestions li:hover {
+  background: var(--surface);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.tag-error {
+  margin: 0;
+  color: var(--bad);
+}
+
 /* In the uploader the image sits in a flex column (.stack), which would stretch
    it to full width while max-height caps its height. Keep its own proportions. */
 .image-upload .question-image {
