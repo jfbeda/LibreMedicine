@@ -121,7 +121,19 @@ GNU Affero General Public License for more details.
 
 You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+Additional term under section 7(e) of the GNU Affero General Public License:
+this licence does not grant rights under trademark law to use the name
+"LibreMedicine" or the LibreMedicine logo. See "The LibreMedicine name and
+logo" in README.md.
 ```
+
+### The LibreMedicine name and logo
+
+The licences above cover the code and the questions. They don't cover the name "LibreMedicine" or its logo, which are kept for the official project.
+
+- **Forks are welcome.** You may copy and change the code and questions under their licences, but a fork must use a different name and logo, and must not suggest that it is the official LibreMedicine or endorsed by it.
+- **Mentioning us is fine.** Factual statements such as "based on LibreMedicine" or "questions from LibreMedicine (CC BY-SA 4.0)" are welcome, and the question licence asks you to credit the source.
 
 ## Contributing
 
