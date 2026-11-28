@@ -1,31 +1,82 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
+import { MAX_RESTORE_SUMMARY } from "@/lib/questions/restore";
 import { revertQuestion } from "./actions";
 
-export function RevertButton({ questionId, version }: { questionId: string; version: number }) {
+/**
+ * "Restore this version" (21.5: anyone signed in, once migration 0015 has run).
+ * Asks for a short summary first, prefilled, e.g. "Restored the version from 3 Dec 2026".
+ */
+export function RevertButton({
+  questionId,
+  version,
+  defaultSummary,
+}: {
+  questionId: string;
+  version: number;
+  defaultSummary: string;
+}) {
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  const [summary, setSummary] = useState(defaultSummary);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+
+  if (message) {
+    return (
+      <p role="status" className="small">
+        {message}
+      </p>
+    );
+  }
+
+  if (!open) {
+    return (
+      <p>
+        <button type="button" className="button button-secondary" onClick={() => setOpen(true)}>
+          Restore this version
+        </button>
+      </p>
+    );
+  }
+
   return (
-    <span className="row">
-      <button
-        type="button"
-        className="button button-secondary"
-        disabled={pending}
-        onClick={() =>
-          startTransition(async () => {
-            const result = await revertQuestion(questionId, version);
-            setMessage(result.ok ? `Restored as version ${result.version}. Reload to see it.` : result.error);
-          })
-        }
-      >
-        {pending ? "Restoring…" : "Restore this version"}
-      </button>
-      {message && (
-        <span role="status" className="small muted">
-          {message}
+    <form
+      className="stack"
+      onSubmit={(e) => {
+        e.preventDefault();
+        startTransition(async () => {
+          const result = await revertQuestion(questionId, version, summary);
+          setMessage(
+            result.ok
+              ? `Restored as version ${result.version}, credited to you. Reload to see it.`
+              : result.error,
+          );
+        });
+      }}
+    >
+      <label className="field" htmlFor={`${id}-summary`}>
+        <span>
+          Why restore it? <span className="muted small">(shown in the history)</span>
         </span>
-      )}
-    </span>
+        <input
+          id={`${id}-summary`}
+          value={summary}
+          maxLength={MAX_RESTORE_SUMMARY}
+          onChange={(e) => setSummary(e.target.value)}
+          autoFocus
+        />
+      </label>
+      <p className="row">
+        <button type="submit" className="button" disabled={pending}>
+          {pending ? "Restoring…" : "Restore"}
+        </button>
+        <button type="button" className="button button-secondary" onClick={() => setOpen(false)} disabled={pending}>
+          Cancel
+        </button>
+      </p>
+      <p className="muted small">The current version stays in the history, so this can be undone too.</p>
+    </form>
   );
 }

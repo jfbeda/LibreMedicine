@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { getMyRole } from "@/lib/auth/user";
+import { getCurrentUser, getMyRole } from "@/lib/auth/user";
 import { getQuestion } from "@/lib/questions/data";
+import { canRestore, restoreSummary } from "@/lib/questions/restore";
+import { restoreForAll } from "@/lib/questions/restore-db";
 import type { Question } from "@/lib/questions/types";
 import { createClient } from "@/lib/supabase/server";
 import { RemoveImageButton } from "./RemoveImageButton";
@@ -30,7 +32,14 @@ async function History({ params }: { params: Params }) {
   const { id } = await params;
   const question = await getQuestion(id);
   const supabase = await createClient();
-  const [{ data, error }, role] = await Promise.all([supabase.rpc("question_history", { p_id: id }), getMyRole()]);
+  const [{ data, error }, role, user, forAll] = await Promise.all([
+    supabase.rpc("question_history", { p_id: id }),
+    getMyRole(),
+    getCurrentUser(),
+    restoreForAll(supabase),
+  ]);
+  // Anyone signed in can restore once migration 0015 has run; before that, admins only (21.5).
+  const mayRestore = canRestore({ signedIn: Boolean(user), admin: role === "admin" }, forAll);
 
   if (error) {
     return (
@@ -82,7 +91,13 @@ async function History({ params }: { params: Params }) {
                     </p>
                   )}
                 </details>
-                {role === "admin" && i > 0 && <RevertButton questionId={id} version={v.version} />}
+                {mayRestore && i > 0 && (
+                  <RevertButton
+                    questionId={id}
+                    version={v.version}
+                    defaultSummary={restoreSummary(v.created_at)}
+                  />
+                )}
               </li>
             );
           })}

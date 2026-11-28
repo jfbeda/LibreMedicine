@@ -32,7 +32,7 @@ Open **Moderation** (in the header when you're an admin) every few days:
 
 ### Undo vandalism
 
-Open the question, click **History**, and use **Restore this version** on the last good version (admins only for now; task 21.5 opens it to everyone signed in). Nothing is lost: the restore is saved as a new version.
+Open the question, click **History**, and use **Restore this version** on the last good version, with a short note on why (it starts as "Restored the version from …"). Anyone signed in can do this once migration 0015 has run; until then, only admins. Nothing is lost: the restore is saved as a new version, credited to whoever restored it, and counts towards the 30-saves-an-hour limit.
 
 ### Handle a deletion request
 

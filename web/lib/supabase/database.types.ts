@@ -343,7 +343,10 @@ export type Database = {
           updated_at: string;
         }[];
       };
-      revert_question: { Args: { p_id: string; p_version: number }; Returns: number };
+      /** Admin-only before 0015; anyone signed in after it, with an optional summary. */
+      revert_question: { Args: { p_id: string; p_version: number; p_summary?: string | null }; Returns: number };
+      /** 0015: true once anyone signed in may restore (errors before the migration runs). */
+      restore_available: { Args: Record<PropertyKey, never>; Returns: boolean };
       set_question_hidden: { Args: { p_id: string; p_hidden: boolean }; Returns: undefined };
       question_open_reports: {
         Args: Record<PropertyKey, never>;
