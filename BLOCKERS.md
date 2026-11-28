@@ -11,7 +11,7 @@ The steps before a beta, in order, are in `docs/BETA-CHECKLIST.md`.
 - **Deploying the site** (task 14.4). The repository is public on GitHub (28 Nov 2026); push again before deploying so it's up to date. Needs: the owner to follow `docs/SETUP-vercel.md` (Vercel account, root directory `web`, environment variables, live address in Supabase).
 - **Contact email address** (task 17.1). The Privacy and Account pages show a contact address for questions and deletion requests, read from `NEXT_PUBLIC_CONTACT_EMAIL`. Until it's set they say an address will be added soon. Needs: the owner to add `NEXT_PUBLIC_CONTACT_EMAIL=...` to `web/.env.local` and to the hosting settings.
 - **Run migration 0013** (task 19.1, minor edits). Needs: the owner to paste `supabase/migrations/0013_minor_edits.sql` into the Supabase SQL Editor and run it, then run `supabase/tests/rls_check.sql` and check it returns `ALL CHECKS PASSED`. Until then, minor edits save as normal edits and don't keep the answer percentages.
-- **Email sender (SMTP)** (task 17.4). Supabase's built-in sender only manages a few emails an hour, so beta sign-ups would fail. Needs: the owner to follow step 3b of `docs/SETUP-supabase.md` (an email service, a verified sending address, the SMTP details entered in Supabase).
+- **Email sender (SMTP)** (task 17.4). Postponed by the owner on 28 Nov 2026: the site is shared with a handful of friends first, which Supabase's built-in sender (a few emails an hour) can handle. Needed before sharing widely, together with a project domain. Then: step 3b of `docs/SETUP-supabase.md`, and the email template change (9.4, below).
 
 ## Resolved
 
