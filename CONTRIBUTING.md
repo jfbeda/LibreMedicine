@@ -75,7 +75,7 @@ It prints `OK` when every question is valid, or lists each problem. Fix them all
 
 There is no review step: questions go straight into the bank, and the community keeps them accurate.
 
-1. **Edit.** On the website, anyone signed in can edit any question (the **Edit this question** link, or **Edit question** after answering). Say briefly what you changed; every version is kept in the question's history, and admins can restore an earlier one.
+1. **Edit.** On the website, anyone signed in can edit any question (the **Edit this question** link, or **Edit question** after answering). Say briefly what you changed; every version is kept in the question's history, and anyone signed in can restore an earlier one (for example to undo vandalism).
 2. **Rate.** Ratings move good questions up. Consistently low-rated questions are shown less often, then hidden from practice until someone improves them.
 3. **Check.** The [question quality checklist](docs/question-quality-checklist.md) covers what makes a question accurate and fair.
 4. **Pull requests** to `questions/` are still welcome. Site questions are copied into the repository with `npm run export-questions` (in `web/`).

@@ -14,6 +14,7 @@
 --   0012_answer_choices.sql: per-option totals count first attempts only; not for logged-out visitors
 --   0013_minor_edits.sql: minor edits keep options and answer, record renames; totals by version
 --   0014_image_cleanup.sql: unused image files can be deleted; uploads in progress can't
+--   0015_restore_for_all.sql: anyone signed in can restore a version, rate-limited and credited
 -- Run it after every migration has been run.
 --
 -- How to run: paste the whole file into the Supabase SQL Editor and click Run.
@@ -851,13 +852,7 @@ begin
     raise exception 'FAIL: my_questions() shows someone else''s question';
   end if;
 
-  -- Non-admins cannot revert or hide.
-  begin
-    perform public.revert_question('rls-check-bank-001', 1);
-    raise exception 'FAIL: a non-admin reverted a question';
-  exception when others then
-    if sqlerrm like 'FAIL:%' then raise; end if;
-  end;
+  -- Non-admins cannot hide. (Since 0015 anyone signed in can restore; checked further down.)
   begin
     perform public.set_question_hidden('rls-check-bank-001', true);
     raise exception 'FAIL: a non-admin hid a question';
@@ -900,6 +895,13 @@ begin
   begin
     perform public.save_question('rls-check-bank-002', '{"id": "rls-check-bank-002"}');
     raise exception 'FAIL: the hourly save limit was not applied';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+  -- Restoring counts towards the same limit (0015).
+  begin
+    perform public.revert_question('rls-check-bank-002', 1, 'Restore after the limit');
+    raise exception 'FAIL: a restore was allowed past the hourly save limit';
   exception when others then
     if sqlerrm like 'FAIL:%' then raise; end if;
   end;
@@ -1198,6 +1200,72 @@ begin
   begin
     perform public.question_image_deletable('x/y.png');
     raise exception 'FAIL: a logged-out visitor can call question_image_deletable()';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+end $$;
+
+reset role;
+
+-- ===========================================================================
+-- Restore for all (0015_restore_for_all.sql). B, a plain user, restores a version.
+-- ===========================================================================
+
+set local role authenticated;
+
+do $$
+declare
+  v integer;
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+  if not public.restore_available() then
+    raise exception 'FAIL: restore_available() is not true';
+  end if;
+
+  -- rls-check-bank-001 has versions 1 ("first"), 2 ("second") and 3 (A's restore of 1).
+  v := public.revert_question('rls-check-bank-001', 2, 'Restored the version from today');
+  if v <> 4 or (select content->>'stem' from public.bank_questions where id = 'rls-check-bank-001') <> 'second' then
+    raise exception 'FAIL: a signed-in non-admin could not restore a version (as a new version 4)';
+  end if;
+  if (select summary from public.question_history('rls-check-bank-001') where version = 4)
+     is distinct from 'Restored the version from today' then
+    raise exception 'FAIL: the restore summary was not recorded';
+  end if;
+
+  -- A restore of a version that doesn't exist is refused.
+  begin
+    perform public.revert_question('rls-check-bank-001', 99);
+    raise exception 'FAIL: a restore of a missing version was accepted';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+
+  -- Hiding is still admin-only.
+  begin
+    perform public.set_question_hidden('rls-check-bank-001', false);
+    raise exception 'FAIL: a non-admin un-hid a question';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+
+  -- The restore is credited to B (checked as A, the admin, who can read raw versions).
+  perform set_config('request.jwt.claims',
+    '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+  if (select editor_id from public.question_versions where question_id = 'rls-check-bank-001' and version = 4)
+     is distinct from '22222222-2222-2222-2222-222222222222'::uuid then
+    raise exception 'FAIL: the restore is not credited to the person who restored it';
+  end if;
+end $$;
+
+reset role;
+set local role anon;
+
+do $$
+begin
+  begin
+    perform public.revert_question('rls-check-bank-001', 1);
+    raise exception 'FAIL: a logged-out visitor restored a version';
   exception when others then
     if sqlerrm like 'FAIL:%' then raise; end if;
   end;

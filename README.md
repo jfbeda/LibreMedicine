@@ -19,7 +19,7 @@ The first target exam is the UK Medical Licensing Assessment (UKMLA). Questions 
 The core loop is **write, answer, rate, improve**:
 
 1. **Write.** Anyone signed in writes a question in a web form (with an optional image). It goes straight into the bank. Site questions are copied back into this repository so the bank stays forkable.
-2. **Improve.** Anyone signed in can edit any question; every edit is kept in a public history and admins can undo vandalism.
+2. **Improve.** Anyone signed in can edit any question; every edit is kept in a public history, and anyone signed in can restore an earlier version to undo vandalism.
 3. **Answer.** Logged-in users answer questions by topic and see a full explanation with references.
 4. **Rate.** Users are sometimes asked how good and how hard a question was. Difficulty is measured mainly from answer data, and quality ranking takes into account how many ratings a question has, not just the average. Poor questions are shown less often and then hidden. A "report an error" button flags a question, and reports from several people take it out of rotation until it's fixed.
 

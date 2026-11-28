@@ -5,6 +5,8 @@ import { getCurrentUser, getMyRole } from "@/lib/auth/user";
 import { deleteUnusedImage } from "@/lib/images/storage";
 import { loadQuestionValidator } from "@/lib/questions/load";
 import { BANK_TAG, getFileQuestions, getQuestion } from "@/lib/questions/data";
+import { canRestore, restoreSummaryProblems } from "@/lib/questions/restore";
+import { restoreForAll } from "@/lib/questions/restore-db";
 import type { Question } from "@/lib/questions/types";
 import { schemaProblems } from "@/lib/submissions/build";
 import { createClient } from "@/lib/supabase/server";
@@ -21,38 +23,60 @@ async function imageStillStored(url: string): Promise<boolean> {
 }
 
 /**
- * Admins restore an earlier version (saved as a new version, so nothing is lost).
- * If that version's image file has since been deleted, it's restored without the
- * image, so the live question never shows a broken picture. If the restore swaps
- * the image, the one being replaced is deleted, as with an edit.
+ * Restores an earlier version, saved as a new version credited to the person
+ * restoring, so nothing is lost (21.5: anyone signed in, once 0015 has run; admins
+ * before that). If that version's image file has since been deleted, it's restored
+ * without the image, so the live question never shows a broken picture. If the
+ * restore swaps the image, the one being replaced is deleted, as with an edit.
  */
-export async function revertQuestion(questionId: string, version: number): Promise<RevertResult> {
-  if (!(await getCurrentUser()) || (await getMyRole()) !== "admin") {
-    return { ok: false, error: "Only admins can restore old versions." };
-  }
+export async function revertQuestion(questionId: string, version: number, summary = ""): Promise<RevertResult> {
+  const signedIn = Boolean(await getCurrentUser());
+  if (!signedIn) return { ok: false, error: "Please log in again to restore a version." };
   const supabase = await createClient();
+  const forAll = await restoreForAll(supabase);
+  if (!canRestore({ signedIn, admin: (await getMyRole()) === "admin" }, forAll)) {
+    return { ok: false, error: "Only admins can restore old versions for now." };
+  }
+  const problems = restoreSummaryProblems(summary);
+  if (problems.length) return { ok: false, error: problems[0] };
+  const note = summary.trim() || `Restored version ${version}`;
   const current = await getQuestion(questionId);
   const { data: history } = await supabase.rpc("question_history", { p_id: questionId });
   const restored = history?.find((v) => v.version === version)?.content as unknown as Question | undefined;
 
   let newVersion: number | null = null;
+  let errorText = "";
   if (restored?.image && restored.image.url !== current?.image?.url && !(await imageStillStored(restored.image.url))) {
     const withoutImage = { ...restored };
     delete withoutImage.image;
     const { data, error } = await supabase.rpc("save_question", {
       p_id: questionId,
       p_content: withoutImage,
-      p_summary: `Restored version ${version}, without its image (the image file had been deleted)`,
+      p_summary: `${note} (without its image, whose file had been deleted)`.slice(0, 300),
       p_source: (await getFileQuestions()).some((q) => q.id === questionId) ? "file" : "site",
     });
     if (!error && typeof data === "number") newVersion = data;
-    else console.error("Could not restore without the image:", error?.message);
+    else {
+      console.error("Could not restore without the image:", error?.message);
+      errorText = error?.message ?? "";
+    }
   } else {
-    const { data, error } = await supabase.rpc("revert_question", { p_id: questionId, p_version: version });
+    // Before 0015, revert_question takes no summary (and is admin-only).
+    const { data, error } = forAll
+      ? await supabase.rpc("revert_question", { p_id: questionId, p_version: version, p_summary: note })
+      : await supabase.rpc("revert_question", { p_id: questionId, p_version: version });
     if (!error && typeof data === "number") newVersion = data;
-    else console.error("Could not revert:", error?.message);
+    else {
+      console.error("Could not revert:", error?.message);
+      errorText = error?.message ?? "";
+    }
   }
-  if (newVersion === null) return { ok: false, error: "That version couldn't be restored." };
+  if (newVersion === null) {
+    return {
+      ok: false,
+      error: /Too many saves/.test(errorText) ? errorText : "That version couldn't be restored.",
+    };
+  }
 
   updateTag(BANK_TAG);
   if (current?.image && current.image.url !== restored?.image?.url) await deleteUnusedImage(supabase, current.image.url);
