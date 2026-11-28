@@ -10,6 +10,7 @@ import {
   FEATURED_TAGS,
   featuredSummaries,
   nextInTopic,
+  practicePreselect,
   questionsForTopic,
   tagsOf,
   TOP_TAGS_MIN_COUNT,
@@ -95,6 +96,36 @@ describe("Topics sections (20.3)", () => {
     expect(specialties.length).toBeGreaterThan(0);
     expect(topTags.length).toBeGreaterThan(0);
     expect(topTags.every((t) => t.total >= TOP_TAGS_MIN_COUNT)).toBe(true);
+  });
+});
+
+describe("practicePreselect (20.5)", () => {
+  const counts = [
+    { tag: "respiratory", count: 4 },
+    { tag: "drug-interactions", count: 3 },
+    { tag: "bronchiolitis", count: 1 },
+    { tag: "needs-reference", count: 1 },
+  ];
+  const sections = topicSections(counts);
+
+  it("ticks an existing box for a specialty or top tag", () => {
+    expect(practicePreselect("respiratory", counts, sections)).toMatchObject({ tag: "respiratory", extra: false });
+    expect(practicePreselect("drug-interactions", counts, sections)).toMatchObject({ extra: false });
+  });
+
+  it("adds any other tag in the bank as an extra box", () => {
+    expect(practicePreselect("bronchiolitis", counts, sections)).toEqual({
+      tag: "bronchiolitis",
+      label: "Bronchiolitis",
+      total: 1,
+      extra: true,
+    });
+  });
+
+  it("ignores unknown, missing and automatic tags", () => {
+    expect(practicePreselect("made-up", counts, sections)).toBeNull();
+    expect(practicePreselect(undefined, counts, sections)).toBeNull();
+    expect(practicePreselect("needs-reference", counts, sections)).toBeNull();
   });
 });
 

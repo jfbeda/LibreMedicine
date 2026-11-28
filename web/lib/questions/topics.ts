@@ -64,6 +64,23 @@ export function topicSections(counts: TagCount[]): { specialties: TopicSummary[]
   return { specialties: featuredSummaries(counts), topTags: topTagSummaries(counts) };
 }
 
+/**
+ * The tag to tick on Practise when arriving from a tag page (`/practice?tag=x`, task 20.5):
+ * null if it isn't a tag in the bank; `extra` when it's in neither Specialties nor Top tags,
+ * so the form shows it as its own ticked box.
+ */
+export function practicePreselect(
+  tag: string | undefined,
+  counts: TagCount[],
+  sections: { specialties: TopicSummary[]; topTags: TopicSummary[] },
+): (TopicSummary & { extra: boolean }) | null {
+  if (!tag || isAutoTag(tag)) return null;
+  const count = counts.find((c) => c.tag === tag);
+  if (!count) return null;
+  const inGroups = [...sections.specialties, ...sections.topTags].find((t) => t.tag === tag);
+  return inGroups ? { ...inGroups, extra: false } : { tag, label: tagLabel(tag), total: count.count, extra: true };
+}
+
 /** The featured specialties a question belongs to, in FEATURED_TAGS order. */
 export function topicsOf(question: Question): { tag: string; label: string }[] {
   return FEATURED_TAGS.filter((t) => question.tags.includes(t.tag));

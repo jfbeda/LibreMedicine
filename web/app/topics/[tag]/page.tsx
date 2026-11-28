@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAllQuestions, getListedQuestions } from "@/lib/questions/data";
 import { rankQuestions } from "@/lib/quality/ranking";
-import { TAG_PATTERN, tagCounts, tagLabel } from "@/lib/questions/tags";
+import { isAutoTag, TAG_PATTERN, tagCounts, tagLabel } from "@/lib/questions/tags";
 import { questionsForTopic } from "@/lib/questions/topics";
 import { QuestionList, type QuestionListItem } from "./QuestionList";
 
@@ -52,6 +52,14 @@ export default async function TopicPage({ params }: { params: Params }) {
           · {questions.length} {questions.length === 1 ? "question" : "questions"}
         </span>
       </h1>
+      {!isAutoTag(tag) && (
+        <p>
+          {/* Opens Practise with this tag ticked, so a session can start from any tag (20.5). */}
+          <Link href={`/practice?tag=${encodeURIComponent(tag)}`} className="button">
+            Practise these questions
+          </Link>
+        </p>
+      )}
       <QuestionList tag={tag} items={items} />
     </main>
   );
