@@ -72,6 +72,30 @@ def test_valid_question_with_reference_and_date(tmp_path):
     assert errors_for(qdir) == []
 
 
+def _with_references(tmp_path: Path, refs_yaml: str) -> list[str]:
+    text = VALID.read_text().replace("references: []", "references:\n" + refs_yaml).replace(
+        "  - needs-reference\n", ""
+    )
+    qdir = tmp_path / "q"
+    qdir.mkdir()
+    (qdir / VALID.name).write_text(text)
+    return errors_for(qdir)
+
+
+def test_reference_with_only_a_title_or_only_a_link_is_valid(tmp_path):
+    """Title and publisher are optional (task 19.3); a title or a url is enough."""
+    assert _with_references(tmp_path, "  - title: Example guideline\n  - url: https://example.org/guide") == []
+
+
+@pytest.mark.parametrize(
+    "refs_yaml",
+    ["  - publisher: Example body\n", "  - year: 2024\n", "  - publisher: Example body\n    year: 2024\n"],
+)
+def test_reference_without_title_or_link_fails(tmp_path, refs_yaml):
+    errs = _with_references(tmp_path, refs_yaml)
+    assert any("needs a title or a url" in e for e in errs), errs
+
+
 @pytest.mark.parametrize(
     "fixture, expected",
     [

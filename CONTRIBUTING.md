@@ -31,7 +31,7 @@ The full format is in [docs/question-format.md](docs/question-format.md). In sho
    - `explanation` says why the answer is right **and** why each wrong option is wrong. Refer to options with placeholders (`\correct`, `\answerA` to `\answerE`) rather than bare letters, because letters change when options are re-sorted. In question files, placeholders use letters. The website editor numbers its option boxes 1 to 5 instead, so there you type `\answer1` to `\answer5`. The site converts them to letters when it saves. On the website, the explanation box starts with a template that does this for you.
    - `location` (the region whose guidance you followed, e.g. `UK`) and `exam` (e.g. `UKMLA`) are optional.
    - `difficulty_estimate` is your guess on the 1 to 5 scale in the spec.
-   - `references` lists sources you are **certain** exist. If you have none yet, use `references: []` and add the `needs-reference` tag.
+   - `references` lists sources you are **certain** exist. Each needs a `title` or a `url` (a bare link is fine); `publisher` and `year` are optional. If you have none yet, use `references: []` and add the `needs-reference` tag.
    - `original_work` must be `true` (see above).
 3. **Optionally add notes for other editors** below the closing `---`, for example why you chose a distractor or which fact you are least sure of.
 

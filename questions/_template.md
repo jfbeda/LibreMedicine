@@ -73,10 +73,10 @@ exam: UKMLA
 # Real difficulty will later be measured from answers.
 difficulty_estimate: <3>
 
-# references: sources supporting the answer. Each needs title and publisher;
-# year (integer) and url (https://...) are optional. Only cite sources you
-# are certain exist. If you have none yet, write "references: []" and add
-# the needs-reference tag above.
+# references: sources supporting the answer. Each needs a title or a url
+# (https://...), or both; publisher and year (integer) are optional, so a
+# bare link is fine. Only cite sources you are certain exist. If you have
+# none yet, write "references: []" and add the needs-reference tag above.
 references:
   - title: "<Guideline or source title>"
     publisher: <Issuing body, e.g. NICE>
