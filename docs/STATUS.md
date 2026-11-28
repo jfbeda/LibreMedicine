@@ -12,14 +12,15 @@ LibreMedicine is an **open question bank**: questions go straight into the bank,
 | Validator | Python checker (schema plus extra rules, including option order) with pytest tests | [scripts/](../scripts/) |
 | Seed questions | 20 original questions written by Claude (they keep `status: draft-needs-clinical-review`, a project rule), open to editing | [questions/](../questions/), [seed-questions.md](seed-questions.md) |
 | Accounts and privacy | Email and Google sign-in, confirmation links that work on any device, a username on the Account page; a plain-English privacy notice; account deletion by request; a community-written disclaimer on every page | [web/app/login/](../web/app/login/), [web/app/account/](../web/app/account/), [web/app/privacy/](../web/app/privacy/) |
-| Practising | Practice sessions (random, by topic, high-ranking, unanswered, previously wrong, by difficulty) with results, and a Start button at the top and bottom of the form; topic browser ranked by quality; question pages with server-checked answers and explanations, and bars showing how others answered once 5 people have | [web/app/practice/](../web/app/practice/), [web/app/topics/](../web/app/topics/), [web/app/questions/](../web/app/questions/) |
-| Progress | Answer history, accuracy by topic, a revisit list | [web/app/progress/](../web/app/progress/) |
-| Writing and editing | "Write a question" goes straight into the bank, with an explanation template to fill in (optional topic, exam, location and one image up to 1 MB; credit your username or post anonymously). Anyone signed in can edit any question; every version is kept, with admin restore. Edit links after answering and in the rating panel | [web/app/submit/](../web/app/submit/), [web/app/questions/[id]/edit/](../web/app/questions/%5Bid%5D/edit/) |
+| Practising | Practice sessions (random, by any tag, high-ranking, unanswered, previously wrong, by difficulty) with results, and a Start button at the top and bottom of the form; question pages with server-checked answers and explanations, and bars showing how others answered once 5 people have | [web/app/practice/](../web/app/practice/), [web/app/questions/](../web/app/questions/) |
+| Community tags (Phase 20) | Stack Exchange style tags chosen by writers and editors. Topics page with featured Specialties plus Top tags (the most used other tags, worked out from usage); a Tags page listing every tag with its count and a filter box; a ranked question list for any tag; the same two groups on Practise | [web/app/topics/](../web/app/topics/), [web/app/tags/](../web/app/tags/), [web/lib/questions/tags.ts](../web/lib/questions/tags.ts) |
+| Progress | Answer history, accuracy by featured specialty, a revisit list | [web/app/progress/](../web/app/progress/) |
+| Writing and editing | "Write a question" goes straight into the bank, with an explanation template to fill in (1 to 5 tags with suggestions from the bank, optional exam, location and one image up to 1 MB; credit your username or post anonymously). Anyone signed in can edit any question; every version is kept, with admin restore. Edit links after answering and in the rating panel | [web/app/submit/](../web/app/submit/), [web/app/questions/[id]/edit/](../web/app/questions/%5Bid%5D/edit/) |
 | Quality | Star ratings ranked by Wilson lower bound; low-rated questions shown less, then hidden (admins can keep one visible); error reports as flags, 3 people take a question out of rotation; difficulty measured with Elo | [web/lib/quality/](../web/lib/quality/), [web/lib/difficulty/](../web/lib/difficulty/) |
 | Moderation | Admin pages: Moderation (reports, out-of-rotation, hidden and sinking questions) and People (roles) | [web/app/moderation/](../web/app/moderation/), [web/app/admin/people/](../web/app/admin/people/) |
 | Repository sync | `npm run export-questions` copies site questions into `questions/` | [web/scripts/export-questions.mjs](../web/scripts/export-questions.mjs) |
 | Database | 12 migrations with row level security, and one SQL check script (121 checks) that rolls back | [supabase/migrations/](../supabase/migrations/), [supabase/tests/rls_check.sql](../supabase/tests/rls_check.sql) |
-| Quality checks | 287 web unit tests, 21 validator tests, type-checking against the database schema, an accessibility check (axe, light and dark), GitHub Actions on every push | [.github/workflows/ci.yml](../.github/workflows/ci.yml) |
+| Quality checks | 336 web unit tests, 25 validator tests, type-checking against the database schema, an accessibility check (axe, light and dark), GitHub Actions on every push | [.github/workflows/ci.yml](../.github/workflows/ci.yml) |
 
 ## What is not done
 
@@ -51,7 +52,7 @@ Everything waiting on you is also tracked in [BLOCKERS.md](../BLOCKERS.md).
 
 ## How to run each check
 
-Last run on 17 November 2026; all passed.
+Last run on 28 November 2026 (after Phase 20, on the `phase-20-tags` branch); all passed: 20 questions valid, 25 validator tests, lint, type-check, 336 unit tests, build, and axe with no serious issues on 14 pages in light and dark.
 
 ### Questions (Python 3, from the repository root)
 
@@ -59,7 +60,7 @@ Last run on 17 November 2026; all passed.
 python3 -m venv .venv                              # first time only
 .venv/bin/pip install -r requirements.txt          # first time only
 .venv/bin/python scripts/validate_questions.py     # validate every question (20 valid)
-.venv/bin/python -m pytest scripts/tests           # validator tests (20 passed)
+.venv/bin/python -m pytest scripts/tests           # validator tests (25 passed)
 ```
 
 ### Web app (Node.js, from `web/`)
@@ -68,9 +69,10 @@ python3 -m venv .venv                              # first time only
 cd web
 npm install              # first time only
 npm run lint             # ESLint
-npm test                 # Vitest unit tests (270 passed)
+npm test                 # Vitest unit tests (336 passed)
 npm run build            # production build (also re-checks every question file)
-npm run a11y             # accessibility check with axe (run after build; needs Chrome)
+npm run a11y             # accessibility check with axe (run after build; needs Chrome;
+                         # set A11Y_APP_PORT and A11Y_SERVE_PORT if another copy is running it)
 npm run export-questions # copy site questions into ../questions (then validate and commit)
 npm run dev              # run locally at http://localhost:3000
 ```
