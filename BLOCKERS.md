@@ -6,7 +6,6 @@ Purpose: things that can't be finished without the owner (accounts, keys, decisi
 
 The steps before a beta, in order, are in `docs/BETA-CHECKLIST.md`.
 
-- **Reference for `paeds-pyloric-stenosis-001`** (task 2.3). It has no reference and carries `needs-reference`. Needs: someone who can name a source they're certain of.
 - **Email template change for any-device confirmation** (task 9.4). The app's `/auth/confirm` route is built, but Supabase still sends the default link until the owner edits the "Confirm signup" email template (step 3.4 of `docs/SETUP-supabase.md`). Until then, confirmation links only work in the browser used to sign up. Needs: the owner, about 2 minutes in the Supabase dashboard.
 - **Generated database types and local database tests** (task 14.2). `web/lib/supabase/database.types.ts` is hand-written to match the migrations, and the app is type-checked against it. Generating it for real needs the owner's Supabase login; a local test database needs Docker, which isn't installed here. Needs: the owner (or a developer) to follow `docs/SETUP-local-database.md`.
 - **Deploying the site** (task 14.4). The repository is public on GitHub (28 Nov 2026); push again before deploying so it's up to date. Needs: the owner to follow `docs/SETUP-vercel.md` (Vercel account, root directory `web`, environment variables, live address in Supabase).
@@ -15,6 +14,8 @@ The steps before a beta, in order, are in `docs/BETA-CHECKLIST.md`.
 - **Email sender (SMTP)** (task 17.4). Supabase's built-in sender only manages a few emails an hour, so beta sign-ups would fail. Needs: the owner to follow step 3b of `docs/SETUP-supabase.md` (an email service, a verified sending address, the SMTP details entered in Supabase).
 
 ## Resolved
+
+- **Reference for `paeds-pyloric-stenosis-001`** (task 2.3). Not needed for now: on 28 Nov 2026 the owner said the 20 seed questions are test questions they'll replace with good ones during the beta. It keeps its `needs-reference` tag.
 
 - **Owner decisions** (task 14.5). Resolved 28 Nov 2026: code licence AGPL-3.0 (task 21.1), question licence CC BY-SA 4.0 confirmed, email-only login for now (task 21.4), UKMLA only for now, tuning numbers kept until beta data. See `docs/OPEN-DECISIONS.md`.
 - **Google sign-in not set up** (task 5.7). Not needed for now: on 28 Nov 2026 the owner chose email-only login, and task 21.4 hides the Google button. To switch Google on later: step 4 of `docs/SETUP-supabase.md` (Google Cloud OAuth client), then turn on the setting from 21.4 and test "Continue with Google".

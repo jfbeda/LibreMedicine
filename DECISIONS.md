@@ -27,6 +27,7 @@ Reviewing this log on 2026-11-28, the owner also decided:
 - **Repository:** made public at https://github.com/jfbeda/LibreMedicine, and the history was pushed after a check for secrets (none found).
 - **Contact email:** the owner will use their personal address for `NEXT_PUBLIC_CONTACT_EMAIL`, set by them (no code change).
 - **Follow-ups from Phase 19:** edit clashes (22.1) and keeping answer counts when a minor edit is reverted (22.2) became tasks; the other two stay in Parked.
+- **Seed questions:** the 20 existing questions are test questions the owner will replace during the beta, so the missing pyloric stenosis reference is no longer a blocker.
 
 ## Build log
 
