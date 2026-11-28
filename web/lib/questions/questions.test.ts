@@ -5,7 +5,8 @@ import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import type { ValidateFunction } from "ajv";
 import { loadQuestionsFromDir, REPO_ROOT } from "./load";
 import { compileQuestionSchema, isQuestionFilename, parseQuestionFile, splitFrontMatter } from "./parse";
-import { nextInTopic, questionsForTopic, topicSummaries, TOPICS } from "./topics";
+import { tagCounts } from "./tags";
+import { nextInTopic, questionsForTopic, tagsOf, topicSummaries, TOPICS } from "./topics";
 import { optionEntries, type Question } from "./types";
 
 describe("the real question bank", () => {
@@ -38,6 +39,27 @@ describe("the real question bank", () => {
       expect(s.total).toBe(questionsForTopic(questions, s.tag).length);
     }
     expect(summaries.every((s) => s.total > 0)).toBe(true);
+  });
+
+  it("counts every tag to match its question list (20.2)", () => {
+    const counts = tagCounts(questions);
+    for (const c of counts) expect(c.count).toBe(questionsForTopic(questions, c.tag).length);
+    // Every tag on every question is counted exactly once.
+    expect(counts.reduce((sum, c) => sum + c.count, 0)).toBe(questions.reduce((sum, q) => sum + q.tags.length, 0));
+    expect(counts.find((c) => c.tag === "prescribing")?.count).toBe(
+      questions.filter((q) => q.tags.includes("prescribing")).length,
+    );
+  });
+});
+
+describe("tagsOf", () => {
+  it("lists featured specialties first, then other tags, without needs-reference", () => {
+    const q = { id: "x", tags: ["asthma", "needs-reference", "paediatrics", "respiratory"] } as Question;
+    expect(tagsOf(q)).toEqual([
+      { tag: "respiratory", label: "Respiratory", featured: true },
+      { tag: "paediatrics", label: "Paediatrics", featured: true },
+      { tag: "asthma", label: "Asthma", featured: false },
+    ]);
   });
 });
 

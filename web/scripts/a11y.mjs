@@ -27,6 +27,8 @@ const PRERENDERED_PAGES = {
   "/practice": "practice.html",
   "/topics": "topics.html",
   "/topics/respiratory": "topics/respiratory.html",
+  "/topics/asthma": "topics/asthma.html",
+  "/tags": "tags.html",
   "/questions/resp-pe-investigation-001": "questions/resp-pe-investigation-001.html",
   "/submit": "submit.html",
   "/progress": "progress.html",

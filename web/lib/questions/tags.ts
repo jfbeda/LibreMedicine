@@ -88,6 +88,17 @@ export function tagCounts(questions: Question[]): TagCount[] {
 }
 
 /**
+ * The tags page's filter: keeps tags whose name or label contains what's typed
+ * (spaces count as hyphens, case doesn't matter), in their original order.
+ */
+export function filterTags<T extends { tag: string; label?: string }>(tags: T[], query: string): T[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return tags;
+  const asTag = q.replace(/[^a-z0-9]+/g, "-");
+  return tags.filter((t) => t.tag.includes(asTag) || (t.label ?? "").toLowerCase().includes(q));
+}
+
+/**
  * Suggestions for the editor's tag field: tags starting with what's typed come first,
  * then tags with a word starting with it, then any other tag containing it, each
  * group most used first. Chosen and automatic tags are left out. An empty query

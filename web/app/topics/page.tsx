@@ -13,6 +13,9 @@ export default async function TopicsPage() {
   return (
     <main className="container wide">
       <h1>Topics</h1>
+      <p>
+        <Link href="/tags">Browse all tags</Link>
+      </p>
       <ul className="topic-grid">
         {topics.map((t) => (
           <li key={t.tag}>

@@ -409,7 +409,7 @@ Goal: like Stack Exchange, questions carry tags chosen by their writers and edit
   Replace "Main topic" and "More tags" with a single Tags field: type to add tags, with suggestions from tags already in the bank (most used first, with counts), and the option to create a new one. Show chosen tags as removable chips; it must work with the keyboard, screen readers and on phones. Keep tag rules (lower-case kebab-case, normalised as today, no duplicates) and set a sensible limit (for example 1 to 5 tags; log the choice). Keep the `needs-reference` tag automatic rather than user-chosen, and decide what replaces the `general` fallback tag (for example requiring at least one tag). Editing an existing question shows its current tags.
   Done when: writing and editing use the new field, suggestions come from real tag counts, tests cover tag parsing and limits, and all checks pass.
 
-- [ ] **20.2 Tag counts and a tags page**
+- [x] **20.2 Tag counts and a tags page**
   Work out tag counts from the whole bank (question files plus site questions, visible questions only) in one place. Add a page listing every tag with its number of questions, sorted by use, with a filter box (like Stack Exchange's Tags page). Every tag links to its question list, which must work for any tag, not only the old topics (today `/topics/[tag]` may only know the fixed list). Give tags a readable label (for example "emergency-medicine" shown as "Emergency medicine").
   Done when: any tag has a working page, counts are right (tests), and the page works on mobile.
 
