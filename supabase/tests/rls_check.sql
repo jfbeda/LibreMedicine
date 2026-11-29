@@ -18,6 +18,8 @@
 --   0016_tag_synonyms.sql: only admins merge tags; questions get new versions; synonyms are public
 --   0017_tag_descriptions.sql: anyone signed in edits descriptions, with history and an hourly limit
 --   0018_tag_follows.sql: follows are private; users change only their own
+--   0019_edit_conflicts.sql and 0020_restore_renames.sql: saves from out-of-date pages; restore renames
+--   0021_delete_questions.sql: only admins delete and undo; deleted ids are public, reasons aren't
 -- Run it after every migration has been run.
 --
 -- How to run: paste the whole file into the Supabase SQL Editor and click Run.
@@ -1637,6 +1639,146 @@ begin
   v := public.revert_question('rls-check-renames-001', 2, 'Redo', 3);
   if (select count(*) from public.question_option_renames('rls-check-renames-001')) <> 2 then
     raise exception 'FAIL: a restore without renames recorded some';
+  end if;
+end $$;
+
+reset role;
+
+-- ===========================================================================
+-- Deleting questions (0021_delete_questions.sql). E is a plain user, A an admin.
+-- The id belongs to no file or row: deletion works by id alone.
+-- ===========================================================================
+
+set local role authenticated;
+
+do $$
+declare
+  refused boolean;
+begin
+  -- E (plain user) can't delete, undo, list or write directly.
+  perform set_config('request.jwt.claims',
+    '{"sub":"55555555-5555-5555-5555-555555555555","role":"authenticated"}', true);
+  refused := false;
+  begin
+    perform public.delete_question('rls-check-deleted-001', 'not allowed');
+  exception when others then
+    refused := sqlerrm like 'Only admins can delete questions%';
+  end;
+  if not refused then
+    raise exception 'FAIL: a normal user deleted a question';
+  end if;
+  refused := false;
+  begin
+    insert into public.deleted_questions (question_id) values ('rls-check-deleted-001');
+  exception when insufficient_privilege then
+    refused := true;
+  end;
+  if not refused then
+    raise exception 'FAIL: a normal user inserted into deleted_questions directly';
+  end if;
+  refused := false;
+  begin
+    perform * from public.deleted_question_list();
+  exception when others then
+    refused := sqlerrm like 'Only admins%';
+  end;
+  if not refused then
+    raise exception 'FAIL: a normal user read who deleted questions';
+  end if;
+
+  -- A (admin) deletes a question with a reason.
+  perform set_config('request.jwt.claims',
+    '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+  perform public.delete_question('rls-check-deleted-001', '  Duplicate of another question  ');
+  perform public.delete_question('rls-check-deleted-001', 'again'); -- deleting twice is harmless
+  if (select count(*) from public.deleted_question_list()
+      where question_id = 'rls-check-deleted-001' and reason = 'Duplicate of another question'
+        and deleted_by_name = 'Test A') <> 1 then
+    raise exception 'FAIL: an admin''s deletion was not recorded with its reason and name';
+  end if;
+  refused := false;
+  begin
+    perform public.delete_question('Not An Id');
+  exception when others then
+    refused := sqlerrm like 'Invalid question id%';
+  end;
+  if not refused then
+    raise exception 'FAIL: delete_question accepted an invalid id';
+  end if;
+
+  -- E sees that it's deleted, but not who deleted it or why, and can't undo it.
+  perform set_config('request.jwt.claims',
+    '{"sub":"55555555-5555-5555-5555-555555555555","role":"authenticated"}', true);
+  if not exists (select 1 from public.deleted_questions where question_id = 'rls-check-deleted-001') then
+    raise exception 'FAIL: a signed-in user cannot see which questions are deleted';
+  end if;
+  refused := false;
+  begin
+    perform reason from public.deleted_questions;
+  exception when insufficient_privilege then
+    refused := true;
+  end;
+  if not refused then
+    raise exception 'FAIL: a normal user read deletion reasons';
+  end if;
+  refused := false;
+  begin
+    perform public.undelete_question('rls-check-deleted-001');
+  exception when others then
+    refused := sqlerrm like 'Only admins%';
+  end;
+  if not refused then
+    raise exception 'FAIL: a normal user undid a deletion';
+  end if;
+end $$;
+
+reset role;
+
+-- Logged-out visitors can see deleted ids but not delete.
+set local role anon;
+
+do $$
+declare
+  refused boolean;
+begin
+  perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+  if not exists (select 1 from public.deleted_questions where question_id = 'rls-check-deleted-001') then
+    raise exception 'FAIL: logged-out visitors cannot see which questions are deleted';
+  end if;
+  refused := false;
+  begin
+    perform public.delete_question('rls-check-deleted-002');
+  exception when insufficient_privilege then
+    refused := true;
+  end;
+  if not refused then
+    raise exception 'FAIL: a logged-out visitor could call delete_question';
+  end if;
+end $$;
+
+reset role;
+
+-- A undoes the deletion; undoing again is refused.
+set local role authenticated;
+
+do $$
+declare
+  refused boolean;
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+  perform public.undelete_question('rls-check-deleted-001');
+  if exists (select 1 from public.deleted_questions where question_id = 'rls-check-deleted-001') then
+    raise exception 'FAIL: undelete_question did not bring the question back';
+  end if;
+  refused := false;
+  begin
+    perform public.undelete_question('rls-check-deleted-001');
+  exception when others then
+    refused := sqlerrm like 'That question is not deleted%';
+  end;
+  if not refused then
+    raise exception 'FAIL: undoing a deletion that does not exist was accepted';
   end if;
 end $$;
 

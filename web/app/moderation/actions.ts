@@ -6,6 +6,7 @@ import { getCurrentUser, getMyRole } from "@/lib/auth/user";
 import { createClient } from "@/lib/supabase/server";
 import { BANK_TAG, getBank, getFileQuestions } from "@/lib/questions/data";
 import { isAutoTag, MAX_TAG_LENGTH, normaliseTag, replaceTag } from "@/lib/questions/tags";
+import { MAX_DELETE_REASON } from "@/lib/moderation/delete";
 
 export type ModerationResult = { ok: true; message: string } | { ok: false; error: string };
 
@@ -71,11 +72,55 @@ export async function mergeTags(fromText: string, toText: string): Promise<Moder
   return { ok: true, message: `Merged ${from} into ${to}: ${n} ${n === 1 ? "question" : "questions"} updated.` };
 }
 
+const QUESTION_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/**
+ * Admins delete a question (24.8): a soft delete recorded in deleted_questions, so it
+ * disappears everywhere but its answers, ratings and history stay, and it can be undone.
+ * Works for questions that only exist as files too.
+ */
+export async function deleteQuestion(questionId: string, reasonText: string): Promise<ModerationResult> {
+  const me = await getCurrentUser();
+  if (!me || (await getMyRole()) !== "admin") return { ok: false, error: "Only admins can do this." };
+  if (!QUESTION_ID.test(questionId)) return { ok: false, error: "That isn't a valid question id." };
+  const reason = reasonText.trim();
+  if (reason.length > MAX_DELETE_REASON)
+    return { ok: false, error: `Keep the reason under ${MAX_DELETE_REASON + 1} characters.` };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("delete_question", { p_id: questionId, p_reason: reason || null });
+  if (error) {
+    console.error("Could not delete question:", error.message);
+    if (error.code === "PGRST202") return { ok: false, error: "Deleting needs migration 0021 to be run first." };
+    return { ok: false, error: "The question couldn't be deleted." };
+  }
+  updateTag(BANK_TAG);
+  revalidatePath("/moderation");
+  return { ok: true, message: "Question deleted. You can undo this on the Moderation page." };
+}
+
+/** Admins undo a deletion (24.8): the question comes back as it was. */
+export async function undeleteQuestion(questionId: string): Promise<ModerationResult> {
+  const me = await getCurrentUser();
+  if (!me || (await getMyRole()) !== "admin") return { ok: false, error: "Only admins can do this." };
+  if (!QUESTION_ID.test(questionId)) return { ok: false, error: "That isn't a valid question id." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("undelete_question", { p_id: questionId });
+  if (error) {
+    console.error("Could not undo the deletion:", error.message);
+    return { ok: false, error: "The deletion couldn't be undone. It may already have been undone." };
+  }
+  updateTag(BANK_TAG);
+  revalidatePath("/moderation");
+  return { ok: true, message: "Brought back." };
+}
+
 /** Admins stop (or allow again) low ratings from hiding a question. */
 export async function setKeepVisible(questionId: string, keep: boolean): Promise<ModerationResult> {
   const me = await getCurrentUser();
   if (!me || (await getMyRole()) !== "admin") return { ok: false, error: "Only admins can do this." };
-  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(questionId)) return { ok: false, error: "That isn't a valid question id." };
+  if (!QUESTION_ID.test(questionId)) return { ok: false, error: "That isn't a valid question id." };
 
   const supabase = await createClient();
   const { error } = await supabase

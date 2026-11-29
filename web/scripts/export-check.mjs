@@ -8,7 +8,7 @@
  * The writing loop lives here too, so it can be tested with fake rows.
  */
 import { existsSync } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
@@ -64,10 +64,16 @@ export function notesOf(text) {
 /**
  * Writes each visible, valid row to questionsDir/<id>.md (keeping an existing file's
  * notes), skips and names rows that would fail the validator, and lists hidden rows.
+ * Questions an admin deleted (24.8, `deletedIds`) are never written, and their files
+ * are removed, whether they were site questions or only ever files.
  */
-export async function exportRows(rows, { questionsDir, validate, questionToFile, log = console.log }) {
-  const result = { written: 0, unchanged: 0, skipped: [], hidden: [] };
+export async function exportRows(
+  rows,
+  { questionsDir, validate, questionToFile, deletedIds = new Set(), log = console.log },
+) {
+  const result = { written: 0, unchanged: 0, skipped: [], hidden: [], removed: [] };
   for (const row of rows) {
+    if (deletedIds.has(row.id)) continue;
     if (row.hidden) {
       result.hidden.push(row.id);
       continue;
@@ -88,6 +94,14 @@ export async function exportRows(rows, { questionsDir, validate, questionToFile,
     await writeFile(file, text, "utf8");
     log(`${existing ? "Updated" : "Added"} questions/${row.id}.md (version ${row.version})`);
     result.written++;
+  }
+  for (const id of [...deletedIds].sort()) {
+    if (!ID.test(id)) continue; // never build a path from anything but a plain id
+    const file = path.join(questionsDir, `${id}.md`);
+    if (!existsSync(file)) continue;
+    await rm(file);
+    log(`Removed questions/${id}.md (deleted by an admin)`);
+    result.removed.push(id);
   }
   return result;
 }

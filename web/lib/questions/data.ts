@@ -30,16 +30,31 @@ async function getBankRows(): Promise<BankRow[]> {
   return (data ?? []) as BankRow[];
 }
 
+/** Ids of questions an admin deleted (24.8). Empty if unavailable (before migration 0021). */
+async function getDeletedIds(): Promise<Set<string>> {
+  const supabase = createPublicClient();
+  if (!supabase) return new Set();
+  const { data, error } = await supabase.from("deleted_questions").select("question_id");
+  if (error) return new Set();
+  return new Set((data ?? []).map((r) => r.question_id));
+}
+
 /**
- * The whole bank: question files merged with site questions and edits. Cached and
- * tagged, so pages stay fast and a save shows up straight away (updateTag).
+ * The whole bank: question files merged with site questions and edits, minus deleted
+ * questions. Cached and tagged, so pages stay fast and a save shows up straight away
+ * (updateTag).
  */
 export async function getBank(): Promise<MergedBank> {
   "use cache";
   cacheTag(BANK_TAG);
   cacheLife("hours");
-  const [files, rows, validate] = await Promise.all([getFileQuestions(), getBankRows(), loadQuestionValidator()]);
-  const merged = mergeBank(files, rows, validate);
+  const [files, rows, validate, deletedIds] = await Promise.all([
+    getFileQuestions(),
+    getBankRows(),
+    loadQuestionValidator(),
+    getDeletedIds(),
+  ]);
+  const merged = mergeBank(files, rows, validate, deletedIds);
   if (merged.invalid.length) console.error("Skipped invalid bank questions:", merged.invalid.join(", "));
   return merged;
 }

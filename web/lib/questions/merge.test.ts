@@ -65,6 +65,23 @@ describe("mergeBank", () => {
     expect(m.hidden.has(base.id)).toBe(true);
   });
 
+  it("leaves out deleted questions, file-only or edited on the site, and keeps them for undoing (24.8)", () => {
+    const fileOnly = files.find((q) => q.id === "resp-pe-investigation-001")!;
+    const editedFile = files.find((q) => q.id !== fileOnly.id)!;
+    const site = { ...files[0], id: "respiratory-new001" };
+    const edited = { ...editedFile, stem: `${editedFile.stem} Edited.` };
+    const deletedIds = new Set([fileOnly.id, editedFile.id, site.id, "gone-001"]);
+    const m = mergeBank(files, [row(site), row(edited, { source: "file", version: 2 })], validate, deletedIds);
+
+    expect(m.questions).toHaveLength(18);
+    for (const id of deletedIds) expect(m.questions.some((q) => q.id === id)).toBe(false);
+    // Kept as they were (the site edit, not the file), so the Moderation page can show them.
+    expect(m.deleted.map((q) => q.id)).toEqual([editedFile.id, fileOnly.id, site.id].sort());
+    expect(m.deleted.find((q) => q.id === editedFile.id)!.stem).toMatch(/Edited\.$/);
+    // Every deleted id, even one with no question left, so a new question never reuses it.
+    expect(m.deletedIds.has("gone-001")).toBe(true);
+  });
+
   it("skips rows that fail the schema, a mismatched id, or an answer that isn't an option", () => {
     const base = files[0];
     const bad = [

@@ -16,6 +16,10 @@ export type MergedBank = {
   versions: Map<string, number>;
   /** Ids hidden by an admin (left out of `questions`). */
   hidden: Set<string>;
+  /** Questions deleted by an admin (24.8), as they were; left out of `questions`, kept for undoing. */
+  deleted: Question[];
+  /** Every deleted id, including ones whose question no longer exists (for example a removed file). */
+  deletedIds: ReadonlySet<string>;
   /** Database rows skipped because their content failed the schema. */
   invalid: string[];
 };
@@ -46,9 +50,15 @@ export function withLegacyImage(content: Question, validate: ValidateFunction): 
  * Merges the question files with the database rows. A database row replaces the
  * file with the same id (that's how seed questions get edited); hidden rows remove
  * the question entirely; rows that fail the schema are skipped and reported, so
- * malformed content can never reach a page.
+ * malformed content can never reach a page. Deleted ids (24.8) are left out too, file
+ * or site question alike.
  */
-export function mergeBank(files: Question[], rows: BankRow[], validate: ValidateFunction): MergedBank {
+export function mergeBank(
+  files: Question[],
+  rows: BankRow[],
+  validate: ValidateFunction,
+  deletedIds: ReadonlySet<string> = new Set(),
+): MergedBank {
   const byId = new Map(files.map((q) => [q.id, q]));
   const edited = new Map<string, number>();
   const hidden = new Set<string>();
@@ -71,11 +81,21 @@ export function mergeBank(files: Question[], rows: BankRow[], validate: Validate
     edited.set(row.id, row.version);
   }
 
+  const deleted: Question[] = [];
+  for (const id of deletedIds) {
+    const q = byId.get(id);
+    if (!q) continue;
+    deleted.push(q);
+    byId.delete(id);
+  }
+
   return {
     questions: [...byId.values()].sort((a, b) => a.id.localeCompare(b.id)),
     edited,
     versions,
     hidden,
+    deleted: deleted.sort((a, b) => a.id.localeCompare(b.id)),
+    deletedIds,
     invalid,
   };
 }

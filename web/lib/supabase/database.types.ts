@@ -273,6 +273,16 @@ export type Database = {
         Update: { to_tag?: string };
         Relationships: [];
       };
+      /**
+       * 0021: questions deleted by an admin (soft delete). Anyone can read question_id and
+       * deleted_at; deleted_by and reason only through deleted_question_list(). No direct writes.
+       */
+      deleted_questions: {
+        Row: { question_id: string; deleted_at: string };
+        Insert: { question_id: string };
+        Update: { question_id?: string };
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -390,6 +400,15 @@ export type Database = {
       /** 0015: true once anyone signed in may restore (errors before the migration runs). */
       restore_available: { Args: Record<PropertyKey, never>; Returns: boolean };
       set_question_hidden: { Args: { p_id: string; p_hidden: boolean }; Returns: undefined };
+      /** 0021: admins only. Deleting twice is harmless. */
+      delete_question: { Args: { p_id: string; p_reason?: string | null }; Returns: undefined };
+      /** 0021: admins only; errors if the question isn't deleted. */
+      undelete_question: { Args: { p_id: string }; Returns: undefined };
+      /** 0021: admins only, newest first. */
+      deleted_question_list: {
+        Args: Record<PropertyKey, never>;
+        Returns: { question_id: string; reason: string | null; deleted_at: string; deleted_by_name: string }[];
+      };
       question_open_reports: {
         Args: Record<PropertyKey, never>;
         Returns: { question_id: string; reporters: number }[];
