@@ -11,15 +11,17 @@
  * - Writes each visible question in the standard file format. If the file already
  *   exists, the notes below its front matter are kept.
  * - Hidden questions are listed but not written or deleted: decide by hand.
+ * - Questions that would fail the validator (for example an image saved before image
+ *   credits, task 21.3) are skipped and named, with what's missing (task 21.7).
  * Needs Node 22.6+ (it loads the TypeScript file writer directly).
  */
 import { existsSync } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { exportRows, loadValidator } from "./export-check.mjs";
 
 const WEB = path.resolve(import.meta.dirname, "..");
 const QUESTIONS = path.resolve(WEB, "..", "questions");
-const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 async function readEnv() {
   const env = { ...process.env };
@@ -31,12 +33,6 @@ async function readEnv() {
     }
   }
   return env;
-}
-
-/** The notes after a file's front matter ("" if none). */
-function notesOf(text) {
-  const m = /^---\r?\n[\s\S]*?\r?\n---[ \t]*\r?\n?([\s\S]*)$/.exec(text);
-  return m ? m[1] : "";
 }
 
 async function main() {
@@ -52,32 +48,16 @@ async function main() {
   });
   if (!res.ok) throw new Error(`Could not read bank_questions (${res.status}): ${(await res.text()).slice(0, 200)}`);
   const rows = await res.json();
+  const validate = await loadValidator(path.resolve(WEB, "..", "schema", "question.schema.json"));
 
-  let written = 0;
-  let unchanged = 0;
-  const hidden = [];
-  for (const row of rows) {
-    if (!ID.test(row.id) || row.content?.id !== row.id) {
-      console.log(`Skipped ${row.id}: content id doesn't match`);
-      continue;
-    }
-    if (row.hidden) {
-      hidden.push(row.id);
-      continue;
-    }
-    const file = path.join(QUESTIONS, `${row.id}.md`);
-    const existing = existsSync(file) ? await readFile(file, "utf8") : null;
-    const text = questionToFile(row.content, existing ? notesOf(existing) : "");
-    if (existing === text) {
-      unchanged++;
-      continue;
-    }
-    await writeFile(file, text, "utf8");
-    console.log(`${existing ? "Updated" : "Added"} questions/${row.id}.md (version ${row.version})`);
-    written++;
-  }
+  const { written, unchanged, skipped, hidden } = await exportRows(rows, {
+    questionsDir: QUESTIONS,
+    validate,
+    questionToFile,
+  });
 
-  console.log(`\n${written} written, ${unchanged} unchanged.`);
+  console.log(`\n${written} written, ${unchanged} unchanged, ${skipped.length} skipped.`);
+  if (skipped.length) console.log("Skipped questions stay as they are in the database; fix them on the site and export again.");
   if (hidden.length) console.log(`Hidden on the site (not exported; remove by hand if you want): ${hidden.join(", ")}`);
   if (written) console.log("Next: run the validator, then review and commit the changes in questions/.");
 }
