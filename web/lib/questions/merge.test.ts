@@ -23,7 +23,7 @@ const row = (content: Partial<Question> & { id: string }, extra: Partial<BankRow
 describe("mergeBank", () => {
   it("keeps the files when the database is empty", () => {
     const m = mergeBank(files, [], validate);
-    expect(m.questions).toHaveLength(20);
+    expect(m.questions).toHaveLength(files.length);
     expect(m.edited.size).toBe(0);
   });
 
@@ -31,7 +31,7 @@ describe("mergeBank", () => {
     const base = files[0];
     const site = { ...base, id: "respiratory-new001" };
     const m = mergeBank(files, [row(site, { version: 3 })], validate);
-    expect(m.questions).toHaveLength(21);
+    expect(m.questions).toHaveLength(files.length + 1);
     expect(m.questions.find((q) => q.id === "respiratory-new001")).toEqual(site);
     expect(m.edited.get("respiratory-new001")).toBe(3);
   });
@@ -40,7 +40,7 @@ describe("mergeBank", () => {
     const base = files.find((q) => q.id === "resp-pe-investigation-001")!;
     const edited = { ...base, stem: base.stem + "\n\nEdited." };
     const m = mergeBank(files, [row(edited, { source: "file", version: 2 })], validate);
-    expect(m.questions).toHaveLength(20);
+    expect(m.questions).toHaveLength(files.length);
     expect(m.questions.find((q) => q.id === base.id)!.stem).toMatch(/Edited\.$/);
   });
 
@@ -73,7 +73,7 @@ describe("mergeBank", () => {
     const deletedIds = new Set([fileOnly.id, editedFile.id, site.id, "gone-001"]);
     const m = mergeBank(files, [row(site), row(edited, { source: "file", version: 2 })], validate, deletedIds);
 
-    expect(m.questions).toHaveLength(18);
+    expect(m.questions).toHaveLength(files.length - 2);
     for (const id of deletedIds) expect(m.questions.some((q) => q.id === id)).toBe(false);
     // Kept as they were (the site edit, not the file), so the Moderation page can show them.
     expect(m.deleted.map((q) => q.id)).toEqual([editedFile.id, fileOnly.id, site.id].sort());
@@ -90,7 +90,7 @@ describe("mergeBank", () => {
       row({ ...base, id: "z-001", answer: "E", options: { A: "1", B: "2", C: "3", D: "4" } }),
     ];
     const m = mergeBank(files, bad, validate);
-    expect(m.questions).toHaveLength(20);
+    expect(m.questions).toHaveLength(files.length);
     expect(m.invalid.sort()).toEqual(["broken-001", "y-001", "z-001"]);
   });
 

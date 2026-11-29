@@ -12,7 +12,7 @@
  */
 import { spawn, execFile } from "node:child_process";
 import { createServer } from "node:http";
-import { readFile, stat } from "node:fs/promises";
+import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 
@@ -27,15 +27,27 @@ const PUBLIC_PAGES = ["/", "/manifesto", "/licences", "/privacy", "/login"];
 const PRERENDERED_PAGES = {
   "/practice": "practice.html",
   "/topics": "topics.html",
-  "/topics/respiratory": "topics/respiratory.html",
-  "/topics/asthma": "topics/asthma.html",
   "/tags": "tags.html",
   "/questions": "questions.html",
-  "/questions/resp-pe-investigation-001": "questions/resp-pe-investigation-001.html",
   "/submit": "submit.html",
   "/progress": "progress.html",
   "/my-questions": "my-questions.html",
 };
+
+/**
+ * Tag and question pages depend on what's in the bank at build time (the live database
+ * can delete or add questions), so pick ones that were actually built: the preferred
+ * names if they exist, otherwise the first ones found.
+ */
+async function builtPages(dir, preferred, count) {
+  const appDir = path.join(WEB, ".next", "server", "app", dir);
+  const names = (await readdir(appDir).catch(() => []))
+    .filter((f) => f.endsWith(".html") && !f.startsWith("["))
+    .map((f) => f.slice(0, -".html".length))
+    .sort();
+  const chosen = [...preferred.filter((n) => names.includes(n)), ...names.filter((n) => !preferred.includes(n))];
+  return Object.fromEntries(chosen.slice(0, count).map((n) => [`/${dir}/${n}`, `${dir}/${n}.html`]));
+}
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -78,7 +90,12 @@ async function main() {
   } finally {
     app.kill();
   }
-  for (const [route, file] of Object.entries(PRERENDERED_PAGES)) {
+  const prerendered = {
+    ...PRERENDERED_PAGES,
+    ...(await builtPages("topics", ["respiratory", "asthma"], 2)),
+    ...(await builtPages("questions", ["resp-pe-investigation-001"], 1)),
+  };
+  for (const [route, file] of Object.entries(prerendered)) {
     pages[route] = await readFile(path.join(WEB, ".next", "server", "app", file), "utf8");
   }
 
