@@ -207,7 +207,7 @@ a {
   text-decoration: none;
 }
 
-/* Logo: a Rod of Asclepius forming an "L" (components/Logo.tsx). */
+/* Logo: a joined "LM" monogram (components/Logo.tsx, task 23.4). */
 .logo-mark {
   flex: none;
   display: block;
@@ -217,16 +217,8 @@ a {
   fill: var(--accent);
 }
 
-.logo-gap {
-  stroke: var(--accent);
-}
-
 .logo-ink {
   stroke: var(--on-accent);
-}
-
-.logo-head {
-  fill: var(--on-accent);
 }
 
 .nav-links {

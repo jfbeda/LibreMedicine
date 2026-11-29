@@ -100,7 +100,7 @@ Each question is `questions/<id>.md`: YAML front matter between `---` lines, opt
 
 **Degrading gracefully is a pattern here.** The app builds and runs without Supabase keys or newer migrations (it falls back to the question files, and features that need data quietly drop out). Keep that true. For example, `submitAnswer` retries the insert without `chosen_text` if the column is missing.
 
-**Design and accessibility rules:** mobile first; colours are tokens on `:root` with a dark theme through `prefers-color-scheme`; meaning is never carried by colour alone (always words or icons too); 44px tap targets; focus is moved to results; `prefers-reduced-motion` is respected. The logo (a Rod of Asclepius whose staff forms an "L") is `components/Logo.tsx`, `app/icon.svg` and `app/apple-icon.png`. British English throughout ("Practise" as a verb, "licences", "paediatrics").
+**Design and accessibility rules:** mobile first; colours are tokens on `:root` with a dark theme through `prefers-color-scheme`; meaning is never carried by colour alone (always words or icons too); 44px tap targets; focus is moved to results; `prefers-reduced-motion` is respected. The logo (a joined "LM" monogram since 23.4; variants in `docs/design/logo-variants.md`) is `components/Logo.tsx`, `app/icon.svg` and `app/apple-icon.png`. British English throughout ("Practise" as a verb, "licences", "paediatrics").
 
 ## 6. Running and checking things
 
