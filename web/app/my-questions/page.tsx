@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth/user";
 import { getAnswerStats, getRatingStats } from "@/lib/quality/data";
 import { qualityScore } from "@/lib/quality/wilson";
+import { questionHrefFromMyQuestions } from "@/lib/questions/back";
 import { firstTagOf } from "@/lib/questions/topics";
 import type { Question } from "@/lib/questions/types";
 import { createClient } from "@/lib/supabase/server";
@@ -75,7 +76,7 @@ async function MyQuestions() {
             </p>
             {!row.hidden && (
               <p className="small">
-                <Link href={`/questions/${row.id}`}>View question</Link>
+                <Link href={questionHrefFromMyQuestions(row.id)}>View question</Link>
               </p>
             )}
           </li>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { decodeSession, sessionPosition } from "@/lib/practice/session";
+import { chooseBack } from "@/lib/questions/back";
 
 /** A tag the reader can follow from this question. */
 export type TopicNext = { tag: string; label: string; nextId: string | null };
@@ -35,14 +36,29 @@ export function SessionProgress({ questionId }: { questionId: string }) {
 
 /**
  * "Next question" at the bottom of the page. In a practice session it follows the
- * session and ends at the results; otherwise it follows the tag the user came from
- * (?topic=..., any tag). Without one it shows nothing, rather than naming a tag that
- * could give the answer away (23.2).
+ * session and ends at the results; from My questions (?from=my-questions, 24.7) it
+ * links back there; otherwise it follows the tag the user came from (?topic=..., any
+ * tag). Without one it shows nothing, rather than naming a tag that could give the
+ * answer away (23.2). The choice is `chooseBack` (lib/questions/back.ts).
  * Reads the URL, so it renders inside Suspense.
  */
 export function NextQuestion({ questionId, topics }: { questionId: string; topics: TopicNext[] }) {
   const s = useSession(questionId);
-  const fromTopic = useSearchParams().get("topic");
+  const params = useSearchParams();
+  const back = chooseBack({
+    inSession: Boolean(s),
+    from: params.get("from"),
+    topic: params.get("topic"),
+    tags: topics.map((t) => t.tag),
+  });
+
+  if (back.kind === "my-questions") {
+    return (
+      <p>
+        <Link href={back.href}>← Back to {back.label}</Link>
+      </p>
+    );
+  }
 
   if (s) {
     return (
@@ -61,7 +77,7 @@ export function NextQuestion({ questionId, topics }: { questionId: string; topic
     );
   }
 
-  const current = topics.find((t) => t.tag === fromTopic);
+  const current = back.kind === "topic" ? topics.find((t) => t.tag === back.tag) : undefined;
   if (!current) return null;
 
   return (
