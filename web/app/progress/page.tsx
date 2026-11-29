@@ -5,7 +5,7 @@ import { START_PATH } from "@/lib/auth/routes";
 import { getMyAttempts } from "@/lib/progress/data";
 import { accuracy, summarizeProgress } from "@/lib/progress/summary";
 import { getAllQuestions } from "@/lib/questions/data";
-import { topicsOf } from "@/lib/questions/topics";
+import { firstTagOf } from "@/lib/questions/topics";
 import { TagProgressTable } from "./TagProgressTable";
 
 export const metadata: Metadata = { title: "My progress · LibreMedicine" };
@@ -77,26 +77,7 @@ async function Progress() {
         </div>
       </dl>
 
-      <section aria-labelledby="weak-topics">
-        <h2 id="weak-topics">Topics, weakest first</h2>
-        <ul className="question-list">
-          {s.weakTopics.map((t) => (
-            <li key={t.tag}>
-              <Link href={`/topics/${t.tag}`} className="card card-link">
-                <span className="row spread">
-                  <span className="card-title">{t.label}</span>
-                  <span>{percent(t)} correct</span>
-                </span>
-                <span className="muted small">
-                  {t.answered} of {t.total} answered · {t.correct} correct
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <TagProgressTable rows={s.yourTags} />
+      <TagProgressTable rows={s.tags} />
 
       <section aria-labelledby="revisit">
         <h2 id="revisit">To revisit</h2>
@@ -105,10 +86,11 @@ async function Progress() {
         ) : (
           <ul className="question-list">
             {s.revisit.map((q) => {
-              const topic = topicsOf(q)[0];
+              // You've answered it before, so naming its first tag gives nothing away.
+              const topic = firstTagOf(q);
               return (
                 <li key={q.id}>
-                  <Link href={`/questions/${q.id}${topic ? `?topic=${topic.tag}` : ""}`} className="card card-link">
+                  <Link href={`/questions/${q.id}`} className="card card-link">
                     {topic && <span className="muted small">{topic.label}</span>}
                     <span>{preview(q.stem)}</span>
                   </Link>

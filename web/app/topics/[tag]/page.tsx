@@ -14,7 +14,7 @@ import { getMyFollows } from "@/lib/questions/follows";
 
 type Params = Promise<{ tag: string }>;
 
-/** Every tag in the bank gets a page, not only the featured specialties (task 20.2). */
+/** Every tag in the bank gets a page (task 20.2). */
 export async function generateStaticParams() {
   return tagCounts(await getAllQuestions()).map((t) => ({ tag: t.tag }));
 }

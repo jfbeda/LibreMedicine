@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth/user";
 import { getAnswerStats, getRatingStats } from "@/lib/quality/data";
 import { qualityScore } from "@/lib/quality/wilson";
-import { topicsOf } from "@/lib/questions/topics";
+import { firstTagOf } from "@/lib/questions/topics";
 import type { Question } from "@/lib/questions/types";
 import { createClient } from "@/lib/supabase/server";
 
@@ -60,7 +60,7 @@ async function MyQuestions() {
           <li key={row.id} className="card stack submission">
             <div className="row spread small">
               <span className="muted">
-                {topicsOf(q)[0]?.label ?? "No topic"} · added {dateFormat.format(new Date(row.created_at))}
+                {firstTagOf(q)?.label ?? "No tags"} · added {dateFormat.format(new Date(row.created_at))}
                 {row.version > 1 && ` · edited ${row.version - 1} time${row.version === 2 ? "" : "s"}`}
               </span>
               {row.hidden && <span className="badge">Hidden by an admin</span>}
