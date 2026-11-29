@@ -8,7 +8,7 @@
 
 ## Medical content rules (important)
 - Never invent references, guideline numbers or statistics. Cite only sources you are certain exist, otherwise leave the reference blank and add `needs-reference`.
-- Every question you write must be original (not copied or closely paraphrased from any paid bank or textbook) and must carry `status: draft-needs-clinical-review` in its front matter. Nothing is publishable until a human clinician reviews it.
+- Every question you write must be original (not copied or closely paraphrased from any paid bank or textbook) and must carry `status: draft-needs-clinical-review` in its front matter.
 
 ## The "add remaining tasks" item
 - When you reach it, add any follow-up tasks you discovered as new `- [ ]` lines, then tick the item itself. Do not leave it permanently unticked, or the loop will never end.
