@@ -571,6 +571,24 @@ Follow-up found while doing Phase 23 (placed after the owner's requests so they 
   Found in 23.1. `getDifficultyData` (`web/lib/difficulty/data.ts`) reads every first attempt through the `first_attempts_for_difficulty()` RPC in one request. Supabase's API caps responses at its **Max rows** setting (1,000 by default, under Project Settings, API), and that cap applies to functions that return rows as well as to tables. If so, once the bank has more than 1,000 first attempts, the Elo replay silently uses only part of them. First confirm the cap applies (for example with a local database, or by checking the Supabase docs and the response's `Content-Range` header). If it does, read the rows in pages (`.range()`) until a short page comes back, or move the replay into the database. Note that `answer_choice_counts_by_version` and the other per-question totals return few rows and aren't affected.
   Done when: difficulty uses every first attempt however many there are (a test with more than 1,000 fake rows through the paging code), the finding is logged in DECISIONS.md, and lint, build and tests pass.
 
+### Phase 25: Owner requests: header, answered questions and keyboard shortcuts (added 29 Nov 2026)
+
+- [ ] **25.1 Remove the "Home" link from the header**
+  Owner request, to save space: drop **Home** from the header navigation (`web/components/SiteHeader.tsx`); the logo already takes people home. Make sure the logo link has an accessible name such as "LibreMedicine home" and a visible focus style, and that nothing else (mobile menu, skip links, tests, the a11y script) relies on the Home link.
+  Done when: the header has no Home link, the logo goes to `/` with a clear accessible name, the header fits better on a phone, and lint, build and a11y pass.
+
+- [ ] **25.2 Make the admin "Delete question" button red**
+  Owner request: the admin delete button (24.8) should look dangerous. Give it a red "danger" style (a new class or variable in `web/app/globals.css`, reusing an existing error colour if there is one) with enough contrast in light and dark mode, including hover and focus states. Use the same style for the final confirm step. Leave "undo delete" (restore) in the normal style.
+  Done when: the delete button and its confirmation are red in both themes with WCAG AA contrast, and lint, build and a11y pass.
+
+- [ ] **25.3 Show which questions you've already answered**
+  Owner request: in question lists (the **Questions** page from 24.10, tag pages `/topics/[tag]`, and anywhere else that lists questions; log which), mark questions the signed-in person has answered before with a small, quiet cue, for example a tick and "Answered" (text or an accessible label, not colour alone). On the question page, if you've answered it before, show a short note before you answer, for example "You answered this on 3 Dec 2026", without saying whether you were right (so it doesn't give the answer away); after answering, it can add what you chose last time and whether it was right. Use the person's own attempts only (attempts are private to each user under RLS already); fetch them in one query per page, not one per question. Logged-out visitors see no cues.
+  Done when: answered questions are marked in the lists, the question page notes a repeat without revealing the answer beforehand, the selection logic has unit tests, and lint, build and a11y pass.
+
+- [ ] **25.4 Keyboard shortcuts for answering questions**
+  Owner request: on the question page, **A** to **E** pick an answer (matching the letters shown), **Enter** or **Space** submits the chosen answer, and once the answer is shown, **Enter** or **Space** goes to the next question (in a practice session, or wherever the "Next question" button leads). Ignore keys while typing in a text field (report form, edit boxes, rating comments) or with Ctrl, Cmd or Alt held, and don't double-trigger when a button already has focus (Space and Enter already press a focused button). Accessibility rule (WCAG 2.1.4): single-letter shortcuts must be switchable off, so add an on/off setting (for example on the Account page, stored in the browser if there's no profile field; log it), on by default. Tell people about them in a smart, unobtrusive place: a short hint near the answer options on screens with a keyboard (hidden on touch-only devices, for example with `@media (hover: hover) and (pointer: fine)`), such as "Tip: press A–E to answer, Enter to submit", plus a "Keyboard shortcuts" section on the help or about page; optionally **?** opens a small list. Log the choices.
+  Done when: answering and moving on work from the keyboard alone, shortcuts don't fire while typing, they can be turned off, the hint shows on desktop but not phones, the key handling has unit tests, and lint, build and a11y pass.
+
 ## Parked (not active: do not start these)
 
 When you are ready for the next stage, change a bullet to `- [ ]`.
