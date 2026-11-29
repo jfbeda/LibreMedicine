@@ -497,7 +497,7 @@ Follow-up work found by "Check everything" tasks (see "How to use this list"). T
 
 ### Phase 23: Owner requests (added 29 Nov 2026)
 
-- [ ] **23.1 Answer checking is slow: make it fast**
+- [x] **23.1 Answer checking is slow: make it fast**
   The owner finds that checking an answer takes a noticeably long time. `submitAnswer` in `web/app/questions/[id]/actions.ts` runs about six database calls one after another (insert the attempt, then versions and renames, answer counts, ratings, difficulty votes), and line 70 calls `getDifficultyData(await getAllQuestions())`, which replays the Elo difficulty over every attempt in the bank on every answer (see the Parked item about moving that replay to a scheduled job). First measure where the time goes (log timings per step locally, and on the live site if you can), then fix the biggest causes. For example: show right or wrong at once from the question data and load the extras (answer bars, rating and difficulty prompts) afterwards; run independent queries together with `Promise.all`; and stop the full Elo replay on the answer path (only the "how hard was this?" prompt needs it, and that can be worked out more cheaply, or cached). The hosting region is already sorted: the Supabase project is in Frankfurt, and on 29 Nov 2026 the owner set the Vercel function region to Frankfurt (`fra1`) in the Vercel settings to match. Don't change it or add a `vercel.json` region; just note it in docs/SETUP-vercel.md (keep functions in the same region as Supabase). Record before and after timings in DECISIONS.md.
   Done when: right or wrong shows without waiting for the extras, the full Elo replay no longer runs on every answer, timings before and after are logged, behaviour is otherwise unchanged (tests), and lint, build and a11y pass.
 
@@ -560,6 +560,12 @@ Goal: the owner wants writing a question to be quicker, with fewer fields, plus 
 - [ ] **24.11 My questions: a total and your top 5 tags**
   Owner request: at the top of **My questions** (`web/app/my-questions/page.tsx`), show how many questions you've written in total, and your top 5 tags, each with how many of your questions carry it (for example "paediatrics 4, cardiovascular 2"), most first, each linking to its tag page. Count from the same list the page already shows (so hidden or deleted questions are handled consistently with it; log how), and leave out automatic tags such as `needs-reference` and `flag-for-deletion`. Break ties alphabetically. Show fewer than 5 if you've used fewer tags, and nothing extra if you haven't written any. Put the counting in a small pure function with unit tests.
   Done when: the total and top tags show and match the list (unit tests, including ties and fewer than 5 tags), it works on a phone, and lint, build and a11y pass.
+
+Follow-up found while doing Phase 23 (placed after the owner's requests so they come first):
+
+- [ ] **23.5 Difficulty may only see the first 1,000 answers**
+  Found in 23.1. `getDifficultyData` (`web/lib/difficulty/data.ts`) reads every first attempt through the `first_attempts_for_difficulty()` RPC in one request. Supabase's API caps responses at its **Max rows** setting (1,000 by default, under Project Settings, API), and that cap applies to functions that return rows as well as to tables. If so, once the bank has more than 1,000 first attempts, the Elo replay silently uses only part of them. First confirm the cap applies (for example with a local database, or by checking the Supabase docs and the response's `Content-Range` header). If it does, read the rows in pages (`.range()`) until a short page comes back, or move the replay into the database. Note that `answer_choice_counts_by_version` and the other per-question totals return few rows and aren't affected.
+  Done when: difficulty uses every first attempt however many there are (a test with more than 1,000 fake rows through the paging code), the finding is logged in DECISIONS.md, and lint, build and tests pass.
 
 ## Parked (not active: do not start these)
 

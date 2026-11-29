@@ -25,6 +25,7 @@ This also starts the automatic checks in `.github/workflows/ci.yml` (shown under
 3. Set **Root Directory** to `web`. Vercel should detect **Next.js** by itself.
 4. The app reads the question files in `questions/` and the schema in `schema/`, which sit **outside** `web/`. Make sure the setting **Include files outside the Root Directory in the Build Step** is **on** (under **Settings**, then **Build and Deployment**, next to Root Directory). If it's off, the build fails with an error about the questions folder.
 5. Under **Node.js Version**, choose **24.x**.
+6. **Run the server code near the database.** Vercel runs it in Washington DC (`iad1`) unless you change it, and the Supabase project is in Europe, so every database call would cross the Atlantic and answering a question would feel slow. In Supabase, open **Project Settings**, then **General**, and note the **Region**. In Vercel, open the project's **Settings**, then **Functions**, then **Function Regions**, and choose the closest one: **London (`lhr1`)** for eu-west-2 (London), **Dublin (`dub1`)** for eu-west-1 (Ireland), or **Frankfurt (`fra1`)** for eu-central-1 (Frankfurt). The free plan allows one region, which is all the site needs.
 
 ## 3. Add the environment variables
 

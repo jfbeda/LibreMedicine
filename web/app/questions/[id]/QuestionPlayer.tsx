@@ -5,14 +5,14 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { AnswerDetails } from "@/components/AnswerDetails";
 import type { AnswerReveal } from "@/lib/questions/answer";
 import type { OptionLetter } from "@/lib/questions/types";
-import { submitAnswer } from "./actions";
+import { getAnswerExtras, submitAnswer } from "./actions";
 import { AnsweredOptions } from "./AnsweredOptions";
 import { DifficultyPrompt } from "./DifficultyPrompt";
 import { RatingPrompt } from "./RatingPrompt";
 
 /**
  * Lets the user pick an option and submit. The server checks the answer, saves the
- * attempt and sends back the result with the explanation.
+ * attempt and sends back the result with the explanation; the extras follow.
  * Right and wrong are shown with words and icons, not colour alone.
  */
 export function QuestionPlayer({ questionId, options }: { questionId: string; options: [OptionLetter, string][] }) {
@@ -25,10 +25,12 @@ export function QuestionPlayer({ questionId, options }: { questionId: string; op
   const [pending, startTransition] = useTransition();
   const resultRef = useRef<HTMLParagraphElement>(null);
 
-  // Move keyboard and screen-reader focus to the result once answered.
+  // Move keyboard and screen-reader focus to the result once answered (not again when
+  // the extras arrive, which would pull focus back from wherever the user has moved it).
+  const answered = reveal !== null;
   useEffect(() => {
-    if (reveal) resultRef.current?.focus();
-  }, [reveal]);
+    if (answered) resultRef.current?.focus();
+  }, [answered]);
 
   function submit() {
     if (!selected) return;
@@ -39,8 +41,7 @@ export function QuestionPlayer({ questionId, options }: { questionId: string; op
         if (result.ok) {
           setReveal(result.reveal);
           setSaved(result.saved);
-          setAskRating(result.askRating);
-          setAskDifficulty(result.askDifficulty);
+          void loadExtras();
         } else {
           setError(result.error);
         }
@@ -48,6 +49,19 @@ export function QuestionPlayer({ questionId, options }: { questionId: string; op
         setError("Something went wrong checking your answer. Please try again.");
       }
     });
+  }
+
+  // Right or wrong shows straight away; the answer bars, measured difficulty and the
+  // occasional prompts follow when they arrive (task 23.1). If they fail, they're left out.
+  async function loadExtras() {
+    try {
+      const extras = await getAnswerExtras(questionId);
+      setReveal((r) => (r ? { ...r, distribution: extras.distribution, difficulty: extras.difficulty ?? r.difficulty } : r));
+      setAskRating(extras.askRating);
+      setAskDifficulty(extras.askDifficulty);
+    } catch {
+      // Nothing to show: the result and explanation are already on screen.
+    }
   }
 
   if (!reveal) {
