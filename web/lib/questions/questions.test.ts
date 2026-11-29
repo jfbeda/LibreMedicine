@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
@@ -24,16 +24,20 @@ describe("the real question bank", () => {
     questions = await loadQuestionsFromDir();
   });
 
-  it("loads all 20 seed questions", () => {
-    expect(questions).toHaveLength(20);
+  it("loads every question file (the 20 seed questions plus any exported from the site)", async () => {
+    const files = (await readdir(path.join(REPO_ROOT, "questions"))).filter(isQuestionFilename);
+    expect(questions).toHaveLength(files.length);
+    expect(questions.filter((q) => q.author === "claude-draft")).toHaveLength(20);
   });
 
   it("has unique ids", () => {
     expect(new Set(questions.map((q) => q.id)).size).toBe(questions.length);
   });
 
-  it("keeps the CLAUDE.md status on every seed question Claude wrote", () => {
-    expect(questions.every((q) => q.status === "draft-needs-clinical-review")).toBe(true);
+  it("keeps the CLAUDE.md status on Claude's seed questions (a site edit may drop the legacy field, never change it)", () => {
+    const seeds = questions.filter((q) => q.author === "claude-draft");
+    expect(seeds.every((q) => q.status === undefined || q.status === "draft-needs-clinical-review")).toBe(true);
+    expect(seeds.filter((q) => q.status === "draft-needs-clinical-review").length).toBeGreaterThan(0);
   });
 
   it("counts every tag to match its question list (20.2)", () => {
