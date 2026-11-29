@@ -19,7 +19,7 @@ export default function LicencesPage() {
         <a href="https://creativecommons.org/licenses/by-sa/4.0/">
           Creative Commons Attribution-ShareAlike 4.0 International licence
         </a>
-        . You may copy, share and adapt the questions, including for commercial use, as long as you credit the authors
+        . You may copy, share and adapt the questions, as long as you credit the authors
         and release what you make under the same licence. The link above has the full legal text.
       </p>
       <p>
