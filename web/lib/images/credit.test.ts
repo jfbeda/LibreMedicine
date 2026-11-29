@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { creditLine, creditText, IMAGE_LICENCES, sourceName, type QuestionImage } from "./credit";
+import {
+  creditLine,
+  creditText,
+  IMAGE_LICENCES,
+  questionsNeedingImageCredit,
+  sourceName,
+  type QuestionImage,
+} from "./credit";
 import { fitWithin, hasExif } from "./clean";
 
 const url = "https://abc.supabase.co/storage/v1/object/public/question-images/x/abcdefghijklmnop.jpg";
@@ -57,5 +64,30 @@ describe("cleaning helpers", () => {
     expect(fitWithin(4000, 3000, 2400)).toEqual({ width: 2400, height: 1800 });
     expect(fitWithin(800, 600, 2400)).toEqual({ width: 800, height: 600 });
     expect(fitWithin(3000, 4000, null)).toEqual({ width: 3000, height: 4000 });
+  });
+});
+
+describe("questionsNeedingImageCredit (21.8)", () => {
+  const credited: QuestionImage = {
+    url,
+    alt: "A chest X-ray",
+    source: "own-work",
+    author: "Anonymous",
+    licence: "CC-BY-SA-4.0",
+    privacy_confirmed: true,
+  } as QuestionImage;
+  const questions = [
+    { id: "no-image" },
+    { id: "credited", image: credited },
+    { id: "legacy-1", image: { url, alt: "An ECG", credit_missing: true as const } },
+    { id: "legacy-2", image: { url, alt: "A rash", credit_missing: true as const } },
+  ];
+
+  it("lists only questions whose image has no credit", () => {
+    expect(questionsNeedingImageCredit(questions).map((q) => q.id)).toEqual(["legacy-1", "legacy-2"]);
+  });
+
+  it("is empty when every image is credited", () => {
+    expect(questionsNeedingImageCredit(questions.slice(0, 2))).toEqual([]);
   });
 });

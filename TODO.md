@@ -491,7 +491,7 @@ Follow-up work found by "Check everything" tasks (see "How to use this list"). T
   `web/scripts/export-questions.mjs` copies every `bank_questions` row into `questions/` without checking it against the schema. A site question saved before image credits (21.3) has an image with only `url` and `alt`, so its exported file would fail `validate_questions.py` and CI. Before writing each file, check the content with the shared schema (as `lib/questions/load.ts` does). Skip a failing question with a clear line naming it and the problems ("Skipped x: image needs source, author, licence; add the credit on the site"), and finish with a count of skipped questions. Don't change what's in the database.
   Done when: exporting a bank with one credit-less image writes every other question and names the skipped one (a test with a fake row), and the validator passes on the result.
 
-- [ ] **21.8 Moderation: list images that need a credit**
+- [x] **21.8 Moderation: list images that need a credit**
   Site questions whose image was saved before credits load with "credit missing" (21.3, `withLegacyImage` in `lib/questions/merge.ts`), but nothing lists them. Add a short section to `/moderation`, "Images without a credit", listing each such question with links to the question and its edit page, so admins (or anyone they ask) can add the credit or remove the image. Hide the section when there are none.
   Done when: a question with a credit-less image appears in the list (test of the selection logic), the section is hidden when there are none, and lint, build and a11y pass.
 

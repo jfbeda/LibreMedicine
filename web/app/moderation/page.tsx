@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getMyRole } from "@/lib/auth/user";
 import { WITHDRAW_AT_REPORTERS } from "@/lib/moderation/flags";
+import { questionsNeedingImageCredit } from "@/lib/images/credit";
 import { getOpenReports } from "@/lib/moderation/reports";
 import { getCommunityQuality } from "@/lib/quality/community";
 import { getAllQuestions, getTagSynonyms } from "@/lib/questions/data";
@@ -38,6 +39,7 @@ async function Moderation() {
   const hiddenByRatings = questions.filter((q) => community.visibility(q.id) === "hidden");
   const shownLess = questions.filter((q) => community.visibility(q.id) === "less");
   const keptVisible = questions.filter((q) => community.keepVisible.has(q.id));
+  const needCredit = questionsNeedingImageCredit(questions);
   const reasonLabel = (v: string) => REPORT_REASONS.find((r) => r.value === v)?.label ?? v;
 
   return (
@@ -141,6 +143,26 @@ async function Moderation() {
               <li key={q.id} className="row spread">
                 <Link href={`/questions/${q.id}`}>{preview(q.stem, 70)}</Link>
                 <KeepVisibleButton questionId={q.id} keep={false} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {needCredit.length > 0 && (
+        <section aria-labelledby="need-credit">
+          <h2 id="need-credit">Images without a credit ({needCredit.length})</h2>
+          <p className="muted small reading">
+            These images were added before image credits were required. Edit the question to add the credit (who made
+            it, where it came from and its licence), or remove the image if no credit can be found.
+          </p>
+          <ul className="history">
+            {needCredit.map((q) => (
+              <li key={q.id} className="row spread">
+                <Link href={`/questions/${q.id}`}>{preview(q.stem, 60)}</Link>
+                <Link href={`/questions/${q.id}/edit#section-stem`} className="small">
+                  Add the credit<span className="visually-hidden"> for {q.id}</span>
+                </Link>
               </li>
             ))}
           </ul>
