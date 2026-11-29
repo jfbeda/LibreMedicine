@@ -521,7 +521,7 @@ Goal: the owner wants writing a question to be quicker, with fewer fields, plus 
   Bug: edit a question, save, view the question, then click Edit again, and the edit page shows "✓ Changes saved. The new version is live." as if the second edit had already been saved. Find why the message comes back (for example a `?saved=1` URL parameter, a form state that persists through the client-side router cache, or a redirect), and make it show only straight after a save. Check `web/app/questions/[id]/edit/page.tsx` and the edit form's action.
   Done when: the message appears after saving and not when opening the edit page again (a test, or a clearly reasoned fix if it's router state), and lint, build and a11y pass.
 
-- [ ] **24.2 Show who wrote each question**
+- [x] **24.2 Show who wrote each question**
   Owner request: the question page doesn't say who wrote a question. Questions already store `author` (the writer's username, or "Anonymous" if they chose that), and people set a username under **Account** (`profiles.display_name`). Show a quiet line on the question page, for example "Question by jbeda", and "Question by Anonymous" for anonymous questions (owner's choice, 29 Nov 2026), with a link to History for later edits. Show it after the answer is revealed if showing it before could bias people; log where it goes. Crediting by username already requires one (`web/app/submit/actions.ts` refuses "username" credit without a display name), so no change is needed there. Handle file questions (`author:` in `questions/`) the same way.
   Done when: a question by a named writer shows their username, anonymous questions show "Question by Anonymous", no email address can ever appear (test), and lint, build and a11y pass.
 

@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { ImageCredit } from "@/components/ImageCredit";
 import { Paragraphs } from "@/components/Paragraphs";
 import { DISCLAIMER } from "@/lib/disclaimer";
+import { authorName } from "@/lib/questions/author";
 import { getAllQuestions, getQuestion } from "@/lib/questions/data";
 import { nextInTopic, tagsOf } from "@/lib/questions/topics";
 import { optionEntries } from "@/lib/questions/types";
@@ -69,6 +70,13 @@ export default async function QuestionPage({ params }: { params: Params }) {
 
       <div className="reading stack">
         <p className="small muted">{DISCLAIMER}</p>
+        {/* Who wrote it (24.2). Below the question, so it's seen mostly after answering; the name doesn't hint at the answer. */}
+        <p className="small">
+          Question by {authorName(q.author)}.{" "}
+          <span className="muted">
+            Later edits are listed in its <Link href={`/questions/${q.id}/history`}>history</Link>.
+          </span>
+        </p>
         <p className="row small">
           <Link href={`/questions/${q.id}/edit`}>Edit this question</Link>
           <Link href={`/questions/${q.id}/history`}>History</Link>
