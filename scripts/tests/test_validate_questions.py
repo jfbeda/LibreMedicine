@@ -98,7 +98,6 @@ def test_reference_without_title_or_link_fails(tmp_path, refs_yaml):
 
 OWN_IMAGE = """image:
   url: https://abc.supabase.co/storage/v1/object/public/question-images/x/abcdefghijklmnop.png
-  alt: Chest X-ray
   source: own-work
   author: Anonymous
   licence: CC-BY-SA-4.0
@@ -239,7 +238,7 @@ def test_natural_key_matches_the_website_sort():
 
 
 def test_optional_image_is_accepted_and_checked(tmp_path):
-    """A question may carry one image (url, alt text and its credit); a missing alt text is an error."""
+    """A question may carry one image with its credit; alt text is optional since task 24.4."""
     qdir = tmp_path / "questions"
     qdir.mkdir()
     text = VALID.read_text(encoding="utf-8")
@@ -259,6 +258,10 @@ def test_optional_image_is_accepted_and_checked(tmp_path):
         + "original_work: true",
     )
     (qdir / VALID.name).write_text(no_alt, encoding="utf-8")
+    assert errors_for(qdir) == []
+
+    long_alt = with_image.replace("Chest X-ray showing a left-sided pneumothorax", "x" * 301)
+    (qdir / VALID.name).write_text(long_alt, encoding="utf-8")
     assert any("alt" in e for e in errors_for(qdir))
 
 

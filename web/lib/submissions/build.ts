@@ -95,12 +95,7 @@ export function submissionProblems(input: SubmissionInput): string[] {
   const exam = input.exam.trim();
   if (location && !/^[A-Z]{2,5}$/.test(location)) problems.push("Location must be a short code in capitals, like UK.");
   if (exam && !/^[A-Z0-9-]+$/.test(exam)) problems.push("Exam must be a code in capitals, like UKMLA.");
-  if (input.image) {
-    const alt = input.image.alt.trim();
-    if (!alt) problems.push("Describe the image in a few words, for people using screen readers.");
-    if (alt.length > 300) problems.push("Keep the image description under 300 characters.");
-    problems.push(...imageCreditProblems(input.image));
-  }
+  if (input.image) problems.push(...imageCreditProblems(input.image));
   if (input.credit !== "username" && input.credit !== "anonymous") {
     problems.push("Choose whether to credit your username or post anonymously.");
   }

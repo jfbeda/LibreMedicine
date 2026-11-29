@@ -41,7 +41,8 @@ export const MAX_IMAGE_NOTE_LENGTH = 300;
 /** The image as stored in a question (schema/question.schema.json). */
 export type QuestionImage = {
   url: string;
-  alt: string;
+  /** A description from before task 24.4, kept but never shown (see QUESTION_IMAGE_ALT). */
+  alt?: string;
   source: "own-work" | "external";
   author: string;
   licence: ImageLicence;
@@ -55,7 +56,7 @@ export type QuestionImage = {
  * An image saved before credits existed (only possible for site questions). It
  * still shows, with a note asking editors to add the credit; never stored like this.
  */
-export type LegacyQuestionImage = { url: string; alt: string; credit_missing: true };
+export type LegacyQuestionImage = { url: string; alt?: string; credit_missing: true };
 
 export function isLegacyImage(image: QuestionImage | LegacyQuestionImage): image is LegacyQuestionImage {
   return "credit_missing" in image;
@@ -69,7 +70,6 @@ export function questionsNeedingImageCredit<Q extends { image?: QuestionImage | 
 /** What the form collects for an image (strings and ticks, straight from the form). */
 export type ImageInput = {
   url: string;
-  alt: string;
   source: "" | "own-work" | "external";
   author: string;
   licence: string;
@@ -83,10 +83,9 @@ export type ImageInput = {
 };
 
 /** A freshly uploaded image: the writer still has to choose a route and give the credit. */
-export function newImageInput(url: string, alt = ""): ImageInput {
+export function newImageInput(url: string): ImageInput {
   return {
     url,
-    alt,
     source: "",
     author: "",
     licence: "",
@@ -132,7 +131,8 @@ export function imageCreditProblems(image: ImageInput): string[] {
  * writer's username, or "Anonymous"); the server decides it, never the browser.
  */
 export function buildImage(image: ImageInput, ownWorkAuthor: string): QuestionImage {
-  const base = { url: image.url, alt: image.alt.trim() };
+  // No alt text is stored (task 24.4): every question image shows QUESTION_IMAGE_ALT.
+  const base = { url: image.url };
   if (image.source === "own-work") {
     return { ...base, source: "own-work", author: ownWorkAuthor, licence: OWN_WORK_LICENCE, privacy_confirmed: true };
   }
@@ -155,10 +155,9 @@ export function buildImage(image: ImageInput, ownWorkAuthor: string): QuestionIm
  * was added, so they start ticked; an image with no credit yet starts unticked.
  */
 export function imageToInput(image: QuestionImage | LegacyQuestionImage): ImageInput {
-  if (isLegacyImage(image)) return newImageInput(image.url, image.alt);
+  if (isLegacyImage(image)) return newImageInput(image.url);
   return {
     url: image.url,
-    alt: image.alt,
     source: image.source,
     author: image.source === "external" ? image.author : "",
     licence: image.licence,

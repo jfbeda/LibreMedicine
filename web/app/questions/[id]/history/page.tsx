@@ -86,8 +86,9 @@ async function History({ params }: { params: Params }) {
                   {/* Images aren't shown here: a replaced image's file is deleted, so it would be broken. */}
                   {content.image && (
                     <p className="small muted">
-                      Image: &ldquo;{content.image.alt}&rdquo;
-                      {content.image.url !== question?.image?.url && " (image removed: no longer on the question)"}
+                      {content.image.url === question?.image?.url
+                        ? "With the current image."
+                        : "With an image that has since been replaced or removed."}
                     </p>
                   )}
                 </details>

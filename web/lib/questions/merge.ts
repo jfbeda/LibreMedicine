@@ -31,12 +31,15 @@ export function withLegacyImage(content: Question, validate: ValidateFunction): 
   const isValid = (data: unknown): boolean => Boolean(validate(data));
   if (isValid(content)) return content;
   const image = content?.image as { url?: unknown; alt?: unknown; source?: unknown } | undefined;
-  if (!image || image.source !== undefined || typeof image.url !== "string" || typeof image.alt !== "string") return null;
-  if (!/^https:\/\/\S+$/.test(image.url) || !image.alt.trim() || Object.keys(image).length !== 2) return null;
+  if (!image || image.source !== undefined || typeof image.url !== "string") return null;
+  // Only a url, and perhaps the old description (alt is optional since task 24.4).
+  const keys = Object.keys(image).filter((k) => k !== "alt");
+  if (!/^https:\/\/\S+$/.test(image.url) || keys.length !== 1) return null;
+  if (image.alt !== undefined && typeof image.alt !== "string") return null;
   const withoutImage = { ...content };
   delete withoutImage.image;
   if (!isValid(withoutImage)) return null;
-  return { ...withoutImage, image: { url: image.url, alt: image.alt, credit_missing: true } };
+  return { ...withoutImage, image: { url: image.url, credit_missing: true } };
 }
 
 /**

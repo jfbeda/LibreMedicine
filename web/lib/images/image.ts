@@ -9,7 +9,12 @@ export const MAX_IMAGE_BYTES = 1024 * 1024; // 1 MB, for the cleaned file that i
 /** Largest file accepted from the device: it's shrunk to 1 MB before upload (lib/images/clean.ts). */
 export const MAX_SOURCE_BYTES = 15 * 1024 * 1024;
 export const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
-export const MAX_ALT_LENGTH = 300;
+/**
+ * The alt text of every question image (task 24.4). Writers no longer describe images,
+ * because descriptions tended to give the answer away; the stem should say anything a
+ * reader needs. Stored `alt` values from before are kept in files but never shown.
+ */
+export const QUESTION_IMAGE_ALT = "Image for this question";
 
 const EXTENSIONS: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 

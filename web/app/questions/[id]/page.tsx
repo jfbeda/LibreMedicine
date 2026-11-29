@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { ImageCredit } from "@/components/ImageCredit";
 import { Paragraphs } from "@/components/Paragraphs";
 import { DISCLAIMER } from "@/lib/disclaimer";
+import { QUESTION_IMAGE_ALT } from "@/lib/images/image";
 import { authorName } from "@/lib/questions/author";
 import { getAllQuestions, getQuestion } from "@/lib/questions/data";
 import { nextInTopic, tagsOf } from "@/lib/questions/topics";
@@ -53,7 +54,7 @@ export default async function QuestionPage({ params }: { params: Params }) {
             {q.image && (
               <>
                 {/* eslint-disable-next-line @next/next/no-img-element -- user images from our own storage bucket */}
-                <img src={q.image.url} alt={q.image.alt} className="question-image" loading="lazy" />
+                <img src={q.image.url} alt={QUESTION_IMAGE_ALT} className="question-image" loading="lazy" />
                 <ImageCredit image={q.image} />
               </>
             )}

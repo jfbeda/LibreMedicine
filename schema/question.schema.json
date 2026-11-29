@@ -104,10 +104,14 @@
       "$comment": "One optional image with its credit and licence (task 21.3). Own work is released under CC BY-SA 4.0; someone else's image needs its source page.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["url", "alt", "source", "author", "licence", "privacy_confirmed"],
+      "required": ["url", "source", "author", "licence", "privacy_confirmed"],
       "properties": {
         "url": { "type": "string", "pattern": "^https://\\S+$" },
-        "alt": { "type": "string", "minLength": 1, "maxLength": 300, "pattern": "\\S" },
+        "alt": {
+          "$comment": "Optional since task 24.4 and never shown: every question image uses the same neutral alt text, because descriptions tended to give the answer away.",
+          "type": "string",
+          "maxLength": 300
+        },
         "source": { "enum": ["own-work", "external"] },
         "author": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S" },
         "licence": {
