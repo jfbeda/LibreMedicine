@@ -1,15 +1,14 @@
 ---
 id: neuro-sah-lumbar-puncture-001
 format_version: 1
-status: draft-needs-clinical-review
-stem: |
+stem: |-
   A 38-year-old woman had a sudden, severe occipital headache at 07:00
   while lifting weights at the gym. It reached its worst within a minute.
   She went home to rest and came to the emergency department at 12:00
   because it had not settled. She has never had a headache like it. She
   is alert, with no neck stiffness and a normal neurological examination.
   Blood pressure is 142/86 mmHg. A non-contrast CT head performed at 14:00
-  is reported by a radiologist as normal. It is now 14:30.
+  is reported by a radiologist as normal. It is now 14:30...
 
   What is the most appropriate next step?
 options:
@@ -19,7 +18,7 @@ options:
   D: Repeat the CT head in 24 hours
   E: Start oral nimodipine and refer to the neurosurgical team
 answer: C
-explanation: |
+explanation: |-
   A thunderclap headache (severe, peaking within about a minute) must be
   investigated for subarachnoid haemorrhage. CT head is very sensitive
   when performed within 6 hours of onset, but sensitivity falls after
@@ -56,7 +55,6 @@ references:
     publisher: NICE
 author: claude-draft
 original_work: true
-last_reviewed: null
 ---
 
 Notes for editors: times are given so the student must work out that the

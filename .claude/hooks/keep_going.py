@@ -76,7 +76,10 @@ next_task = re.sub(r"^\s*- \[ \]\s*", "", open_tasks[0]).strip()
 reason = (
     f"{len(open_tasks)} task(s) in {TODO_FILE} are still unticked. "
     f"Do not stop and do not ask me questions: make the most reasonable choice, "
-    f"note it in DECISIONS.md, and continue. Next task: {next_task} "
+    f"note it in DECISIONS.md, and continue. "
+    f"Shell rule: run ONE simple command per call. Never chain with ; && || or pipes, "
+    f"never add echo exit codes, never cd. Use .venv/bin/python, .venv/bin/pip, .venv/bin/pytest."
+    f"Next task: {next_task} "
     f"When it is finished, change its '- [ ]' to '- [x]' in {TODO_FILE}, then move on to the next one."
 )
 print(json.dumps({"decision": "block", "reason": reason}))
