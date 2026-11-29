@@ -61,6 +61,11 @@ export function isLegacyImage(image: QuestionImage | LegacyQuestionImage): image
   return "credit_missing" in image;
 }
 
+/** Questions whose image was saved before credits and still needs one (task 21.8), in the order given. */
+export function questionsNeedingImageCredit<Q extends { image?: QuestionImage | LegacyQuestionImage }>(questions: Q[]): Q[] {
+  return questions.filter((q) => q.image !== undefined && isLegacyImage(q.image));
+}
+
 /** What the form collects for an image (strings and ticks, straight from the form). */
 export type ImageInput = {
   url: string;
