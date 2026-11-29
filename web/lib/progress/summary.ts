@@ -1,4 +1,4 @@
-import { isAutoTag, tagLabel } from "@/lib/questions/tags";
+import { isAutoTag, isHiddenTag, tagLabel } from "@/lib/questions/tags";
 import type { Question } from "@/lib/questions/types";
 
 export type Attempt = {
@@ -73,7 +73,7 @@ export function tagProgress(
   const tags = new Set<string>();
   for (const q of questions) {
     if (!latest.has(q.id)) continue;
-    for (const tag of q.tags) if (!isAutoTag(tag)) tags.add(tag);
+    for (const tag of q.tags) if (!isAutoTag(tag) && !isHiddenTag(tag)) tags.add(tag);
   }
   return [...tags]
     .map((tag) => topicProgress(questions, latest, { tag, label: tagLabel(tag) }))

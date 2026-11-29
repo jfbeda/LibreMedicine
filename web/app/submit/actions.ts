@@ -3,7 +3,7 @@
 import { updateTag } from "next/cache";
 import { getCurrentUser, getMyDisplayName } from "@/lib/auth/user";
 import { loadQuestionValidator } from "@/lib/questions/load";
-import { BANK_TAG, getAllQuestions, getFileQuestions, getQuestion, getTagSynonyms } from "@/lib/questions/data";
+import { BANK_TAG, getBank, getFileQuestions, getQuestion, getTagSynonyms } from "@/lib/questions/data";
 import { EDIT_CONFLICT_MESSAGE, isEditConflict, saveCalls, trySaveCalls } from "@/lib/questions/conflict";
 import { cleanTags } from "@/lib/questions/tags";
 import {
@@ -44,7 +44,10 @@ export async function submitQuestion(sent: SubmissionInput): Promise<SubmitResul
     author = name;
   }
 
-  const existing = new Set((await getAllQuestions()).map((q) => q.id));
+  // Every id in use, including hidden and deleted questions (24.8): a new question must
+  // never take a deleted one's id, or it would be deleted too.
+  const bank = await getBank();
+  const existing = new Set([...bank.questions.map((q) => q.id), ...bank.versions.keys(), ...bank.deletedIds]);
   const validate = await loadQuestionValidator();
   const supabase = await createClient();
 

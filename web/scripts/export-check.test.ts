@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, rm } from "node:fs/promises";
+import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -43,6 +43,24 @@ describe("export-questions (21.7)", () => {
     // A second export finds nothing to change.
     const again = await exportRows(rows, { questionsDir: dir, validate, questionToFile, log: () => {} });
     expect(again).toMatchObject({ written: 0, unchanged: 2 });
+  });
+
+  it("doesn't write deleted questions and removes their files, site or file-only (24.8)", async () => {
+    const [base] = await loadQuestionsFromDir();
+    const validate = await loadValidator(SCHEMA_PATH);
+    const dir = await mkdtemp(path.join(tmpdir(), "export-"));
+    dirs.push(dir);
+    // Two files already in the folder: one edited on the site, one only ever a file.
+    await writeFile(path.join(dir, "site-deleted-001.md"), questionToFile({ ...base, id: "site-deleted-001" }));
+    await writeFile(path.join(dir, "file-deleted-001.md"), questionToFile({ ...base, id: "file-deleted-001" }));
+    const rows = [
+      { id: "site-kept-001", content: { ...base, id: "site-kept-001" }, hidden: false, version: 1 },
+      { id: "site-deleted-001", content: { ...base, id: "site-deleted-001" }, hidden: false, version: 2 },
+    ];
+    const deletedIds = new Set(["site-deleted-001", "file-deleted-001", "never-existed-001", "../escape"]);
+    const result = await exportRows(rows, { questionsDir: dir, validate, questionToFile, deletedIds, log: () => {} });
+    expect(result).toMatchObject({ written: 1, removed: ["file-deleted-001", "site-deleted-001"] });
+    expect(await readdir(dir)).toEqual(["site-kept-001.md"]);
   });
 
   it("reports a mismatched id and an answer that isn't an option", async () => {

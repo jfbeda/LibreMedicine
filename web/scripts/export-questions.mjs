@@ -11,6 +11,7 @@
  * - Writes each visible question in the standard file format. If the file already
  *   exists, the notes below its front matter are kept.
  * - Hidden questions are listed but not written or deleted: decide by hand.
+ * - Questions an admin deleted (task 24.8) are not written, and their files are removed.
  * - Questions that would fail the validator (for example an image saved before image
  *   credits, task 21.3) are skipped and named, with what's missing (task 21.7).
  * Needs Node 22.6+ (it loads the TypeScript file writer directly).
@@ -50,16 +51,24 @@ async function main() {
   const rows = await res.json();
   const validate = await loadValidator(path.resolve(WEB, "..", "schema", "question.schema.json"));
 
-  const { written, unchanged, skipped, hidden } = await exportRows(rows, {
+  // Questions an admin deleted (24.8). Before migration 0021 the table doesn't exist: none.
+  const delRes = await fetch(`${url}/rest/v1/deleted_questions?select=question_id`, {
+    headers: { apikey: key, Authorization: `Bearer ${key}` },
+  });
+  const deletedIds = new Set(delRes.ok ? (await delRes.json()).map((r) => r.question_id) : []);
+  if (!delRes.ok) console.log("Deleted questions couldn't be read (migration 0021 may not have run); none removed.");
+
+  const { written, unchanged, skipped, hidden, removed } = await exportRows(rows, {
     questionsDir: QUESTIONS,
     validate,
     questionToFile,
+    deletedIds,
   });
 
-  console.log(`\n${written} written, ${unchanged} unchanged, ${skipped.length} skipped.`);
+  console.log(`\n${written} written, ${unchanged} unchanged, ${skipped.length} skipped, ${removed.length} removed.`);
   if (skipped.length) console.log("Skipped questions stay as they are in the database; fix them on the site and export again.");
   if (hidden.length) console.log(`Hidden on the site (not exported; remove by hand if you want): ${hidden.join(", ")}`);
-  if (written) console.log("Next: run the validator, then review and commit the changes in questions/.");
+  if (written || removed.length) console.log("Next: run the validator, then review and commit the changes in questions/.");
 }
 
 main().catch((e) => {

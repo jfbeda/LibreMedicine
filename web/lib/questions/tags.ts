@@ -23,6 +23,16 @@ export function isAutoTag(tag: string): boolean {
   return (AUTO_TAGS as readonly string[]).includes(tag);
 }
 
+/**
+ * Working tags that stay on a question but are never listed, counted or suggested
+ * (24.8): flag-for-deletion asks an admin to delete the question.
+ */
+export const HIDDEN_TAGS = ["flag-for-deletion"] as const;
+
+export function isHiddenTag(tag: string): boolean {
+  return (HIDDEN_TAGS as readonly string[]).includes(tag);
+}
+
 /** "Heart Failure " -> "heart-failure". Returns "" when nothing usable is left. */
 export function normaliseTag(text: string): string {
   const tag = text
@@ -106,10 +116,12 @@ function byUse(a: TagCount, b: TagCount): number {
 /**
  * How many questions carry each tag, most used first. Pass the questions people can
  * see (hidden and out-of-rotation questions left out), so counts match the lists.
+ * Hidden working tags (flag-for-deletion) are left out, so they appear in no tag list.
  */
 export function tagCounts(questions: Question[]): TagCount[] {
   const counts = new Map<string, number>();
-  for (const q of questions) for (const t of new Set(q.tags)) counts.set(t, (counts.get(t) ?? 0) + 1);
+  for (const q of questions)
+    for (const t of new Set(q.tags)) if (!isHiddenTag(t)) counts.set(t, (counts.get(t) ?? 0) + 1);
   return [...counts].map(([tag, count]) => ({ tag, count })).sort(byUse);
 }
 

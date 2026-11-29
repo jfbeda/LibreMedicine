@@ -10,6 +10,7 @@ import { authorName } from "@/lib/questions/author";
 import { getAllQuestions, getQuestion } from "@/lib/questions/data";
 import { nextInTopic, tagsOf } from "@/lib/questions/topics";
 import { optionEntries } from "@/lib/questions/types";
+import { AdminTools } from "./AdminTools";
 import { NextQuestion, SessionProgress, type TopicNext } from "./NextQuestion";
 import { QuestionPlayer } from "./QuestionPlayer";
 import { ReportError } from "./ReportError";
@@ -83,6 +84,9 @@ export default async function QuestionPage({ params }: { params: Params }) {
           <Link href={`/questions/${q.id}/history`}>History</Link>
         </p>
         <ReportError questionId={q.id} />
+        <Suspense fallback={null}>
+          <AdminTools questionId={q.id} />
+        </Suspense>
       </div>
     </main>
   );

@@ -1,4 +1,4 @@
-import { isAutoTag, tagLabel, type TagCount } from "./tags";
+import { isAutoTag, isHiddenTag, tagLabel, type TagCount } from "./tags";
 import type { Question } from "./types";
 
 /**
@@ -65,7 +65,7 @@ export function practicePreselect(tag: string | undefined, counts: TagCount[]): 
  * like needs-reference. Used to follow whichever tag the reader came from (task 20.2).
  */
 export function tagsOf(question: Question): { tag: string; label: string }[] {
-  return question.tags.filter((t) => !isAutoTag(t)).map((tag) => ({ tag, label: tagLabel(tag) }));
+  return question.tags.filter((t) => !isAutoTag(t) && !isHiddenTag(t)).map((tag) => ({ tag, label: tagLabel(tag) }));
 }
 
 /**

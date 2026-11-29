@@ -6,7 +6,9 @@ import { WITHDRAW_AT_REPORTERS } from "@/lib/moderation/flags";
 import { questionsNeedingImageCredit } from "@/lib/images/credit";
 import { getOpenReports } from "@/lib/moderation/reports";
 import { getCommunityQuality } from "@/lib/quality/community";
-import { getAllQuestions, getTagSynonyms } from "@/lib/questions/data";
+import { getBank, getTagSynonyms } from "@/lib/questions/data";
+import { createClient } from "@/lib/supabase/server";
+import { DeleteQuestionButton, UndeleteButton } from "./DeleteQuestionButton";
 import { isAutoTag, tagCounts } from "@/lib/questions/tags";
 import { REPORT_REASONS } from "@/lib/reports/report";
 import { KeepVisibleButton } from "./KeepVisibleButton";
@@ -22,15 +24,26 @@ function preview(stem: string, max = 90): string {
   return flat.length <= max ? flat : `${flat.slice(0, max).replace(/\s+\S*$/, "")}…`;
 }
 
+/** Deleted questions with who deleted them and why (24.8). Empty before migration 0021. */
+async function getDeletedList() {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("deleted_question_list");
+  return error || !data ? [] : data;
+}
+
 async function Moderation() {
   if ((await getMyRole()) !== "admin") return <p className="notice">This page is for admins.</p>;
 
-  const [reports, questions, community, synonyms] = await Promise.all([
+  const [reports, bank, community, synonyms, deletedList] = await Promise.all([
     getOpenReports(),
-    getAllQuestions(),
+    getBank(),
     getCommunityQuality(),
     getTagSynonyms(),
+    getDeletedList(),
   ]);
+  const questions = bank.questions;
+  const flaggedForDeletion = questions.filter((q) => q.tags.includes("flag-for-deletion"));
+  const deletedById = new Map(bank.deleted.map((q) => [q.id, q]));
   // Every tag on any question (hidden-by-rating ones too), for the merge form's suggestions.
   const tags = tagCounts(questions).filter((t) => !isAutoTag(t.tag));
   const { ratings, withdrawn } = community;
@@ -46,7 +59,7 @@ async function Moderation() {
     <div className="stack">
       <p className="muted small reading">
         Questions go straight into the bank and anyone can improve them. This page is for what needs a person: error
-        reports, questions taken out of rotation, and questions sinking through low ratings.
+        reports, questions taken out of rotation, questions sinking through low ratings, and deleting questions.
       </p>
 
       {withdrawnQuestions.length > 0 && (
@@ -165,6 +178,51 @@ async function Moderation() {
                 </Link>
               </li>
             ))}
+          </ul>
+        </section>
+      )}
+
+      {flaggedForDeletion.length > 0 && (
+        <section aria-labelledby="flagged">
+          <h2 id="flagged">Flagged for deletion ({flaggedForDeletion.length})</h2>
+          <p className="muted small reading">
+            Someone tagged these flag-for-deletion. Check each one, then delete it or remove the tag. The tag isn&apos;t
+            shown in any tag list.
+          </p>
+          <ul className="history">
+            {flaggedForDeletion.map((q) => (
+              <li key={q.id} className="row spread">
+                <Link href={`/questions/${q.id}`}>{preview(q.stem, 60)}</Link>
+                <DeleteQuestionButton questionId={q.id} label="Delete" />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {deletedList.length > 0 && (
+        <section aria-labelledby="deleted">
+          <h2 id="deleted">Deleted ({deletedList.length})</h2>
+          <p className="muted small reading">
+            Deleted questions appear nowhere else, but their answers, ratings and history are kept. Undo brings one back
+            as it was.
+          </p>
+          <ul className="history">
+            {deletedList.map((d) => {
+              const q = deletedById.get(d.question_id);
+              return (
+                <li key={d.question_id} className="stack">
+                  <span className="row spread">
+                    <span>{q ? preview(q.stem, 60) : d.question_id}</span>
+                    <UndeleteButton questionId={d.question_id} />
+                  </span>
+                  <span className="muted small">
+                    {d.question_id} · deleted by {d.deleted_by_name}, {dateFormat.format(new Date(d.deleted_at))}
+                    {d.reason && <> · &ldquo;{d.reason}&rdquo;</>}
+                  </span>
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}

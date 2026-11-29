@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { getAllQuestions, getListedQuestions, getTagDescriptions } from "@/lib/questions/data";
 import { createClient } from "@/lib/supabase/server";
 import { rankQuestions } from "@/lib/quality/ranking";
-import { isAutoTag, TAG_PATTERN, tagCounts, tagLabel } from "@/lib/questions/tags";
+import { isAutoTag, isHiddenTag, TAG_PATTERN, tagCounts, tagLabel } from "@/lib/questions/tags";
 import { questionsForTopic } from "@/lib/questions/topics";
 import { estimateOf } from "@/lib/questions/types";
 import { QuestionList, type QuestionListItem } from "./QuestionList";
@@ -64,7 +64,8 @@ function preview(stem: string, max = 140): string {
 
 export default async function TopicPage({ params }: { params: Params }) {
   const { tag } = await params;
-  if (!TAG_PATTERN.test(tag)) notFound();
+  // Hidden working tags (flag-for-deletion) have no page; admins see them on Moderation (24.8).
+  if (!TAG_PATTERN.test(tag) || isHiddenTag(tag)) notFound();
 
   // Best-rated first (new questions in the middle); hidden and out-of-rotation questions left out.
   const [{ questions: listed, community }, { available, descriptions }] = await Promise.all([

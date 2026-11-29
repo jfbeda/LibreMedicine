@@ -13,8 +13,9 @@ import {
   tagLabel,
   tagProblems,
 } from "./tags";
+import { tagsOf } from "./topics";
 
-const q = (id: string, tags: string[]) => ({ id, tags }) as Question;
+const q =(id: string, tags: string[]) => ({ id, tags }) as Question;
 
 describe("normaliseTag and parseTags", () => {
   it("makes lower-case kebab-case and drops what's left empty", () => {
@@ -55,6 +56,15 @@ describe("tagCounts", () => {
       { tag: "respiratory", count: 2 },
       { tag: "asthma", count: 1 },
     ]);
+  });
+
+  it("never lists flag-for-deletion, so it's in no tag list, Top tags or suggestion (24.8)", () => {
+    const counts = tagCounts([q("a", ["asthma", "flag-for-deletion"]), q("b", ["flag-for-deletion"])]);
+    expect(counts).toEqual([{ tag: "asthma", count: 1 }]);
+    expect(suggestTags(counts, "flag", []).map((s) => s.tag)).toEqual([]);
+    expect(tagsOf(q("a", ["asthma", "flag-for-deletion"])).map((t) => t.tag)).toEqual(["asthma"]);
+    // It stays on the question when saved, so the request reaches an admin.
+    expect(cleanTags(["asthma", "flag-for-deletion"])).toEqual(["asthma", "flag-for-deletion"]);
   });
 });
 

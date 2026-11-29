@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth/user";
 import { getAnswerStats, getRatingStats } from "@/lib/quality/data";
 import { qualityScore } from "@/lib/quality/wilson";
 import { questionHrefFromMyQuestions } from "@/lib/questions/back";
+import { getBank } from "@/lib/questions/data";
 import { firstTagOf } from "@/lib/questions/topics";
 import type { Question } from "@/lib/questions/types";
 import { createClient } from "@/lib/supabase/server";
@@ -49,7 +50,7 @@ async function MyQuestions() {
     );
   }
 
-  const [answers, ratings] = await Promise.all([getAnswerStats(), getRatingStats()]);
+  const [answers, ratings, bank] = await Promise.all([getAnswerStats(), getRatingStats(), getBank()]);
 
   return (
     <ul className="question-list">
@@ -57,6 +58,7 @@ async function MyQuestions() {
         const q = row.content as unknown as Question;
         const answered = answers.get(row.id);
         const rated = ratings.get(row.id);
+        const deleted = bank.deletedIds.has(row.id);
         return (
           <li key={row.id} className="card stack submission">
             <div className="row spread small">
@@ -64,7 +66,11 @@ async function MyQuestions() {
                 {firstTagOf(q)?.label ?? "No tags"} · added {dateFormat.format(new Date(row.created_at))}
                 {row.version > 1 && ` · edited ${row.version - 1} time${row.version === 2 ? "" : "s"}`}
               </span>
-              {row.hidden && <span className="badge">Hidden by an admin</span>}
+              {deleted ? (
+                <span className="badge">Deleted by an admin</span>
+              ) : (
+                row.hidden && <span className="badge">Hidden by an admin</span>
+              )}
             </div>
             <p className="submission-stem">{preview(q.stem ?? "")}</p>
             <p className="small muted">
@@ -74,7 +80,7 @@ async function MyQuestions() {
               {rated &&
                 ` · rated ${rated.meanStars.toFixed(1)}★ by ${rated.count} (quality ${qualityScore(rated).toFixed(2)})`}
             </p>
-            {!row.hidden && (
+            {!row.hidden && !deleted && (
               <p className="small">
                 <Link href={questionHrefFromMyQuestions(row.id)}>View question</Link>
               </p>
