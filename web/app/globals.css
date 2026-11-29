@@ -1485,6 +1485,22 @@ label.option:hover {
   color: inherit;
 }
 
+/* The credit behind a disclosure (24.5): a quiet summary with a full-size tap target. */
+.image-credit-details summary {
+  display: list-item; /* keeps the open/closed triangle */
+  width: fit-content;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding-block: 0.75rem;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.image-credit-details p {
+  margin: 0;
+}
+
 .image-credit {
   border: 1px solid var(--border);
   border-radius: var(--radius);
