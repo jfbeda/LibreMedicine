@@ -127,7 +127,7 @@ npm run a11y         # needs a build first; axe in headless Chrome, light and da
 ## 7. Where things stand (November 2026)
 
 - Phases 0 to 18 are done. Recent work: the layout clean-up and new logo, a Start button at the top of Practise (18.1), explanation placeholders and template (18.2), and "how others answered" bars (18.3).
-- **Open tasks:** Phase 19 (a "minor edit" option, options numbered 1 to 5 in the editor, optional reference title and publisher, the stretched image in the uploader) and Phase 20 (community tags instead of the fixed `TOPICS` list, Stack Exchange style). Read the task notes in `TODO.md`; they're detailed.
+- **Open tasks:** Phase 19 (a "minor edit" option, options numbered 1 to 5 in the editor, optional reference title and publisher, the stretched image in the uploader) and Phase 20 (community tags, Stack Exchange style; since 23.2 there is no fixed list of specialties at all, only tags). Read the task notes in `TODO.md`; they're detailed.
 - **Waiting on the owner** (`BLOCKERS.md`): deploying to Vercel, the contact email setting, an email sender (SMTP), owner decisions (code licence, next exam), and generated database types.
 - **Known stale text:** `README.md` still says only the first migration has been run on the live project; all 12 have been.
 

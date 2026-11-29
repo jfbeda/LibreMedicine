@@ -7,15 +7,13 @@ import { loadQuestionsFromDir, REPO_ROOT } from "./load";
 import { compileQuestionSchema, isQuestionFilename, parseQuestionFile, splitFrontMatter } from "./parse";
 import { tagCounts } from "./tags";
 import {
-  FEATURED_TAGS,
-  featuredSummaries,
+  firstTagOf,
   nextInTopic,
   practicePreselect,
   practiceSections,
   questionsForTopic,
   tagsOf,
-  TOP_TAGS_MIN_COUNT,
-  topicSections,
+  tagSummaries,
   topTagSummaries,
 } from "./topics";
 import { optionEntries, type Question } from "./types";
@@ -34,22 +32,8 @@ describe("the real question bank", () => {
     expect(new Set(questions.map((q) => q.id)).size).toBe(questions.length);
   });
 
-  it("puts every question in at least one featured specialty", () => {
-    const topicTags = FEATURED_TAGS.map((t) => t.tag);
-    const orphans = questions.filter((q) => !q.tags.some((tag) => topicTags.includes(tag))).map((q) => q.id);
-    expect(orphans).toEqual([]);
-  });
-
   it("keeps the CLAUDE.md status on every seed question Claude wrote", () => {
     expect(questions.every((q) => q.status === "draft-needs-clinical-review")).toBe(true);
-  });
-
-  it("counts featured specialties correctly", () => {
-    const summaries = featuredSummaries(tagCounts(questions));
-    for (const s of summaries) {
-      expect(s.total).toBe(questionsForTopic(questions, s.tag).length);
-    }
-    expect(summaries.every((s) => s.total > 0)).toBe(true);
   });
 
   it("counts every tag to match its question list (20.2)", () => {
@@ -63,101 +47,94 @@ describe("the real question bank", () => {
   });
 });
 
-describe("Topics sections (20.3)", () => {
-  const make = (id: string, tags: string[]) => ({ id, tags }) as Question;
+describe("tags instead of specialties (23.2)", () => {
+  const counts = [
+    { tag: "prescribing", count: 9 },
+    { tag: "needs-reference", count: 7 },
+    { tag: "investigations", count: 3 },
+    { tag: "anticoagulation", count: 4 },
+    { tag: "diabetes", count: 3 },
+    { tag: "asthma", count: 1 },
+  ];
 
-  it("keeps featured specialties in their fixed order, leaving out empty ones", () => {
-    const counts = tagCounts([make("a", ["respiratory"]), make("b", ["cardiovascular", "respiratory"])]);
-    expect(featuredSummaries(counts).map((s) => s.tag)).toEqual(["cardiovascular", "respiratory"]);
+  it("lists every tag except automatic ones, most used first, then by name", () => {
+    expect(tagSummaries(counts).map((t) => t.tag)).toEqual([
+      "prescribing",
+      "anticoagulation",
+      "diabetes",
+      "investigations",
+      "asthma",
+    ]);
+    expect(tagSummaries(counts)[0]).toEqual({ tag: "prescribing", label: "Prescribing", total: 9 });
   });
 
-  it("shows a new tag under Top tags once enough questions use it, with no code change", () => {
-    const bank = [make("a", ["respiratory", "sepsis"])];
-    expect(topTagSummaries(tagCounts(bank)).map((t) => t.tag)).not.toContain("sepsis");
-    for (let i = 1; i < TOP_TAGS_MIN_COUNT; i++) bank.push(make(`b${i}`, ["sepsis"]));
-    expect(topTagSummaries(tagCounts(bank))).toContainEqual({ tag: "sepsis", label: "Sepsis", total: TOP_TAGS_MIN_COUNT });
+  it("shows the most used tags on the Topics page, up to the limit", () => {
+    expect(topTagSummaries(counts, 2).map((t) => t.tag)).toEqual(["prescribing", "anticoagulation"]);
+    // A tag on a single question still appears when there's room.
+    expect(topTagSummaries(counts).map((t) => t.tag)).toContain("asthma");
   });
 
-  it("leaves featured and automatic tags out of Top tags, most used first, up to the limit", () => {
-    const counts = [
-      { tag: "prescribing", count: 9 },
-      { tag: "needs-reference", count: 7 },
-      { tag: "investigations", count: 3 },
-      { tag: "anticoagulation", count: 4 },
-      { tag: "diabetes", count: 3 },
-      { tag: "asthma", count: 1 },
-    ];
-    expect(topTagSummaries(counts).map((t) => t.tag)).toEqual(["anticoagulation", "diabetes", "investigations"]);
-    expect(topTagSummaries(counts, 2)).toHaveLength(2);
-    expect(topTagSummaries(counts, 12, 1).map((t) => t.tag)).toContain("asthma");
-  });
-
-  it("gives the real bank both sections", async () => {
-    const { specialties, topTags } = topicSections(tagCounts(await loadQuestionsFromDir()));
-    expect(specialties.length).toBeGreaterThan(0);
-    expect(topTags.length).toBeGreaterThan(0);
-    expect(topTags.every((t) => t.total >= TOP_TAGS_MIN_COUNT)).toBe(true);
+  it("gives the real bank a list of tags with no fixed specialties", async () => {
+    const bank = await loadQuestionsFromDir();
+    const tags = topTagSummaries(tagCounts(bank));
+    expect(tags.length).toBeGreaterThan(0);
+    for (const t of tags) expect(t.total).toBe(questionsForTopic(bank, t.tag).length);
   });
 });
 
-describe("practiceSections (20.8)", () => {
+describe("practiceSections (20.8, 23.2)", () => {
   const counts = [
     { tag: "respiratory", count: 4 },
     { tag: "drug-interactions", count: 3 },
     { tag: "bronchiolitis", count: 1 },
+    { tag: "needs-reference", count: 2 },
   ];
 
-  it("puts followed tags first, in follow order, and leaves them out of the other groups", () => {
-    const s = practiceSections(counts, ["bronchiolitis", "respiratory", "not-in-bank"]);
+  it("puts followed tags first, in follow order, then the most used, then the rest under More tags", () => {
+    const s = practiceSections(counts, ["bronchiolitis", "respiratory", "not-in-bank"], 1);
     expect(s.yourTags.map((t) => t.tag)).toEqual(["bronchiolitis", "respiratory"]);
     expect(s.yourTags[1]).toEqual({ tag: "respiratory", label: "Respiratory", total: 4 });
-    expect(s.specialties.map((t) => t.tag)).not.toContain("respiratory");
     expect(s.topTags.map((t) => t.tag)).toEqual(["drug-interactions"]);
+    expect(s.moreTags).toEqual([]);
   });
 
-  it("is the usual groups when nothing is followed", () => {
-    expect(practiceSections(counts, [])).toEqual({ yourTags: [], ...topicSections(counts) });
+  it("offers every tag somewhere, exactly once, without automatic tags", () => {
+    const s = practiceSections(counts, [], 2);
+    expect(s.yourTags).toEqual([]);
+    expect(s.topTags.map((t) => t.tag)).toEqual(["respiratory", "drug-interactions"]);
+    expect(s.moreTags.map((t) => t.tag)).toEqual(["bronchiolitis"]);
   });
 });
 
 describe("practicePreselect (20.5)", () => {
   const counts = [
     { tag: "respiratory", count: 4 },
-    { tag: "drug-interactions", count: 3 },
     { tag: "bronchiolitis", count: 1 },
     { tag: "needs-reference", count: 1 },
   ];
-  const sections = topicSections(counts);
 
-  it("ticks an existing box for a specialty or top tag", () => {
-    expect(practicePreselect("respiratory", counts, sections)).toMatchObject({ tag: "respiratory", extra: false });
-    expect(practicePreselect("drug-interactions", counts, sections)).toMatchObject({ extra: false });
-  });
-
-  it("adds any other tag in the bank as an extra box", () => {
-    expect(practicePreselect("bronchiolitis", counts, sections)).toEqual({
-      tag: "bronchiolitis",
-      label: "Bronchiolitis",
-      total: 1,
-      extra: true,
-    });
+  it("ticks any tag in the bank, wherever its box is", () => {
+    expect(practicePreselect("respiratory", counts)).toEqual({ tag: "respiratory", label: "Respiratory", total: 4 });
+    expect(practicePreselect("bronchiolitis", counts)).toMatchObject({ tag: "bronchiolitis", total: 1 });
   });
 
   it("ignores unknown, missing and automatic tags", () => {
-    expect(practicePreselect("made-up", counts, sections)).toBeNull();
-    expect(practicePreselect(undefined, counts, sections)).toBeNull();
-    expect(practicePreselect("needs-reference", counts, sections)).toBeNull();
+    expect(practicePreselect("made-up", counts)).toBeNull();
+    expect(practicePreselect(undefined, counts)).toBeNull();
+    expect(practicePreselect("needs-reference", counts)).toBeNull();
   });
 });
 
-describe("tagsOf", () => {
-  it("lists featured specialties first, then other tags, without needs-reference", () => {
+describe("tagsOf and firstTagOf", () => {
+  it("lists a question's tags as written, without needs-reference", () => {
     const q = { id: "x", tags: ["asthma", "needs-reference", "paediatrics", "respiratory"] } as Question;
     expect(tagsOf(q)).toEqual([
-      { tag: "respiratory", label: "Respiratory", featured: true },
-      { tag: "paediatrics", label: "Paediatrics", featured: true },
-      { tag: "asthma", label: "Asthma", featured: false },
+      { tag: "asthma", label: "Asthma" },
+      { tag: "paediatrics", label: "Paediatrics" },
+      { tag: "respiratory", label: "Respiratory" },
     ]);
+    expect(firstTagOf(q)).toEqual({ tag: "asthma", label: "Asthma" });
+    expect(firstTagOf({ id: "y", tags: ["needs-reference"] } as Question)).toBeUndefined();
   });
 });
 

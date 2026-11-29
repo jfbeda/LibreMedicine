@@ -6,7 +6,7 @@ import { ImageCredit } from "@/components/ImageCredit";
 import { Paragraphs } from "@/components/Paragraphs";
 import { DISCLAIMER } from "@/lib/disclaimer";
 import { getAllQuestions, getQuestion } from "@/lib/questions/data";
-import { nextInTopic, tagsOf, topicsOf } from "@/lib/questions/topics";
+import { nextInTopic, tagsOf } from "@/lib/questions/topics";
 import { optionEntries } from "@/lib/questions/types";
 import { NextQuestion, SessionProgress, type TopicNext } from "./NextQuestion";
 import { QuestionPlayer } from "./QuestionPlayer";
@@ -21,9 +21,8 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { id } = await params;
-  const q = await getQuestion(id);
-  const topic = q ? topicsOf(q)[0]?.label : undefined;
-  return { title: `${topic ? `${topic} question` : "Question"} · LibreMedicine` };
+  // No tag in the title: a condition tag could give the answer away (23.2).
+  return { title: (await getQuestion(id)) ? "Question · LibreMedicine" : "Question not found · LibreMedicine" };
 }
 
 export default async function QuestionPage({ params }: { params: Params }) {
@@ -32,17 +31,16 @@ export default async function QuestionPage({ params }: { params: Params }) {
   const q = all.find((question) => question.id === id);
   if (!q) notFound();
 
-  // Any of the question's tags can be followed (?topic=asthma from /topics/asthma), but only
-  // featured specialties are named before answering: a condition tag could give the answer away.
+  // Any of the question's tags can be followed (?topic=asthma from /topics/asthma). No tag is
+  // named unless the reader came from it: a condition tag could give the answer away (23.2).
   const topics: TopicNext[] = tagsOf(q).map((t) => ({
     ...t,
     nextId: nextInTopic(all, t.tag, q.id)?.id ?? null,
   }));
-  const specialty = topicsOf(q)[0];
 
   return (
     <main className="container wide stack question-page">
-      <h1 className="visually-hidden">{specialty ? `${specialty.label} question` : "Question"}</h1>
+      <h1 className="visually-hidden">Question</h1>
       <Suspense fallback={null}>
         <SessionProgress questionId={q.id} />
       </Suspense>

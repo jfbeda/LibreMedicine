@@ -1,14 +1,26 @@
 import Link from "next/link";
 import { accuracy, TAG_PROGRESS_MIN_ANSWERED, type TopicProgress } from "@/lib/progress/summary";
 
-/** "Your tags" on the Progress page (task 20.9). Renders nothing until a tag has enough answers. */
+/**
+ * "By tag, weakest first" on the Progress page (tasks 20.9 and 23.2): the tags you've
+ * answered most questions in. Until a tag has enough answers, says what's needed.
+ */
 export function TagProgressTable({ rows }: { rows: TopicProgress[] }) {
-  if (rows.length === 0) return null;
+  if (rows.length === 0) {
+    return (
+      <section aria-labelledby="by-tag">
+        <h2 id="by-tag">By tag</h2>
+        <p className="muted">
+          Answer at least {TAG_PROGRESS_MIN_ANSWERED} questions with the same tag to see how you&apos;re doing in it.
+        </p>
+      </section>
+    );
+  }
   return (
-    <section aria-labelledby="your-tags">
-      <h2 id="your-tags">Your tags</h2>
+    <section aria-labelledby="by-tag">
+      <h2 id="by-tag">By tag, weakest first</h2>
       <p className="muted small">
-        The other tags you&apos;ve answered most questions in (at least {TAG_PROGRESS_MIN_ANSWERED} each).
+        The tags you&apos;ve answered most questions in (at least {TAG_PROGRESS_MIN_ANSWERED} each).
       </p>
       <div className="table-wrap">
         <table className="tag-progress">

@@ -29,7 +29,7 @@ export async function startPractice(_prev: PracticeFormState, formData: FormData
       count: formData.get("count"),
       order: formData.get("order"),
     },
-    // Any tag in the bank can be practised: specialties, top tags or any other (task 20.3).
+    // Any tag in the bank can be practised (tasks 20.3 and 23.2).
     (await getTagCounts()).map((t) => t.tag),
   );
 

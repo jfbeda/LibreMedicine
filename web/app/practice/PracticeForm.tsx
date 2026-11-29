@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useId, useState } from "react";
 import { PRACTICE_SIZES } from "@/lib/practice/select";
+import { filterTags } from "@/lib/questions/tags";
 import type { TopicSummary } from "@/lib/questions/topics";
 import { startPractice, type PracticeFormState } from "./actions";
 
@@ -19,12 +20,15 @@ function TopicBoxes({
   topics,
   ticked,
   allTicked = false,
+  shown,
 }: {
   legend: string;
   topics: TopicSummary[];
   ticked?: string;
   /** Tick every box (Your tags, 20.8). */
   allTicked?: boolean;
+  /** When set, only these tags are visible (the More tags filter); hidden boxes keep their ticks. */
+  shown?: Set<string>;
 }) {
   if (topics.length === 0) return null;
   return (
@@ -32,7 +36,7 @@ function TopicBoxes({
       <legend>{legend}</legend>
       <div className="checkbox-grid">
         {topics.map((t) => (
-          <label key={t.tag} className="row">
+          <label key={t.tag} className="row" hidden={shown ? !shown.has(t.tag) : undefined}>
             <input type="checkbox" name="topics" value={t.tag} defaultChecked={allTicked || t.tag === ticked} />
             <span>
               {t.label} <span className="muted small">({t.total})</span>
@@ -44,18 +48,54 @@ function TopicBoxes({
   );
 }
 
+/**
+ * Every tag not shown above (task 23.2), folded away with a filter box, so any tag can be
+ * practised without leaving the form. Open from the start if the ticked tag is in here.
+ */
+function MoreTags({ topics, ticked }: { topics: TopicSummary[]; ticked?: string }) {
+  const id = useId();
+  const [query, setQuery] = useState("");
+  if (topics.length === 0) return null;
+  const shown = new Set(filterTags(topics, query).map((t) => t.tag));
+  return (
+    <details className="more-tags" open={topics.some((t) => t.tag === ticked) || undefined}>
+      <summary>More tags ({topics.length})</summary>
+      <div className="stack">
+        <label className="field" htmlFor={`${id}-filter`}>
+          <span>Find a tag</span>
+          <input
+            id={`${id}-filter`}
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="e.g. asthma"
+            autoComplete="off"
+          />
+        </label>
+        <p className="visually-hidden" role="status">
+          {query ? `${shown.size} ${shown.size === 1 ? "tag matches" : "tags match"}` : ""}
+        </p>
+        <TopicBoxes legend="Other tags" topics={topics} ticked={ticked} shown={shown} />
+        {shown.size === 0 && <p className="muted small">No tag matches “{query}”.</p>}
+      </div>
+    </details>
+  );
+}
+
 export function PracticeForm({
   yourTags = [],
-  specialties,
   topTags,
+  moreTags = [],
   preselect,
 }: {
   /** Tags the user follows (20.8), shown first and ticked. */
   yourTags?: TopicSummary[];
-  specialties: TopicSummary[];
+  /** The most used other tags. */
   topTags: TopicSummary[];
-  /** A tag to tick, from a tag page's "Practise these questions" (20.5); `extra` if it's in neither group. */
-  preselect?: (TopicSummary & { extra: boolean }) | null;
+  /** Every other tag, under "More tags" (23.2). */
+  moreTags?: TopicSummary[];
+  /** A tag to tick, from a tag page's "Practise these questions" (20.5). */
+  preselect?: TopicSummary | null;
 }) {
   const [state, action, pending] = useActionState<PracticeFormState, FormData>(startPractice, {});
   const startButton = (
@@ -84,12 +124,11 @@ export function PracticeForm({
           Leave all unticked for questions from every topic. Ticking several gives questions with any of them.
         </p>
         <div className="stack">
-          {preselect?.extra && <TopicBoxes legend="From the tag page" topics={[preselect]} ticked={preselect.tag} />}
           <TopicBoxes legend="Your tags" topics={yourTags} allTicked />
-          <TopicBoxes legend="Specialties" topics={specialties} ticked={preselect?.tag} />
-          <TopicBoxes legend="Top tags" topics={topTags} ticked={preselect?.tag} />
+          <TopicBoxes legend="Most used tags" topics={topTags} ticked={preselect?.tag} />
+          <MoreTags topics={moreTags} ticked={preselect?.tag} />
           <p className="small">
-            <Link href="/tags">Browse all tags</Link>
+            <Link href="/tags">Browse all tags</Link> <span className="muted">(with descriptions)</span>
           </p>
         </div>
       </fieldset>

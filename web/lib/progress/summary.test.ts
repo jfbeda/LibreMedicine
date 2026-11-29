@@ -29,17 +29,16 @@ describe("summarizeProgress", () => {
     const s = summarizeProgress(questions, []);
     expect(s.answered).toBe(0);
     expect(s.correct).toBe(0);
-    expect(s.weakTopics).toEqual([]);
+    expect(s.tags).toEqual([]);
     expect(s.revisit).toEqual([]);
-    expect(s.topics.map((t) => t.tag)).toEqual(["cardiovascular", "respiratory", "emergency-medicine", "prescribing"]);
   });
 
   it("counts each question once, using the latest attempt", () => {
     const s = summarizeProgress(questions, [at("resp-1", false, 1), at("resp-1", true, 2), at("resp-2", false, 3)]);
     expect(s.answered).toBe(2);
     expect(s.correct).toBe(1);
-    const resp = s.topics.find((t) => t.tag === "respiratory");
-    expect(resp).toMatchObject({ total: 2, answered: 2, correct: 1 });
+    // respiratory has only 2 answered, below the 3 a tag needs to be listed.
+    expect(s.tags).toEqual([]);
   });
 
   it("lists questions whose latest attempt was wrong, newest first", () => {
@@ -52,15 +51,31 @@ describe("summarizeProgress", () => {
     expect(s.revisit.map((x) => x.id)).toEqual(["cardio-1", "resp-2"]);
   });
 
-  it("orders weak topics by accuracy, lowest first", () => {
-    const s = summarizeProgress(questions, [at("cardio-1", false, 1), at("resp-1", true, 2), at("resp-2", false, 3)]);
-    expect(s.weakTopics.map((t) => t.tag)).toEqual(["cardiovascular", "respiratory"]);
-  });
-
-  it("counts a question in every topic it belongs to", () => {
-    const s = summarizeProgress(questions, [at("presc-1", true, 1)]);
-    expect(s.topics.find((t) => t.tag === "prescribing")?.answered).toBe(1);
-    expect(s.topics.find((t) => t.tag === "emergency-medicine")?.answered).toBe(1);
+  it("lists tags weakest first, counting a question in every tag it has (23.2)", () => {
+    const bank = [
+      q("r1", ["respiratory", "asthma"]),
+      q("r2", ["respiratory", "asthma"]),
+      q("r3", ["respiratory", "asthma"]),
+      q("r4", ["respiratory"]),
+      q("c1", ["cardiovascular"]),
+      q("c2", ["cardiovascular"]),
+      q("c3", ["cardiovascular"]),
+    ];
+    const s = summarizeProgress(bank, [
+      at("r1", true, 1),
+      at("r2", true, 2),
+      at("r3", false, 3),
+      at("r4", true, 4),
+      at("c1", false, 5),
+      at("c2", false, 6),
+      at("c3", true, 7),
+    ]);
+    // cardiovascular 1/3, asthma 2/3, respiratory 3/4.
+    expect(s.tags.map((t) => [t.tag, t.answered, t.correct])).toEqual([
+      ["cardiovascular", 3, 1],
+      ["asthma", 3, 2],
+      ["respiratory", 4, 3],
+    ]);
   });
 
   it("ignores attempts at removed questions in counts but keeps them in history", () => {
@@ -89,10 +104,11 @@ describe("tagProgress", () => {
   ];
   const latestOf = (attempts: Attempt[]) => latestAttempts(attempts);
 
-  it("lists only tags with at least 3 answered, leaving out featured and automatic tags", () => {
+  it("lists only tags with at least 3 answered, leaving out automatic tags", () => {
     const latest = latestOf([at("a1", true, 1), at("a2", false, 2), at("a3", true, 3), at("p1", true, 4)]);
     const rows = tagProgress(bank, latest);
-    // asthma: 3 answered; paediatrics-x: 2 (a3, p1), below the threshold; respiratory is featured; needs-reference is automatic.
+    // asthma: 3 answered; paediatrics-x: 2 (a3, p1) and respiratory: 1, below the threshold;
+    // needs-reference is automatic.
     expect(rows).toEqual([{ tag: "asthma", label: tagLabel("asthma"), total: 4, answered: 3, correct: 2 }]);
   });
 
@@ -111,7 +127,7 @@ describe("tagProgress", () => {
   it("is empty when nothing is answered and appears in the summary", () => {
     expect(tagProgress(bank, new Map())).toEqual([]);
     const s = summarizeProgress(bank, [at("c1", true, 1), at("c2", true, 2), at("c3", false, 3)]);
-    expect(s.yourTags.map((t) => t.tag)).toEqual(["copd"]);
+    expect(s.tags.map((t) => t.tag)).toEqual(["copd"]);
   });
 });
 

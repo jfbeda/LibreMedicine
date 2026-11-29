@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getTagCounts } from "@/lib/questions/data";
 import { getMyFollows } from "@/lib/questions/follows";
-import { practicePreselect, practiceSections, topicSections } from "@/lib/questions/topics";
+import { practicePreselect, practiceSections } from "@/lib/questions/topics";
 import { PracticeForm } from "./PracticeForm";
 
 export const metadata: Metadata = { title: "Practise · LibreMedicine" };
@@ -18,12 +18,12 @@ async function FormWithTag({ searchParams }: { searchParams: SearchParams }) {
   const sections = practiceSections(counts, follows.tags);
   const tag = Array.isArray(params.tag) ? params.tag[0] : params.tag;
   // A followed tag is already ticked under "Your tags".
-  const preselect = tag && follows.tags.includes(tag) ? null : practicePreselect(tag, counts, sections);
+  const preselect = tag && follows.tags.includes(tag) ? null : practicePreselect(tag, counts);
   return <PracticeForm {...sections} preselect={preselect} />;
 }
 
 export default async function PracticePage({ searchParams }: { searchParams: SearchParams }) {
-  const sections = topicSections(await getTagCounts());
+  const sections = practiceSections(await getTagCounts(), []);
   return (
     <main className="container">
       <h1>Practise</h1>
