@@ -1,10 +1,11 @@
 /**
- * The LibreMedicine mark (task 23.4): a joined "LM" monogram. One stroke runs down the
- * L, along its foot and up into the M. Colours follow the theme tokens. The same
- * drawing, with fixed colours, is the favicon in app/icon.svg; the other variants are
- * in docs/design/logo-variants.md.
+ * The LibreMedicine mark (task 23.4, variant A chosen by the owner): a joined "LM"
+ * monogram. The M's first stroke is also the L's upright, with the L's foot at the
+ * bottom left, drawn as one stroke from the end of the foot. Colours follow the theme
+ * tokens. The same drawing, with fixed colours, is the favicon in app/icon.svg; the
+ * other variants are in docs/design/logo-variants.md.
  */
-export const LOGO_PATH = "M6.5 7.5V24.5H13V7.5L19.5 16.5L26 7.5V24.5";
+export const LOGO_PATH = "M15 25H9V7L16 17L23 7V25";
 
 export function LogoMark({ size = 32 }: { size?: number }) {
   return (
@@ -14,7 +15,7 @@ export function LogoMark({ size = 32 }: { size?: number }) {
         d={LOGO_PATH}
         className="logo-ink"
         fill="none"
-        strokeWidth="2.8"
+        strokeWidth="3"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
