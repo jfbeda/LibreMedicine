@@ -99,7 +99,6 @@ author: <your-name-or-handle>
 # patient gave written consent for open publication.
 # image:
 #   url: <https://...>
-#   alt: <Short description for screen readers>
 #   source: external
 #   author: <Creator's name>
 #   licence: CC-BY-SA-4.0

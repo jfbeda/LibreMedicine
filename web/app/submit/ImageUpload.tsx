@@ -3,7 +3,7 @@
 import { useId, useRef, useState } from "react";
 import { cleanImage } from "@/lib/images/clean";
 import { IMAGE_LICENCES, MAX_CREDIT_LENGTH, MAX_IMAGE_NOTE_LENGTH, newImageInput, type ImageInput } from "@/lib/images/credit";
-import { checkImageFile, IMAGE_BUCKET, imageObjectPath, imagePath, MAX_ALT_LENGTH } from "@/lib/images/image";
+import { checkImageFile, IMAGE_BUCKET, imageObjectPath, imagePath, QUESTION_IMAGE_ALT } from "@/lib/images/image";
 import { createClient } from "@/lib/supabase/client";
 
 /**
@@ -92,22 +92,7 @@ export function ImageUpload({
       {value ? (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element -- user images from our own storage bucket */}
-          <img
-            src={value.url}
-            alt={value.alt || "Uploaded image (add a description below)"}
-            className="question-image"
-          />
-          <label className="field">
-            <span>
-              Describe the image <span className="muted small">(read aloud by screen readers)</span>
-            </span>
-            <input
-              value={value.alt}
-              maxLength={MAX_ALT_LENGTH}
-              onChange={(e) => set("alt", e.target.value)}
-              placeholder="e.g. ECG showing ST elevation in leads II, III and aVF"
-            />
-          </label>
+          <img src={value.url} alt={QUESTION_IMAGE_ALT} className="question-image" />
 
           <fieldset className="image-credit stack">
             <legend>Where is this image from?</legend>

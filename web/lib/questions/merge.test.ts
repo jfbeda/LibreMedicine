@@ -83,11 +83,16 @@ describe("mergeBank", () => {
     const old = { ...base, id: "old-image-001", image: { url, alt: "Chest X-ray" } } as unknown as Question;
     const m = mergeBank(files, [row(old)], validate);
     expect(m.invalid).toEqual([]);
-    expect(m.questions.find((q) => q.id === "old-image-001")?.image).toEqual({
-      url,
-      alt: "Chest X-ray",
-      credit_missing: true,
-    });
+    // The old description is dropped (24.4): it's never shown.
+    expect(m.questions.find((q) => q.id === "old-image-001")?.image).toEqual({ url, credit_missing: true });
+  });
+
+  it("keeps a legacy image that has only a url (24.4)", () => {
+    const url = "https://abc.supabase.co/storage/v1/object/public/question-images/x/abcdefghijklmnop.png";
+    const old = { ...files[0], id: "old-image-002", image: { url } } as unknown as Question;
+    const m = mergeBank(files, [row(old)], validate);
+    expect(m.invalid).toEqual([]);
+    expect(m.questions.find((q) => q.id === "old-image-002")?.image).toEqual({ url, credit_missing: true });
   });
 
   it("still skips a row whose image is broken in other ways", () => {

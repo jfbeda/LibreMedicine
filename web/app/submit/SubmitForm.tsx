@@ -13,6 +13,7 @@ import type { TagCount, TagSynonym } from "@/lib/questions/tags";
 import { ImageUpload } from "./ImageUpload";
 import { ImageCredit } from "@/components/ImageCredit";
 import { buildImage, imageCreditProblems } from "@/lib/images/credit";
+import { QUESTION_IMAGE_ALT } from "@/lib/images/image";
 import { TagInput } from "./TagInput";
 import { editQuestion, submitQuestion } from "./actions";
 import { EditConflictNotice } from "./EditConflictNotice";
@@ -513,7 +514,7 @@ export function SubmitForm({
               {input.image && (
                 <>
                   {/* eslint-disable-next-line @next/next/no-img-element -- user images from our own storage bucket */}
-                  <img src={input.image.url} alt={input.image.alt} className="question-image" />
+                  <img src={input.image.url} alt={QUESTION_IMAGE_ALT} className="question-image" />
                   {previewImage ? (
                     <ImageCredit image={previewImage} />
                   ) : (

@@ -229,13 +229,13 @@ describe("image (with credits, 21.3)", () => {
   const url =
     "https://abc.supabase.co/storage/v1/object/public/question-images/11111111-1111-1111-1111-111111111111/abcdefghijklmnop.png";
   const own: ImageInput = {
-    ...newImageInput(url, "  Chest X-ray  "),
+    ...newImageInput(url),
     source: "own-work",
     ownWorkConfirmed: true,
     privacyConfirmed: true,
   };
   const external: ImageInput = {
-    ...newImageInput(url, "ECG"),
+    ...newImageInput(url),
     source: "external",
     author: " Jane Doe ",
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Example.jpg",
@@ -248,7 +248,6 @@ describe("image (with credits, 21.3)", () => {
     const q = buildQuestion(valid({ image: own, imageAuthor: "jdoe" }), "question-abc123");
     expect(q.image).toEqual({
       url,
-      alt: "Chest X-ray",
       source: "own-work",
       author: "jdoe",
       licence: "CC-BY-SA-4.0",
@@ -265,7 +264,6 @@ describe("image (with credits, 21.3)", () => {
     const q = buildQuestion(valid({ image: external }), "question-abc123");
     expect(q.image).toEqual({
       url,
-      alt: "ECG",
       source: "external",
       author: "Jane Doe",
       licence: "CC-BY-SA-3.0",
@@ -286,8 +284,15 @@ describe("image (with credits, 21.3)", () => {
     }
   });
 
+  it("drops an old image description when the question is saved again (24.4)", () => {
+    const q = buildQuestion(valid({ image: own, imageAuthor: "jdoe" }), "question-abc123");
+    const old = { ...q, image: { ...q.image!, alt: "Chest X-ray showing the answer" } };
+    expect(schemaProblems(old, validate)).toEqual([]);
+    const saved = buildQuestion({ ...questionToInput(old), originalWork: true, imageAuthor: "jdoe" }, q.id);
+    expect(saved.image).not.toHaveProperty("alt");
+  });
+
   it.each([
-    [{ alt: " " }, /Describe the image/],
     [{ source: "" as const }, /made the image yourself/],
     [{ privacyConfirmed: false }, /identify a patient/],
     [{ source: "own-work" as const, ownWorkConfirmed: false }, /own work/],
