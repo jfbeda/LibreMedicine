@@ -1,8 +1,8 @@
 /**
- * Main navigation for signed-in users. Only list pages that exist.
+ * Main navigation for signed-in users. Only list pages that exist. No "Home" (25.1):
+ * the logo, "LibreMedicine home", goes there.
  */
 export const MAIN_NAV: { href: string; label: string }[] = [
-  { href: "/", label: "Home" },
   { href: "/practice", label: "Practise" },
   { href: "/topics", label: "Topics" },
   { href: "/progress", label: "My progress" },

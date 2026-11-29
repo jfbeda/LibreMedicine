@@ -573,7 +573,7 @@ Follow-up found while doing Phase 23 (placed after the owner's requests so they 
 
 ### Phase 25: Owner requests: header, answered questions and keyboard shortcuts (added 29 Nov 2026)
 
-- [ ] **25.1 Remove the "Home" link from the header**
+- [x] **25.1 Remove the "Home" link from the header**
   Owner request, to save space: drop **Home** from the header navigation (`web/components/SiteHeader.tsx`); the logo already takes people home. Make sure the logo link has an accessible name such as "LibreMedicine home" and a visible focus style, and that nothing else (mobile menu, skip links, tests, the a11y script) relies on the Home link.
   Done when: the header has no Home link, the logo goes to `/` with a clear accessible name, the header fits better on a phone, and lint, build and a11y pass.
 
