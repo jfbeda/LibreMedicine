@@ -320,7 +320,7 @@ describe("explanation placeholders (18.2, box numbers from 19.2)", () => {
     expect(submissionProblems(valid({ explanation: "Answer \\answer5 is wrong." }))).toEqual([
       "The explanation refers to \\answer5, but option 5 is empty.",
     ]);
-    expect(submissionProblems(valid({ explanation: "Answer \\correct is correct because ______" }))).toEqual([
+    expect(submissionProblems(valid({ explanation: "\\correct is correct because ______" }))).toEqual([
       "Fill in the blanks (______) in the explanation.",
     ]);
   });

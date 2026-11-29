@@ -43,15 +43,15 @@ answer: <A>
 # is that option. Leave the correct answer out of the "wrong" lines (this example
 # assumes the answer is B).
 explanation: |
-  Answer \correct is correct because <reason>.
+  \correct is correct because <reason>.
 
-  Answer \answerA is wrong because <reason>.
+  \answerA is wrong because <reason>.
 
-  Answer \answerC is wrong because <reason>.
+  \answerC is wrong because <reason>.
 
-  Answer \answerD is wrong because <reason>.
+  \answerD is wrong because <reason>.
 
-  Answer \answerE is wrong because <reason>.
+  \answerE is wrong because <reason>.
 
 # tags: 1 to 5 tags, lowercase-kebab-case, no duplicates, usually the
 # specialty and the condition. Reuse tags already in the bank where you can

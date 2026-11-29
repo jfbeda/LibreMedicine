@@ -57,15 +57,21 @@ describe("placeholderProblems", () => {
 });
 
 describe("explanationTemplate", () => {
-  it("lists the correct answer first, then each other option, by box number", () => {
+  it("lists the correct answer first, then each other option, by box number, without an 'Answer' prefix (24.9)", () => {
     expect(explanationTemplate(["A", "B", "C", "D"], "B")).toBe(
       [
-        "Answer \\correct is correct because ______",
-        "Answer \\answer1 is wrong because ______",
-        "Answer \\answer3 is wrong because ______",
-        "Answer \\answer4 is wrong because ______",
+        "\\correct is correct because ______",
+        "\\answer1 is wrong because ______",
+        "\\answer3 is wrong because ______",
+        "\\answer4 is wrong because ______",
       ].join("\n\n"),
     );
+  });
+
+  it("shows students a plain letter at the start of each line", () => {
+    const shown = fillPlaceholders(toFileLetters(explanationTemplate(["A", "B", "C", "D"], "B")), "B");
+    expect(shown.split("\n\n")[0]).toBe("B is correct because ______");
+    expect(shown.split("\n\n")[1]).toBe("A is wrong because ______");
   });
 
   it("is recognised as untouched until the writer edits it", () => {
@@ -73,6 +79,12 @@ describe("explanationTemplate", () => {
     expect(isUntouchedTemplate(t)).toBe(true);
     expect(isUntouchedTemplate("")).toBe(true);
     expect(isUntouchedTemplate(t.replace("______", "it lowers risk"))).toBe(false);
+  });
+
+  it("also recognises an untouched template in the older 'Answer …' wording (before 24.9)", () => {
+    const old = ["Answer \\correct is correct because ______", "Answer \\answer2 is wrong because ______"].join("\n\n");
+    expect(isUntouchedTemplate(old)).toBe(true);
+    expect(isUntouchedTemplate(old.replace("______", "it lowers risk"))).toBe(false);
   });
 });
 
