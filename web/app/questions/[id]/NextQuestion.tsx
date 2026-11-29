@@ -65,11 +65,11 @@ export function NextQuestion({ questionId, topics }: { questionId: string; topic
       <div className="row spread">
         <Link href="/practice">← Practise something else</Link>
         {s.nextId ? (
-          <Link href={`/questions/${s.nextId}?${s.query}`} className="button">
+          <Link href={`/questions/${s.nextId}?${s.query}`} className="button" data-shortcut-next>
             Next question →
           </Link>
         ) : (
-          <Link href={`/practice/results?${s.query}`} className="button">
+          <Link href={`/practice/results?${s.query}`} className="button" data-shortcut-next>
             See results →
           </Link>
         )}
@@ -84,7 +84,7 @@ export function NextQuestion({ questionId, topics }: { questionId: string; topic
     <div className="row spread">
       <Link href={`/topics/${current.tag}`}>← Back to {current.label}</Link>
       {current.nextId ? (
-        <Link href={`/questions/${current.nextId}?topic=${current.tag}`} className="button">
+        <Link href={`/questions/${current.nextId}?topic=${current.tag}`} className="button" data-shortcut-next>
           Next question →
         </Link>
       ) : (

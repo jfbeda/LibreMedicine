@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ContactLink } from "@/components/ContactLink";
 import { getCurrentUser, getMyDisplayName } from "@/lib/auth/user";
+import { KeyboardShortcuts } from "./KeyboardShortcuts";
 import { UsernameForm } from "./UsernameForm";
 import { FollowButton } from "@/app/tags/FollowButton";
 import { getMyFollows } from "@/lib/questions/follows";
@@ -46,6 +47,8 @@ async function Account() {
           )}
         </section>
       )}
+
+      <KeyboardShortcuts />
 
       <section aria-labelledby="delete-account" className="stack">
         <h2 id="delete-account">Delete my account</h2>

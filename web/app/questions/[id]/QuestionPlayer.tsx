@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { AnswerDetails } from "@/components/AnswerDetails";
 import type { AnswerReveal } from "@/lib/questions/answer";
+import { useShortcutsEnabled } from "@/lib/questions/shortcut-setting";
+import { letterRange, shortcutFor } from "@/lib/questions/shortcuts";
 import type { OptionLetter } from "@/lib/questions/types";
 import { getAnswerExtras, submitAnswer } from "./actions";
 import { AnsweredOptions } from "./AnsweredOptions";
@@ -31,6 +33,47 @@ export function QuestionPlayer({ questionId, options }: { questionId: string; op
   useEffect(() => {
     if (answered) resultRef.current?.focus();
   }, [answered]);
+
+  // Keyboard shortcuts (25.4): A–E choose, Enter or Space submits, then goes to the next
+  // question. The rules (what's ignored while typing, etc.) are in lib/questions/shortcuts.ts.
+  const [shortcutsOn] = useShortcutsEnabled();
+  const formRef = useRef<HTMLFormElement>(null);
+  const letters = options.map(([l]) => l);
+  useEffect(() => {
+    if (!shortcutsOn) return;
+    function onKey(e: KeyboardEvent) {
+      const el = e.target instanceof HTMLElement ? e.target : document.body;
+      const action = shortcutFor(
+        {
+          key: e.key,
+          ctrlKey: e.ctrlKey,
+          metaKey: e.metaKey,
+          altKey: e.altKey,
+          target: {
+            tag: el.tagName,
+            type: el instanceof HTMLInputElement ? el.type : undefined,
+            name: el instanceof HTMLInputElement ? el.name : undefined,
+            isContentEditable: el.isContentEditable,
+          },
+        },
+        { revealed: answered, letters, selected, pending },
+      );
+      if (!action) return;
+      e.preventDefault(); // e.g. Space would otherwise scroll the page
+      if (action.type === "select") {
+        setSelected(action.letter);
+        // Focus the option too, so screen readers announce the choice.
+        formRef.current?.querySelector<HTMLInputElement>(`input[name="answer"][value="${action.letter}"]`)?.focus();
+      } else if (action.type === "submit") {
+        submit();
+      } else {
+        // Wherever the page's "Next question" (or "See results") button leads; nothing if there isn't one.
+        document.querySelector<HTMLAnchorElement>("[data-shortcut-next]")?.click();
+      }
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  });
 
   function submit() {
     if (!selected) return;
@@ -67,6 +110,7 @@ export function QuestionPlayer({ questionId, options }: { questionId: string; op
   if (!reveal) {
     return (
       <form
+        ref={formRef}
         className="stack reading"
         onSubmit={(e) => {
           e.preventDefault();
@@ -98,6 +142,13 @@ export function QuestionPlayer({ questionId, options }: { questionId: string; op
         <button type="submit" className="button button-wide" disabled={!selected || pending}>
           {pending ? "Checking…" : "Submit answer"}
         </button>
+        {/* Only on screens with a mouse or trackpad (CSS), where a keyboard is likely. */}
+        {shortcutsOn && (
+          <p className="small muted shortcut-hint">
+            Tip: press {letterRange(letters)} to answer, Enter to submit, and Enter again for the next question.{" "}
+            <Link href="/account#keyboard-shortcuts">Turn off</Link>
+          </p>
+        )}
       </form>
     );
   }
