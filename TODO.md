@@ -475,7 +475,7 @@ Follow-up work found by "Check everything" tasks (see "How to use this list"). T
   Let a signed-in user follow tags (a "Follow" toggle on `/topics/[tag]` and on Tags page cards) and see them first on Practise as a "Your tags" group above Specialties, ticked by default. Needs a new migration (`tag_follows`: `user_id`, `tag`, private to the user, like `attempts`), `rls_check.sql` checks, `database.types.ts` and a BLOCKERS.md line. Add a "Your tags" section to the Account or Progress page to manage them. Without the migration, hide the toggle (degrade gracefully).
   Done when: following and unfollowing works and persists, Practise shows followed tags first, other users can't read someone's follows (database check), and tests, lint, build and a11y pass.
 
-- [ ] **20.9 Progress for any tag**
+- [x] **20.9 Progress for any tag**
   Progress is grouped by featured specialty (20.3). Add an optional "Your tags" table to `/progress`: the 10 tags (other than featured and automatic ones) you've answered most questions in, with answered, correct and accuracy, using `topicProgress` in `web/lib/progress/summary.ts`. Only include a tag once you've answered at least 3 of its questions, so the numbers mean something. Log the threshold.
   Done when: the table appears once there's enough data, the numbers match the attempts (unit tests), it works on a phone without sideways scrolling, and lint, build and a11y pass.
 

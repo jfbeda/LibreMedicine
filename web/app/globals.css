@@ -1407,6 +1407,42 @@ label.option:hover {
   color: var(--foreground);
 }
 
+/* ---------- Progress: your tags (20.9) ---------- */
+.tag-progress {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tag-progress th,
+.tag-progress td {
+  text-align: left;
+  padding: 0.6rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.tag-progress td {
+  white-space: nowrap;
+}
+
+.tag-progress thead th {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.tag-progress tbody th {
+  font-weight: normal;
+  overflow-wrap: break-word;
+}
+
+.tag-progress tbody th a {
+  display: inline-block;
+  min-height: 44px;
+  line-height: 1.4;
+  padding-block: 0.6rem;
+  margin-block: -0.6rem;
+}
+
 /* ---------- Question image ---------- */
 .question-image {
   display: block;
