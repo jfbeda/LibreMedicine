@@ -1169,6 +1169,12 @@ label.option:hover {
   margin-bottom: 0.5rem;
 }
 
+/* "All of these tags": a tag that would match nothing if ticked too (24.12). Dimmed with the
+   muted text colour (not opacity, which would fail contrast), and still clickable. */
+.checkbox-grid label.tag-none {
+  color: var(--muted);
+}
+
 .checkbox-grid label[hidden] {
   display: none;
 }

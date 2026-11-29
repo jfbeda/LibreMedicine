@@ -148,6 +148,30 @@ export function countMatching(tagSets: TagSets, chosen: string[], match: TagMatc
   return tagSets.sets.filter((set) => matchesTags(set.map((i) => tagSets.tags[i]), chosen, match)).length;
 }
 
+/**
+ * Live counts beside each tag in "All of these tags" mode (24.12): for every tag, how
+ * many questions would match if it were ticked along with the tags already ticked. A
+ * ticked tag shows the number matching every ticked tag. Null (use the normal per-tag
+ * totals) in "any" mode or with nothing ticked. Tags no matching question carries are 0.
+ */
+export function liveTagCounts(tagSets: TagSets, chosen: string[], match: TagMatch): Map<string, number> | null {
+  if (match !== "all" || chosen.length === 0) return null;
+  const chosenIndexes = chosen.map((t) => tagSets.tags.indexOf(t));
+  const counts = new Map<string, number>(tagSets.tags.map((t) => [t, 0]));
+  for (const t of chosen) counts.set(t, 0);
+  // A ticked tag no question carries means nothing matches.
+  if (chosenIndexes.includes(-1)) return counts;
+  let matching = 0;
+  for (const set of tagSets.sets) {
+    const has = new Set(set);
+    if (!chosenIndexes.every((i) => has.has(i))) continue;
+    matching++;
+    for (const i of has) counts.set(tagSets.tags[i], (counts.get(tagSets.tags[i]) ?? 0) + 1);
+  }
+  for (const t of chosen) counts.set(t, matching);
+  return counts;
+}
+
 /** The Practise address for the current tags and match, so it can be shared (23.3). */
 export function practiceUrl(tags: string[], match: TagMatch): string {
   const params = new URLSearchParams();

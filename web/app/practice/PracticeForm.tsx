@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useId, useState } from "react";
-import { countMatching, PRACTICE_SIZES, practiceUrl, type TagMatch, type TagSets } from "@/lib/practice/select";
+import {
+  countMatching,
+  liveTagCounts,
+  PRACTICE_SIZES,
+  practiceUrl,
+  type TagMatch,
+  type TagSets,
+} from "@/lib/practice/select";
 import { filterTags } from "@/lib/questions/tags";
 import type { TopicSummary } from "@/lib/questions/topics";
 import { startPractice, type PracticeFormState } from "./actions";
@@ -20,6 +27,7 @@ function TopicBoxes({
   topics,
   ticked,
   shown,
+  counts,
 }: {
   legend: string;
   topics: TopicSummary[];
@@ -27,20 +35,29 @@ function TopicBoxes({
   ticked: Set<string>;
   /** When set, only these tags are visible (the More tags filter); hidden boxes keep their ticks. */
   shown?: Set<string>;
+  /** Live counts in "All of these tags" mode (24.12); otherwise each tag's own total. */
+  counts?: Map<string, number> | null;
 }) {
   if (topics.length === 0) return null;
   return (
     <fieldset className="topic-group">
       <legend>{legend}</legend>
       <div className="checkbox-grid">
-        {topics.map((t) => (
-          <label key={t.tag} className="row" hidden={shown ? !shown.has(t.tag) : undefined}>
-            <input type="checkbox" name="topics" value={t.tag} defaultChecked={ticked.has(t.tag)} />
-            <span>
-              {t.label} <span className="muted small">({t.total})</span>
-            </span>
-          </label>
-        ))}
+        {topics.map((t) => {
+          const n = counts?.get(t.tag) ?? t.total;
+          return (
+            <label
+              key={t.tag}
+              className={`row${counts && n === 0 ? " tag-none" : ""}`}
+              hidden={shown ? !shown.has(t.tag) : undefined}
+            >
+              <input type="checkbox" name="topics" value={t.tag} defaultChecked={ticked.has(t.tag)} />
+              <span>
+                {t.label} <span className="muted small">({n})</span>
+              </span>
+            </label>
+          );
+        })}
       </div>
     </fieldset>
   );
@@ -50,7 +67,15 @@ function TopicBoxes({
  * Every tag not shown above (task 23.2), folded away with a filter box, so any tag can be
  * practised without leaving the form. Open from the start if a ticked tag is in here.
  */
-function MoreTags({ topics, ticked }: { topics: TopicSummary[]; ticked: Set<string> }) {
+function MoreTags({
+  topics,
+  ticked,
+  counts,
+}: {
+  topics: TopicSummary[];
+  ticked: Set<string>;
+  counts?: Map<string, number> | null;
+}) {
   const id = useId();
   const [query, setQuery] = useState("");
   if (topics.length === 0) return null;
@@ -73,7 +98,7 @@ function MoreTags({ topics, ticked }: { topics: TopicSummary[]; ticked: Set<stri
         <p className="visually-hidden" role="status">
           {query ? `${shown.size} ${shown.size === 1 ? "tag matches" : "tags match"}` : ""}
         </p>
-        <TopicBoxes legend="Other tags" topics={topics} ticked={ticked} shown={shown} />
+        <TopicBoxes legend="Other tags" topics={topics} ticked={ticked} shown={shown} counts={counts} />
         {shown.size === 0 && <p className="muted small">No tag matches “{query}”.</p>}
       </div>
     </details>
@@ -107,6 +132,8 @@ export function PracticeForm({
   const [match, setMatch] = useState<TagMatch>(initialMatch);
   const [touched, setTouched] = useState(false);
   const matching = tagSets ? countMatching(tagSets, chosen, match) : null;
+  // In "All of these tags" mode, each tag's number is what ticking it too would give (24.12).
+  const counts = tagSets ? liveTagCounts(tagSets, chosen, match) : null;
   const noneMatchAll = match === "all" && chosen.length > 1 && matching === 0;
 
   // Keep the choice in the address once the user changes something, so the link can be shared.
@@ -148,9 +175,9 @@ export function PracticeForm({
           any of them or all of them.
         </p>
         <div className="stack">
-          <TopicBoxes legend="Your tags" topics={yourTags} ticked={tickedAtStart} />
-          <TopicBoxes legend="Most used tags" topics={topTags} ticked={tickedAtStart} />
-          <MoreTags topics={moreTags} ticked={tickedAtStart} />
+          <TopicBoxes legend="Your tags" topics={yourTags} ticked={tickedAtStart} counts={counts} />
+          <TopicBoxes legend="Most used tags" topics={topTags} ticked={tickedAtStart} counts={counts} />
+          <MoreTags topics={moreTags} ticked={tickedAtStart} counts={counts} />
           <fieldset className="topic-group">
             <legend>Questions with</legend>
             <div className="row">
