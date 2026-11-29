@@ -58,7 +58,7 @@ export function DeleteQuestionButton({
     return (
       <button
         type="button"
-        className="button button-secondary"
+        className="button button-danger-secondary"
         onClick={() => {
           setConfirming(true);
           setResult(null);
@@ -92,7 +92,7 @@ export function DeleteQuestionButton({
       <p className="row">
         <button
           type="button"
-          className="button"
+          className="button button-danger"
           disabled={pending}
           onClick={() =>
             startTransition(async () => {

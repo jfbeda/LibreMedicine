@@ -577,7 +577,7 @@ Follow-up found while doing Phase 23 (placed after the owner's requests so they 
   Owner request, to save space: drop **Home** from the header navigation (`web/components/SiteHeader.tsx`); the logo already takes people home. Make sure the logo link has an accessible name such as "LibreMedicine home" and a visible focus style, and that nothing else (mobile menu, skip links, tests, the a11y script) relies on the Home link.
   Done when: the header has no Home link, the logo goes to `/` with a clear accessible name, the header fits better on a phone, and lint, build and a11y pass.
 
-- [ ] **25.2 Make the admin "Delete question" button red**
+- [x] **25.2 Make the admin "Delete question" button red**
   Owner request: the admin delete button (24.8) should look dangerous. Give it a red "danger" style (a new class or variable in `web/app/globals.css`, reusing an existing error colour if there is one) with enough contrast in light and dark mode, including hover and focus states. Use the same style for the final confirm step. Leave "undo delete" (restore) in the normal style.
   Done when: the delete button and its confirmation are red in both themes with WCAG AA contrast, and lint, build and a11y pass.
 

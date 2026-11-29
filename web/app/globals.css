@@ -14,6 +14,7 @@
   --border: #d0d4da;
   --good: #1e7a34;
   --bad: #b3261e;
+  --on-bad: #ffffff; /* text on a solid --bad button (25.2) */
 
   --page: 44rem; /* reading width */
   --page-wide: 72rem; /* header, footer, grids */
@@ -39,6 +40,7 @@
     --border: #3a3d42;
     --good: #7ed694;
     --bad: #ff8a80;
+    --on-bad: #1a0505;
   }
 
   html {
@@ -410,6 +412,40 @@ a {
 .button-secondary:hover:not(:disabled) {
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   border-color: var(--accent);
+}
+
+/* Danger (25.2): deleting a question. A red outline to start, solid red to confirm.
+   Contrast (WCAG AA needs 4.5:1): light #b3261e with white 6.5:1 (hover 7.8:1); dark
+   #ff8a80 with #1a0505 8.6:1 (hover 9.5:1); the outline's red text 6.1:1 or more on the
+   light page and surface, 7.4:1 or more in dark mode. */
+.button-danger,
+.button-danger-secondary {
+  border-color: var(--bad);
+}
+
+.button-danger {
+  background: var(--bad);
+  color: var(--on-bad);
+}
+
+.button-danger-secondary {
+  background: transparent;
+  color: var(--bad);
+}
+
+.button-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--bad) 85%, var(--foreground));
+  border-color: color-mix(in srgb, var(--bad) 85%, var(--foreground));
+}
+
+.button-danger-secondary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--bad) 12%, transparent);
+  border-color: var(--bad);
+}
+
+.button-danger:focus-visible,
+.button-danger-secondary:focus-visible {
+  outline-color: var(--bad);
 }
 
 .button-wide {
