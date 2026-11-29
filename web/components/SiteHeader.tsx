@@ -81,7 +81,8 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <div className="container wide header-bar">
-        <Link href="/" className="brand">
+        {/* The way home since the Home link went (25.1); the name keeps the visible text (WCAG 2.5.3). */}
+        <Link href="/" className="brand" aria-label="LibreMedicine home">
           <LogoMark />
           LibreMedicine
         </Link>
