@@ -78,6 +78,40 @@ export function followRenames(
   });
 }
 
+/**
+ * The renames to record when restoring an earlier version (task 22.2), so answers
+ * given since a minor edit follow the options back to their restored wording.
+ *
+ * Each option of the restored version (R) is followed through the minor edits saved
+ * after it, up to the current version, giving the wording it has now. Where that
+ * differs and is still a current option, the restore records "now -> restored".
+ * Normal edits record no renames, so an option a normal edit reworded isn't
+ * followed (its answers started again from zero, as before). Nothing is recorded
+ * if the two versions have a different number of options, as for minor edits.
+ */
+export function restoreRenames(
+  restored: { version: number; options: string[] },
+  currentOptions: string[],
+  minorEdits: VersionRenames[],
+): VersionRenames["renames"] {
+  if (restored.options.length !== currentOptions.length) return [];
+  const current = new Set(currentOptions.map((t) => t.trim()));
+  const edits = [...minorEdits].filter((e) => e.version > restored.version).sort((a, b) => a.version - b.version);
+  const renames: VersionRenames["renames"] = [];
+  for (const option of restored.options) {
+    const original = option.trim();
+    let text = original;
+    for (const edit of edits) {
+      const rename = edit.renames.find((r) => r.from.trim() === text);
+      if (rename) text = rename.to.trim();
+    }
+    if (text !== original && current.has(text) && !renames.some((r) => r.from === text)) {
+      renames.push({ from: text, to: original });
+    }
+  }
+  return renames.slice(0, 5);
+}
+
 /** Matches per-text counts to the current options and works out percentages. */
 export function answerDistribution(
   options: [OptionLetter, string][],

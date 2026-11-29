@@ -1589,6 +1589,59 @@ end $$;
 
 reset role;
 
+-- ===========================================================================
+-- Restore renames (0020_restore_renames.sql). E rewords an option in a minor edit,
+-- then restores the version before it, recording the reverse rename.
+-- ===========================================================================
+
+set local role authenticated;
+
+do $$
+declare
+  v integer;
+  refused boolean;
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"55555555-5555-5555-5555-555555555555","role":"authenticated"}', true);
+
+  v := public.save_question('rls-check-renames-001',
+    '{"id": "rls-check-renames-001", "options": {"A": "Aspirin", "B": "Heparin"}, "answer": "A"}', 'Written');
+  v := public.save_question('rls-check-renames-001',
+    '{"id": "rls-check-renames-001", "options": {"A": "Aspirin 300 mg", "B": "Heparin"}, "answer": "A"}',
+    null, 'site', true, '[{"from": "Aspirin", "to": "Aspirin 300 mg"}]', 1);
+
+  -- Renames must go from the live wording to the restored wording.
+  refused := false;
+  begin
+    perform public.revert_question('rls-check-renames-001', 1, 'Bad renames', 2,
+                                   '[{"from": "Aspirin", "to": "Aspirin 300 mg"}]');
+  exception when others then
+    refused := sqlerrm like 'Invalid option renames%';
+  end;
+  if not refused then
+    raise exception 'FAIL: a restore with renames in the wrong direction was accepted';
+  end if;
+
+  v := public.revert_question('rls-check-renames-001', 1, 'Undo the minor edit', 2,
+                              '[{"from": "Aspirin 300 mg", "to": "Aspirin"}]');
+  if v <> 3 or (select content->'options'->>'A' from public.bank_questions where id = 'rls-check-renames-001') <> 'Aspirin' then
+    raise exception 'FAIL: a restore with valid renames was refused';
+  end if;
+  if (select count(*) from public.question_option_renames('rls-check-renames-001')) <> 2
+     or (select renames from public.question_option_renames('rls-check-renames-001') where version = 3)
+        <> '[{"from": "Aspirin 300 mg", "to": "Aspirin"}]'::jsonb then
+    raise exception 'FAIL: question_option_renames does not include the restore''s renames';
+  end if;
+
+  -- A restore without renames records none (as before).
+  v := public.revert_question('rls-check-renames-001', 2, 'Redo', 3);
+  if (select count(*) from public.question_option_renames('rls-check-renames-001')) <> 2 then
+    raise exception 'FAIL: a restore without renames recorded some';
+  end if;
+end $$;
+
+reset role;
+
 -- Only reached if every check above passed.
 select 'ALL CHECKS PASSED' as result;
 

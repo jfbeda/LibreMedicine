@@ -5,7 +5,8 @@ import { getCurrentUser, getMyRole } from "@/lib/auth/user";
 import { deleteUnusedImage } from "@/lib/images/storage";
 import { loadQuestionValidator } from "@/lib/questions/load";
 import { BANK_TAG, getBaseVersion, getFileQuestions, getQuestion } from "@/lib/questions/data";
-import { isEditConflict, NO_SUCH_FUNCTION, saveCalls, trySaveCalls } from "@/lib/questions/conflict";
+import { isEditConflict, restoreCalls, saveCalls, trySaveCalls } from "@/lib/questions/conflict";
+import { parseRenames, restoreRenames } from "@/lib/questions/distribution";
 import { canRestore, restoreSummaryProblems } from "@/lib/questions/restore";
 import { restoreForAll } from "@/lib/questions/restore-db";
 import type { Question } from "@/lib/questions/types";
@@ -74,19 +75,21 @@ export async function revertQuestion(
       errorText = error?.message ?? "";
     }
   } else {
-    // Before 0015, revert_question takes no summary (and is admin-only); before 0019, no base version.
-    const calls = forAll
-      ? [
-          ...(base === undefined ? [] : [{ p_id: questionId, p_version: version, p_summary: note, p_base_version: base }]),
-          { p_id: questionId, p_version: version, p_summary: note },
-        ]
-      : [{ p_id: questionId, p_version: version }];
-    let result: Awaited<ReturnType<typeof supabase.rpc<"revert_question">>> | undefined;
-    for (const args of calls) {
-      result = await supabase.rpc("revert_question", args);
-      if (result.error?.code !== NO_SUCH_FUNCTION) break;
+    // Answers given since a minor edit follow the options back to the restored wording (22.2).
+    let renames: { from: string; to: string }[] = [];
+    const live = history?.[0]?.content as unknown as Question | undefined;
+    if (forAll && restored && live) {
+      const { data: edits } = await supabase.rpc("question_option_renames", { p_question_id: questionId });
+      renames = restoreRenames(
+        { version, options: Object.values(restored.options) },
+        Object.values(live.options),
+        (edits ?? []).map((e) => ({ version: e.version, renames: parseRenames(e.renames) })),
+      );
     }
-    const { data, error } = result!;
+    const { data, error } = await trySaveCalls(
+      restoreCalls({ p_id: questionId, p_version: version, p_summary: note }, { forAll, baseVersion: base, renames }),
+      (args) => supabase.rpc("revert_question", args),
+    );
     if (!error && typeof data === "number") newVersion = data;
     else {
       console.error("Could not revert:", error?.message);
