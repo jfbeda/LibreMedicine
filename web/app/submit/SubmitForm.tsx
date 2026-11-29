@@ -23,7 +23,6 @@ const EDIT_CONFIRMATION =
 const CONFIRMATION =
   "This question is my own original work. It is not copied or reworded from any question bank, textbook or past paper. I release it under the Creative Commons Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0).";
 
-const LEVELS = ["1 · Very easy", "2 · Easy", "3 · Medium", "4 · Hard", "5 · Very hard"];
 const MAX_REFERENCES = 5;
 
 /** Choices for the optional location and exam ("" = none). */
@@ -92,7 +91,6 @@ export function SubmitForm({
     explanation: explanationTemplate(["A", "B", "C", "D"], ""),
     location: "UK",
     exam: "UKMLA",
-    difficulty: "3",
     references: [{ ...emptyReference }],
     needsReference: false,
     credit: username ? "username" : "anonymous",
@@ -387,16 +385,6 @@ export function SubmitForm({
         <fieldset>
           <legend>Details</legend>
           <div className="row">
-            <label className="field">
-              <span>Difficulty estimate</span>
-              <select value={input.difficulty} onChange={(e) => set("difficulty", e.target.value)}>
-                {LEVELS.map((l, i) => (
-                  <option key={l} value={i + 1}>
-                    {l}
-                  </option>
-                ))}
-              </select>
-            </label>
             <label className="field">
               <span>
                 Location <span className="muted small">(optional)</span>

@@ -12,6 +12,7 @@ import { getRatingStats } from "@/lib/quality/data";
 import { getCommunityQuality, isOutOfBank } from "@/lib/quality/community";
 import { practiceWeight } from "@/lib/quality/ranking";
 import { getAllQuestions, getTagCounts } from "@/lib/questions/data";
+import { estimateOf } from "@/lib/questions/types";
 
 export type PracticeFormState = { error?: string };
 
@@ -56,7 +57,7 @@ export async function startPractice(_prev: PracticeFormState, formData: FormData
   const level = new Map(
     questions.map((q) => [
       q.id,
-      difficultyDisplay(q.difficulty_estimate, difficulty.measured.get(q.id), difficulty.votes.get(q.id)).level,
+      difficultyDisplay(estimateOf(q), difficulty.measured.get(q.id), difficulty.votes.get(q.id)).level,
     ]),
   );
 

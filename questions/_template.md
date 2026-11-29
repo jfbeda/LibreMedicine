@@ -69,10 +69,11 @@ location: UK
 # Currently UKMLA.
 exam: UKMLA
 
-# difficulty_estimate: your guess, an integer from 1 to 5.
+# difficulty_estimate (optional): your guess, an integer from 1 to 5.
 #   1 core knowledge   2 standard   3 moderate (less typical presentation)
 #   4 hard (fine distinctions)   5 very hard (beyond most finalists)
-# Real difficulty will later be measured from answers.
+# Real difficulty is measured from answers; without an estimate a question
+# starts at 3. Delete this line if you'd rather not guess.
 difficulty_estimate: <3>
 
 # references: sources supporting the answer. Each needs a title or a url

@@ -1,7 +1,7 @@
 import type { DifficultyDisplay } from "@/lib/difficulty/elo";
 import type { AnswerDistribution } from "./distribution";
 import { fillPlaceholders } from "./placeholders";
-import type { OptionLetter, Question, Reference } from "./types";
+import { estimateOf, type OptionLetter, type Question, type Reference } from "./types";
 
 /** What the user sees after answering. Sent to the browser only after they submit. */
 export type AnswerReveal = {
@@ -39,6 +39,6 @@ export function checkAnswer(question: Question, chosen: unknown): AnswerReveal |
     references: question.references,
     location: question.location,
     exam: question.exam,
-    difficultyEstimate: question.difficulty_estimate,
+    difficultyEstimate: estimateOf(question),
   };
 }

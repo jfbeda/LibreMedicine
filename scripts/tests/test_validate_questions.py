@@ -217,6 +217,20 @@ def test_location_and_exam_are_optional(tmp_path):
     assert errors_for(qdir) == []
 
 
+def test_difficulty_estimate_is_optional_but_checked(tmp_path):
+    """Task 24.3: writers aren't asked for a difficulty; one that is given must be 1 to 5."""
+    qdir = tmp_path / "questions"
+    qdir.mkdir()
+    text = VALID.read_text(encoding="utf-8")
+    assert "difficulty_estimate: 2" in text
+    lines = [ln for ln in text.splitlines() if not ln.startswith("difficulty_estimate:")]
+    (qdir / VALID.name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    assert errors_for(qdir) == []
+
+    (qdir / VALID.name).write_text(text.replace("difficulty_estimate: 2", "difficulty_estimate: 6"), encoding="utf-8")
+    assert any("difficulty_estimate" in e for e in errors_for(qdir))
+
+
 def test_natural_key_matches_the_website_sort():
     """Same order as compareNatural() in web/lib/questions/order.test.ts."""
     items = ["beta blocker", "10 mg", "Alpha", "2 mg", "alpha 2"]

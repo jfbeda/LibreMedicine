@@ -1,6 +1,6 @@
 import { rankQuestions, weightedShuffle } from "@/lib/quality/ranking";
 import { qualityScore, type RatingStats } from "@/lib/quality/wilson";
-import type { Question } from "@/lib/questions/types";
+import { estimateOf, type Question } from "@/lib/questions/types";
 
 export const PRACTICE_FILTERS = ["any", "high-ranking", "unanswered", "wrong"] as const;
 export type PracticeFilter = (typeof PRACTICE_FILTERS)[number];
@@ -96,7 +96,7 @@ export function selectQuestions(
 
   const pool = questions.filter((q) => {
     if (!matchesTags(q.tags, options.topics, options.match ?? "any")) return false;
-    const level = context.level.get(q.id) ?? q.difficulty_estimate;
+    const level = context.level.get(q.id) ?? estimateOf(q);
     if (level < options.minLevel - 0.5 || level > options.maxLevel + 0.5) return false;
     switch (options.filter) {
       case "high-ranking":

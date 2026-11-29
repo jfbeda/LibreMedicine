@@ -1,4 +1,5 @@
 import { getAllQuestions } from "@/lib/questions/data";
+import { estimateOf } from "@/lib/questions/types";
 import { createClient } from "@/lib/supabase/server";
 import { priorLevel, replayElo, type FirstAttempt, type QuestionDifficulty } from "./elo";
 import { sharedFor } from "./shared";
@@ -32,7 +33,7 @@ async function loadDifficulty(): Promise<{ value: DifficultyData; keep: boolean 
       }
     }
 
-    const priors = new Map(questions.map((q) => [q.id, priorLevel(q.difficulty_estimate, votes.get(q.id))]));
+    const priors = new Map(questions.map((q) => [q.id, priorLevel(estimateOf(q), votes.get(q.id))]));
     if (attemptsRes.error || !attemptsRes.data) return { value: { ...empty, votes }, keep: false };
 
     const attempts: FirstAttempt[] = (

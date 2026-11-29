@@ -8,7 +8,7 @@ A free, open question bank for medical students, written and checked by its user
 
 Practice questions are one of the main ways medical students prepare for exams, and good question banks usually cost a subscription. LibreMedicine aims to build a large bank of good questions across every topic that stays free:
 
-- **Anyone can contribute** a question, tagged with topic and expected difficulty.
+- **Anyone can contribute** a question, tagged by topic; its difficulty is measured from answers.
 - **Anyone can improve any question**, with a full edit history, and poor questions sink as they're rated down or reported.
 - **Everything is openly licensed**, so anyone can copy, fork or build on the bank, and it can never be locked away.
 
