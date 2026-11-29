@@ -1,6 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { getCommunityQuality, isOutOfBank, type CommunityQuality } from "@/lib/quality/community";
 import { createPublicClient } from "@/lib/supabase/public";
+import { baseVersionOf } from "./conflict";
 import { loadQuestionsFromDir, loadQuestionValidator } from "./load";
 import { mergeBank, type BankRow, type MergedBank } from "./merge";
 import { tagCounts, type TagCount, type TagSynonym } from "./tags";
@@ -50,6 +51,15 @@ export async function getAllQuestions(): Promise<Question[]> {
 
 export async function getQuestion(id: string): Promise<Question | undefined> {
   return (await getAllQuestions()).find((q) => q.id === id);
+}
+
+/**
+ * The version an edit of this question starts from (22.1), read from the same cached
+ * bank as the question itself, so the two always match: 0 for a file question that has
+ * never been saved on the site.
+ */
+export async function getBaseVersion(id: string): Promise<number> {
+  return baseVersionOf((await getBank()).versions, id);
 }
 
 /**

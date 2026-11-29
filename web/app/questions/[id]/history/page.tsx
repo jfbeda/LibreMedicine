@@ -95,6 +95,7 @@ async function History({ params }: { params: Params }) {
                   <RevertButton
                     questionId={id}
                     version={v.version}
+                    baseVersion={data[0].version}
                     defaultSummary={restoreSummary(v.created_at)}
                   />
                 )}

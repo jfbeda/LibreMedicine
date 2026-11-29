@@ -338,6 +338,8 @@ export type Database = {
           p_source?: string;
           p_minor?: boolean;
           p_renames?: Json;
+          /** 0019: the version the edit started from (0 for a file question never saved); refused with LM409 if out of date. */
+          p_base_version?: number | null;
         };
         Returns: number;
       };
@@ -365,7 +367,11 @@ export type Database = {
         }[];
       };
       /** Admin-only before 0015; anyone signed in after it, with an optional summary. */
-      revert_question: { Args: { p_id: string; p_version: number; p_summary?: string | null }; Returns: number };
+      revert_question: {
+        /** 0019: p_base_version as for save_question. */
+        Args: { p_id: string; p_version: number; p_summary?: string | null; p_base_version?: number | null };
+        Returns: number;
+      };
       /** 0017: anyone signed in saves a tag's description (empty clears it); returns the new version. */
       save_tag_description: { Args: { p_tag: string; p_description: string }; Returns: number };
       /** 0017: versions of a tag's description, newest first, with usernames only. */

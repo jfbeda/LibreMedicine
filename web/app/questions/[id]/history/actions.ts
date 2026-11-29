@@ -4,7 +4,8 @@ import { updateTag } from "next/cache";
 import { getCurrentUser, getMyRole } from "@/lib/auth/user";
 import { deleteUnusedImage } from "@/lib/images/storage";
 import { loadQuestionValidator } from "@/lib/questions/load";
-import { BANK_TAG, getFileQuestions, getQuestion } from "@/lib/questions/data";
+import { BANK_TAG, getBaseVersion, getFileQuestions, getQuestion } from "@/lib/questions/data";
+import { isEditConflict, NO_SUCH_FUNCTION, saveCalls, trySaveCalls } from "@/lib/questions/conflict";
 import { canRestore, restoreSummaryProblems } from "@/lib/questions/restore";
 import { restoreForAll } from "@/lib/questions/restore-db";
 import type { Question } from "@/lib/questions/types";
@@ -29,7 +30,13 @@ async function imageStillStored(url: string): Promise<boolean> {
  * without the image, so the live question never shows a broken picture. If the
  * restore swaps the image, the one being replaced is deleted, as with an edit.
  */
-export async function revertQuestion(questionId: string, version: number, summary = ""): Promise<RevertResult> {
+export async function revertQuestion(
+  questionId: string,
+  version: number,
+  summary = "",
+  /** The newest version shown when the history was opened (22.1): refused if someone saved since. */
+  baseVersion?: number,
+): Promise<RevertResult> {
   const signedIn = Boolean(await getCurrentUser());
   if (!signedIn) return { ok: false, error: "Please log in again to restore a version." };
   const supabase = await createClient();
@@ -46,30 +53,53 @@ export async function revertQuestion(questionId: string, version: number, summar
 
   let newVersion: number | null = null;
   let errorText = "";
+  let conflict = false;
+  const base = Number.isInteger(baseVersion) ? baseVersion : undefined;
   if (restored?.image && restored.image.url !== current?.image?.url && !(await imageStillStored(restored.image.url))) {
     const withoutImage = { ...restored };
     delete withoutImage.image;
-    const { data, error } = await supabase.rpc("save_question", {
+    const save = {
       p_id: questionId,
       p_content: withoutImage,
       p_summary: `${note} (without its image, whose file had been deleted)`.slice(0, 300),
-      p_source: (await getFileQuestions()).some((q) => q.id === questionId) ? "file" : "site",
-    });
+      p_source: (await getFileQuestions()).some((q) => q.id === questionId) ? ("file" as const) : ("site" as const),
+    };
+    const { data, error } = await trySaveCalls(saveCalls(save, { baseVersion: base }), (args) =>
+      supabase.rpc("save_question", args),
+    );
     if (!error && typeof data === "number") newVersion = data;
     else {
       console.error("Could not restore without the image:", error?.message);
+      conflict = isEditConflict(error);
       errorText = error?.message ?? "";
     }
   } else {
-    // Before 0015, revert_question takes no summary (and is admin-only).
-    const { data, error } = forAll
-      ? await supabase.rpc("revert_question", { p_id: questionId, p_version: version, p_summary: note })
-      : await supabase.rpc("revert_question", { p_id: questionId, p_version: version });
+    // Before 0015, revert_question takes no summary (and is admin-only); before 0019, no base version.
+    const calls = forAll
+      ? [
+          ...(base === undefined ? [] : [{ p_id: questionId, p_version: version, p_summary: note, p_base_version: base }]),
+          { p_id: questionId, p_version: version, p_summary: note },
+        ]
+      : [{ p_id: questionId, p_version: version }];
+    let result: Awaited<ReturnType<typeof supabase.rpc<"revert_question">>> | undefined;
+    for (const args of calls) {
+      result = await supabase.rpc("revert_question", args);
+      if (result.error?.code !== NO_SUCH_FUNCTION) break;
+    }
+    const { data, error } = result!;
     if (!error && typeof data === "number") newVersion = data;
     else {
       console.error("Could not revert:", error?.message);
+      conflict = isEditConflict(error);
       errorText = error?.message ?? "";
     }
+  }
+  if (conflict) {
+    updateTag(BANK_TAG);
+    return {
+      ok: false,
+      error: "Someone else saved this question after you opened the history, so nothing has been restored. Reload the page to see their change.",
+    };
   }
   if (newVersion === null) {
     return {
@@ -102,12 +132,20 @@ export async function removeQuestionImage(questionId: string): Promise<RemoveIma
   if (invalid.length) return { ok: false, error: "The question couldn't be saved without its image." };
 
   const supabase = await createClient();
-  const { error } = await supabase.rpc("save_question", {
+  const save = {
     p_id: questionId,
     p_content: withoutImage,
     p_summary: "Removed the image (admin)",
-    p_source: (await getFileQuestions()).some((q) => q.id === questionId) ? "file" : "site",
-  });
+    p_source: (await getFileQuestions()).some((q) => q.id === questionId) ? ("file" as const) : ("site" as const),
+  };
+  // Saved over the version just read, so a newer edit is never replaced by this older content (22.1).
+  const { error } = await trySaveCalls(saveCalls(save, { baseVersion: await getBaseVersion(questionId) }), (args) =>
+    supabase.rpc("save_question", args),
+  );
+  if (isEditConflict(error)) {
+    updateTag(BANK_TAG);
+    return { ok: false, error: "Someone else saved this question just now. Reload the page and try again." };
+  }
   if (error) {
     console.error("Could not remove image:", error.message);
     return { ok: false, error: /Too many saves/.test(error.message) ? error.message : "The image couldn't be removed." };

@@ -1491,6 +1491,104 @@ end $$;
 
 reset role;
 
+-- ===========================================================================
+-- Edit conflicts (0019_edit_conflicts.sql). E, a fresh user (the others have used
+-- up much of their hourly save limit above), saves from out-of-date edit pages.
+-- ===========================================================================
+
+insert into auth.users (id, email) values ('55555555-5555-5555-5555-555555555555', 'rls-test-e@example.invalid');
+
+set local role authenticated;
+
+do $$
+declare
+  v integer;
+  refused boolean;
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"55555555-5555-5555-5555-555555555555","role":"authenticated"}', true);
+
+  -- A question from the files with no saved version counts as version 0.
+  v := public.save_question('rls-check-conflict-001', '{"id": "rls-check-conflict-001", "stem": "one"}',
+                            'First edit of a file question', 'file', p_base_version => 0);
+  if v <> 1 then
+    raise exception 'FAIL: a first edit from version 0 was not saved as version 1';
+  end if;
+
+  -- A second edit page also opened at version 0 is now out of date.
+  refused := false;
+  begin
+    perform public.save_question('rls-check-conflict-001', '{"id": "rls-check-conflict-001", "stem": "other"}',
+                                 'Edit from an old page', 'file', p_base_version => 0);
+  exception when sqlstate 'LM409' then
+    refused := true;
+  end;
+  if not refused then
+    raise exception 'FAIL: a save from an out-of-date edit page was not refused with LM409';
+  end if;
+  if (select content->>'stem' from public.bank_questions where id = 'rls-check-conflict-001') <> 'one'
+     or (select count(*) from public.question_versions where question_id = 'rls-check-conflict-001') <> 1 then
+    raise exception 'FAIL: a refused save changed the question or its history';
+  end if;
+
+  -- An up-to-date save goes through, and so does one without a base version (as before 0019).
+  v := public.save_question('rls-check-conflict-001', '{"id": "rls-check-conflict-001", "stem": "two"}',
+                            'Up to date', 'file', p_base_version => 1);
+  if v <> 2 then
+    raise exception 'FAIL: an up-to-date save was refused';
+  end if;
+  v := public.save_question('rls-check-conflict-001', '{"id": "rls-check-conflict-001", "stem": "three"}', 'No base');
+  if v <> 3 then
+    raise exception 'FAIL: a save without a base version was refused';
+  end if;
+
+  -- A base version from the future is out of date too.
+  refused := false;
+  begin
+    perform public.save_question('rls-check-conflict-001', '{"id": "rls-check-conflict-001"}', 'x', 'file',
+                                 p_base_version => 7);
+  exception when sqlstate 'LM409' then
+    refused := true;
+  end;
+  if not refused then
+    raise exception 'FAIL: a save with a base version newer than the question was accepted';
+  end if;
+
+  -- Restores follow the same rule.
+  refused := false;
+  begin
+    perform public.revert_question('rls-check-conflict-001', 1, 'Restore from an old page', 2);
+  exception when sqlstate 'LM409' then
+    refused := true;
+  end;
+  if not refused then
+    raise exception 'FAIL: a restore from an out-of-date history page was not refused with LM409';
+  end if;
+  v := public.revert_question('rls-check-conflict-001', 1, 'Restore from an up-to-date page', 3);
+  if v <> 4 or (select content->>'stem' from public.bank_questions where id = 'rls-check-conflict-001') <> 'one' then
+    raise exception 'FAIL: an up-to-date restore was refused';
+  end if;
+  v := public.revert_question('rls-check-conflict-001', 2, 'Restore without a base version');
+  if v <> 5 then
+    raise exception 'FAIL: a restore without a base version was refused';
+  end if;
+end $$;
+
+reset role;
+set local role anon;
+
+do $$
+begin
+  begin
+    perform public.save_question('rls-check-conflict-002', '{"id": "rls-check-conflict-002"}', 'x', 'site', false, '[]', 0);
+    raise exception 'FAIL: a logged-out visitor saved a question with a base version';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+end $$;
+
+reset role;
+
 -- Only reached if every check above passed.
 select 'ALL CHECKS PASSED' as result;
 
