@@ -116,6 +116,14 @@ export function explanationTemplate(letters: OptionLetter[], answer: OptionLette
   return lines.join("\n\n");
 }
 
+/** The blank the template leaves for the writer's reasoning. */
+export const BLANK = "______";
+
+/** True while the explanation still has a blank to fill in (24.6: only then is "Replace each ______" shown). */
+export function hasBlanks(text: string): boolean {
+  return text.includes(BLANK);
+}
+
 /** True if `text` is a template made by `explanationTemplate` and not yet filled in. */
 export function isUntouchedTemplate(text: string): boolean {
   const trimmed = text.trim();

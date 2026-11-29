@@ -5,6 +5,7 @@ import {
   editorPlaceholderProblems,
   explanationTemplate,
   fillPlaceholders,
+  hasBlanks,
   toBoxNumbers,
   toFileLetters,
   isUntouchedTemplate,
@@ -72,6 +73,15 @@ describe("explanationTemplate", () => {
     expect(isUntouchedTemplate(t)).toBe(true);
     expect(isUntouchedTemplate("")).toBe(true);
     expect(isUntouchedTemplate(t.replace("______", "it lowers risk"))).toBe(false);
+  });
+});
+
+describe("hasBlanks (24.6)", () => {
+  it("is true for a new question's starting explanation, false once every blank is filled", () => {
+    expect(hasBlanks(explanationTemplate(["A", "B", "C", "D"], ""))).toBe(true);
+    expect(hasBlanks("\\correct is correct because it's first line.\n\n\\answer2 is wrong because ______")).toBe(true);
+    expect(hasBlanks("\\correct is correct because it's first line. \\answer2 is too slow.")).toBe(false);
+    expect(hasBlanks("")).toBe(false);
   });
 });
 
