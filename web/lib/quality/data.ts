@@ -9,13 +9,18 @@ export async function getRatingStats(): Promise<Map<string, RatingStats>> {
 }
 
 /** Shared answer totals per question (from question_stats(), each person's first attempt; no personal data). */
-export const getAnswerStats = cache(async (): Promise<Map<string, { people: number; correct: number }>> => {
+export const getAnswerStats = cache(
+  async (): Promise<Map<string, { people: number; correct: number }>> => (await getAnswerStatsOrNull()) ?? new Map(),
+);
+
+/** As getAnswerStats, but null when the totals can't be read (no database, or not signed in), so pages can say so. */
+export const getAnswerStatsOrNull = cache(async (): Promise<Map<string, { people: number; correct: number }> | null> => {
   try {
     const supabase = await createClient();
     const { data, error } = await supabase.rpc("question_stats");
-    if (error || !data) return new Map();
+    if (error || !data) return null;
     return new Map(data.map((r) => [r.question_id, { people: r.people, correct: r.correct }]));
   } catch {
-    return new Map();
+    return null;
   }
 });
