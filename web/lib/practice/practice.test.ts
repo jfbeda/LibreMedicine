@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import type { Question } from "@/lib/questions/types";
 import {
   HIGH_RANKING_MIN_SCORE,
+  compactTagSets,
+  countMatching,
+  matchesTags,
   normalizeOptions,
+  practiceUrl,
   seededRandom,
   selectQuestions,
   shuffle,
@@ -25,6 +29,7 @@ const bank = [
 const emptyContext: PracticeContext = { latestCorrect: new Map(), ratingStats: new Map(), level: new Map() };
 const options = (o: Partial<PracticeOptions> = {}): PracticeOptions => ({
   topics: [],
+  match: "any",
   filter: "any",
   minLevel: 1,
   maxLevel: 5,
@@ -44,7 +49,7 @@ describe("selectQuestions", () => {
     ]);
   });
 
-  it("filters by one or more specialties", () => {
+  it("filters by one or more tags (any of them by default)", () => {
     expect(selectQuestions(bank, options({ topics: ["respiratory"] }), emptyContext)).toEqual(["resp-1", "resp-2"]);
     expect(selectQuestions(bank, options({ topics: ["respiratory", "emergency-medicine"] }), emptyContext)).toEqual([
       "presc-1",
@@ -115,11 +120,64 @@ describe("shuffle", () => {
   });
 });
 
+describe("any or all of the ticked tags (23.3)", () => {
+  const tagged = [
+    q("a", ["respiratory", "asthma", "paediatrics"]),
+    q("b", ["respiratory", "asthma"]),
+    q("c", ["paediatrics", "bronchiolitis"]),
+    q("d", ["cardiovascular"]),
+  ];
+
+  it("with any, takes questions carrying at least one ticked tag", () => {
+    const ids = selectQuestions(tagged, options({ topics: ["asthma", "paediatrics"], match: "any" }), emptyContext);
+    expect(ids).toEqual(["a", "b", "c"]);
+  });
+
+  it("with all, takes only questions carrying every ticked tag", () => {
+    const ids = selectQuestions(tagged, options({ topics: ["asthma", "paediatrics"], match: "all" }), emptyContext);
+    expect(ids).toEqual(["a"]);
+  });
+
+  it("with all, can match nothing", () => {
+    const ids = selectQuestions(tagged, options({ topics: ["cardiovascular", "asthma"], match: "all" }), emptyContext);
+    expect(ids).toEqual([]);
+  });
+
+  it("matchesTags: no ticked tags means every question, in both modes", () => {
+    expect(matchesTags(["x"], [], "all")).toBe(true);
+    expect(matchesTags(["x"], [], "any")).toBe(true);
+    expect(matchesTags(["x", "y"], ["x", "y"], "all")).toBe(true);
+    expect(matchesTags(["x"], ["x", "y"], "all")).toBe(false);
+  });
+
+  it("counts matching questions from the compact tag lists", () => {
+    const sets = compactTagSets(tagged);
+    expect(sets.tags).toEqual(["respiratory", "asthma", "paediatrics", "bronchiolitis", "cardiovascular"]);
+    expect(countMatching(sets, [], "all")).toBe(4);
+    expect(countMatching(sets, ["asthma", "paediatrics"], "any")).toBe(3);
+    expect(countMatching(sets, ["asthma", "paediatrics"], "all")).toBe(1);
+    expect(countMatching(sets, ["cardiovascular", "asthma"], "all")).toBe(0);
+  });
+
+  it("keeps the tags and the match in a shareable Practise address", () => {
+    expect(practiceUrl([], "any")).toBe("/practice");
+    expect(practiceUrl(["asthma"], "any")).toBe("/practice?tag=asthma");
+    expect(practiceUrl(["asthma", "paediatrics"], "all")).toBe("/practice?tag=asthma&tag=paediatrics&match=all");
+  });
+
+  it("reads match from the form, any unless it says all", () => {
+    expect(normalizeOptions({ match: "all" }, []).match).toBe("all");
+    expect(normalizeOptions({ match: "everything" }, []).match).toBe("any");
+    expect(normalizeOptions({}, []).match).toBe("any");
+  });
+});
+
 describe("normalizeOptions", () => {
   const topics = ["cardiovascular", "respiratory"];
   it("fills sensible defaults", () => {
     expect(normalizeOptions({}, topics)).toEqual({
       topics: [],
+      match: "any",
       filter: "any",
       minLevel: 1,
       maxLevel: 5,
@@ -140,7 +198,15 @@ describe("normalizeOptions", () => {
         },
         topics,
       ),
-    ).toEqual({ topics: ["respiratory"], filter: "any", minLevel: 2, maxLevel: 5, count: 50, order: "random" });
+    ).toEqual({
+      topics: ["respiratory"],
+      match: "any",
+      filter: "any",
+      minLevel: 2,
+      maxLevel: 5,
+      count: 50,
+      order: "random",
+    });
   });
 });
 
