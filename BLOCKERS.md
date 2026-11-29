@@ -15,6 +15,7 @@ The steps before a beta, in order, are in `docs/BETA-CHECKLIST.md`.
 - **Run migration 0016** (task 20.6, merging tags). Needs: the owner to paste `supabase/migrations/0016_tag_synonyms.sql` into the Supabase SQL Editor and run it (after 0015), then run `supabase/tests/rls_check.sql` and check it returns `ALL CHECKS PASSED`. Until then, "Merge tags" on the Moderation page says the migration is needed, and nothing else changes.
 - **Run migration 0017** (task 20.7, tag descriptions). Needs: the owner to run `supabase/migrations/0017_tag_descriptions.sql` in the Supabase SQL Editor (after 0016), then `supabase/tests/rls_check.sql` (expect `ALL CHECKS PASSED`). Until then, tag pages show no description and no "Add a description" button.
 - **Run migration 0018** (task 20.8, following tags). Needs: the owner to run `supabase/migrations/0018_tag_follows.sql` in the Supabase SQL Editor (after 0017), then `supabase/tests/rls_check.sql` (expect `ALL CHECKS PASSED`). Until then, no Follow buttons or "Your tags" appear.
+- **Run migration 0019** (task 22.1, stopping simultaneous edits overwriting each other). Needs: the owner to run `supabase/migrations/0019_edit_conflicts.sql` in the Supabase SQL Editor (after 0018; it replaces the `save_question` from 0013 and the `revert_question` from 0015, so those must have run first), then `supabase/tests/rls_check.sql` (expect `ALL CHECKS PASSED`). Until then, saving and restoring work as before, and the second of two simultaneous saves still replaces the first.
 
 ## Resolved
 

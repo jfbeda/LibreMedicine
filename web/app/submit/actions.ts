@@ -4,6 +4,7 @@ import { updateTag } from "next/cache";
 import { getCurrentUser, getMyDisplayName } from "@/lib/auth/user";
 import { loadQuestionValidator } from "@/lib/questions/load";
 import { BANK_TAG, getAllQuestions, getFileQuestions, getQuestion, getTagSynonyms } from "@/lib/questions/data";
+import { EDIT_CONFLICT_MESSAGE, isEditConflict, saveCalls, trySaveCalls } from "@/lib/questions/conflict";
 import { cleanTags } from "@/lib/questions/tags";
 import {
   ANONYMOUS,
@@ -19,7 +20,9 @@ import { isLegacyImage } from "@/lib/images/credit";
 import { deleteUnusedImage } from "@/lib/images/storage";
 import { createClient } from "@/lib/supabase/server";
 
-export type SubmitResult = { ok: true; questionId: string } | { ok: false; problems: string[] };
+export type SubmitResult =
+  | { ok: true; questionId: string }
+  | { ok: false; problems: string[]; /** Someone else saved first (22.1). */ conflict?: boolean };
 
 /** Checks a written question (plain rules + the shared JSON Schema) and puts it straight into the bank. */
 export async function submitQuestion(sent: SubmissionInput): Promise<SubmitResult> {
@@ -78,12 +81,15 @@ export async function submitQuestion(sent: SubmissionInput): Promise<SubmitResul
 /**
  * Saves an edit to any question (site or file) as a new version. Anyone signed in can edit.
  * A minor edit (typos, wording) needs no summary and keeps the answer counts (task 19.1).
+ * If someone else has saved since the edit page was opened, nothing is saved (22.1).
  */
 export async function editQuestion(
   questionId: string,
   sent: SubmissionInput,
   summary: string,
   minor = false,
+  /** The version the edit page was opened at (22.1); a newer save makes this one refused. */
+  baseVersion?: number,
 ): Promise<SubmitResult> {
   const user = await getCurrentUser();
   if (!user) return { ok: false, problems: ["Please log in again to edit this question."] };
@@ -123,15 +129,20 @@ export async function editQuestion(
     p_id: questionId,
     p_content: question,
     p_summary: note,
-    p_source: files.some((q) => q.id === questionId) ? "file" : "site",
+    p_source: files.some((q) => q.id === questionId) ? ("file" as const) : ("site" as const),
   };
-  let { error } = minor
-    ? await supabase.rpc("save_question", { ...save, p_minor: true, p_renames: optionRenames(existing, input) })
-    : await supabase.rpc("save_question", save);
-  // Before migration 0013 runs, save_question has no p_minor: save it as a normal edit instead.
-  // (PGRST202 = no function with these arguments.)
-  if (minor && error?.code === "PGRST202") {
-    ({ error } = await supabase.rpc("save_question", { ...save, p_summary: note || "Minor edit" }));
+  // Tries the call with the base version first (0019), then without it, then (for a
+  // minor edit) as a normal edit, so saving works before those migrations run.
+  const calls = saveCalls(save, {
+    baseVersion: Number.isInteger(baseVersion) ? baseVersion : undefined,
+    minor,
+    renames: minor ? optionRenames(existing, input) : undefined,
+  });
+  const { error } = await trySaveCalls(calls, (args) => supabase.rpc("save_question", args));
+  if (isEditConflict(error)) {
+    // Refresh the cached bank so "Load the latest version" really shows the newer save.
+    updateTag(BANK_TAG);
+    return { ok: false, conflict: true, problems: [EDIT_CONFLICT_MESSAGE] };
   }
   if (error) {
     console.error("Could not save edit:", error.message);

@@ -44,6 +44,20 @@ describe("mergeBank", () => {
     expect(m.questions.find((q) => q.id === base.id)!.stem).toMatch(/Edited\.$/);
   });
 
+  it("records every row's version, including skipped rows, for edit conflicts (22.1)", () => {
+    const base = files.find((q) => q.id === "resp-pe-investigation-001")!;
+    const m = mergeBank(
+      files,
+      [row({ ...base, stem: "" }, { source: "file", version: 5 }), row({ ...base, id: "new-001" }, { version: 2 })],
+      validate,
+    );
+    // The broken edit is skipped, so the file shows, but an edit of it must start from version 5.
+    expect(m.invalid).toEqual([base.id]);
+    expect(m.versions.get(base.id)).toBe(5);
+    expect(m.versions.get("new-001")).toBe(2);
+    expect(m.versions.has(files.find((q) => q.id !== base.id)!.id)).toBe(false);
+  });
+
   it("removes hidden questions, including hidden edits of files", () => {
     const base = files.find((q) => q.id === "resp-pe-investigation-001")!;
     const m = mergeBank(files, [row(base, { hidden: true, source: "file" })], validate);

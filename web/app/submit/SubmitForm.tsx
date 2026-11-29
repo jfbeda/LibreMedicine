@@ -15,6 +15,7 @@ import { ImageCredit } from "@/components/ImageCredit";
 import { buildImage, imageCreditProblems } from "@/lib/images/credit";
 import { TagInput } from "./TagInput";
 import { editQuestion, submitQuestion } from "./actions";
+import { EditConflictNotice } from "./EditConflictNotice";
 
 const EDIT_CONFIRMATION =
   "My changes are my own work, not copied or reworded from any question bank, textbook or past paper. I release them under the Creative Commons Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0).";
@@ -54,6 +55,7 @@ export function SubmitForm({
   tagDescriptions = {},
   initial,
   editQuestionId,
+  baseVersion,
   username,
 }: {
   /** Tags already in the bank with their counts, most used first (for suggestions). */
@@ -66,6 +68,8 @@ export function SubmitForm({
   initial?: SubmissionInput;
   /** When set, the form edits this existing question instead of adding a new one. */
   editQuestionId?: string;
+  /** When editing, the version the page was opened at (22.1): a save is refused if someone saved since. */
+  baseVersion?: number;
   /** The writer's username, if they've set one (for "Credit my username"). */
   username?: string | null;
 }) {
@@ -100,6 +104,7 @@ export function SubmitForm({
     },
   );
   const [serverProblems, setServerProblems] = useState<string[]>([]);
+  const [conflict, setConflict] = useState(false);
   const [submittedId, setSubmittedId] = useState<string | null>(null);
   const [triedSubmit, setTriedSubmit] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -184,12 +189,14 @@ export function SubmitForm({
           e.preventDefault();
           setTriedSubmit(true);
           setServerProblems([]);
+          setConflict(false);
           if (problems.length) return;
           startTransition(async () => {
             const result = editQuestionId
-              ? await editQuestion(editQuestionId, input, summary, minor)
+              ? await editQuestion(editQuestionId, input, summary, minor, baseVersion)
               : await submitQuestion(input);
             if (result.ok) setSubmittedId(result.questionId);
+            else if (result.conflict) setConflict(true);
             else setServerProblems(result.problems);
           });
         }}
@@ -461,6 +468,8 @@ export function SubmitForm({
             </ul>
           </div>
         ) : null}
+
+        {conflict && editQuestionId && <EditConflictNotice questionId={editQuestionId} input={input} />}
 
         <button type="submit" className="button button-large" disabled={pending}>
           {pending ? "Saving…" : editing ? "Save changes" : "Add to the bank"}

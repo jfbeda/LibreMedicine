@@ -11,10 +11,13 @@ import { revertQuestion } from "./actions";
 export function RevertButton({
   questionId,
   version,
+  baseVersion,
   defaultSummary,
 }: {
   questionId: string;
   version: number;
+  /** The current version when the page was loaded (22.1). */
+  baseVersion: number;
   defaultSummary: string;
 }) {
   const id = useId();
@@ -47,7 +50,7 @@ export function RevertButton({
       onSubmit={(e) => {
         e.preventDefault();
         startTransition(async () => {
-          const result = await revertQuestion(questionId, version, summary);
+          const result = await revertQuestion(questionId, version, summary, baseVersion);
           setMessage(
             result.ok
               ? `Restored as version ${result.version}, credited to you. Reload to see it.`

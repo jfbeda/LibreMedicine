@@ -9,6 +9,11 @@ export type MergedBank = {
   questions: Question[];
   /** Ids written or edited on the site, with their current version. */
   edited: Map<string, number>;
+  /**
+   * Every database row's current version, including skipped (invalid) rows, so an edit
+   * can say which version it started from (22.1). Questions not here are version 0.
+   */
+  versions: Map<string, number>;
   /** Ids hidden by an admin (left out of `questions`). */
   hidden: Set<string>;
   /** Database rows skipped because their content failed the schema. */
@@ -45,8 +50,10 @@ export function mergeBank(files: Question[], rows: BankRow[], validate: Validate
   const edited = new Map<string, number>();
   const hidden = new Set<string>();
   const invalid: string[] = [];
+  const versions = new Map<string, number>();
 
   for (const row of rows) {
+    versions.set(row.id, row.version);
     if (row.hidden) {
       hidden.add(row.id);
       byId.delete(row.id);
@@ -64,6 +71,7 @@ export function mergeBank(files: Question[], rows: BankRow[], validate: Validate
   return {
     questions: [...byId.values()].sort((a, b) => a.id.localeCompare(b.id)),
     edited,
+    versions,
     hidden,
     invalid,
   };
