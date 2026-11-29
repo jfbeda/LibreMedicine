@@ -1,5 +1,6 @@
 import { getAllQuestions } from "@/lib/questions/data";
 import { estimateOf } from "@/lib/questions/types";
+import { fetchAllPages } from "@/lib/supabase/paging";
 import { createClient } from "@/lib/supabase/server";
 import { priorLevel, replayElo, type FirstAttempt, type QuestionDifficulty } from "./elo";
 import { sharedFor } from "./shared";
@@ -22,7 +23,16 @@ async function loadDifficulty(): Promise<{ value: DifficultyData; keep: boolean 
     const supabase = await createClient();
     const [questions, attemptsRes, votesRes] = await Promise.all([
       getAllQuestions(),
-      supabase.rpc("first_attempts_for_difficulty"),
+      // In pages (23.5): the API returns at most "Max rows" (1,000 by default) per request,
+      // functions included. The order makes pages stable: (question_id, user_key) is unique.
+      fetchAllPages((from, to) =>
+        supabase
+          .rpc("first_attempts_for_difficulty")
+          .order("created_at")
+          .order("question_id")
+          .order("user_key")
+          .range(from, to),
+      ),
       supabase.rpc("question_difficulty_votes"),
     ]);
 

@@ -563,7 +563,7 @@ Goal: the owner wants writing a question to be quicker, with fewer fields, plus 
 
 Follow-up found while doing Phase 23 (placed after the owner's requests so they come first):
 
-- [ ] **23.5 Difficulty may only see the first 1,000 answers**
+- [x] **23.5 Difficulty may only see the first 1,000 answers**
   Found in 23.1. `getDifficultyData` (`web/lib/difficulty/data.ts`) reads every first attempt through the `first_attempts_for_difficulty()` RPC in one request. Supabase's API caps responses at its **Max rows** setting (1,000 by default, under Project Settings, API), and that cap applies to functions that return rows as well as to tables. If so, once the bank has more than 1,000 first attempts, the Elo replay silently uses only part of them. First confirm the cap applies (for example with a local database, or by checking the Supabase docs and the response's `Content-Range` header). If it does, read the rows in pages (`.range()`) until a short page comes back, or move the replay into the database. Note that `answer_choice_counts_by_version` and the other per-question totals return few rows and aren't affected.
   Done when: difficulty uses every first attempt however many there are (a test with more than 1,000 fake rows through the paging code), the finding is logged in DECISIONS.md, and lint, build and tests pass.
 
