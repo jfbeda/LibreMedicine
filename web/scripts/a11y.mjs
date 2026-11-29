@@ -30,6 +30,7 @@ const PRERENDERED_PAGES = {
   "/topics/respiratory": "topics/respiratory.html",
   "/topics/asthma": "topics/asthma.html",
   "/tags": "tags.html",
+  "/questions": "questions.html",
   "/questions/resp-pe-investigation-001": "questions/resp-pe-investigation-001.html",
   "/submit": "submit.html",
   "/progress": "progress.html",

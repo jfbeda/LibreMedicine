@@ -526,6 +526,19 @@ a {
   background: var(--surface);
 }
 
+/* One line, cut off with "…" (the Questions page's stem previews, 24.10). The list's
+   column is pinned to the page width, so a long line can't widen it on a phone. */
+.answered-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.one-line {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .card-title {
   font-weight: 700;
   color: var(--accent);

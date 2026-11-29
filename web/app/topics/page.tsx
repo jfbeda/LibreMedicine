@@ -41,11 +41,12 @@ export default async function TopicsPage() {
       <h1>Topics</h1>
       <p className="muted reading">
         Questions are tagged by the people who write and edit them, for example with the specialty and the condition.
-        The most used tags come first.
+        The most used tags come first. Or see <Link href="/questions">every question, most answered first</Link>.
       </p>
       {topTags.length > 0 ? <TopicGrid topics={topTags} /> : <p className="muted">No questions are tagged yet.</p>}
       <p>
-        <Link href="/tags">{more > 0 ? `Browse all tags (${more} more)` : "Browse all tags"}</Link>
+        <Link href="/tags">{more > 0 ? `Browse all tags (${more} more)` : "Browse all tags"}</Link> ·{" "}
+        <Link href="/questions">All questions</Link>
       </p>
     </main>
   );
