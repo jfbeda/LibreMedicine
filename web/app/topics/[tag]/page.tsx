@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { rankQuestions } from "@/lib/quality/ranking";
 import { isAutoTag, TAG_PATTERN, tagCounts, tagLabel } from "@/lib/questions/tags";
 import { questionsForTopic } from "@/lib/questions/topics";
+import { estimateOf } from "@/lib/questions/types";
 import { QuestionList, type QuestionListItem } from "./QuestionList";
 import { TagDescription } from "./TagDescription";
 import { FollowButton } from "@/app/tags/FollowButton";
@@ -75,7 +76,7 @@ export default async function TopicPage({ params }: { params: Params }) {
 
   const items: QuestionListItem[] = questions.map((q) => ({
     id: q.id,
-    difficulty: q.difficulty_estimate,
+    difficulty: estimateOf(q),
     preview: preview(q.stem),
   }));
 

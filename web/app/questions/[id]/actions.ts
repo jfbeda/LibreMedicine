@@ -10,7 +10,7 @@ import {
   parseRenames,
   type AnswerDistribution,
 } from "@/lib/questions/distribution";
-import { optionEntries, type Question } from "@/lib/questions/types";
+import { estimateOf, optionEntries, type Question } from "@/lib/questions/types";
 import { getQuestion } from "@/lib/questions/data";
 import { difficultyDisplay, shouldAskDifficulty, type DifficultyDisplay } from "@/lib/difficulty/elo";
 import { getDifficultyData } from "@/lib/difficulty/data";
@@ -119,7 +119,7 @@ export async function getAnswerExtras(questionId: string): Promise<AnswerExtras>
 
     // Difficulty to show: measured once enough people have answered, otherwise the estimate.
     const measured = difficulty.measured.get(question.id);
-    const shown = difficultyDisplay(question.difficulty_estimate, measured, difficulty.votes.get(question.id));
+    const shown = difficultyDisplay(estimateOf(question), measured, difficulty.votes.get(question.id));
 
     // While data is thin, sometimes ask "how hard was this?" (never with a rating prompt).
     const askDifficulty =

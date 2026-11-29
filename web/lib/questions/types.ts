@@ -26,7 +26,11 @@ export type Question = {
   tags: string[];
   location?: string;
   exam?: string;
-  difficulty_estimate: number;
+  /**
+   * Optional since task 24.3: the writer's guess (1 to 5). Difficulty is measured from
+   * answers; a question without one starts at DEFAULT_DIFFICULTY (see estimateOf).
+   */
+  difficulty_estimate?: number;
   references: Reference[];
   author: string;
   /**
@@ -40,6 +44,14 @@ export type Question = {
 };
 
 export const OPTION_LETTERS: OptionLetter[] = ["A", "B", "C", "D", "E"];
+
+/** Where a question without a difficulty estimate starts: 3, medium (task 24.3). */
+export const DEFAULT_DIFFICULTY = 3;
+
+/** The question's starting difficulty: the writer's estimate if it has one, otherwise medium. */
+export function estimateOf(q: Pick<Question, "difficulty_estimate">): number {
+  return q.difficulty_estimate ?? DEFAULT_DIFFICULTY;
+}
 
 /** The options that exist on a question, in letter order. */
 export function optionEntries(q: Question): [OptionLetter, string][] {

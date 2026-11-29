@@ -122,6 +122,23 @@ describe("buildQuestion", () => {
     expect(q.references[0]).toEqual({ title: "Some guideline", publisher: "Some body", year: 2024 });
   });
 
+  it("writes a new question without a difficulty estimate (24.3)", () => {
+    const input = valid({ difficulty: undefined });
+    expect(submissionProblems(input)).toEqual([]);
+    const q = buildQuestion(input, "respiratory-abc123");
+    expect(q).not.toHaveProperty("difficulty_estimate");
+    expect(schemaProblems(q, validate)).toEqual([]);
+    expect(questionToInput(q)).not.toHaveProperty("difficulty");
+    expect(buildQuestion({ ...questionToInput(q), originalWork: true }, q.id)).toEqual(q);
+  });
+
+  it("keeps an existing difficulty estimate through an edit (24.3)", () => {
+    const q = buildQuestion(valid({ difficulty: "4" }), "respiratory-abc123");
+    expect(q.difficulty_estimate).toBe(4);
+    const edited = buildQuestion({ ...questionToInput(q), stem: "Changed?", originalWork: true }, q.id);
+    expect(edited.difficulty_estimate).toBe(4);
+  });
+
   it("adds needs-reference when there are no references, and still passes the schema", () => {
     const q = buildQuestion(valid({ references: [], needsReference: true }), "respiratory-abc123");
     expect(q.tags).toContain("needs-reference");

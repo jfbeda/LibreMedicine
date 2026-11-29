@@ -24,7 +24,7 @@ Everyone logs in before answering a question, from the first release. Accounts s
 
 Questions live as plain files in the GitHub repo; answers, ratings and flags live in a database.
 
-- **Questions:** one Markdown/YAML file each, holding the stem, options, correct answer, explanation, tags, difficulty estimate and references. Every question gets a full edit history, anyone can fork the whole bank, and changes can be discussed line by line.
+- **Questions:** one Markdown/YAML file each, holding the stem, options, correct answer, explanation, tags, references and, optionally, a difficulty estimate. Every question gets a full edit history, anyone can fork the whole bank, and changes can be discussed line by line.
 - **Usage data:** attempts, ratings, error reports and user accounts go in a database, because they change constantly.
 - **Submissions:** a web form adds a new question straight to the bank, so contributors never need to know git. Questions written on the site are copied back into the repository so the whole bank stays forkable.
 
@@ -44,7 +44,7 @@ There is no review step. A question is live as soon as it's written; the communi
 Difficulty is measured from answers, not voted on. Once a question has a few hundred attempts, the share of people who get it right is the most reliable signal.
 
 - **Rating method:** an Elo-style or item response theory (IRT) model rates questions and users against each other. A question that strong users get wrong rises in difficulty; one everyone gets right falls.
-- **Starting point:** a new question begins at the author's estimate.
+- **Starting point:** a new question begins at medium (3 of 5). Older questions that carry an author's estimate begin at that estimate instead; writers are no longer asked for one.
 - **Early prompts:** while a question has few attempts, users are occasionally asked "how hard was this?" to refine the estimate. The prompts stop once answer data takes over.
 - **Use:** difficulty lets users filter questions and will later power adaptive practice.
 

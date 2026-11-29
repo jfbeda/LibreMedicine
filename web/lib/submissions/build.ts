@@ -17,7 +17,11 @@ export type SubmissionInput = {
   explanation: string;
   location: string;
   exam: string;
-  difficulty: string;
+  /**
+   * The writer's difficulty estimate ("1" to "5"). Not on the form since task 24.3: it's only
+   * carried through when editing a question that already has one, so its value is kept.
+   */
+  difficulty?: string;
   references: { title: string; publisher: string; year: string; url: string }[];
   needsReference: boolean;
   /** Optional image (uploaded to storage first) with its description, credit and confirmations (21.3). */
@@ -71,9 +75,8 @@ export function submissionProblems(input: SubmissionInput): string[] {
   // The editor numbers option boxes 1 to 5 (box 1 = A); placeholders use those numbers.
   problems.push(...editorPlaceholderProblems(input.explanation, filled.map((l) => OPTION_LETTERS.indexOf(l) + 1)));
 
-  const difficulty = Number(input.difficulty);
-  if (!Number.isInteger(difficulty) || difficulty < 1 || difficulty > 5)
-    problems.push("Choose a difficulty from 1 to 5.");
+  if (difficultyOf(input) === null && (input.difficulty ?? "").trim() !== "")
+    problems.push("The difficulty estimate must be from 1 to 5.");
 
   // A completely empty row is ignored. Anything else needs a title or a link (task 19.3).
   const refs = input.references.filter(
@@ -105,6 +108,14 @@ export function submissionProblems(input: SubmissionInput): string[] {
   return problems;
 }
 
+/** The carried-through difficulty estimate as a number, or null if there's none (or it isn't 1 to 5). */
+function difficultyOf(input: SubmissionInput): number | null {
+  const text = (input.difficulty ?? "").trim();
+  if (!text) return null;
+  const n = Number(text);
+  return Number.isInteger(n) && n >= 1 && n <= 5 ? n : null;
+}
+
 /**
  * The form's reference rows as stored references: rows with a title or a link,
  * trimmed, with empty parts left out (task 19.3). Also used by the live preview.
@@ -132,6 +143,7 @@ export function buildQuestion(input: SubmissionInput, id: string): Question {
   }
   const references = buildReferences(input.references);
   const tags = [...cleanTags(input.tags), ...(references.length === 0 ? ["needs-reference"] : [])];
+  const difficulty = difficultyOf(input);
 
   const question: Question = {
     id,
@@ -143,7 +155,7 @@ export function buildQuestion(input: SubmissionInput, id: string): Question {
     tags,
     ...(input.location.trim() ? { location: input.location.trim() } : {}),
     ...(input.exam.trim() ? { exam: input.exam.trim() } : {}),
-    difficulty_estimate: Number(input.difficulty),
+    ...(difficulty !== null ? { difficulty_estimate: difficulty } : {}),
     references,
     author: input.author.trim(),
     ...(input.image ? { image: buildImage(input.image, (input.imageAuthor ?? input.author).trim()) } : {}),
@@ -168,7 +180,7 @@ export function questionToInput(q: Question): SubmissionInput {
     explanation: toBoxNumbers(q.explanation),
     location: q.location ?? "",
     exam: q.exam ?? "",
-    difficulty: String(q.difficulty_estimate),
+    ...(q.difficulty_estimate !== undefined ? { difficulty: String(q.difficulty_estimate) } : {}),
     references:
       q.references.length > 0
         ? q.references.map((r) => ({

@@ -70,6 +70,18 @@ describe("selectQuestions", () => {
     expect(selectQuestions(bank, options({ minLevel: 4, maxLevel: 5 }), measured)).toContain("resp-1");
   });
 
+  it("treats a question without a difficulty estimate as medium (24.3)", () => {
+    const unestimated = { id: "new-1", tags: ["respiratory"] } as Question;
+    const withNew = [...bank, unestimated];
+    expect(selectQuestions(withNew, options({ minLevel: 3, maxLevel: 3 }), emptyContext).sort()).toEqual([
+      "new-1",
+      "presc-1",
+    ]);
+    expect(selectQuestions(withNew, options({ minLevel: 4, maxLevel: 5 }), emptyContext)).not.toContain("new-1");
+    const measured = { ...emptyContext, level: new Map([["new-1", 4.6]]) };
+    expect(selectQuestions(withNew, options({ minLevel: 4, maxLevel: 5 }), measured)).toContain("new-1");
+  });
+
   it("keeps only unanswered or previously wrong questions", () => {
     const ctx = {
       ...emptyContext,
