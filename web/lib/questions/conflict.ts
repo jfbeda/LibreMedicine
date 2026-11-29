@@ -46,10 +46,10 @@ export function saveCalls(
   return calls;
 }
 
-/** Runs the calls from saveCalls in order, moving on only while the function isn't found. */
-export async function trySaveCalls<E extends { code?: string | null }, D>(
-  calls: SaveCall[],
-  rpc: (args: SaveCall) => PromiseLike<{ data: D | null; error: E | null }>,
+/** Runs the calls from saveCalls (or restoreCalls) in order, moving on only while the function isn't found. */
+export async function trySaveCalls<C, E extends { code?: string | null }, D>(
+  calls: C[],
+  rpc: (args: C) => PromiseLike<{ data: D | null; error: E | null }>,
 ): Promise<{ data: D | null; error: E | null }> {
   let result: { data: D | null; error: E | null } = { data: null, error: null };
   for (const call of calls) {
@@ -76,4 +76,33 @@ export function inputAsText(input: SubmissionInput): string {
     for (const r of refs) lines.push(`- ${Object.values(r).map((v) => String(v ?? "").trim()).filter(Boolean).join(", ")}`);
   }
   return lines.join("\n") + "\n";
+}
+
+export type RestoreCall = {
+  p_id: string;
+  p_version: number;
+  p_summary?: string;
+  p_base_version?: number;
+  p_renames?: Json;
+};
+
+/**
+ * The revert_question calls to try, newest migration first, moving on only while the
+ * function isn't found: with renames (0020, task 22.2), with the base version (0019),
+ * with a summary (0015), and the original admin-only form (0009). Before 0015 runs,
+ * only the original form exists.
+ */
+export function restoreCalls(
+  args: { p_id: string; p_version: number; p_summary: string },
+  options: { forAll: boolean; baseVersion?: number; renames?: { from: string; to: string }[] },
+): RestoreCall[] {
+  const plain = { p_id: args.p_id, p_version: args.p_version };
+  if (!options.forAll) return [plain];
+  const calls: RestoreCall[] = [];
+  if (options.baseVersion !== undefined) {
+    if (options.renames?.length) calls.push({ ...args, p_base_version: options.baseVersion, p_renames: options.renames });
+    calls.push({ ...args, p_base_version: options.baseVersion });
+  }
+  calls.push(args);
+  return calls;
 }

@@ -368,8 +368,14 @@ export type Database = {
       };
       /** Admin-only before 0015; anyone signed in after it, with an optional summary. */
       revert_question: {
-        /** 0019: p_base_version as for save_question. */
-        Args: { p_id: string; p_version: number; p_summary?: string | null; p_base_version?: number | null };
+        /** 0019: p_base_version as for save_question. 0020: p_renames, live wording -> restored wording (22.2). */
+        Args: {
+          p_id: string;
+          p_version: number;
+          p_summary?: string | null;
+          p_base_version?: number | null;
+          p_renames?: Json;
+        };
         Returns: number;
       };
       /** 0017: anyone signed in saves a tag's description (empty clears it); returns the new version. */

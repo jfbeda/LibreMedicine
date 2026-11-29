@@ -6,6 +6,7 @@ import {
   inputAsText,
   isEditConflict,
   NO_SUCH_FUNCTION,
+  restoreCalls,
   saveCalls,
   trySaveCalls,
   type SaveCall,
@@ -92,5 +93,26 @@ describe("inputAsText", () => {
     expect(text).toContain("Explanation:\n\\correct is right.");
     expect(text).toContain("References:\n- A guideline, A publisher, 2024");
     expect(text).not.toContain("3.");
+  });
+});
+
+describe("restoreCalls", () => {
+  const args = { p_id: "q1", p_version: 2, p_summary: "Restored" };
+  const renames = [{ from: "Aspirin 300 mg", to: "Aspirin" }];
+
+  it("tries renames (0020), then the base version (0019), then the summary (0015)", () => {
+    expect(restoreCalls(args, { forAll: true, baseVersion: 5, renames })).toEqual([
+      { ...args, p_base_version: 5, p_renames: renames },
+      { ...args, p_base_version: 5 },
+      args,
+    ]);
+  });
+
+  it("leaves out the renames call when there are none", () => {
+    expect(restoreCalls(args, { forAll: true, baseVersion: 5, renames: [] })).toEqual([{ ...args, p_base_version: 5 }, args]);
+  });
+
+  it("before 0015 (admins only), sends only the original two arguments", () => {
+    expect(restoreCalls(args, { forAll: false, baseVersion: 5, renames })).toEqual([{ p_id: "q1", p_version: 2 }]);
   });
 });
