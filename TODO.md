@@ -517,7 +517,7 @@ Follow-up work found by "Check everything" tasks (see "How to use this list"). T
 
 Goal: the owner wants writing a question to be quicker, with fewer fields, plus some fixes found while using the live site.
 
-- [ ] **24.1 Fix: "Changes saved" shows again on a later edit**
+- [x] **24.1 Fix: "Changes saved" shows again on a later edit**
   Bug: edit a question, save, view the question, then click Edit again, and the edit page shows "✓ Changes saved. The new version is live." as if the second edit had already been saved. Find why the message comes back (for example a `?saved=1` URL parameter, a form state that persists through the client-side router cache, or a redirect), and make it show only straight after a save. Check `web/app/questions/[id]/edit/page.tsx` and the edit form's action.
   Done when: the message appears after saving and not when opening the edit page again (a test, or a clearly reasoned fix if it's router state), and lint, build and a11y pass.
 
