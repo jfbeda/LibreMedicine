@@ -4,6 +4,7 @@ import {
   HIGH_RANKING_MIN_SCORE,
   compactTagSets,
   countMatching,
+  liveTagCounts,
   matchesTags,
   normalizeOptions,
   practiceUrl,
@@ -169,6 +170,46 @@ describe("any or all of the ticked tags (23.3)", () => {
     expect(countMatching(sets, ["asthma", "paediatrics"], "any")).toBe(3);
     expect(countMatching(sets, ["asthma", "paediatrics"], "all")).toBe(1);
     expect(countMatching(sets, ["cardiovascular", "asthma"], "all")).toBe(0);
+  });
+
+  it("live counts in 'all' mode: each tag shows what ticking it too would match (24.12)", () => {
+    const sets = compactTagSets(tagged);
+    const live = liveTagCounts(sets, ["respiratory"], "all")!;
+    expect(Object.fromEntries(live)).toEqual({
+      respiratory: 2, // a and b
+      asthma: 2, // respiratory + asthma: a and b
+      paediatrics: 1, // respiratory + paediatrics: a
+      bronchiolitis: 0,
+      cardiovascular: 0,
+    });
+    // Counts fall as more are ticked, down to zero.
+    const two = liveTagCounts(sets, ["respiratory", "paediatrics"], "all")!;
+    expect(two.get("respiratory")).toBe(1);
+    expect(two.get("asthma")).toBe(1);
+    expect(two.get("bronchiolitis")).toBe(0);
+    expect(Object.fromEntries(liveTagCounts(sets, ["cardiovascular", "asthma"], "all")!)).toMatchObject({
+      cardiovascular: 0,
+      asthma: 0,
+      respiratory: 0,
+    });
+  });
+
+  it("live counts match the questions a session would pick", () => {
+    const sets = compactTagSets(tagged);
+    for (const chosen of [["asthma"], ["respiratory", "asthma"], ["paediatrics"]]) {
+      const live = liveTagCounts(sets, chosen, "all")!;
+      for (const tag of sets.tags) {
+        const withTag = [...new Set([...chosen, tag])];
+        const picked = selectQuestions(tagged, options({ topics: withTag, match: "all", count: 50 }), emptyContext);
+        expect(live.get(tag), `${chosen} + ${tag}`).toBe(picked.length);
+      }
+    }
+  });
+
+  it("no live counts in 'any' mode or with nothing ticked (the normal totals show)", () => {
+    const sets = compactTagSets(tagged);
+    expect(liveTagCounts(sets, ["asthma"], "any")).toBeNull();
+    expect(liveTagCounts(sets, [], "all")).toBeNull();
   });
 
   it("keeps the tags and the match in a shareable Practise address", () => {
