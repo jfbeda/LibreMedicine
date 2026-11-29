@@ -109,9 +109,10 @@ export function editorPlaceholderProblems(text: string, boxes: number[]): string
  * letters (box 1 = A).
  */
 export function explanationTemplate(letters: OptionLetter[], answer: OptionLetter | ""): string {
-  const lines = [`Answer \\correct is correct because ______`];
+  // No "Answer" prefix (24.9): students see, for example, "B is correct because…".
+  const lines = [`\\correct is correct because ______`];
   OPTION_LETTERS.forEach((l, i) => {
-    if (letters.includes(l) && l !== answer) lines.push(`Answer \\answer${i + 1} is wrong because ______`);
+    if (letters.includes(l) && l !== answer) lines.push(`\\answer${i + 1} is wrong because ______`);
   });
   return lines.join("\n\n");
 }
@@ -124,11 +125,15 @@ export function hasBlanks(text: string): boolean {
   return text.includes(BLANK);
 }
 
-/** True if `text` is a template made by `explanationTemplate` and not yet filled in. */
+/**
+ * True if `text` is a template made by `explanationTemplate` and not yet filled in,
+ * in today's wording or the older one whose lines start "Answer " (before 24.9), which
+ * a half-written draft may still have.
+ */
 export function isUntouchedTemplate(text: string): boolean {
   const trimmed = text.trim();
   if (!trimmed) return true;
   return trimmed
     .split(/\n\s*\n/)
-    .every((line) => /^Answer \\(?:correct is correct|answer[1-5] is wrong) because ______$/.test(line.trim()));
+    .every((line) => /^(?:Answer )?\\(?:correct is correct|answer[1-5] is wrong) because ______$/.test(line.trim()));
 }

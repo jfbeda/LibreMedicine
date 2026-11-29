@@ -46,7 +46,7 @@ Options are kept in alphabetical order, so their letters change when an option i
 | `\correct` | the letter of the correct answer |
 | `\answerA` to `\answerE` | the letter of that option |
 
-For example, `Answer \answerC is wrong because it is second line.` shows as "Answer C is wrong because…", and if the options are re-lettered, the placeholder is rewritten to follow its option. A placeholder must name an option that exists, and anything else that starts `\answer` or `\correct` is reported as a typo by the validator and the website. The older style, a line starting with the letter and a colon (`C: …`), is still re-lettered automatically.
+For example, `\answerC is wrong because it is second line.` shows as "C is wrong because…", and if the options are re-lettered, the placeholder is rewritten to follow its option. A placeholder must name an option that exists, and anything else that starts `\answer` or `\correct` is reported as a typo by the validator and the website. The older style, a line starting with the letter and a colon (`C: …`), is still re-lettered automatically.
 
 **Files use letters; the website editor uses numbers.** The editor labels its option boxes 1 to 5, because letters only mean something once the options are sorted. So there, writers type `\answer1` to `\answer5` (the box numbers; `\correct` is the same). Box 1 is option `A` in the file, box 2 is `B`, and so on. On save, the website converts the numbers to the letters above, and when a question is opened for editing it converts them back. Question files always contain `\answerA` to `\answerE`, never numbers.
 
