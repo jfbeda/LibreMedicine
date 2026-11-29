@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { answeredIds } from "@/lib/progress/answered";
+import { getMyAttempts } from "@/lib/progress/data";
 import { getAnswerStatsOrNull } from "@/lib/quality/data";
 import { getListedQuestions } from "@/lib/questions/data";
 import { mostAnswered } from "@/lib/questions/most-answered";
@@ -13,8 +15,13 @@ export const metadata: Metadata = { title: "Questions · LibreMedicine" };
  * so this renders inside Suspense.
  */
 async function Questions() {
-  const [{ questions }, stats] = await Promise.all([getListedQuestions(), getAnswerStatsOrNull()]);
-  const rows = mostAnswered(questions, stats);
+  const [{ questions }, stats, mine] = await Promise.all([
+    getListedQuestions(),
+    getAnswerStatsOrNull(),
+    getMyAttempts(),
+  ]);
+  // Your own answers (25.3), so the list can mark them; none when logged out.
+  const rows = mostAnswered(questions, stats, mine.ok ? answeredIds(mine.attempts) : new Set());
   return (
     <>
       <p className="muted">

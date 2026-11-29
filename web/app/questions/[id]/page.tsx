@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { PreviousAttempt } from "@/components/AnsweredCue";
 import { ImageCredit } from "@/components/ImageCredit";
 import { Paragraphs } from "@/components/Paragraphs";
 import { DISCLAIMER } from "@/lib/disclaimer";
@@ -46,6 +47,11 @@ export default async function QuestionPage({ params }: { params: Params }) {
       <h1 className="visually-hidden">Question</h1>
       <Suspense fallback={null}>
         <SessionProgress questionId={q.id} />
+      </Suspense>
+
+      {/* "You answered this before, on …" (25.3): the date only, never whether it was right. */}
+      <Suspense fallback={null}>
+        <PreviousAttempt questionId={q.id} />
       </Suspense>
 
       <Suspense fallback={<p className="muted">Loading the question…</p>}>

@@ -33,6 +33,17 @@ describe("mostAnswered (24.10)", () => {
     expect(rows.every((r) => r.people === null)).toBe(true);
   });
 
+  it("marks the questions you've answered, without changing the order (25.3)", () => {
+    const rows = mostAnswered(bank, new Map([["c-001", { people: 3 }]]), new Set(["a-001", "c-001"]));
+    expect(rows.map((r) => [r.id, r.answered])).toEqual([
+      ["c-001", true],
+      ["a-001", true],
+      ["b-001", false],
+      ["d-001", false],
+    ]);
+    expect(mostAnswered(bank, null).every((r) => !r.answered)).toBe(true);
+  });
+
   it("shows the writer's tags only", () => {
     const [row] = mostAnswered([q("a-001", ["asthma", "needs-reference", "flag-for-deletion", "respiratory"])], null);
     expect(row.tags).toEqual(["asthma", "respiratory"]);
