@@ -6,7 +6,13 @@ import { Paragraphs } from "@/components/Paragraphs";
 import { ReferenceList } from "@/components/ReferenceList";
 import { OPTION_LETTERS, type OptionLetter } from "@/lib/questions/types";
 import { compareNatural, remapExplanation } from "@/lib/questions/order";
-import { explanationTemplate, fillPlaceholders, isUntouchedTemplate, toFileLetters } from "@/lib/questions/placeholders";
+import {
+  explanationTemplate,
+  fillPlaceholders,
+  hasBlanks,
+  isUntouchedTemplate,
+  toFileLetters,
+} from "@/lib/questions/placeholders";
 import { ANONYMOUS, buildReferences, submissionProblems, type SubmissionInput } from "@/lib/submissions/build";
 import { minorEditProblems } from "@/lib/submissions/minor";
 import type { TagCount, TagSynonym } from "@/lib/questions/tags";
@@ -296,8 +302,9 @@ export function SubmitForm({
           <legend>Explanation</legend>
           <p className="muted small" id="placeholder-help">
             Because letters can change, write <code>\correct</code> for the correct answer and <code>\answer1</code> to{" "}
-            <code>\answer5</code> for an option, using the box numbers above. Students see the right letter. Replace each
-            ______ with your reasoning.
+            <code>\answer5</code> for an option, using the box numbers above. Students see the right letter.
+            {/* Only while there's a blank left (24.6): an existing explanation usually has none. */}
+            {hasBlanks(input.explanation) && " Replace each ______ with your reasoning."}
           </p>
           <label className="field">
             <span>
