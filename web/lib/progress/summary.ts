@@ -1,3 +1,4 @@
+import { isAutoTag, tagLabel } from "@/lib/questions/tags";
 import { FEATURED_TAGS } from "@/lib/questions/topics";
 import type { Question } from "@/lib/questions/types";
 
@@ -21,6 +22,7 @@ export type ProgressSummary = {
   correct: number;
   topics: TopicProgress[]; // featured specialties with at least one question, in FEATURED_TAGS order
   weakTopics: TopicProgress[]; // attempted topics, lowest accuracy first
+  yourTags: TopicProgress[]; // other tags with enough answers, most answered first (20.9)
   revisit: Question[]; // latest attempt wrong, most recent first
   recent: { attempt: Attempt; question: Question | undefined }[]; // newest first
 };
@@ -55,6 +57,34 @@ export function topicProgress(
   };
 }
 
+/** A tag needs this many of its questions answered before it shows in "Your tags" (task 20.9). */
+export const TAG_PROGRESS_MIN_ANSWERED = 3;
+export const TAG_PROGRESS_LIMIT = 10;
+
+/**
+ * "Your tags" (task 20.9): the tags, other than featured and automatic ones, that
+ * the user has answered most questions in, with at least TAG_PROGRESS_MIN_ANSWERED
+ * answered so the accuracy means something. Most answered first, then by name.
+ */
+export function tagProgress(
+  questions: Question[],
+  latest: Map<string, Attempt>,
+  limit = TAG_PROGRESS_LIMIT,
+  minAnswered = TAG_PROGRESS_MIN_ANSWERED,
+): TopicProgress[] {
+  const featured = new Set(FEATURED_TAGS.map((t) => t.tag));
+  const tags = new Set<string>();
+  for (const q of questions) {
+    if (!latest.has(q.id)) continue;
+    for (const tag of q.tags) if (!featured.has(tag) && !isAutoTag(tag)) tags.add(tag);
+  }
+  return [...tags]
+    .map((tag) => topicProgress(questions, latest, { tag, label: tagLabel(tag) }))
+    .filter((t) => t.answered >= minAnswered)
+    .sort((a, b) => b.answered - a.answered || a.tag.localeCompare(b.tag))
+    .slice(0, limit);
+}
+
 /**
  * Summarises a user's attempts. Attempts at questions no longer in the bank are
  * kept in the recent history but ignored in the counts.
@@ -87,6 +117,7 @@ export function summarizeProgress(questions: Question[], attempts: Attempt[], re
     correct: latestList.filter((a) => a.correct).length,
     topics,
     weakTopics,
+    yourTags: tagProgress(questions, latest),
     revisit,
     recent,
   };

@@ -6,6 +6,7 @@ import { getMyAttempts } from "@/lib/progress/data";
 import { accuracy, summarizeProgress } from "@/lib/progress/summary";
 import { getAllQuestions } from "@/lib/questions/data";
 import { topicsOf } from "@/lib/questions/topics";
+import { TagProgressTable } from "./TagProgressTable";
 
 export const metadata: Metadata = { title: "My progress · LibreMedicine" };
 
@@ -94,6 +95,8 @@ async function Progress() {
           ))}
         </ul>
       </section>
+
+      <TagProgressTable rows={s.yourTags} />
 
       <section aria-labelledby="revisit">
         <h2 id="revisit">To revisit</h2>
