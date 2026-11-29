@@ -541,7 +541,7 @@ Goal: the owner wants writing a question to be quicker, with fewer fields, plus 
   On the **Edit question** screen, the explanation hint reads: "Because letters can change, write \correct for the correct answer and \answer1 to \answer5 for an option, using the box numbers above. Students see the right letter. Replace each ______ with your reasoning." The last sentence makes no sense there, because an existing explanation has no "______" left. Show the "Replace each ______ with your reasoning." sentence only when the explanation still contains "______" (or only on the new-question form; log which), and keep the \correct and \answer1 to \answer5 reminder in both. See `web/app/submit/SubmitForm.tsx` and `web/lib/questions/placeholders.ts`.
   Done when: the edit screen shows the reminder without the blank-line sentence, a new question still shows it, and lint, build and a11y pass.
 
-- [ ] **24.7 "Back to my questions" from My questions**
+- [x] **24.7 "Back to my questions" from My questions**
   Opening a question from **My questions** (`web/app/my-questions/page.tsx`) shows "← Back to Paediatrics" (its first tag). Show "← Back to my questions" when that's where the person came from, for example by adding `?from=my-questions` to those links and reading it on the question page (check how the back link is chosen today in `web/app/questions/[id]/page.tsx` and `NextQuestion.tsx`, and follow the same pattern used for practice sessions). Keep the existing back links everywhere else. Only accept known `from` values.
   Done when: from My questions the link says "Back to my questions" and goes there, other routes are unchanged (test of the link choice), and lint, build and a11y pass.
 
