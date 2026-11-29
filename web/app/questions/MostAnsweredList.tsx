@@ -30,6 +30,12 @@ export function MostAnsweredList({ rows }: { rows: AnsweredRow[] }) {
                   </>
                 )}
               </span>
+              {/* You've answered it before (25.3): a word, with a decorative tick. */}
+              {row.answered && (
+                <span className="answered-cue small">
+                  <span aria-hidden="true">✓ </span>Answered
+                </span>
+              )}
             </Link>
           </li>
         ))}

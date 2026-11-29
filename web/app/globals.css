@@ -562,6 +562,12 @@ a {
   background: var(--surface);
 }
 
+/* "✓ Answered" in question lists (25.3): the word carries the meaning, the colour only helps. */
+.answered-cue {
+  color: var(--good);
+  font-weight: 600;
+}
+
 /* One line, cut off with "…" (the Questions page's stem previews, 24.10). The list's
    column is pinned to the page width, so a long line can't widen it on a phone. */
 .answered-list {

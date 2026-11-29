@@ -10,6 +10,8 @@ export type AnsweredRow = {
   tags: string[];
   /** People who've answered it (each person once), or null when the totals aren't available. */
   people: number | null;
+  /** True if the signed-in person has answered it before (25.3). */
+  answered: boolean;
 };
 
 /** The start of a stem as one line, cut at a word boundary with "…" if it's long. */
@@ -29,12 +31,15 @@ export function stemPreview(stem: string, max = 120): string {
 export function mostAnswered(
   questions: Question[],
   stats: ReadonlyMap<string, { people: number }> | null,
+  /** Questions the signed-in person has answered (25.3); empty when logged out. */
+  answered: ReadonlySet<string> = new Set(),
 ): AnsweredRow[] {
   const rows = questions.map((q) => ({
     id: q.id,
     preview: stemPreview(q.stem),
     tags: q.tags.filter((t) => !isAutoTag(t) && !isHiddenTag(t)),
     people: stats ? (stats.get(q.id)?.people ?? 0) : null,
+    answered: answered.has(q.id),
   }));
   return rows.sort((a, b) => (b.people ?? 0) - (a.people ?? 0) || a.id.localeCompare(b.id));
 }

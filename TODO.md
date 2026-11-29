@@ -581,7 +581,7 @@ Follow-up found while doing Phase 23 (placed after the owner's requests so they 
   Owner request: the admin delete button (24.8) should look dangerous. Give it a red "danger" style (a new class or variable in `web/app/globals.css`, reusing an existing error colour if there is one) with enough contrast in light and dark mode, including hover and focus states. Use the same style for the final confirm step. Leave "undo delete" (restore) in the normal style.
   Done when: the delete button and its confirmation are red in both themes with WCAG AA contrast, and lint, build and a11y pass.
 
-- [ ] **25.3 Show which questions you've already answered**
+- [x] **25.3 Show which questions you've already answered**
   Owner request: in question lists (the **Questions** page from 24.10, tag pages `/topics/[tag]`, and anywhere else that lists questions; log which), mark questions the signed-in person has answered before with a small, quiet cue, for example a tick and "Answered" (text or an accessible label, not colour alone). On the question page, if you've answered it before, show a short note before you answer, for example "You answered this on 3 Dec 2026", without saying whether you were right (so it doesn't give the answer away); after answering, it can add what you chose last time and whether it was right. Use the person's own attempts only (attempts are private to each user under RLS already); fetch them in one query per page, not one per question. Logged-out visitors see no cues.
   Done when: answered questions are marked in the lists, the question page notes a repeat without revealing the answer beforehand, the selection logic has unit tests, and lint, build and a11y pass.
 
