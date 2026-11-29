@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Paragraphs } from "@/components/Paragraphs";
 import { ReferenceList } from "@/components/ReferenceList";
 import { OPTION_LETTERS, type OptionLetter } from "@/lib/questions/types";
@@ -84,38 +84,75 @@ export function SubmitForm({
     section?.scrollIntoView({ block: "start" });
     section?.querySelector<HTMLElement>("textarea, input, select")?.focus({ preventScroll: true });
   }, []);
+  const blank = (): SubmissionInput => ({
+    tags: [],
+    stem: "",
+    options: { A: "", B: "", C: "", D: "", E: "" },
+    answer: "",
+    explanation: explanationTemplate(["A", "B", "C", "D"], ""),
+    location: "UK",
+    exam: "UKMLA",
+    difficulty: "3",
+    references: [{ ...emptyReference }],
+    needsReference: false,
+    credit: username ? "username" : "anonymous",
+    author: "",
+    originalWork: false,
+  });
   const [summary, setSummary] = useState("");
   const [minor, setMinor] = useState(false);
-  const [input, setInput] = useState<SubmissionInput>(
-    initial ?? {
-      tags: [],
-      stem: "",
-      options: { A: "", B: "", C: "", D: "", E: "" },
-      answer: "",
-      explanation: explanationTemplate(["A", "B", "C", "D"], ""),
-      location: "UK",
-      exam: "UKMLA",
-      difficulty: "3",
-      references: [{ ...emptyReference }],
-      needsReference: false,
-      credit: username ? "username" : "anonymous",
-      author: "",
-      originalWork: false,
-    },
-  );
+  // What this edit started from: the saved question and its version (22.1). Kept while the
+  // person types, so a draft that someone else's save has overtaken is refused, not saved over it.
+  const [base, setBase] = useState({ initial, version: baseVersion });
+  const [input, setInput] = useState<SubmissionInput>(initial ?? blank);
   const [serverProblems, setServerProblems] = useState<string[]>([]);
   const [conflict, setConflict] = useState(false);
   const [submittedId, setSubmittedId] = useState<string | null>(null);
   const [triedSubmit, setTriedSubmit] = useState(false);
   const [pending, startTransition] = useTransition();
 
+  // Nothing typed since the form started (or was refreshed): newer props from the server
+  // (a later version) can replace it without losing anything.
+  if (initial && input === base.initial && (initial !== base.initial || baseVersion !== base.version)) {
+    setBase({ initial, version: baseVersion });
+    setInput(initial);
+  }
+
+  // Next.js keeps visited pages alive but hidden (React's Activity, with Cache Components),
+  // so after a save, coming back to Edit used to show "Changes saved" again (24.1). Once
+  // this form is hidden after a save, start afresh from the latest saved version. A draft
+  // that wasn't saved is kept as it is.
+  const savedRef = useRef(false);
+  const latestProps = useRef({ initial, baseVersion });
+  useLayoutEffect(() => {
+    latestProps.current = { initial, baseVersion };
+  });
+  useLayoutEffect(
+    () => () => {
+      if (!savedRef.current) return;
+      savedRef.current = false;
+      const fresh = latestProps.current;
+      const next = fresh.initial ?? blank();
+      setSubmittedId(null);
+      setSummary("");
+      setMinor(false);
+      setConflict(false);
+      setServerProblems([]);
+      setTriedSubmit(false);
+      setBase({ initial: fresh.initial ? next : undefined, version: fresh.baseVersion });
+      setInput(next);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs only when the form is hidden or removed
+    [],
+  );
+
   const problems = useMemo(
     () => [
       ...submissionProblems(input),
-      // A minor edit keeps the same options and answer, compared box by box with the saved question.
-      ...(editing && minor && initial ? minorEditProblems(initial, input) : []),
+      // A minor edit keeps the same options and answer, compared box by box with the version it started from.
+      ...(editing && minor && base.initial ? minorEditProblems(base.initial, input) : []),
     ],
-    [input, editing, minor, initial],
+    [input, editing, minor, base.initial],
   );
 
   const set = <K extends keyof SubmissionInput>(key: K, value: SubmissionInput[K]) =>
@@ -193,9 +230,12 @@ export function SubmitForm({
           if (problems.length) return;
           startTransition(async () => {
             const result = editQuestionId
-              ? await editQuestion(editQuestionId, input, summary, minor, baseVersion)
+              ? await editQuestion(editQuestionId, input, summary, minor, base.version)
               : await submitQuestion(input);
-            if (result.ok) setSubmittedId(result.questionId);
+            if (result.ok) {
+              savedRef.current = true;
+              setSubmittedId(result.questionId);
+            }
             else if (result.conflict) setConflict(true);
             else setServerProblems(result.problems);
           });
@@ -217,7 +257,7 @@ export function SubmitForm({
           <ImageUpload
             value={input.image}
             onChange={(image) => set("image", image)}
-            savedUrl={initial?.image?.url}
+            savedUrl={base.initial?.image?.url}
             ownWorkCredit={ownWorkName === ANONYMOUS ? "Anonymous" : `your username (${ownWorkName})`}
           />
         </fieldset>
