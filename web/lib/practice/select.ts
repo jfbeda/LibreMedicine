@@ -11,8 +11,18 @@ export const MAX_SESSION = 50;
 /** "High-ranking" means a quality score (Wilson lower bound, 0-1) of at least this. */
 export const HIGH_RANKING_MIN_SCORE = 0.5;
 
+/** How several ticked tags combine (task 23.3): questions with any of them, or with all of them. */
+export type TagMatch = "any" | "all";
+
+/** True if a question's tags match the chosen tags (no chosen tags = every question). */
+export function matchesTags(tags: string[], chosen: string[], match: TagMatch): boolean {
+  if (chosen.length === 0) return true;
+  return match === "all" ? chosen.every((t) => tags.includes(t)) : chosen.some((t) => tags.includes(t));
+}
+
 export type PracticeOptions = {
   topics: string[]; // empty = all topics
+  match: TagMatch;
   filter: PracticeFilter;
   minLevel: number; // 1-5, inclusive
   maxLevel: number;
@@ -68,7 +78,8 @@ export function normalizeOptions(
   if (minLevel > maxLevel) [minLevel, maxLevel] = [maxLevel, minLevel];
   const count = Math.min(MAX_SESSION, Math.max(1, Math.round(Number(input.count) || 10)));
   const order = input.order === "bank" ? "bank" : "random";
-  return { topics: [...new Set(topics)], filter, minLevel, maxLevel, count, order };
+  const match: TagMatch = input.match === "all" ? "all" : "any";
+  return { topics: [...new Set(topics)], match, filter, minLevel, maxLevel, count, order };
 }
 
 /** Chooses the questions for a practice session. Returns ids in the order to ask them. */
@@ -84,7 +95,7 @@ export function selectQuestions(
   };
 
   const pool = questions.filter((q) => {
-    if (options.topics.length > 0 && !q.tags.some((t) => options.topics.includes(t))) return false;
+    if (!matchesTags(q.tags, options.topics, options.match ?? "any")) return false;
     const level = context.level.get(q.id) ?? q.difficulty_estimate;
     if (level < options.minLevel - 0.5 || level > options.maxLevel + 0.5) return false;
     switch (options.filter) {
@@ -105,4 +116,43 @@ export function selectQuestions(
       ? weightedShuffle(pool, (q) => context.weight?.(q.id) ?? 1, random)
       : rankQuestions(pool, context.ratingStats);
   return ordered.slice(0, options.count).map((q) => q.id);
+}
+
+/**
+ * Each question's tags in a compact form for the Practise form (task 23.3): one list of
+ * tag names and, per question, the indexes of its tags. Enough to count matches as boxes
+ * are ticked, without sending the questions themselves.
+ */
+export type TagSets = { tags: string[]; sets: number[][] };
+
+export function compactTagSets(questions: { tags: string[] }[]): TagSets {
+  const index = new Map<string, number>();
+  const tags: string[] = [];
+  const sets = questions.map((q) =>
+    q.tags.map((t) => {
+      let i = index.get(t);
+      if (i === undefined) {
+        i = tags.length;
+        tags.push(t);
+        index.set(t, i);
+      }
+      return i;
+    }),
+  );
+  return { tags, sets };
+}
+
+/** How many questions carry the chosen tags (any or all of them), before the other filters. */
+export function countMatching(tagSets: TagSets, chosen: string[], match: TagMatch): number {
+  if (chosen.length === 0) return tagSets.sets.length;
+  return tagSets.sets.filter((set) => matchesTags(set.map((i) => tagSets.tags[i]), chosen, match)).length;
+}
+
+/** The Practise address for the current tags and match, so it can be shared (23.3). */
+export function practiceUrl(tags: string[], match: TagMatch): string {
+  const params = new URLSearchParams();
+  for (const t of tags) params.append("tag", t);
+  if (match === "all") params.set("match", "all");
+  const query = params.toString();
+  return query ? `/practice?${query}` : "/practice";
 }

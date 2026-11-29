@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { getTagCounts } from "@/lib/questions/data";
+import { compactTagSets } from "@/lib/practice/select";
+import { getListedQuestions, getTagCounts } from "@/lib/questions/data";
 import { getMyFollows } from "@/lib/questions/follows";
 import { practicePreselect, practiceSections } from "@/lib/questions/topics";
 import { PracticeForm } from "./PracticeForm";
@@ -9,25 +10,38 @@ export const metadata: Metadata = { title: "Practise · LibreMedicine" };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
+/** Each listed question's tags, compactly, so the form can count matches (23.3). */
+async function getTagSets() {
+  return compactTagSets((await getListedQuestions()).questions);
+}
+
 /**
- * Reads ?tag= (from a tag page's "Practise these questions", 20.5) and the user's
- * followed tags (20.8, shown first as "Your tags"), so it renders inside Suspense.
+ * Reads ?tag= (one or more, from a tag page's "Practise these questions" or a shared
+ * link, 20.5 and 23.3), ?match=all, and the user's followed tags (20.8, shown first as
+ * "Your tags"), so it renders inside Suspense. If the link names tags, only those are
+ * ticked; otherwise the followed tags are.
  */
 async function FormWithTag({ searchParams }: { searchParams: SearchParams }) {
-  const [params, counts, follows] = await Promise.all([searchParams, getTagCounts(), getMyFollows()]);
+  const [params, counts, follows, tagSets] = await Promise.all([
+    searchParams,
+    getTagCounts(),
+    getMyFollows(),
+    getTagSets(),
+  ]);
   const sections = practiceSections(counts, follows.tags);
-  const tag = Array.isArray(params.tag) ? params.tag[0] : params.tag;
-  // A followed tag is already ticked under "Your tags".
-  const preselect = tag && follows.tags.includes(tag) ? null : practicePreselect(tag, counts);
-  return <PracticeForm {...sections} preselect={preselect} />;
+  const fromUrl = [params.tag ?? []].flat().flatMap((t) => practicePreselect(t, counts)?.tag ?? []);
+  const ticked = fromUrl.length > 0 ? fromUrl : sections.yourTags.map((t) => t.tag);
+  const match = params.match === "all" ? "all" : "any";
+  return <PracticeForm {...sections} ticked={ticked} initialMatch={match} tagSets={tagSets} />;
 }
 
 export default async function PracticePage({ searchParams }: { searchParams: SearchParams }) {
-  const sections = practiceSections(await getTagCounts(), []);
+  const [counts, tagSets] = await Promise.all([getTagCounts(), getTagSets()]);
+  const sections = practiceSections(counts, []);
   return (
     <main className="container">
       <h1>Practise</h1>
-      <Suspense fallback={<PracticeForm {...sections} />}>
+      <Suspense fallback={<PracticeForm {...sections} tagSets={tagSets} />}>
         <FormWithTag searchParams={searchParams} />
       </Suspense>
     </main>

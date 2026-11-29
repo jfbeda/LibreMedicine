@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/user";
 import { getDifficultyData } from "@/lib/difficulty/data";
 import { difficultyDisplay } from "@/lib/difficulty/elo";
-import { normalizeOptions, selectQuestions } from "@/lib/practice/select";
+import { matchesTags, normalizeOptions, selectQuestions } from "@/lib/practice/select";
 import { decodeSession, sessionQuery } from "@/lib/practice/session";
 import { getMyAttempts } from "@/lib/progress/data";
 import { latestAttempts } from "@/lib/progress/summary";
@@ -23,6 +23,7 @@ export async function startPractice(_prev: PracticeFormState, formData: FormData
   const options = normalizeOptions(
     {
       topics: formData.getAll("topics"),
+      match: formData.get("match"),
       filter: formData.get("filter"),
       minLevel: formData.get("minLevel"),
       maxLevel: formData.get("maxLevel"),
@@ -67,7 +68,9 @@ export async function startPractice(_prev: PracticeFormState, formData: FormData
   });
   if (ids.length === 0) {
     const hint =
-      options.filter === "high-ranking"
+      options.match === "all" && options.topics.length > 1 && !questions.some((q) => matchesTags(q.tags, options.topics, "all"))
+        ? " No question has all of the ticked tags: try “Any of these tags”."
+        : options.filter === "high-ranking"
         ? " No questions have enough ratings to count as high-ranking yet."
         : options.filter === "wrong"
           ? " You have no questions to retry."

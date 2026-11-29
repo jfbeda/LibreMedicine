@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useId, useState } from "react";
-import { PRACTICE_SIZES } from "@/lib/practice/select";
+import { useActionState, useEffect, useId, useState } from "react";
+import { countMatching, PRACTICE_SIZES, practiceUrl, type TagMatch, type TagSets } from "@/lib/practice/select";
 import { filterTags } from "@/lib/questions/tags";
 import type { TopicSummary } from "@/lib/questions/topics";
 import { startPractice, type PracticeFormState } from "./actions";
@@ -19,14 +19,12 @@ function TopicBoxes({
   legend,
   topics,
   ticked,
-  allTicked = false,
   shown,
 }: {
   legend: string;
   topics: TopicSummary[];
-  ticked?: string;
-  /** Tick every box (Your tags, 20.8). */
-  allTicked?: boolean;
+  /** Tags ticked when the form loads. */
+  ticked: Set<string>;
   /** When set, only these tags are visible (the More tags filter); hidden boxes keep their ticks. */
   shown?: Set<string>;
 }) {
@@ -37,7 +35,7 @@ function TopicBoxes({
       <div className="checkbox-grid">
         {topics.map((t) => (
           <label key={t.tag} className="row" hidden={shown ? !shown.has(t.tag) : undefined}>
-            <input type="checkbox" name="topics" value={t.tag} defaultChecked={allTicked || t.tag === ticked} />
+            <input type="checkbox" name="topics" value={t.tag} defaultChecked={ticked.has(t.tag)} />
             <span>
               {t.label} <span className="muted small">({t.total})</span>
             </span>
@@ -50,15 +48,15 @@ function TopicBoxes({
 
 /**
  * Every tag not shown above (task 23.2), folded away with a filter box, so any tag can be
- * practised without leaving the form. Open from the start if the ticked tag is in here.
+ * practised without leaving the form. Open from the start if a ticked tag is in here.
  */
-function MoreTags({ topics, ticked }: { topics: TopicSummary[]; ticked?: string }) {
+function MoreTags({ topics, ticked }: { topics: TopicSummary[]; ticked: Set<string> }) {
   const id = useId();
   const [query, setQuery] = useState("");
   if (topics.length === 0) return null;
   const shown = new Set(filterTags(topics, query).map((t) => t.tag));
   return (
-    <details className="more-tags" open={topics.some((t) => t.tag === ticked) || undefined}>
+    <details className="more-tags" open={topics.some((t) => ticked.has(t.tag)) || undefined}>
       <summary>More tags ({topics.length})</summary>
       <div className="stack">
         <label className="field" htmlFor={`${id}-filter`}>
@@ -86,18 +84,35 @@ export function PracticeForm({
   yourTags = [],
   topTags,
   moreTags = [],
-  preselect,
+  ticked = [],
+  initialMatch = "any",
+  tagSets,
 }: {
-  /** Tags the user follows (20.8), shown first and ticked. */
+  /** Tags the user follows (20.8), shown first. */
   yourTags?: TopicSummary[];
   /** The most used other tags. */
   topTags: TopicSummary[];
   /** Every other tag, under "More tags" (23.2). */
   moreTags?: TopicSummary[];
-  /** A tag to tick, from a tag page's "Practise these questions" (20.5). */
-  preselect?: TopicSummary | null;
+  /** Tags ticked when the form loads: from the address (20.5, 23.3), or the followed tags. */
+  ticked?: string[];
+  /** Any or all of the ticked tags, from ?match= (23.3). */
+  initialMatch?: TagMatch;
+  /** Each listed question's tags, to count matches as boxes are ticked (23.3). */
+  tagSets?: TagSets;
 }) {
   const [state, action, pending] = useActionState<PracticeFormState, FormData>(startPractice, {});
+  const tickedAtStart = new Set(ticked);
+  const [chosen, setChosen] = useState<string[]>(ticked);
+  const [match, setMatch] = useState<TagMatch>(initialMatch);
+  const [touched, setTouched] = useState(false);
+  const matching = tagSets ? countMatching(tagSets, chosen, match) : null;
+  const noneMatchAll = match === "all" && chosen.length > 1 && matching === 0;
+
+  // Keep the choice in the address once the user changes something, so the link can be shared.
+  useEffect(() => {
+    if (touched) window.history.replaceState(null, "", practiceUrl(chosen, match));
+  }, [touched, chosen, match]);
   const startButton = (
     <button type="submit" className="button button-large" disabled={pending}>
       {pending ? "Choosing questions…" : "Start questions"}
@@ -105,7 +120,15 @@ export function PracticeForm({
   );
 
   return (
-    <form action={action} className="stack practice-form">
+    <form
+      action={action}
+      className="stack practice-form"
+      onChange={(e) => {
+        if (!(e.target instanceof HTMLInputElement) || e.target.name !== "topics") return;
+        setChosen(new FormData(e.currentTarget).getAll("topics").map(String));
+        setTouched(true);
+      }}
+    >
       {/* Top: start straight away. Both buttons submit the whole form, so they use the same settings. */}
       <div className="practice-intro">
         <p className="muted">Pick what you want to work on below, or start now for 10 random questions.</p>
@@ -121,12 +144,51 @@ export function PracticeForm({
       <fieldset>
         <legend>Topics</legend>
         <p className="muted small">
-          Leave all unticked for questions from every topic. Ticking several gives questions with any of them.
+          Leave all unticked for questions from every topic. If you tick several, choose below whether a question needs
+          any of them or all of them.
         </p>
         <div className="stack">
-          <TopicBoxes legend="Your tags" topics={yourTags} allTicked />
-          <TopicBoxes legend="Most used tags" topics={topTags} ticked={preselect?.tag} />
-          <MoreTags topics={moreTags} ticked={preselect?.tag} />
+          <TopicBoxes legend="Your tags" topics={yourTags} ticked={tickedAtStart} />
+          <TopicBoxes legend="Most used tags" topics={topTags} ticked={tickedAtStart} />
+          <MoreTags topics={moreTags} ticked={tickedAtStart} />
+          <fieldset className="topic-group">
+            <legend>Questions with</legend>
+            <div className="row">
+              {(
+                [
+                  ["any", "Any of these tags"],
+                  ["all", "All of these tags"],
+                ] as const
+              ).map(([value, label]) => (
+                <label key={value} className="row">
+                  <input
+                    type="radio"
+                    name="match"
+                    value={value}
+                    checked={match === value}
+                    onChange={() => {
+                      setMatch(value);
+                      setTouched(true);
+                    }}
+                  />
+                  <span>{label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <p role="status" className={noneMatchAll ? "notice notice-error" : "small"}>
+            {noneMatchAll ? (
+              <>
+                <strong>No question has all of these tags.</strong> Choose “Any of these tags”, or untick some.
+              </>
+            ) : matching !== null && chosen.length > 0 ? (
+              `${matching} ${matching === 1 ? "question has" : "questions have"} ${
+                chosen.length === 1 ? "this tag" : match === "all" ? "all of these tags" : "any of these tags"
+              } (before the choices below).`
+            ) : (
+              ""
+            )}
+          </p>
           <p className="small">
             <Link href="/tags">Browse all tags</Link> <span className="muted">(with descriptions)</span>
           </p>
