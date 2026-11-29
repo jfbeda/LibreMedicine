@@ -4,37 +4,52 @@ import { updateTag } from "next/cache";
 import { QUALITY_TAG } from "@/lib/quality/community";
 import { getCurrentUser } from "@/lib/auth/user";
 import { checkAnswer, type AnswerReveal } from "@/lib/questions/answer";
-import { answerDistribution, followRenames, parseRenames } from "@/lib/questions/distribution";
-import { optionEntries } from "@/lib/questions/types";
-import { getAllQuestions, getQuestion } from "@/lib/questions/data";
-import { difficultyDisplay, shouldAskDifficulty } from "@/lib/difficulty/elo";
+import {
+  answerDistribution,
+  followRenames,
+  parseRenames,
+  type AnswerDistribution,
+} from "@/lib/questions/distribution";
+import { optionEntries, type Question } from "@/lib/questions/types";
+import { getQuestion } from "@/lib/questions/data";
+import { difficultyDisplay, shouldAskDifficulty, type DifficultyDisplay } from "@/lib/difficulty/elo";
 import { getDifficultyData } from "@/lib/difficulty/data";
 import { parseRating, shouldAskForRating } from "@/lib/quality/prompt";
 import { parseReport, type ReportInput } from "@/lib/reports/report";
 import { createClient } from "@/lib/supabase/server";
+import { stepTimer } from "@/lib/timing";
 
 export type SubmitAnswerResult =
-  | { ok: true; reveal: AnswerReveal; saved: boolean; askRating: boolean; askDifficulty: boolean }
+  | { ok: true; reveal: AnswerReveal; saved: boolean }
   | { ok: false; error: string };
 
 /**
- * Checks an answer on the server, saves the attempt, and returns the result with
+ * Checks an answer on the server, saves the attempt, and returns right or wrong with
  * the explanation. The browser never receives the answer before submitting.
+ *
+ * Kept to one round trip to the database (task 23.1): the sign-in check and the insert
+ * run together (the database checks the session token on the insert too, so nothing
+ * is saved for someone who isn't signed in). The extras (answer bars, measured
+ * difficulty, rating and difficulty prompts) load afterwards with getAnswerExtras.
  */
 export async function submitAnswer(questionId: string, chosen: string): Promise<SubmitAnswerResult> {
-  // Always verify the user inside the action, not only in the proxy.
-  const user = await getCurrentUser();
-  if (!user) return { ok: false, error: "Please log in again to answer questions." };
-
+  const time = stepTimer("submitAnswer");
   const question = await getQuestion(questionId);
+  time("question");
   if (!question) return { ok: false, error: "That question no longer exists." };
 
   const reveal = checkAnswer(question, chosen);
   if (!reveal) return { ok: false, error: "Please choose one of the options." };
 
-  let saved = false;
-  let askRating = false;
-  let askDifficulty = false;
+  // Always verify the user inside the action, not only in the proxy.
+  const [user, saved] = await Promise.all([getCurrentUser(), saveAttempt(question, reveal)]);
+  time("user and insert");
+  if (!user) return { ok: false, error: "Please log in again to answer questions." };
+  return { ok: true, reveal, saved };
+}
+
+/** Inserts the attempt; true if it was saved. */
+async function saveAttempt(question: Question, reveal: AnswerReveal): Promise<boolean> {
   try {
     const supabase = await createClient();
     const attempt = { question_id: question.id, chosen: reveal.chosen, correct: reveal.correct };
@@ -43,49 +58,83 @@ export async function submitAnswer(questionId: string, chosen: string): Promise<
       .insert({ ...attempt, chosen_text: question.options[reveal.chosen] ?? null });
     // Before migration 0012 runs there is no chosen_text column: save the attempt without it.
     if (error && /chosen_text/.test(error.message)) ({ error } = await supabase.from("attempts").insert(attempt));
-    saved = !error;
-    if (error) console.error("Could not save attempt:", error.message);
+    if (error && error.code !== "42501") console.error("Could not save attempt:", error.message); // 42501: not signed in
+    return !error;
+  } catch (error) {
+    console.error("Could not save attempt:", error);
+    return false;
+  }
+}
+
+export type AnswerExtras = {
+  distribution?: AnswerDistribution;
+  difficulty?: DifficultyDisplay;
+  askRating: boolean;
+  askDifficulty: boolean;
+};
+
+/**
+ * What's shown after right or wrong (task 23.1): how others answered, the measured
+ * difficulty, and whether to ask for a rating or "how hard was this?". Called once the
+ * result is on screen. The queries run together, and the Elo replay is reused for a
+ * few minutes rather than redone on every answer (getDifficultyData).
+ */
+export async function getAnswerExtras(questionId: string): Promise<AnswerExtras> {
+  const none: AnswerExtras = { askRating: false, askDifficulty: false };
+  const time = stepTimer("getAnswerExtras");
+  const question = await getQuestion(questionId);
+  if (!question) return none;
+
+  try {
+    const supabase = await createClient();
+    const options = optionEntries(question);
+    // The sign-in check runs alongside: every query here is limited by the database's
+    // own rules (signed-in only, and your own ratings and votes), and nothing is
+    // returned unless the check passes.
+    const [user, versioned, renames, rated, voted, difficulty] = await Promise.all([
+      getCurrentUser(),
+      supabase.rpc("answer_choice_counts_by_version", { p_question_id: question.id }),
+      supabase.rpc("question_option_renames", { p_question_id: question.id }),
+      supabase.from("ratings").select("question_id").eq("question_id", question.id).limit(1),
+      supabase.from("difficulty_votes").select("question_id").eq("question_id", question.id).limit(1),
+      getDifficultyData(),
+    ]);
+    time("queries together");
+    if (!user) return none;
 
     // How everyone answered, by option text, carried through minor edits (0013).
     // Falls back to plain text counts (0012), and to none before that.
-    const options = optionEntries(question);
-    const [versioned, renames] = await Promise.all([
-      supabase.rpc("answer_choice_counts_by_version", { p_question_id: question.id }),
-      supabase.rpc("question_option_renames", { p_question_id: question.id }),
-    ]);
+    let distribution: AnswerDistribution | undefined;
     if (!versioned.error && !renames.error && versioned.data && renames.data) {
       const edits = renames.data.map((r) => ({ version: r.version, renames: parseRenames(r.renames) }));
       const followed = followRenames(versioned.data, edits, options.map(([, text]) => text));
-      reveal.distribution = answerDistribution(options, followed);
+      distribution = answerDistribution(options, followed);
     } else {
       const counts = await supabase.rpc("answer_choice_counts", { p_question_id: question.id });
-      if (!counts.error && counts.data) reveal.distribution = answerDistribution(options, counts.data);
+      if (!counts.error && counts.data) distribution = answerDistribution(options, counts.data);
     }
 
     // Sometimes ask for a rating, but never for a question this user has already rated.
-    const rated = await supabase.from("ratings").select("question_id").eq("question_id", question.id).limit(1);
-    if (!rated.error) askRating = shouldAskForRating((rated.data ?? []).length > 0, Math.random());
+    const askRating = !rated.error && shouldAskForRating((rated.data ?? []).length > 0, Math.random());
 
     // Difficulty to show: measured once enough people have answered, otherwise the estimate.
-    const difficulty = await getDifficultyData(await getAllQuestions());
     const measured = difficulty.measured.get(question.id);
-    reveal.difficulty = difficultyDisplay(question.difficulty_estimate, measured, difficulty.votes.get(question.id));
+    const shown = difficultyDisplay(question.difficulty_estimate, measured, difficulty.votes.get(question.id));
 
     // While data is thin, sometimes ask "how hard was this?" (never with a rating prompt).
-    const voted = await supabase.from("difficulty_votes").select("question_id").eq("question_id", question.id).limit(1);
-    if (!voted.error) {
-      askDifficulty = shouldAskDifficulty({
+    const askDifficulty =
+      !voted.error &&
+      shouldAskDifficulty({
         people: measured?.people ?? 0,
         alreadyVoted: (voted.data ?? []).length > 0,
         askingRating: askRating,
         roll: Math.random(),
       });
-    }
+    return { distribution, difficulty: shown, askRating, askDifficulty };
   } catch (error) {
-    console.error("Could not save attempt:", error);
+    console.error("Could not load answer extras:", error);
+    return none;
   }
-
-  return { ok: true, reveal, saved, askRating, askDifficulty };
 }
 
 export type RateResult = { ok: true } | { ok: false; error: string };

@@ -40,7 +40,7 @@ export async function startPractice(_prev: PracticeFormState, formData: FormData
   const [mine, ratingStats, difficulty] = await Promise.all([
     needsAttempts ? getMyAttempts() : Promise.resolve(null),
     getRatingStats(),
-    getDifficultyData(questions),
+    getDifficultyData(),
   ]);
 
   if (needsAttempts && (!mine || !mine.ok)) {

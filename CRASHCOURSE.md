@@ -122,7 +122,7 @@ npm run a11y         # needs a build first; axe in headless Chrome, light and da
 
 **Checking pages visually:** Google Chrome is installed. Headless `--screenshot` won't go narrower than about 500px, so for phone widths drive Chrome over the DevTools protocol (`--remote-debugging-port`, `Emulation.setDeviceMetricsOverride`) and check `document.documentElement.scrollWidth` for sideways scrolling. Check widths 390, 820 and 1280 to 1440, in both themes.
 
-**Signed-in pages** redirect to `/login` without a session, and their prerendered shells don't hydrate when served statically. To test a client component (for example the submit form), create a **temporary** page under `web/app/auth/<name>/` (public, so the dev server serves it), drive it, then delete it and never commit it. Log in `DECISIONS.md` that you did.
+**Signed-in pages** redirect to `/login` without a session, and their prerendered shells don't hydrate when served statically. To test a client component (for example the submit form), create a **temporary** page under `web/app/auth/<name>/` (public, so the dev server serves it), drive it, then delete it and never commit it. Log in `DECISIONS.md` that you did. If the dev server was running while the temporary page existed, its generated route types (`web/.next/dev/types/validator.ts`) keep pointing at the deleted page and `next build` then fails with "Cannot find module …/app/auth/<name>/page.js". Restart the dev server to regenerate them, or remove that page's block from the file (it's generated and gitignored).
 
 ## 7. Where things stand (November 2026)
 
