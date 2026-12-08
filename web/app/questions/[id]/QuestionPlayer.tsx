@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { AnswerDetails } from "@/components/AnswerDetails";
+import { useAppPlatform } from "@/lib/app/native-client";
 import { DonateDialog } from "@/components/DonateDialog";
 import { shouldShowMilestone } from "@/lib/donate/milestone";
 import { readShownMilestones, rememberShownMilestone } from "@/lib/donate/milestone-store";
@@ -42,6 +43,8 @@ export function QuestionPlayer({
   const [askRating, setAskRating] = useState(false);
   const [askDifficulty, setAskDifficulty] = useState(false);
   const [milestone, setMilestone] = useState<number | null>(null);
+  // No donation prompt inside the phone app (28.1): app store rules on payment links.
+  const inApp = useAppPlatform() !== null;
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const resultRef = useRef<HTMLParagraphElement>(null);
@@ -217,7 +220,7 @@ export function QuestionPlayer({
         {askRating && <RatingPrompt questionId={questionId} />}
         {askDifficulty && <DifficultyPrompt questionId={questionId} />}
 
-        {milestone !== null && <DonateDialog count={milestone} onClose={() => setMilestone(null)} />}
+        {milestone !== null && !inApp && <DonateDialog count={milestone} onClose={() => setMilestone(null)} />}
 
         {!saved && (
           <p className="muted small">

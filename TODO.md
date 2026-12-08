@@ -653,7 +653,7 @@ The owner also asked for the starting explanation without "Answer" and for a Que
 
 The owner asked for an Android app and an iPhone app. The plan is in `docs/MOBILE-PLAN.md` (read it first): one Capacitor shell in a new `mobile/` folder that shows the live website and adds native features. Take it slowly, one task per commit.
 
-- [ ] **28.1 Let the website know when it's inside the app**
+- [x] **28.1 Let the website know when it's inside the app**
   The shell will add `LibreMedicineApp/android` or `LibreMedicineApp/ios` to the user agent (29.1). Add `web/lib/app/native.ts`: a pure `appPlatform(userAgent)` returning `"android" | "ios" | null` (unit tests), a `useAppPlatform()` hook (`useSyncExternalStore`, `null` on the server so prerendered pages don't change), and a `nativePlugin(name)` helper that returns `window.Capacitor?.Plugins?.[name]` or undefined (typed loosely; no Capacitor dependency in `web/`). Use it to hide the Google sign-in button and the 27.1 donation dialog inside the apps (docs/MOBILE-PLAN.md explains why). Log it.
   Done when: the detection has unit tests, Google sign-in and the donation dialog are hidden when the user agent says app, the website is unchanged otherwise, and lint, build, tests and a11y pass.
 

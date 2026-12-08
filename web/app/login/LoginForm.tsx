@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
+import { useAppPlatform } from "@/lib/app/native-client";
 import { type LoginMode, loginModeHref } from "@/lib/auth/login-mode";
 import { USERNAME_PRIVACY_NOTE } from "@/lib/auth/username";
 import { type AuthFormState, signIn, signInWithGoogle, signUp } from "./actions";
@@ -25,6 +26,9 @@ export function LoginForm({
   const [signUpState, signUpAction, signingUp] = useActionState(signUp, initialState);
   const busy = signingIn || signingUp;
   const signingUpMode = mode === "signup";
+  // Not inside the phone app (28.1): Google refuses sign-in from app web views, and
+  // Apple would then require Sign in with Apple too (docs/MOBILE-PLAN.md).
+  const inApp = useAppPlatform() !== null;
 
   const error = (signingUpMode ? signUpState.error : signInState.error) ?? initialError;
   const message = signingUpMode ? signUpState.message : undefined;
@@ -101,7 +105,7 @@ export function LoginForm({
         </form>
       )}
 
-      {google && (
+      {google && !inApp && (
         <>
           <p className="divider">or</p>
 
