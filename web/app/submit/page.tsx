@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { UsernamePrompt } from "@/components/UsernamePrompt";
 import { getMyDisplayName } from "@/lib/auth/user";
 import { getTagCounts, getTagDescriptions, getTagSynonyms } from "@/lib/questions/data";
 import { SubmitForm } from "./SubmitForm";
@@ -15,7 +16,14 @@ async function FormWithUsername() {
     getTagSynonyms(),
     getTagDescriptions(),
   ]);
-  return <SubmitForm tagCounts={counts} tagSynonyms={synonyms} tagDescriptions={descriptions} username={username} />;
+  return (
+    <>
+      <div className="reading">
+        <UsernamePrompt username={username} />
+      </div>
+      <SubmitForm tagCounts={counts} tagSynonyms={synonyms} tagDescriptions={descriptions} username={username} />
+    </>
+  );
 }
 
 export default function SubmitPage() {

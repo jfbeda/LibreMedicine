@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { NOT_CONFIGURED_MESSAGE, friendlyAuthError, loginErrorPath } from "@/lib/auth/errors";
 import { googleLoginEnabled } from "@/lib/auth/google";
 import { safeNextPath } from "@/lib/auth/redirect";
+import { parseUsername } from "@/lib/auth/username";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
@@ -44,13 +45,21 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
   const { email, password, next } = readCredentials(formData);
   if (!email || !password) return { error: "Enter an email and a password." };
   if (password.length < 8) return { error: "Use a password of at least 8 characters." };
+  // The same rules as the Account page (26.1). Usernames aren't unique, so there's no clash to check.
+  const parsed = parseUsername(String(formData.get("username") ?? ""));
+  if (!parsed.ok) return { error: `Username: ${parsed.error}` };
 
   const supabase = await createClient();
   const origin = await getOrigin();
+  // No session yet (email confirmation), so the sign-up trigger copies the username
+  // from the metadata into profiles.display_name (migration 0022).
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}` },
+    options: {
+      emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
+      data: { username: parsed.username },
+    },
   });
   if (error) return { error: friendlyAuthError(error) };
 

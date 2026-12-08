@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { loginModeHref } from "@/lib/auth/login-mode";
 import { getCurrentUser, START_PATH } from "@/lib/auth/user";
 
 const steps = [
@@ -20,7 +21,7 @@ async function HomeAction() {
       Start questions
     </Link>
   ) : (
-    <Link href="/login" className="button button-large">
+    <Link href={loginModeHref("signup")} className="button button-large">
       Get started, it&apos;s free
     </Link>
   );

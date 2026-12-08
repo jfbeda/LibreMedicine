@@ -20,6 +20,7 @@
 --   0018_tag_follows.sql: follows are private; users change only their own
 --   0019_edit_conflicts.sql and 0020_restore_renames.sql: saves from out-of-date pages; restore renames
 --   0021_delete_questions.sql: only admins delete and undo; deleted ids are public, reasons aren't
+--   0022_username_at_signup.sql: the username from the sign-up form lands on the profile
 -- Run it after every migration has been run.
 --
 -- How to run: paste the whole file into the Supabase SQL Editor and click Run.
@@ -45,6 +46,29 @@ begin
       where id in ('11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222')
         and role = 'user') <> 2 then
     raise exception 'FAIL: sign-up trigger did not create two profiles with role "user"';
+  end if;
+end $$;
+
+-- The username sent at sign-up becomes the display name (0022), tidied; a bad
+-- one is ignored (falling back to the Google name) without blocking the sign-up.
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('66666666-6666-6666-6666-666666666666', 'rls-test-f@example.invalid', '{"username":"  Dr   Test F "}'),
+  ('77777777-7777-7777-7777-777777777777', 'rls-test-g@example.invalid', '{"username":"x","full_name":"Google G"}'),
+  ('88888888-8888-8888-8888-888888888888', 'rls-test-h@example.invalid', '{"username":"Anonymous"}');
+
+do $$
+begin
+  if (select display_name from public.profiles where id = '66666666-6666-6666-6666-666666666666')
+     is distinct from 'Dr Test F' then
+    raise exception 'FAIL: sign-up trigger did not copy the tidied username into display_name';
+  end if;
+  if (select display_name from public.profiles where id = '77777777-7777-7777-7777-777777777777')
+     is distinct from 'Google G' then
+    raise exception 'FAIL: sign-up trigger did not fall back to the Google name for a too-short username';
+  end if;
+  if not exists (select 1 from public.profiles
+                 where id = '88888888-8888-8888-8888-888888888888' and display_name is null) then
+    raise exception 'FAIL: sign-up trigger accepted the reserved username "Anonymous"';
   end if;
 end $$;
 

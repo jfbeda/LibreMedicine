@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ContactLink } from "@/components/ContactLink";
+import { UsernamePrompt } from "@/components/UsernamePrompt";
 import { getCurrentUser, getMyDisplayName } from "@/lib/auth/user";
 import { KeyboardShortcuts } from "./KeyboardShortcuts";
 import { UsernameForm } from "./UsernameForm";
@@ -14,7 +15,7 @@ export const metadata: Metadata = { title: "Account · LibreMedicine" };
 async function Account() {
   const user = await getCurrentUser();
   if (!user) return <p className="notice">Please log in to see your account.</p>;
-  const follows = await getMyFollows();
+  const [follows, username] = await Promise.all([getMyFollows(), getMyDisplayName()]);
   return (
     <div className="stack">
       {user.email && (
@@ -22,7 +23,8 @@ async function Account() {
           Signed in as {user.email} (never shown publicly). See our <Link href="/privacy">privacy notice</Link>.
         </p>
       )}
-      <UsernameForm current={await getMyDisplayName()} />
+      <UsernamePrompt username={username} onAccountPage />
+      <UsernameForm current={username} />
 
       {follows.available && (
         <section aria-labelledby="your-tags" className="stack">

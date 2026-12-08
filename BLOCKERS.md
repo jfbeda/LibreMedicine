@@ -6,6 +6,7 @@ Purpose: things that can't be finished without the owner (accounts, keys, decisi
 
 The steps before a beta, in order, are in `docs/BETA-CHECKLIST.md`.
 
+- **Run migration 0022** (task 26.1). `supabase/migrations/0022_username_at_signup.sql` makes the sign-up trigger copy the username from the sign-up form into the profile. Until it runs, sign-up still works but new accounts start without a username, and the Account and Write a question pages prompt them to choose one. Needs: the owner to run it in the Supabase SQL Editor, then run `supabase/tests/rls_check.sql` (expect `ALL CHECKS PASSED`).
 - **Generated database types and local database tests** (task 14.2). `web/lib/supabase/database.types.ts` is hand-written to match the migrations, and the app is type-checked against it. Generating it for real needs the owner's Supabase login; a local test database needs Docker, which isn't installed here. Needs: the owner (or a developer) to follow `docs/SETUP-local-database.md`.
 - **Optional: measure answer speed on the live site** (task 23.1). Set `LM_TIMINGS=1` in Vercel's environment variables for a short while, answer a few questions, read the `[timing]` lines in the function logs, and remove the setting again.
 - **Contact email address** (task 17.1). The Privacy and Account pages show a contact address for questions and deletion requests, read from `NEXT_PUBLIC_CONTACT_EMAIL`. Until it's set they say an address will be added soon. Needs: the owner to add `NEXT_PUBLIC_CONTACT_EMAIL=...` to `web/.env.local` and to the hosting settings.

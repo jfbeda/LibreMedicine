@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { loginErrorMessage } from "@/lib/auth/errors";
 import { googleLoginEnabled } from "@/lib/auth/google";
+import { parseLoginMode } from "@/lib/auth/login-mode";
 import { safeNextPath } from "@/lib/auth/redirect";
 import { START_PATH } from "@/lib/auth/routes";
 import { LoginForm } from "./LoginForm";
@@ -14,7 +15,7 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
 /**
- * Reads ?next= and ?error= (request data), so it renders inside a Suspense boundary.
+ * Reads ?next=, ?mode= and ?error= (request data), so it renders inside a Suspense boundary.
  * ?error= is a code mapped to a fixed message; its text is never shown as given.
  */
 async function LoginFormWithParams({ searchParams }: { searchParams: SearchParams }) {
@@ -25,6 +26,7 @@ async function LoginFormWithParams({ searchParams }: { searchParams: SearchParam
       next={next ? safeNextPath(next) : START_PATH}
       initialError={loginErrorMessage(first(params.error))}
       google={googleLoginEnabled()}
+      mode={parseLoginMode(first(params.mode))}
     />
   );
 }
