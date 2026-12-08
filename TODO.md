@@ -625,9 +625,23 @@ The owner also asked for the starting explanation without "Answer" and for a Que
   Owner request (8 Dec 2026): replace the old address with libremedicine@gmail.com everywhere. Found when adding this task: the address isn't in any project file. It appears (a) as the git author email for new commits (`git config user.email`), (b) as the author of all 174 past commits, and (c) in the project's folder path, which is the owner's Google Drive name. Do: set the repository's git `user.email` to libremedicine@gmail.com (repository-level only, not global); set `NEXT_PUBLIC_CONTACT_EMAIL=libremedicine@gmail.com` in `web/.env.local` and as the example in `web/.env.example` and the docs, so the Privacy and Account pages show it; re-check the code, docs and `.claude/` for the old address. Don't rewrite past commits (it changes every commit id and needs a force push): write it up in BLOCKERS.md as the owner's choice, with the command if they want it. The folder path can't be changed from here. Add a BLOCKERS.md line telling the owner to add `NEXT_PUBLIC_CONTACT_EMAIL` to Vercel's environment variables and redeploy, and update the existing contact-email blocker (17.1).
   Done when: new commits use the new address, the contact address shows on the Privacy and Account pages locally, nothing in the repository mentions the old address, and the remaining owner steps are in BLOCKERS.md.
 
-- [ ] **26.9 Check everything after Phase 26**
+- [x] **26.9 Check everything after Phase 26**
   Run every check (validator, pytest, lint, type-check, tests, build, a11y), update docs/STATUS.md (it was last updated on 28 Nov: migrations, test counts, Phases 23 to 26, the site now being live) and README.md's "What exists today" table. Remove the old one-off rules that point at `/Users/jfbeda/Desktop/LibreMedicine` from `.claude/settings.local.json` (the project has moved), keeping general rules. Then add any follow-up work as new `- [ ]` tasks under "Follow-ups". Then tick this task.
   Done when: all checks pass, the docs match the app, and follow-ups are listed.
+
+### Follow-ups from Phase 26 (found in 26.9, 8 Dec 2026)
+
+- [ ] **26.10 Move old "A: …" explanation lines into the per-option boxes when editing**
+  Older questions explain each option inside the general explanation (lines starting `A:` or `\answerA is wrong because…`). When such a question is opened in the editor, offer a one-click "Move each option's lines into its own box" that splits those paragraphs into `optionExplanations` (by the option they name, following placeholders and re-lettering), leaving the rest as the general explanation. Never do it automatically; the writer sees the result in the preview before saving. Put the splitting in a pure function with unit tests (both line styles, placeholders, text before and after the option lines, nothing to split).
+  Done when: an old-style question can be converted in the editor with one click, the preview shows the reasons under their options, the splitter has unit tests, and lint, build and a11y pass.
+
+- [ ] **26.11 Make the accessibility check fast and reliable on question pages with images**
+  `npm run a11y` checks one prerendered question page, the first one built. When that question has an uploaded image, headless Chrome waits on the remote image, and the run took over 10 minutes in 26.7 (it passed, but looked stuck). Make the check independent of the network: for example, have the local server answer any request for a non-local image with a tiny placeholder, or prefer a question without an image. Log the choice.
+  Done when: `npm run a11y` finishes in a couple of minutes whatever the first question is, still checks a question page, and still passes.
+
+- [ ] **26.12 Tell admins about new feedback**
+  Feedback (26.7) only shows on the admin Feedback page, so it's easy to miss. Show admins a count of feedback not yet done, for example "Feedback (3)" in the admin header link (from one cheap count query, streamed behind Suspense like the rest of the header), with an accessible name such as "Feedback, 3 not done". Logged-out and non-admin people see nothing.
+  Done when: admins see how much feedback is waiting, others don't, the count logic has a unit test, and lint, build and a11y pass.
 
 ## Parked (not active: do not start these)
 

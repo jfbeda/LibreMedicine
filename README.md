@@ -32,10 +32,10 @@ The full design, including the reasons behind it, is in [PLAN.md](PLAN.md).
 | Question format and JSON Schema | Done: [docs/question-format.md](docs/question-format.md), [schema/question.schema.json](schema/question.schema.json) |
 | Question template | Done: [questions/_template.md](questions/_template.md) |
 | Validator and its tests | Done: [scripts/validate_questions.py](scripts/validate_questions.py), [scripts/tests/](scripts/tests/) |
-| Seed questions | 20 written by Claude (open to editing): [docs/seed-questions.md](docs/seed-questions.md) |
+| Questions | 33 files in [questions/](questions/), including 20 seed questions written by Claude ([docs/seed-questions.md](docs/seed-questions.md)), plus more written on the live site |
 | Question quality checklist | For writers and editors: [docs/question-quality-checklist.md](docs/question-quality-checklist.md) |
-| Web app | Built in [web/](web/): login, practice sessions, topic browser, question pages, progress, ratings, difficulty, writing and editing questions (with history and images), downvoting, error reports and admin moderation. Not deployed yet |
-| Database | Migrations with row level security in [supabase/migrations/](supabase/migrations/), checked by [supabase/tests/rls_check.sql](supabase/tests/rls_check.sql). Migrations 0001 to 0012 are live; the newest, 0013, is still to run |
+| Web app | Built in [web/](web/) and live on Vercel: sign-up with a username, "try 10 questions" without an account, practice sessions you can leave and resume, community tags, question pages with keyboard shortcuts, per-option explanations and linked citations, progress (including how much of the bank you've done), ratings, difficulty, writing and editing questions (with history and images), downvoting, error reports, a feedback form and admin moderation |
+| Database | Migrations with row level security in [supabase/migrations/](supabase/migrations/), checked by [supabase/tests/rls_check.sql](supabase/tests/rls_check.sql). Migrations 0001 to 0021 are live; the newest, 0022 and 0023, are still to run |
 | Setup guides for the owner | [Supabase](docs/SETUP-supabase.md), [Vercel](docs/SETUP-vercel.md), [local database](docs/SETUP-local-database.md) |
 | Decisions waiting for the owner | [docs/OPEN-DECISIONS.md](docs/OPEN-DECISIONS.md) |
 | Beta launch steps | [docs/BETA-CHECKLIST.md](docs/BETA-CHECKLIST.md) |

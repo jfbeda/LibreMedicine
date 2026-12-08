@@ -1,69 +1,64 @@
 # Project status
 
-_Last updated: 28 November 2026 (after Phase 19: minor edits and editor improvements)_
+_Last updated: 8 December 2026 (after Phase 26: usernames, trying without an account, progress, per-option explanations, citations and feedback)_
 
-LibreMedicine is an **open question bank**: questions go straight into the bank, anyone signed in can improve any question, and poor questions sink through ratings and error reports. There's no review step. The web app covers the whole loop (**write, answer, rate, improve**) and is ready for a small invite-only beta once the owner works through [BETA-CHECKLIST.md](BETA-CHECKLIST.md). It isn't deployed yet. Migrations 0001 to 0012 have been run on the live Supabase project and the database checks pass; 0013 (minor edits) is new and still to run.
+LibreMedicine is an **open question bank**: questions go straight into the bank, anyone signed in can improve any question, and poor questions sink through ratings and error reports. There's no review step. The web app covers the whole loop (**write, answer, rate, improve**). It is **live on Vercel** (since 8 Dec 2026), with server functions in Frankfurt next to the Supabase project. Migrations 0001 to 0021 have been run on the live database; **0022 (username at sign-up) and 0023 (feedback) are new and still to run** (see [BLOCKERS.md](../BLOCKERS.md)).
 
 ## What is done
 
 | Area | What exists | Where |
 | --- | --- | --- |
-| Question format | Spec, JSON Schema, commented template; options in alphabetical order; placeholders (`\correct`, `\answerA`–`\answerE` in files, `\answer1`–`\answer5` in the website editor) so explanations name the right letter after re-sorting; optional location, exam and image; references need a title or a link (publisher and year optional) | [question-format.md](question-format.md), [schema/](../schema/), [questions/_template.md](../questions/_template.md) |
-| Validator | Python checker (schema plus extra rules, including option order) with pytest tests | [scripts/](../scripts/) |
-| Seed questions | 20 original questions written by Claude (they keep `status: draft-needs-clinical-review`, a project rule), open to editing | [questions/](../questions/), [seed-questions.md](seed-questions.md) |
-| Accounts and privacy | Email and password sign-in (Google sign-in built but hidden until `NEXT_PUBLIC_GOOGLE_LOGIN=true`), confirmation links that work on any device, a username on the Account page; a plain-English privacy notice; account deletion by request; a community-written disclaimer on every page | [web/app/login/](../web/app/login/), [web/app/account/](../web/app/account/), [web/app/privacy/](../web/app/privacy/) |
-| Practising | Practice sessions (random, by any tag, high-ranking, unanswered, previously wrong, by difficulty) with results, and a Start button at the top and bottom of the form; question pages with server-checked answers and explanations, and bars showing how others answered once 5 people have | [web/app/practice/](../web/app/practice/), [web/app/questions/](../web/app/questions/) |
-| Community tags (Phase 20) | Stack Exchange style tags chosen by writers and editors. No fixed specialties (23.2): the Topics page lists the most used tags; a Tags page lists every tag with its count and a filter box; a ranked question list for any tag; Practise offers followed tags, the most used tags and every other tag under "More tags" | [web/app/topics/](../web/app/topics/), [web/app/tags/](../web/app/tags/), [web/lib/questions/tags.ts](../web/lib/questions/tags.ts) |
-| Progress | Answer history, accuracy for your most answered tags (weakest first), a revisit list | [web/app/progress/](../web/app/progress/) |
-| Writing and editing | "Write a question" goes straight into the bank, with an explanation template to fill in (1 to 5 tags with suggestions from the bank, optional exam, location and one image up to 1 MB; credit your username or post anonymously). The editor numbers option boxes 1 to 5. Anyone signed in can edit any question; every version is kept, and anyone signed in can restore an earlier one (admins only until migration 0015 runs). A "Minor edit" option (typos, wording) needs no summary, is marked in the history and keeps the answer percentages. Edit links after answering and in the rating panel | [web/app/submit/](../web/app/submit/), [web/app/questions/[id]/edit/](../web/app/questions/%5Bid%5D/edit/) |
+| Question format | Spec, JSON Schema, commented template; options in alphabetical order; placeholders (`\correct`, `\answerA`–`\answerE` in files, `\answer1`–`\answer5` in the website editor) so explanations name the right letter after re-sorting; an optional reason for each option (`option_explanations`, 26.5); citations of references with `\cite{1}` (26.6); optional location, exam, difficulty estimate and image; references need a title or a link | [question-format.md](question-format.md), [schema/](../schema/), [questions/_template.md](../questions/_template.md) |
+| Validator | Python checker (schema plus extra rules: option order, placeholders, per-option reasons, citations) with pytest tests | [scripts/](../scripts/) |
+| Questions | 33 question files in the repository (20 seed questions written by Claude, which keep `status: draft-needs-clinical-review`, plus questions exported from the site), and more written on the live site | [questions/](../questions/) |
+| Accounts and privacy | Email and password sign-in with separate "Sign in" and "Create an account" forms; a username chosen at sign-up (26.1) and changeable on the Account page, with a quiet prompt for accounts without one; Google sign-in built but hidden; a plain-English privacy notice; account deletion by request | [web/app/login/](../web/app/login/), [web/app/account/](../web/app/account/), [web/app/privacy/](../web/app/privacy/) |
+| Trying it out | "Try 10 questions without signing up" on the home page: the 10 best-rated questions, checked on the server without saving anything, then a score and a sign-up prompt (26.2) | [web/app/try/](../web/app/try/) |
+| Practising | Practice sessions (any tags, all or any of them, high-ranking, unanswered, previously wrong, by difficulty) with results; your place is kept in the browser, and the header's "Practise · 3/10" link takes you back (26.4); question pages with fast server-checked answers, keyboard shortcuts (A–E, Enter), "how others answered" bars once 5 people have, each option's reason under it, linked citations, and a note when you've answered before | [web/app/practice/](../web/app/practice/), [web/app/questions/](../web/app/questions/) |
+| Tags | Stack Exchange style tags: Topics (most used), a Tags page with counts, descriptions anyone can edit, synonyms and merging (admins), following tags, "Practise these questions" from any tag page | [web/app/topics/](../web/app/topics/), [web/app/tags/](../web/app/tags/) |
+| Lists and progress | A Questions page (most answered first) with "Answered" marks; a slim bar under the header for signed-in people, "You've answered 12 of 33 questions (36%)" (26.3); Progress (history, accuracy by tag, revisit list); My questions (totals and top tags) | [web/app/questions/](../web/app/questions/), [web/app/progress/](../web/app/progress/), [web/app/my-questions/](../web/app/my-questions/) |
+| Writing and editing | "Write a question" goes straight into the bank (1 to 5 tags with suggestions, an optional image with credit and licence, credit your username or post anonymously). The editor numbers option boxes 1 to 5, has an optional "Why is this right or wrong?" box under each option, a general explanation, numbered references with `\cite{n}`, and a live preview. Anyone signed in can edit any question; every version is kept and can be restored; minor edits keep the answer percentages; simultaneous edits can't overwrite each other | [web/app/submit/](../web/app/submit/), [web/app/questions/[id]/edit/](../web/app/questions/%5Bid%5D/edit/) |
 | Quality | Star ratings ranked by Wilson lower bound; low-rated questions shown less, then hidden (admins can keep one visible); error reports as flags, 3 people take a question out of rotation; difficulty measured with Elo | [web/lib/quality/](../web/lib/quality/), [web/lib/difficulty/](../web/lib/difficulty/) |
-| Moderation | Admin pages: Moderation (reports, out-of-rotation, hidden and sinking questions) and People (roles) | [web/app/moderation/](../web/app/moderation/), [web/app/admin/people/](../web/app/admin/people/) |
-| Repository sync | `npm run export-questions` copies site questions into `questions/` | [web/scripts/export-questions.mjs](../web/scripts/export-questions.mjs) |
-| Database | 15 migrations with row level security, and one SQL check script that rolls back (now including minor edits, image clean-up and restore for all) | [supabase/migrations/](../supabase/migrations/), [supabase/tests/rls_check.sql](../supabase/tests/rls_check.sql) |
-| Images (Phase 21) | Every image carries its credit and licence (own work under CC BY-SA 4.0, or someone else's image under a reuse-and-change licence), shown under the image; a patient-privacy confirmation; hidden data (GPS, dates, camera) removed and large photos shrunk in the browser; replaced or removed images deleted; admins can remove any image | [web/lib/images/](../web/lib/images/), [web/app/submit/ImageUpload.tsx](../web/app/submit/ImageUpload.tsx) |
-| Quality checks | 361 web unit tests, 33 validator tests, type-checking against the database schema, an accessibility check (axe, light and dark), GitHub Actions on every push | [.github/workflows/ci.yml](../.github/workflows/ci.yml) |
+| Moderation and feedback | Admin pages: Moderation (reports, out-of-rotation, hidden and sinking questions, images needing a credit, tag merging, deleting and undeleting questions), People (roles) and Feedback (messages from the footer's Feedback page, with a "Done" tick, 26.7) | [web/app/moderation/](../web/app/moderation/), [web/app/admin/](../web/app/admin/), [web/app/feedback/](../web/app/feedback/) |
+| Repository sync | `npm run export-questions` copies site questions into `questions/` (skipping any that would fail the validator, and removing deleted ones) | [web/scripts/export-questions.mjs](../web/scripts/export-questions.mjs) |
+| Database | 23 migrations with row level security, and one SQL check script that rolls back | [supabase/migrations/](../supabase/migrations/), [supabase/tests/rls_check.sql](../supabase/tests/rls_check.sql) |
+| Quality checks | 529 web unit tests, 36 validator tests, type-checking against the (hand-written) database types, an accessibility check (axe, light and dark, 18 pages), GitHub Actions on every push | [.github/workflows/ci.yml](../.github/workflows/ci.yml) |
 
 ## What is not done
 
-See the Parked list in [TODO.md](../TODO.md). The main items:
+See the Parked list and Follow-ups in [TODO.md](../TODO.md). The main items:
 
 - Copying uploaded images into the repository when exporting, and clearing out images that are no longer used
 - Running the difficulty replay as a scheduled job, and an IRT model later
 - Self-service account deletion (for now it's by email, with the steps in the beta checklist)
 - Exams other than the UKMLA
 
-Their migrations are now live, but these haven't been clicked through on the real site yet: writing straight into the bank, editing and history, ranking by ratings, hiding, image upload, the export script, the "how others answered" bars, and (once 0013 runs) minor edits. The signed-in pages have only been checked by build, tests and prerendered screenshots, so a click-through is still needed.
+Signed-in pages are checked by build, unit tests and prerendered pages only (the a11y check can't sign in), so Phase 26's signed-in features (the progress bar, resuming a session, per-option reasons, citations in the editor, the admin Feedback page) still need a click-through on the live site once 0022 and 0023 have run.
 
 ## What needs the owner
 
 | Needed | Why | How |
 | --- | --- | --- |
-| **Run migration 0013** | Minor edits save as normal edits and don't keep the percentages until it runs | Step 1 of [BETA-CHECKLIST.md](BETA-CHECKLIST.md) |
-| **Run migrations 0014 and 0015** | Old image files are only fully cleaned up, and everyone can restore versions, once they run | [BLOCKERS.md](../BLOCKERS.md) |
-| **Work through the beta checklist** | Everything below, in order, plus moderation and deletion-request steps | [BETA-CHECKLIST.md](BETA-CHECKLIST.md) |
-| **Click through the site** | Confirm the new features work while signed in | See the walkthrough in the chat, or try Write, Edit, History, Practise and Moderation |
-| **Contact email** | Shown on the Privacy and Account pages for questions and deletion requests | `NEXT_PUBLIC_CONTACT_EMAIL` in `web/.env.local` and on Vercel |
-| **Email sender (SMTP)** | The built-in sender can't cope with real sign-ups | Step 3b of [SETUP-supabase.md](SETUP-supabase.md) |
-| **Email template change** | Makes confirmation links work on any device | Step 3.4 of [SETUP-supabase.md](SETUP-supabase.md) |
-| **Google sign-in** (optional) | Hidden for now (email-only, 21.4); switch on later if wanted | Step 4 of [SETUP-supabase.md](SETUP-supabase.md) |
-| **Deploy** | The site isn't online | [SETUP-vercel.md](SETUP-vercel.md) |
+| **Run migrations 0022 and 0023** | The username from sign-up lands on the profile, and feedback can be sent | Supabase SQL Editor, then `rls_check.sql`; see [BLOCKERS.md](../BLOCKERS.md) |
+| **Contact email** | Shown on the Privacy and Account pages; now `libremedicine@gmail.com` | `NEXT_PUBLIC_CONTACT_EMAIL` in `web/.env.local` and on Vercel, then redeploy |
+| **Old email on past commits** (optional) | Earlier commits show the old address; new ones use libremedicine@gmail.com | Command in [BLOCKERS.md](../BLOCKERS.md); rewrites history |
+| **Click through the site** | Confirm Phase 26 works while signed in | Sign up, practise, leave and resume a session, write a question with reasons and citations, send feedback |
+| **Email sender** | Gmail works for a small beta; a domain sender before sharing widely | Step 3b of [SETUP-supabase.md](SETUP-supabase.md) |
 | **Generated database types** (optional) | Replace the hand-written types file | [SETUP-local-database.md](SETUP-local-database.md) |
-| **Decisions** | All decided on 28 Nov 2026 (code under AGPL-3.0-or-later, UKMLA only for now); tuning numbers kept until beta data | [OPEN-DECISIONS.md](OPEN-DECISIONS.md) |
-| **Manifesto** | Make sure it's ready before strangers read it (you're editing it) | [web/content/manifesto.md](../web/content/manifesto.md) |
+| **Answer speed** (optional) | Measure on the live site | `LM_TIMINGS=1` on Vercel for a while; see [BLOCKERS.md](../BLOCKERS.md) |
 
 Everything waiting on you is also tracked in [BLOCKERS.md](../BLOCKERS.md).
 
 ## How to run each check
 
-Last run on 28 November 2026 (after 21.3 to 21.5); all passed: 20 questions valid, 33 validator tests, lint, type-check, 361 unit tests, build, and axe with no serious issues on 14 pages in light and dark. The SQL check script couldn't be run here (no database); the owner runs it.
+Last run on 8 December 2026 (after Phase 26); all passed: 33 questions valid, 36 validator tests, lint, type-check, 529 unit tests, build, and axe with no serious issues on 18 pages in light and dark. The SQL check script couldn't be run here (no database); the owner runs it.
 
 ### Questions (Python 3, from the repository root)
 
 ```bash
 python3 -m venv .venv                              # first time only
 .venv/bin/pip install -r requirements.txt          # first time only
-.venv/bin/python scripts/validate_questions.py     # validate every question (20 valid)
-.venv/bin/python -m pytest scripts/tests           # validator tests (33 passed)
+.venv/bin/python scripts/validate_questions.py     # validate every question (33 valid)
+.venv/bin/python -m pytest scripts/tests           # validator tests (36 passed)
 ```
 
 ### Web app (Node.js, from `web/`)
@@ -72,7 +67,7 @@ python3 -m venv .venv                              # first time only
 cd web
 npm install              # first time only
 npm run lint             # ESLint
-npm test                 # Vitest unit tests (361 passed)
+npm test                 # Vitest unit tests (529 passed)
 npm run build            # production build (also re-checks every question file)
 npm run a11y             # accessibility check with axe (run after build; needs Chrome;
                          # set A11Y_APP_PORT and A11Y_SERVE_PORT if another copy is running it)
