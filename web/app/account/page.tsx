@@ -6,6 +6,7 @@ import { UsernamePrompt } from "@/components/UsernamePrompt";
 import { getCurrentUser, getMyDisplayName } from "@/lib/auth/user";
 import { KeyboardShortcuts } from "./KeyboardShortcuts";
 import { DeleteAccountForm } from "./DeleteAccountForm";
+import { ReminderSetting } from "./ReminderSetting";
 import { UsernameForm } from "./UsernameForm";
 import { FollowButton } from "@/app/tags/FollowButton";
 import { getMyFollows } from "@/lib/questions/follows";
@@ -51,6 +52,7 @@ async function Account() {
         </section>
       )}
 
+      <ReminderSetting />
       <KeyboardShortcuts />
 
       <section aria-labelledby="delete-account" className="stack">

@@ -687,7 +687,7 @@ The owner asked for an Android app and an iPhone app. The plan is in `docs/MOBIL
   Using the plugins through `nativePlugin()` from 28.1: the Android back button goes back a page (and leaves the app from the home page), the status bar matches the site's light or dark theme, links to other sites open in the phone's browser, and a "Share" button on question pages uses the native share sheet in the app (and the Web Share API or copy-link on the website). Add the plugins to `mobile/package.json`. Keep each piece small and tested where it's logic. Log it.
   Done when: the pieces exist, the website still works without them, and lint, build, tests and a11y pass.
 
-- [ ] **29.5 Daily practice reminder (app only)**
+- [x] **29.5 Daily practice reminder (app only)**
   A real app feature for Apple's Guideline 4.2: on the Account page, inside the app only, "Remind me to practise each day" with a time picker, using local notifications (`@capacitor/local-notifications`; no server, no push). Ask for notification permission only when the person turns it on; save the setting on the phone. Tapping the notification opens Practise. Put the scheduling logic in a pure, unit-tested function. Log it.
   Done when: the setting shows only in the app, schedules and cancels a daily reminder, the logic has unit tests, and lint, build, tests and a11y pass.
 

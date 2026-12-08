@@ -81,3 +81,7 @@ The source art is in `assets/`, drawn from the website's "LM" logo by `npm run a
 | Links to other sites | Open in the phone's browser (Capacitor's default for addresses outside the app's own). |
 
 The website reaches the plugins through `window.Capacitor.Plugins`, which the app creates for every installed plugin on both Android (`JSExport.java`) and iOS (`JSExport.swift`), so the website doesn't need Capacitor installed.
+
+## Daily practice reminder
+
+Inside the app only, the Account page shows **Daily reminder**: "Remind me to practise each day" and a time (7 pm to start with). It uses `@capacitor/local-notifications`: the reminder is set on the phone itself, with no server and no push service. The phone asks for notification permission only when the person turns it on. Tapping the reminder opens Practise (`web/components/NotificationOpener.tsx`). The logic is in `web/lib/app/reminder.ts`, with tests.

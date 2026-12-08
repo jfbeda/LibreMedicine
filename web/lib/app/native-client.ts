@@ -29,3 +29,12 @@ export function nativePlugin<T extends object>(name: string): T | undefined {
   const plugin = capacitor?.Plugins?.[name];
   return plugin && typeof plugin === "object" ? (plugin as T) : undefined;
 }
+
+/** Whether the app provides a plugin (false in a browser and on the server). */
+export function useNativePlugin(name: string): boolean {
+  return useSyncExternalStore(
+    noSubscription,
+    () => nativePlugin(name) !== undefined,
+    () => false,
+  );
+}
