@@ -631,7 +631,7 @@ The owner also asked for the starting explanation without "Answer" and for a Que
 
 ### Follow-ups from Phase 26 (found in 26.9, 8 Dec 2026)
 
-- [ ] **26.10 Move old "A: …" explanation lines into the per-option boxes when editing**
+- [x] **26.10 Move old "A: …" explanation lines into the per-option boxes when editing**
   Older questions explain each option inside the general explanation (lines starting `A:` or `\answerA is wrong because…`). When such a question is opened in the editor, offer a one-click "Move each option's lines into its own box" that splits those paragraphs into `optionExplanations` (by the option they name, following placeholders and re-lettering), leaving the rest as the general explanation. Never do it automatically; the writer sees the result in the preview before saving. Put the splitting in a pure function with unit tests (both line styles, placeholders, text before and after the option lines, nothing to split).
   Done when: an old-style question can be converted in the editor with one click, the preview shows the reasons under their options, the splitter has unit tests, and lint, build and a11y pass.
 

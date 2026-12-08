@@ -15,6 +15,7 @@ import {
   type SubmissionInput,
 } from "@/lib/submissions/build";
 import { citedNumbers, removalMapping, renumberCitations } from "@/lib/questions/citations";
+import { splitOptionLines } from "@/lib/questions/split-reasons";
 import { minorEditProblems } from "@/lib/submissions/minor";
 import type { TagCount, TagSynonym } from "@/lib/questions/tags";
 import { ImageUpload } from "./ImageUpload";
@@ -175,6 +176,25 @@ export function SubmitForm({
         Object.entries(input.optionExplanations ?? {}).map(([l, t]) => [l, renumberCitations(t ?? "", mapping)]),
       ),
     });
+  };
+  // Older explanations put each option's reason in the general explanation ("C: …"):
+  // offer to move those lines into the per-option boxes, never automatically (26.10).
+  const [splitNote, setSplitNote] = useState("");
+  const filledBoxes = OPTION_LETTERS.filter((l) => (input.options[l] ?? "").trim());
+  const split = splitOptionLines(
+    input.explanation,
+    input.optionExplanations ?? {},
+    filledBoxes,
+    input.answer as OptionLetter | "",
+  );
+  const applySplit = () => {
+    if (!split) return;
+    setInput({ ...input, explanation: split.explanation, optionExplanations: split.reasons });
+    const boxes = split.moved.map((l) => OPTION_LETTERS.indexOf(l) + 1).join(", ");
+    setSplitNote(
+      `Moved into the boxes under option${split.moved.length === 1 ? "" : "s"} ${boxes}. Check the preview before saving.` +
+        (split.explanation.trim() ? "" : " The explanation is now empty: add the key point students should take away."),
+    );
   };
   const setReason = (letter: OptionLetter, value: string) =>
     setInput((prev) => ({ ...prev, optionExplanations: { ...prev.optionExplanations, [letter]: value } }));
@@ -355,6 +375,21 @@ export function SubmitForm({
               aria-describedby="placeholder-help"
             />
           </label>
+          {split && (
+            <p className="row small">
+              <button type="button" className="button button-secondary" onClick={applySplit}>
+                Move each option&apos;s lines into its own box
+              </button>
+              <span className="muted">
+                This explanation has lines about particular options. Students will see them under those options.
+              </span>
+            </p>
+          )}
+          {splitNote && (
+            <p role="status" className="small muted">
+              {splitNote}
+            </p>
+          )}
         </fieldset>
 
         <fieldset>
