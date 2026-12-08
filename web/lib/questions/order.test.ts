@@ -65,3 +65,24 @@ describe("the bank", () => {
     expect(unsorted).toEqual([]);
   });
 });
+
+describe("option explanations follow their options (26.5)", () => {
+  it("are re-lettered with the options and the placeholders inside them", () => {
+    const q = {
+      id: "x-1",
+      format_version: 1,
+      stem: "S",
+      options: { A: "Zebra", B: "Apple", C: "Mango", D: "Kiwi" },
+      answer: "B",
+      explanation: "\\correct.",
+      option_explanations: { A: "Unlike \\answerB, wrong.", B: "Right." },
+      tags: ["t"],
+      references: [],
+      author: "a",
+      original_work: true,
+    } as Question;
+    const sorted = sortOptions(q).question;
+    expect(sorted.option_explanations).toEqual({ A: "Right.", D: "Unlike \\answerA, wrong." });
+    expect(sortOptions({ ...q, option_explanations: undefined }).question.option_explanations).toBeUndefined();
+  });
+});

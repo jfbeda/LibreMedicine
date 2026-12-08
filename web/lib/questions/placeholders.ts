@@ -85,55 +85,35 @@ export function toBoxNumbers(text: string): string {
   );
 }
 
-/** Problems with the placeholders in editor text, given the option boxes that are filled (1 to 5). */
-export function editorPlaceholderProblems(text: string, boxes: number[]): string[] {
+/**
+ * Problems with the placeholders in editor text, given the option boxes that are filled (1 to 5).
+ * `where` names the box in messages, e.g. "The explanation" or "Option 2's reason" (26.5).
+ */
+export function editorPlaceholderProblems(text: string, boxes: number[], where = "The explanation"): string[] {
   const problems = new Set<string>();
   for (const [token] of text.matchAll(LOOKS_LIKE_PLACEHOLDER)) {
     if (!/^\\(?:correct|answer[1-5])$/.test(token)) {
       problems.add(
-        `The explanation has “${token}”, which isn't a placeholder. Use \\correct, or \\answer1 to \\answer5 for the option boxes.`,
+        `${where} has “${token}”, which isn't a placeholder. Use \\correct, or \\answer1 to \\answer5 for the option boxes.`,
       );
       continue;
     }
     const box = Number(token.slice("\\answer".length));
     if (token !== "\\correct" && !boxes.includes(box)) {
-      problems.add(`The explanation refers to ${token}, but option ${box} is empty.`);
+      problems.add(`${where} refers to ${token}, but option ${box} is empty.`);
     }
   }
   return [...problems];
 }
 
 /**
- * A starting explanation for the editor: one line for the correct answer, one
- * for each other option, using box numbers. `letters` are the filled boxes as
- * letters (box 1 = A).
+ * The blank older starting explanations left for the writer's reasoning. New questions
+ * start with an empty explanation since 26.5 (each option has its own reason box), but
+ * explanations started from the old template may still have blanks.
  */
-export function explanationTemplate(letters: OptionLetter[], answer: OptionLetter | ""): string {
-  // No "Answer" prefix (24.9): students see, for example, "B is correct because…".
-  const lines = [`\\correct is correct because ______`];
-  OPTION_LETTERS.forEach((l, i) => {
-    if (letters.includes(l) && l !== answer) lines.push(`\\answer${i + 1} is wrong because ______`);
-  });
-  return lines.join("\n\n");
-}
-
-/** The blank the template leaves for the writer's reasoning. */
 export const BLANK = "______";
 
 /** True while the explanation still has a blank to fill in (24.6: only then is "Replace each ______" shown). */
 export function hasBlanks(text: string): boolean {
   return text.includes(BLANK);
-}
-
-/**
- * True if `text` is a template made by `explanationTemplate` and not yet filled in,
- * in today's wording or the older one whose lines start "Answer " (before 24.9), which
- * a half-written draft may still have.
- */
-export function isUntouchedTemplate(text: string): boolean {
-  const trimmed = text.trim();
-  if (!trimmed) return true;
-  return trimmed
-    .split(/\n\s*\n/)
-    .every((line) => /^(?:Answer )?\\(?:correct is correct|answer[1-5] is wrong) because ______$/.test(line.trim()));
 }

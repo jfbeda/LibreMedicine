@@ -6,13 +6,7 @@ import { Paragraphs } from "@/components/Paragraphs";
 import { ReferenceList } from "@/components/ReferenceList";
 import { OPTION_LETTERS, type OptionLetter } from "@/lib/questions/types";
 import { compareNatural, remapExplanation } from "@/lib/questions/order";
-import {
-  explanationTemplate,
-  fillPlaceholders,
-  hasBlanks,
-  isUntouchedTemplate,
-  toFileLetters,
-} from "@/lib/questions/placeholders";
+import { fillPlaceholders, hasBlanks, remapPlaceholders, toFileLetters } from "@/lib/questions/placeholders";
 import { ANONYMOUS, buildReferences, submissionProblems, type SubmissionInput } from "@/lib/submissions/build";
 import { minorEditProblems } from "@/lib/submissions/minor";
 import type { TagCount, TagSynonym } from "@/lib/questions/tags";
@@ -41,19 +35,6 @@ const withCurrent = (choices: string[], current: string) =>
   current && !choices.includes(current) ? [...choices, current] : choices;
 
 const emptyReference = { title: "", publisher: "", year: "", url: "" };
-
-/** Options the explanation template lists: boxes 1 to 4 always, plus 5 once it's filled in. */
-const templateLetters = (options: SubmissionInput["options"]) =>
-  OPTION_LETTERS.filter((l, i) => i < 4 || (options[l] ?? "").trim() !== "");
-
-/**
- * Keeps the explanation template in step with the options and answer, but only
- * while the writer hasn't started filling it in (their own text is never replaced).
- */
-function refreshTemplate(prev: SubmissionInput, next: SubmissionInput): SubmissionInput {
-  if (!isUntouchedTemplate(prev.explanation)) return next;
-  return { ...next, explanation: explanationTemplate(templateLetters(next.options), next.answer as OptionLetter | "") };
-}
 
 export function SubmitForm({
   tagCounts,
@@ -95,7 +76,9 @@ export function SubmitForm({
     stem: "",
     options: { A: "", B: "", C: "", D: "", E: "" },
     answer: "",
-    explanation: explanationTemplate(["A", "B", "C", "D"], ""),
+    // Starts empty (26.5): each option has its own reason box, so no per-option template lines.
+    explanation: "",
+    optionExplanations: { A: "", B: "", C: "", D: "", E: "" },
     location: "UK",
     exam: "UKMLA",
     references: [{ ...emptyReference }],
@@ -163,8 +146,10 @@ export function SubmitForm({
   const set = <K extends keyof SubmissionInput>(key: K, value: SubmissionInput[K]) =>
     setInput((prev) => ({ ...prev, [key]: value }));
   const setOption = (letter: OptionLetter, value: string) =>
-    setInput((prev) => refreshTemplate(prev, { ...prev, options: { ...prev.options, [letter]: value } }));
-  const setAnswer = (letter: OptionLetter) => setInput((prev) => refreshTemplate(prev, { ...prev, answer: letter }));
+    setInput((prev) => ({ ...prev, options: { ...prev.options, [letter]: value } }));
+  const setAnswer = (letter: OptionLetter) => setInput((prev) => ({ ...prev, answer: letter }));
+  const setReason = (letter: OptionLetter, value: string) =>
+    setInput((prev) => ({ ...prev, optionExplanations: { ...prev.optionExplanations, [letter]: value } }));
   const setReference = (i: number, key: keyof typeof emptyReference, value: string) =>
     setInput((prev) => ({
       ...prev,
@@ -210,10 +195,16 @@ export function SubmitForm({
     OptionLetter
   >;
   // The editor's box numbers (\answer1) become form letters, then the letters students will see.
+  const previewAnswer = displayLetter[input.answer as OptionLetter] ?? "";
   const previewExplanation = fillPlaceholders(
     remapExplanation(toFileLetters(input.explanation), displayLetter),
-    displayLetter[input.answer as OptionLetter] ?? "",
+    previewAnswer,
   );
+  // Each option's reason (26.5), with its placeholders as students will see them.
+  const previewReason = (l: OptionLetter) => {
+    const reason = (input.optionExplanations?.[l] ?? "").trim();
+    return reason ? fillPlaceholders(remapPlaceholders(toFileLetters(reason), displayLetter), previewAnswer) : "";
+  };
 
   const previewReferences = buildReferences(input.references);
 
@@ -271,7 +262,8 @@ export function SubmitForm({
           <legend>Options and answer</legend>
           <p className="muted small">
             Write four or five options, then choose the one correct answer. Options are shown to students in
-            alphabetical order, lettered A to E, so the boxes here are numbered instead.
+            alphabetical order, lettered A to E, so the boxes here are numbered instead. Under each option you can say
+            why it&apos;s right or wrong; students see it under that option after answering.
           </p>
           <div className="stack">
             {OPTION_LETTERS.map((letter, i) => (
@@ -293,6 +285,18 @@ export function SubmitForm({
                   />
                   Correct
                 </label>
+                <label className="field option-reason-input">
+                  <span className="small">
+                    Why is option {i + 1} {input.answer === letter ? "right" : input.answer ? "wrong" : "right or wrong"}?{" "}
+                    <span className="muted">(optional)</span>
+                  </span>
+                  <textarea
+                    rows={2}
+                    value={input.optionExplanations?.[letter] ?? ""}
+                    onChange={(e) => setReason(letter, e.target.value)}
+                    aria-describedby="placeholder-help"
+                  />
+                </label>
               </div>
             ))}
           </div>
@@ -302,17 +306,18 @@ export function SubmitForm({
           <legend>Explanation</legend>
           <p className="muted small" id="placeholder-help">
             Because letters can change, write <code>\correct</code> for the correct answer and <code>\answer1</code> to{" "}
-            <code>\answer5</code> for an option, using the box numbers above. Students see the right letter.
+            <code>\answer5</code> for an option, using the box numbers above, here and in the option boxes. Students see
+            the right letter.
             {/* Only while there's a blank left (24.6): an existing explanation usually has none. */}
             {hasBlanks(input.explanation) && " Replace each ______ with your reasoning."}
           </p>
           <label className="field">
             <span>
-              Why the answer is right, and why each other option is wrong{" "}
+              The key point: what students should take away{" "}
               <span className="muted small">(leave a blank line between paragraphs)</span>
             </span>
             <textarea
-              rows={10}
+              rows={6}
               value={input.explanation}
               onChange={(e) => set("explanation", e.target.value)}
               aria-describedby="placeholder-help"
@@ -536,13 +541,21 @@ export function SubmitForm({
           {filledOptions.length > 0 && (
             <ul className="options">
               {filledOptions.map((l, i) => (
-                <li key={l} className={`option${input.answer === l ? " option-answer" : ""}`}>
-                  <span className="option-letter">{OPTION_LETTERS[i]}</span>
-                  <span>{input.options[l]}</span>
-                  {input.answer === l && (
-                    <span className="option-mark">
-                      <span aria-hidden="true">✓ </span>Answer
-                    </span>
+                <li key={l} className="option-item">
+                  <div className={`option${input.answer === l ? " option-answer" : ""}`}>
+                    <span className="option-letter">{OPTION_LETTERS[i]}</span>
+                    <span>{input.options[l]}</span>
+                    {input.answer === l && (
+                      <span className="option-mark">
+                        <span aria-hidden="true">✓ </span>Answer
+                      </span>
+                    )}
+                  </div>
+                  {/* Under its option, as students see it after answering (26.5). */}
+                  {previewReason(l) && (
+                    <div className="option-reason small">
+                      <Paragraphs text={previewReason(l)} />
+                    </div>
                   )}
                 </li>
               ))}

@@ -1146,6 +1146,22 @@ label.option:hover {
   border: 2px solid var(--good);
 }
 
+/* Each option's reason, under its option after answering (26.5). */
+.option-item {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.option-reason {
+  margin-left: 0.9rem;
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--border);
+}
+
+.option-reason p {
+  margin: 0.2rem 0;
+}
+
 .option-wrong {
   border: 2px solid var(--bad);
 }
@@ -1352,6 +1368,11 @@ label.option:hover {
 
 .option-input .row {
   padding-bottom: 0.7rem;
+}
+
+/* The optional "Why is option 2 wrong?" box under each option in the editor (26.5). */
+.option-reason-input {
+  flex: 1 1 100%;
 }
 
 .reference-row {

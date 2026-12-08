@@ -18,6 +18,8 @@ schema/question.schema.json plus extra rules the schema cannot express:
   - options are in alphabetical order
   - explanation placeholders (\correct, \answerA to \answerE) are valid and
     point to options that exist
+  - option_explanations (optional, one reason per option) only use letters that
+    are options, and their placeholders are valid too
 
 Usage:
   python scripts/validate_questions.py [QUESTIONS_DIR]
@@ -47,14 +49,14 @@ LOOKS_LIKE_PLACEHOLDER = re.compile(r"\\(?:correct|answer)[A-Za-z0-9]*", re.IGNO
 VALID_PLACEHOLDER = re.compile(r"\\(?:correct|answer[A-E])")
 
 
-def placeholder_errors(explanation: str, letters: set[str]) -> list[str]:
+def placeholder_errors(explanation: str, letters: set[str], field: str = "explanation") -> list[str]:
     """Errors for placeholders that are misspelt or point to a missing option."""
     errors: list[str] = []
     for token in dict.fromkeys(LOOKS_LIKE_PLACEHOLDER.findall(explanation)):
         if not VALID_PLACEHOLDER.fullmatch(token):
-            errors.append(f"explanation has '{token}', which is not a placeholder (use \\correct or \\answerA to \\answerE)")
+            errors.append(f"{field} has '{token}', which is not a placeholder (use \\correct or \\answerA to \\answerE)")
         elif token != "\\correct" and token[-1] not in letters:
-            errors.append(f"explanation refers to {token}, but there is no option {token[-1]}")
+            errors.append(f"{field} refers to {token}, but there is no option {token[-1]}")
     return errors
 
 
@@ -171,6 +173,15 @@ def check_question(path: Path, data: dict, validator: Draft202012Validator) -> l
         errors.append("explanation must not be empty")
     elif isinstance(options, dict):
         errors.extend(placeholder_errors(explanation, set(options)))
+
+    # One reason per option (task 26.5), under the option it explains.
+    reasons = data.get("option_explanations")
+    if isinstance(reasons, dict) and isinstance(options, dict):
+        for letter in sorted(reasons):
+            if letter not in options:
+                errors.append(f"option_explanations has {letter}, but there is no option {letter}")
+            elif isinstance(reasons[letter], str):
+                errors.extend(placeholder_errors(reasons[letter], set(options), f"option_explanations.{letter}"))
 
     if data.get("status") == "reviewed" and not data.get("last_reviewed"):
         errors.append("status is 'reviewed' but last_reviewed has no date")

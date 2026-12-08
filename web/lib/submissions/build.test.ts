@@ -45,7 +45,7 @@ describe("submissionProblems", () => {
     [{ options: { A: "1", B: "2", C: "3" } }, /four options/],
     [{ options: { A: "1", B: "2", C: "", D: "4", E: "5" } }, /without gaps/],
     [{ answer: "E" }, /correct answer/],
-    [{ explanation: "" }, /Explain/],
+    [{ explanation: "" }, /Write the explanation/],
     [{ difficulty: "7" }, /difficulty/],
     [{ references: [], needsReference: false }, /reference/],
     [{ references: [{ title: "", publisher: "P", year: "", url: "" }] }, /title or a link/],
@@ -366,5 +366,50 @@ describe("explanation placeholders (18.2, box numbers from 19.2)", () => {
     expect(submissionProblems(valid({ explanation: "\\answerA is wrong." })).join()).toContain(
       "\\answer1 to \\answer5",
     );
+  });
+});
+
+describe("a reason for each option (26.5)", () => {
+  // Boxes: 1 Zebra, 2 Apple (correct), 3 Mango, 4 Kiwi. Students see A Apple, B Kiwi, C Mango, D Zebra.
+  const withReasons = (reasons: Partial<Record<"A" | "B" | "C" | "D" | "E", string>>) =>
+    valid({
+      options: { A: "Zebra", B: "Apple", C: "Mango", D: "Kiwi", E: "" },
+      answer: "B",
+      optionExplanations: reasons,
+    });
+
+  it("moves each reason with its option when options are sorted, re-lettering placeholders", () => {
+    const q = buildQuestion(withReasons({ A: "Not \\answer1, because \\correct.", B: "Right: \\answer2.", C: "  " }), "x-1");
+    expect(q.options).toEqual({ A: "Apple", B: "Kiwi", C: "Mango", D: "Zebra" });
+    expect(q.answer).toBe("A");
+    expect(q.option_explanations).toEqual({ A: "Right: \\answerA.", D: "Not \\answerD, because \\correct." });
+    expect(schemaProblems(q, validate)).toEqual([]);
+  });
+
+  it("leaves the field out when no reason is given, so old-style questions are unchanged", () => {
+    expect(buildQuestion(valid(), "x-1")).not.toHaveProperty("option_explanations");
+    expect(buildQuestion(withReasons({ A: "", B: " " }), "x-1")).not.toHaveProperty("option_explanations");
+  });
+
+  it("drops a reason left in an empty option box", () => {
+    const q = buildQuestion(withReasons({ A: "Fine", E: "No option 5" }), "x-1");
+    expect(q.option_explanations).toEqual({ D: "Fine" });
+  });
+
+  it("checks blanks and placeholders in each reason, naming the box", () => {
+    expect(submissionProblems(withReasons({ A: "Because ______" }))).toContain(
+      "Fill in the blanks (______) in option 1's reason.",
+    );
+    expect(submissionProblems(withReasons({ C: "See \\answer5." })).join(" ")).toMatch(
+      /Option 3's reason refers to \\answer5, but option 5 is empty/,
+    );
+    expect(submissionProblems(withReasons({ E: "\\answer9 ignored, no option 5" }))).toEqual([]);
+  });
+
+  it("round-trips through the edit form in box numbers", () => {
+    const q = buildQuestion(withReasons({ A: "Not \\answer1.", B: "\\correct is right." }), "x-1");
+    const input = questionToInput(q);
+    expect(input.optionExplanations).toEqual({ A: "\\correct is right.", B: "", C: "", D: "Not \\answer4.", E: "" });
+    expect(buildQuestion(input, "x-1")).toEqual(q);
   });
 });

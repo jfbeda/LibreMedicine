@@ -32,3 +32,14 @@ describe("checkAnswer", () => {
     expect(isOptionOf(question, chosen)).toBe(false);
   });
 });
+
+describe("each option's reason (26.5)", () => {
+  it("is revealed with placeholders filled in", () => {
+    const q = { ...question, option_explanations: { A: "Not \\correct.", C: "\\answerC fits." } } as Question;
+    expect(checkAnswer(q, "A")?.optionExplanations).toEqual({ A: "Not C.", C: "C fits." });
+  });
+
+  it("is absent for older questions", () => {
+    expect(checkAnswer(question, "A")).not.toHaveProperty("optionExplanations");
+  });
+});

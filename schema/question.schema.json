@@ -59,6 +59,18 @@
       "minLength": 1,
       "pattern": "\\S"
     },
+    "option_explanations": {
+      "$comment": "Optional (task 26.5): why each option is right or wrong, keyed by option letter, shown under that option after answering. Each key must be one of the question's options (checked by scripts/validate_questions.py).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "A": { "$ref": "#/$defs/optionText" },
+        "B": { "$ref": "#/$defs/optionText" },
+        "C": { "$ref": "#/$defs/optionText" },
+        "D": { "$ref": "#/$defs/optionText" },
+        "E": { "$ref": "#/$defs/optionText" }
+      }
+    },
     "tags": {
       "type": "array",
       "minItems": 1,

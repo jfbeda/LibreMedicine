@@ -10,6 +10,7 @@ const FIELD_ORDER: (keyof Question)[] = [
   "options",
   "answer",
   "explanation",
+  "option_explanations",
   "tags",
   "location",
   "exam",

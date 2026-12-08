@@ -284,3 +284,28 @@ def test_explanation_placeholders_are_checked(tmp_path):
     four = text.replace("  E: Option E\n", "")
     (qdir / VALID.name).write_text(four.replace(original, "Answer \\answerE is wrong."), encoding="utf-8")
     assert any("no option E" in e for e in errors_for(qdir))
+
+
+def test_option_explanations_are_optional_and_checked(tmp_path):
+    """One reason per option (task 26.5): only real options, with valid placeholders."""
+    qdir = tmp_path / "questions"
+    qdir.mkdir()
+    text = VALID.read_text(encoding="utf-8")
+    anchor = "tags:\n"
+    assert anchor in text
+
+    def check(block: str) -> list[str]:
+        (qdir / VALID.name).write_text(text.replace(anchor, block + anchor, 1), encoding="utf-8")
+        return errors_for(qdir)
+
+    assert check("") == []
+    assert check("option_explanations:\n  A: Wrong because \\correct fits better.\n  B: Right, as \\answerB shows.\n") == []
+    assert any("no option F" in e or "option_explanations" in e for e in check("option_explanations:\n  F: Nope\n"))
+    assert any(
+        "option_explanations.A has '\\answer9'" in e for e in check("option_explanations:\n  A: See \\answer9.\n")
+    )
+    assert any("option_explanations" in e for e in check("option_explanations:\n  A: \"\"\n"))
+
+    four = text.replace("  E: Option E\n", "")
+    (qdir / VALID.name).write_text(four.replace(anchor, "option_explanations:\n  E: Gone\n" + anchor, 1), encoding="utf-8")
+    assert any("option_explanations has E, but there is no option E" in e for e in errors_for(qdir))

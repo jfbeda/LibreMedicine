@@ -36,22 +36,24 @@ options:
 # answer: the single best answer, one letter that is a key in options above.
 answer: <A>
 
-# explanation: why the answer is right AND why each wrong option is wrong.
-# Name the source of key facts where you can, so anyone can check them.
-# Refer to options with placeholders, never bare letters, because letters change
-# when options are re-sorted: \correct is the correct answer, \answerA to \answerE
-# is that option. Leave the correct answer out of the "wrong" lines (this example
-# assumes the answer is B).
+# explanation: the key teaching point: why the answer is right, and what
+# students should take away. Name the source of key facts where you can, so
+# anyone can check them. Refer to options with placeholders, never bare
+# letters, because letters change when options are re-sorted: \correct is the
+# correct answer, \answerA to \answerE is that option.
 explanation: |
-  \correct is correct because <reason>.
+  <The key point, e.g. why \correct is the best answer here.>
 
-  \answerA is wrong because <reason>.
-
-  \answerC is wrong because <reason>.
-
-  \answerD is wrong because <reason>.
-
-  \answerE is wrong because <reason>.
+# option_explanations (optional): one reason per option, keyed by its letter,
+# shown under that option after answering. Leave out any you don't need, or
+# delete the whole block and explain everything in explanation instead.
+# Placeholders work here too. (This example assumes the answer is B.)
+option_explanations:
+  A: <Why option A is wrong.>
+  B: <Why option B is right.>
+  C: <Why option C is wrong.>
+  D: <Why option D is wrong.>
+  E: <Why option E is wrong.>
 
 # tags: 1 to 5 tags, lowercase-kebab-case, no duplicates, usually the
 # specialty and the condition. Reuse tags already in the bank where you can

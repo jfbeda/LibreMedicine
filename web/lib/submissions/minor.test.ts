@@ -40,3 +40,16 @@ describe("optionRenames", () => {
     expect(optionRenames(base, { options: base.options })).toEqual([]);
   });
 });
+
+describe("changing only an option's reason (26.5)", () => {
+  it("is still a minor edit, with no renames, so the answer bars are unaffected", () => {
+    const base = { options: { A: "One", B: "Two", C: "Three", D: "Four" }, answer: "B" };
+    const input = {
+      options: { A: "One", B: "Two", C: "Three", D: "Four", E: "" },
+      answer: "B",
+      optionExplanations: { A: "Now with a reason", B: "", C: "", D: "", E: "" },
+    };
+    expect(minorEditProblems(base, input)).toEqual([]);
+    expect(optionRenames(base, input)).toEqual([]);
+  });
+});

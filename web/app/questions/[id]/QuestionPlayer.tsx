@@ -177,7 +177,7 @@ export function QuestionPlayer({
     );
   }
 
-  const { correct, chosen, answer, distribution } = reveal;
+  const { correct, chosen, answer, distribution, optionExplanations } = reveal;
 
   return (
     <div className="answered-layout">
@@ -195,7 +195,13 @@ export function QuestionPlayer({
           You chose {chosen}.{!correct && ` The answer is ${answer}.`}
         </p>
 
-        <AnsweredOptions options={options} chosen={chosen} answer={answer} distribution={distribution} />
+        <AnsweredOptions
+          options={options}
+          chosen={chosen}
+          answer={answer}
+          distribution={distribution}
+          reasons={optionExplanations}
+        />
 
         {askRating && <RatingPrompt questionId={questionId} />}
         {askDifficulty && <DifficultyPrompt questionId={questionId} />}

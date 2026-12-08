@@ -3,12 +3,10 @@ import { checkAnswer } from "./answer";
 import { sortOptions } from "./order";
 import {
   editorPlaceholderProblems,
-  explanationTemplate,
   fillPlaceholders,
   hasBlanks,
   toBoxNumbers,
   toFileLetters,
-  isUntouchedTemplate,
   placeholderProblems,
   remapPlaceholders,
 } from "./placeholders";
@@ -56,41 +54,9 @@ describe("placeholderProblems", () => {
   });
 });
 
-describe("explanationTemplate", () => {
-  it("lists the correct answer first, then each other option, by box number, without an 'Answer' prefix (24.9)", () => {
-    expect(explanationTemplate(["A", "B", "C", "D"], "B")).toBe(
-      [
-        "\\correct is correct because ______",
-        "\\answer1 is wrong because ______",
-        "\\answer3 is wrong because ______",
-        "\\answer4 is wrong because ______",
-      ].join("\n\n"),
-    );
-  });
-
-  it("shows students a plain letter at the start of each line", () => {
-    const shown = fillPlaceholders(toFileLetters(explanationTemplate(["A", "B", "C", "D"], "B")), "B");
-    expect(shown.split("\n\n")[0]).toBe("B is correct because ______");
-    expect(shown.split("\n\n")[1]).toBe("A is wrong because ______");
-  });
-
-  it("is recognised as untouched until the writer edits it", () => {
-    const t = explanationTemplate(["A", "B", "C", "D", "E"], "");
-    expect(isUntouchedTemplate(t)).toBe(true);
-    expect(isUntouchedTemplate("")).toBe(true);
-    expect(isUntouchedTemplate(t.replace("______", "it lowers risk"))).toBe(false);
-  });
-
-  it("also recognises an untouched template in the older 'Answer …' wording (before 24.9)", () => {
-    const old = ["Answer \\correct is correct because ______", "Answer \\answer2 is wrong because ______"].join("\n\n");
-    expect(isUntouchedTemplate(old)).toBe(true);
-    expect(isUntouchedTemplate(old.replace("______", "it lowers risk"))).toBe(false);
-  });
-});
-
 describe("hasBlanks (24.6)", () => {
-  it("is true for a new question's starting explanation, false once every blank is filled", () => {
-    expect(hasBlanks(explanationTemplate(["A", "B", "C", "D"], ""))).toBe(true);
+  it("is true while a blank is left (e.g. an older draft's template), false once every blank is filled", () => {
+    expect(hasBlanks("\\correct is correct because ______")).toBe(true);
     expect(hasBlanks("\\correct is correct because it's first line.\n\n\\answer2 is wrong because ______")).toBe(true);
     expect(hasBlanks("\\correct is correct because it's first line. \\answer2 is too slow.")).toBe(false);
     expect(hasBlanks("")).toBe(false);

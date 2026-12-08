@@ -26,7 +26,8 @@ All fields are required unless marked optional. No other fields are allowed.
 | `stem` | string | yes | The clinical vignette and the question being asked. Non-empty. Use a YAML block scalar (`|`) for multiple lines. |
 | `options` | mapping | yes | 4 or 5 answer options keyed by capital letter. Keys `A`, `B`, `C`, `D` are required; `E` is optional; no other keys. Each value is a non-empty string. Options must be in **alphabetical order** (ignoring case, numbers compared as numbers, so "2 mg" before "10 mg"); re-letter them and update `answer` to match. In the explanation, start each option's paragraph with its letter (`A: …`). |
 | `answer` | string | yes | Exactly one letter, `A` to `E`, which must be one of the keys in `options`. Single best answer only. |
-| `explanation` | string | yes | Why the answer is right **and** why each wrong option is wrong. Non-empty. Use a block scalar (`|`). Refer to options with placeholders, not bare letters (see below). |
+| `explanation` | string | yes | The teaching point: why the answer is right, and (unless `option_explanations` covers it) why each wrong option is wrong. Non-empty. Use a block scalar (`|`). Refer to options with placeholders, not bare letters (see below). |
+| `option_explanations` | mapping | no | Why each option is right or wrong, keyed by option letter like `options` (`A: …`). Each key must be one of the question's options; each value is a non-empty string and may use placeholders. Any option can be left out. Shown under that option after answering (see below). |
 | `tags` | list of strings | yes | At least one tag. Lowercase kebab-case (`^[a-z0-9]+(-[a-z0-9]+)*$`), no duplicates. Tags are chosen by the community, Stack Exchange style: usually the specialty (e.g. `paediatrics`) and the condition (e.g. `bronchiolitis`). Reuse existing tags where you can (see the Tags page on the site). The website editor allows 1 to 5 tags of up to 35 characters. The special tag `needs-reference` marks a question with no references yet; the site adds and removes it automatically and it doesn't count towards the 5. |
 | `location` | string | no | Leave out if the question isn't tied to one region. Region whose guidance the question follows, as an upper-case code of 2 to 5 letters. Current value: `UK`. Others will follow (e.g. `US`, `AU`). |
 | `exam` | string | no | Leave out if it isn't aimed at one exam. Exam the question targets, upper-case letters, digits and hyphens (`^[A-Z0-9-]+$`). Current value: `UKMLA`. |
@@ -49,6 +50,18 @@ Options are kept in alphabetical order, so their letters change when an option i
 For example, `\answerC is wrong because it is second line.` shows as "C is wrong because…", and if the options are re-lettered, the placeholder is rewritten to follow its option. A placeholder must name an option that exists, and anything else that starts `\answer` or `\correct` is reported as a typo by the validator and the website. The older style, a line starting with the letter and a colon (`C: …`), is still re-lettered automatically.
 
 **Files use letters; the website editor uses numbers.** The editor labels its option boxes 1 to 5, because letters only mean something once the options are sorted. So there, writers type `\answer1` to `\answer5` (the box numbers; `\correct` is the same). Box 1 is option `A` in the file, box 2 is `B`, and so on. On save, the website converts the numbers to the letters above, and when a question is opened for editing it converts them back. Question files always contain `\answerA` to `\answerE`, never numbers.
+
+### A reason for each option
+
+`option_explanations` (optional, added in task 26.5) holds one short reason per option, keyed by the option's letter:
+
+```yaml
+option_explanations:
+  A: Antihistamines treat skin symptoms but don't reverse airway swelling or shock.
+  C: \correct is right because intramuscular adrenaline treats airway swelling and shock.
+```
+
+After answering, each reason is shown directly under its option, so it always sits next to the option it's about, whatever letter that option ends up with. When options are re-sorted, each reason moves with its option and its placeholders are rewritten too. Use `explanation` for the overall teaching point. Older questions without `option_explanations` show as before, with everything in `explanation`. On the website, each option box has its own "Why is this right or wrong?" box (using box numbers, `\answer1` to `\answer5`, like the explanation).
 
 ### Difficulty scale
 
@@ -81,7 +94,7 @@ Check every question (files starting with `_` are skipped):
 .venv/bin/python scripts/validate_questions.py
 ```
 
-It prints `OK` and exits 0 when all questions are valid. Otherwise it lists each failing file with its errors and exits 1. On top of the JSON Schema, it checks that the filename equals `id`, ids are unique, `answer` is one of the option letters, `original_work` is `true`, empty `references` comes with the `needs-reference` tag, each reference has a title or a url, `explanation` is not empty, options are in alphabetical order, and a question with `status: reviewed` has a `last_reviewed` date.
+It prints `OK` and exits 0 when all questions are valid. Otherwise it lists each failing file with its errors and exits 1. On top of the JSON Schema, it checks that the filename equals `id`, ids are unique, `answer` is one of the option letters, `original_work` is `true`, empty `references` comes with the `needs-reference` tag, each reference has a title or a url, `explanation` is not empty, options are in alphabetical order, placeholders in `explanation` and `option_explanations` are valid, `option_explanations` only uses letters that are options, and a question with `status: reviewed` has a `last_reviewed` date.
 
 Run the validator's own tests:
 

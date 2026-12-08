@@ -23,6 +23,11 @@ export type Question = {
   options: Partial<Record<OptionLetter, string>>;
   answer: OptionLetter;
   explanation: string;
+  /**
+   * Optional (task 26.5): why each option is right or wrong, keyed like `options`,
+   * shown under that option after answering. Older questions don't have it.
+   */
+  option_explanations?: Partial<Record<OptionLetter, string>>;
   tags: string[];
   location?: string;
   exam?: string;

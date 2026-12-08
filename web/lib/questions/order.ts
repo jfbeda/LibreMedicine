@@ -79,8 +79,26 @@ export function remapExplanation(original: string, mapping: Record<OptionLetter,
 }
 
 /**
+ * Moves each option's own explanation (26.5) to the option's new letter, and re-letters
+ * the placeholders inside it, so a reason always stays with the option it's about.
+ */
+export function remapOptionExplanations(
+  reasons: Question["option_explanations"],
+  mapping: Record<OptionLetter, OptionLetter>,
+): Question["option_explanations"] {
+  if (!reasons) return reasons;
+  const moved: Partial<Record<OptionLetter, string>> = {};
+  for (const l of OPTION_LETTERS) {
+    const text = reasons[l];
+    if (text !== undefined) moved[mapping[l] ?? l] = remapPlaceholders(text, mapping);
+  }
+  return Object.fromEntries(OPTION_LETTERS.flatMap((l) => (moved[l] === undefined ? [] : [[l, moved[l]]])));
+}
+
+/**
  * Re-letters a question so its options are in alphabetical order, keeping the
- * correct answer and the explanation's option paragraphs pointing at the same text.
+ * correct answer, the explanation's option paragraphs and each option's own
+ * explanation pointing at the same text.
  */
 export function sortOptions(question: Question): { question: Question; mapping: Record<OptionLetter, OptionLetter> } {
   const entries = OPTION_LETTERS.flatMap((l) =>
@@ -101,6 +119,9 @@ export function sortOptions(question: Question): { question: Question; mapping: 
       options,
       answer: mapping[question.answer],
       explanation: remapExplanation(question.explanation, mapping),
+      ...(question.option_explanations
+        ? { option_explanations: remapOptionExplanations(question.option_explanations, mapping) }
+        : {}),
     },
     mapping,
   };

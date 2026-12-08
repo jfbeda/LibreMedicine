@@ -68,6 +68,8 @@ export function inputAsText(input: SubmissionInput): string {
   OPTION_LETTERS.forEach((letter, i) => {
     const text = (input.options[letter] ?? "").trim();
     if (text) lines.push(`${i + 1}. ${text}${input.answer === letter ? "  (correct)" : ""}`);
+    const reason = (input.optionExplanations?.[letter] ?? "").trim();
+    if (text && reason) lines.push(`   Why: ${reason}`);
   });
   lines.push("", "Explanation:", input.explanation.trim());
   const refs = input.references.filter((r) => Object.values(r).some((v) => String(v ?? "").trim()));

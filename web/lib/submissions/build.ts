@@ -15,6 +15,11 @@ export type SubmissionInput = {
   options: Partial<Record<OptionLetter, string>>;
   answer: string;
   explanation: string;
+  /**
+   * Why each option is right or wrong (26.5), keyed like `options` (form box letters),
+   * in editor text (\answer1…). Optional; a reason for an empty box is dropped.
+   */
+  optionExplanations?: Partial<Record<OptionLetter, string>>;
   location: string;
   exam: string;
   /**
@@ -70,10 +75,18 @@ export function submissionProblems(input: SubmissionInput): string[] {
     problems.push("Fill the options in order, without gaps (1, 2, 3, 4, then 5).");
 
   if (!filled.includes(input.answer as OptionLetter)) problems.push("Choose which option is the correct answer.");
-  if (!input.explanation.trim()) problems.push("Explain why the answer is right and why each other option is wrong.");
+  if (!input.explanation.trim()) problems.push("Write the explanation: the key point students should take away.");
   else if (input.explanation.includes("______")) problems.push("Fill in the blanks (______) in the explanation.");
   // The editor numbers option boxes 1 to 5 (box 1 = A); placeholders use those numbers.
-  problems.push(...editorPlaceholderProblems(input.explanation, filled.map((l) => OPTION_LETTERS.indexOf(l) + 1)));
+  const boxes = filled.map((l) => OPTION_LETTERS.indexOf(l) + 1);
+  problems.push(...editorPlaceholderProblems(input.explanation, boxes));
+  for (const l of filled) {
+    const reason = reasonText(input, l);
+    if (!reason) continue;
+    const where = `Option ${OPTION_LETTERS.indexOf(l) + 1}'s reason`;
+    if (reason.includes("______")) problems.push(`Fill in the blanks (______) in ${where.toLowerCase()}.`);
+    problems.push(...editorPlaceholderProblems(reason, boxes, where));
+  }
 
   if (difficultyOf(input) === null && (input.difficulty ?? "").trim() !== "")
     problems.push("The difficulty estimate must be from 1 to 5.");
@@ -101,6 +114,12 @@ export function submissionProblems(input: SubmissionInput): string[] {
   }
   if (!input.originalWork) problems.push("Confirm that this question is your own original work.");
   return problems;
+}
+
+/** An option's reason from the form, trimmed; "" if missing or not text (the server gets whatever is sent). */
+function reasonText(input: SubmissionInput, letter: OptionLetter): string {
+  const raw = input.optionExplanations?.[letter];
+  return typeof raw === "string" ? raw.trim() : "";
 }
 
 /** The carried-through difficulty estimate as a number, or null if there's none (or it isn't 1 to 5). */
@@ -139,6 +158,12 @@ export function buildQuestion(input: SubmissionInput, id: string): Question {
   const references = buildReferences(input.references);
   const tags = [...cleanTags(input.tags), ...(references.length === 0 ? ["needs-reference"] : [])];
   const difficulty = difficultyOf(input);
+  // Reasons only for options that exist, trimmed, empty ones left out (26.5).
+  const reasons: Partial<Record<OptionLetter, string>> = {};
+  for (const l of OPTION_LETTERS) {
+    const reason = reasonText(input, l);
+    if (options[l] !== undefined && reason) reasons[l] = toFileLetters(reason);
+  }
 
   const question: Question = {
     id,
@@ -147,6 +172,7 @@ export function buildQuestion(input: SubmissionInput, id: string): Question {
     options,
     answer: input.answer as OptionLetter,
     explanation: toFileLetters(input.explanation.trim()),
+    ...(Object.keys(reasons).length > 0 ? { option_explanations: reasons } : {}),
     tags,
     ...(input.location.trim() ? { location: input.location.trim() } : {}),
     ...(input.exam.trim() ? { exam: input.exam.trim() } : {}),
@@ -173,6 +199,9 @@ export function questionToInput(q: Question): SubmissionInput {
     options: { A: "", B: "", C: "", D: "", E: "", ...q.options },
     answer: q.answer,
     explanation: toBoxNumbers(q.explanation),
+    optionExplanations: Object.fromEntries(
+      OPTION_LETTERS.map((l) => [l, q.option_explanations?.[l] ? toBoxNumbers(q.option_explanations[l]) : ""]),
+    ),
     location: q.location ?? "",
     exam: q.exam ?? "",
     ...(q.difficulty_estimate !== undefined ? { difficulty: String(q.difficulty_estimate) } : {}),
