@@ -24,6 +24,8 @@ const APP_PORT = Number(process.env.A11Y_APP_PORT ?? 3199);
 const SERVE_PORT = Number(process.env.A11Y_SERVE_PORT ?? 3198);
 
 const PUBLIC_PAGES = ["/", "/manifesto", "/licences", "/privacy", "/login", "/login?mode=signup", "/try", "/feedback"];
+// Files a phone fetches without being signed in (28.2): they must not redirect to /login.
+const PUBLIC_FILES = ["/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png"];
 const PRERENDERED_PAGES = {
   "/practice": "practice.html",
   "/topics": "topics.html",
@@ -82,10 +84,17 @@ async function main() {
   // 1. Start the built app and collect page HTML.
   const app = spawn("npx", ["next", "start", "-p", String(APP_PORT)], { cwd: WEB, stdio: "ignore" });
   const pages = {};
+  let fileProblems = 0;
   try {
     await waitFor(`http://localhost:${APP_PORT}/login`);
     for (const route of PUBLIC_PAGES) {
       pages[route] = await (await fetch(`http://localhost:${APP_PORT}${route}`)).text();
+    }
+    for (const file of PUBLIC_FILES) {
+      const res = await fetch(`http://localhost:${APP_PORT}${file}`, { redirect: "manual" });
+      const ok = res.status === 200;
+      if (!ok) fileProblems++;
+      console.log(`${ok ? "✓" : "✗"}  ${file}: ${res.status}${ok ? "" : " (expected 200 without signing in)"}`);
     }
   } finally {
     app.kill();
@@ -176,6 +185,10 @@ async function main() {
     server.close();
   }
 
+  if (fileProblems) {
+    console.log(`\n${fileProblems} public file(s) not served.`);
+    process.exit(1);
+  }
   if (serious) {
     console.log(`\n${serious} serious or critical issue(s).`);
     process.exit(1);

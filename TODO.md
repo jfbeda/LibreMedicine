@@ -657,7 +657,7 @@ The owner asked for an Android app and an iPhone app. The plan is in `docs/MOBIL
   The shell will add `LibreMedicineApp/android` or `LibreMedicineApp/ios` to the user agent (29.1). Add `web/lib/app/native.ts`: a pure `appPlatform(userAgent)` returning `"android" | "ios" | null` (unit tests), a `useAppPlatform()` hook (`useSyncExternalStore`, `null` on the server so prerendered pages don't change), and a `nativePlugin(name)` helper that returns `window.Capacitor?.Plugins?.[name]` or undefined (typed loosely; no Capacitor dependency in `web/`). Use it to hide the Google sign-in button and the 27.1 donation dialog inside the apps (docs/MOBILE-PLAN.md explains why). Log it.
   Done when: the detection has unit tests, Google sign-in and the donation dialog are hidden when the user agent says app, the website is unchanged otherwise, and lint, build, tests and a11y pass.
 
-- [ ] **28.2 A web app manifest and proper icons**
+- [x] **28.2 A web app manifest and proper icons**
   Add `web/app/manifest.ts` (name, short name, start URL `/`, display `standalone`, theme and background colours from the design tokens, icons). Generate PNG icons (192, 512 and a maskable 512 with safe padding) from `web/app/icon.svg` into `web/public/` with a small script (log the tool; no new runtime dependency). The same source art is reused for the app icons in 29.3.
   Done when: the manifest is served, icons exist and look right, and lint, build and a11y pass.
 
