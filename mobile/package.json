@@ -14,6 +14,10 @@
     "config": "cap config",
     "assets:source": "node scripts/make-assets.mjs",
     "assets": "capacitor-assets generate --iconBackgroundColor '#0b5cad' --iconBackgroundColorDark '#0b5cad' --splashBackgroundColor '#ffffff' --splashBackgroundColorDark '#121212'",
+    "add:android": "cap add android",
+    "add:ios": "cap add ios",
+    "sync:android": "cap sync android",
+    "sync:ios": "cap sync ios",
     "test": "node --test test/"
   },
   "dependencies": {

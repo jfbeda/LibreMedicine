@@ -85,3 +85,18 @@ The website reaches the plugins through `window.Capacitor.Plugins`, which the ap
 ## Daily practice reminder
 
 Inside the app only, the Account page shows **Daily reminder**: "Remind me to practise each day" and a time (7 pm to start with). It uses `@capacitor/local-notifications`: the reminder is set on the phone itself, with no server and no push service. The phone asks for notification permission only when the person turns it on. Tapping the reminder opens Practise (`web/components/NotificationOpener.tsx`). The logic is in `web/lib/app/reminder.ts`, with tests.
+
+## Android project (`android/`)
+
+Created with `npm run add:android` (task 30.1). Settings worth knowing:
+
+| Setting | Value | Where |
+|---|---|---|
+| App id | `org.libremedicine.app` | `capacitor.config.ts`, `android/app/build.gradle` |
+| Version | `versionCode 1`, `versionName "1.0.0"`. Raise `versionCode` by 1 for every upload to Google Play, and change `versionName` to match the release. | `android/app/build.gradle` |
+| Android versions | 8.0 (API 26) and newer; built against API 37 | `android/variables.gradle` |
+| Permissions | Internet, plus notifications for the daily reminder. The exact-alarm permission the notifications plugin asks for is removed (not needed, and Google Play restricts it). | `AndroidManifest.xml` |
+| Backup | Off, so the login session isn't copied into cloud backups | `AndroidManifest.xml` |
+| Icons and splash | Made by `npm run assets -- --android` from `assets/`; the notification icon is `res/drawable/ic_stat_lm.xml` | `android/app/src/main/res/` |
+
+After changing `capacitor.config.ts` or adding a plugin, run `npm run sync:android`.

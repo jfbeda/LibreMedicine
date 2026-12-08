@@ -62,6 +62,12 @@ const config: CapacitorConfig = {
       backgroundColor: "#ffffff",
       showSpinner: false,
     },
+    // The daily reminder (29.5): Android's small notification icon, a white "LM"
+    // outline in android/app/src/main/res/drawable/ic_stat_lm.xml (30.1).
+    LocalNotifications: {
+      smallIcon: "ic_stat_lm",
+      iconColor: "#0b5cad",
+    },
     // @capacitor/app's own back-button handling is kept on purpose: Android's back
     // button goes back a page, and leaves the app from the first page (29.4).
   },

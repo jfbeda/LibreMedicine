@@ -693,7 +693,7 @@ The owner asked for an Android app and an iPhone app. The plan is in `docs/MOBIL
 
 ### Phase 30: Apps, part 3: Android (owner request, 8 Dec 2026)
 
-- [ ] **30.1 Add the Android project**
+- [x] **30.1 Add the Android project**
   `npx cap add android` in `mobile/`, then set the app name, id, version (versionCode and versionName scheme; log it), minimum Android version (log it), the icon and splash from 29.3, and permissions (internet, notifications for 29.5, nothing else). Commit the `android/` project without build outputs.
   Done when: `mobile/android/` exists with the right name, id, icons and permissions, and is committed.
 

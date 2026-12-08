@@ -10,8 +10,8 @@
  * The files follow @capacitor/assets' names:
  * - icon-only.png        1024 px, full blue square (iOS adds its own rounded corners and
  *                        refuses transparency)
- * - icon-foreground.png  1024 px, the white monogram on transparent, small enough to stay
- *                        inside Android's adaptive-icon safe circle (66 of 108 units)
+ * - icon-foreground.png  1024 px, the white monogram on transparent, inside Android's
+ *                        adaptive-icon safe circle
  * - icon-background.png  1024 px, plain blue (Android puts the foreground on it)
  * - splash.png / splash-dark.png  2732 px, the logo tile centred on the page colour,
  *                        in the website's light and dark colours
@@ -58,9 +58,11 @@ async function png(source, size, name) {
 }
 
 await png(svg(monogram(0.9, LIGHT.ink), LIGHT.tile), 1024, "icon-only.png");
-// Half the diagonal of the monogram (with its stroke) is 13.5 units at scale 1; the
-// safe circle's radius is 33/108 of the side, so the scale must stay under 0.72.
-await png(svg(monogram(0.66, LIGHT.ink)), 1024, "icon-foreground.png");
+// @capacitor/assets insets each layer by 16.7%, so this image fills the visible 72 of
+// Android's 108 units, and the safe circle (66 units across) is 66/72 of its width.
+// Half the monogram's diagonal (with its stroke) is 13.5 of 32 units at scale 1, so the
+// scale must stay under 1.08; 0.9 matches the iPhone icon.
+await png(svg(monogram(0.9, LIGHT.ink)), 1024, "icon-foreground.png");
 await png(svg("", LIGHT.tile), 1024, "icon-background.png");
 await png(splash(LIGHT), 2732, "splash.png");
 await png(splash(DARK), 2732, "splash-dark.png");
