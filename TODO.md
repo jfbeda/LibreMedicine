@@ -679,7 +679,7 @@ The owner asked for an Android app and an iPhone app. The plan is in `docs/MOBIL
   When the site can't be reached (no signal, site down), show a friendly screen shipped inside the app instead of a browser error: the logo, "You're offline", a short explanation and a "Try again" button that reloads the site. Use Capacitor's error page setting (`server.errorPath`) or equivalent; check light and dark mode and accessibility. Log it.
   Done when: the offline screen exists, is wired into the config, passes an axe check, and is documented in `mobile/README.md`.
 
-- [ ] **29.3 App icon and splash screen**
+- [x] **29.3 App icon and splash screen**
   From the same source art as 28.2, make the app icon and a simple splash screen (logo on the background colour, light and dark) for both platforms, with `@capacitor/assets` or a small script (log which). Keep the source files in `mobile/assets/`.
   Done when: the source assets and generation step exist and are documented, ready for 30.1 and 31.1 to produce the platform files.
 

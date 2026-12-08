@@ -57,3 +57,15 @@ Only the LibreMedicine site opens inside the app. Links anywhere else (reference
 When the site can't be reached (no signal, or the site is down), the app shows `www/offline.html` instead of a browser error: the logo, "You're offline", and a **Try again** button. It also tries again by itself when the phone comes back online. It's a single file with everything inline (nothing can be downloaded while offline), in the website's colours, light and dark. `npm run a11y` in `web/` checks it along with the website's pages.
 
 "Try again" goes to the site's address, which it reads from `www/site.js`. That file is written by `capacitor.config.ts` whenever any `cap` command runs (so it always matches `LM_SITE_URL`), and isn't committed.
+
+## App icon and splash screen
+
+The source art is in `assets/`, drawn from the website's "LM" logo by `npm run assets:source` (`scripts/make-assets.mjs`). Only rerun it if the logo changes.
+
+| File | Used for |
+|---|---|
+| `icon-only.png` | iPhone icon (a full square: iOS rounds the corners itself) |
+| `icon-foreground.png` + `icon-background.png` | Android's adaptive icon (the letters stay inside the circle Android may cut it to) |
+| `splash.png`, `splash-dark.png` | The splash screen in light and dark mode |
+
+`npm run assets` (the official `@capacitor/assets` tool) makes every size each platform needs inside `android/` and `ios/`. Run it after adding a platform and whenever the art changes.
