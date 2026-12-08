@@ -45,7 +45,9 @@ export default function PrivacyPage() {
       </ul>
       <p>
         We don&apos;t use advertising, analytics or tracking tools. The only cookies are the ones needed to keep you
-        logged in.
+        logged in. Your browser also keeps a few small settings on your own device, which are never sent to us: a
+        practice session in progress, whether keyboard shortcuts are on, and which &ldquo;thank you&rdquo; messages
+        you&apos;ve already seen.
       </p>
 
       <h2>Why</h2>

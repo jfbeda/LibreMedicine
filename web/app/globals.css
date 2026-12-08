@@ -1852,3 +1852,26 @@ label.option:hover {
   flex-direction: column;
   align-items: flex-end;
 }
+
+/* ---------- Thank-you every 100 answers (27.1) ---------- */
+.donate-dialog {
+  width: min(28rem, calc(100vw - 2 * var(--gutter)));
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.donate-dialog::backdrop {
+  background: rgb(0 0 0 / 0.55);
+}
+
+.donate-dialog h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.donate-dialog p {
+  margin: 0;
+}

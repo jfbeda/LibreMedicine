@@ -1,0 +1,63 @@
+import { describe, expect, it } from "vitest";
+import {
+  isMilestone,
+  milestoneHeading,
+  parseShownMilestones,
+  shouldShowMilestone,
+  withShownMilestone,
+} from "./milestone";
+
+describe("isMilestone", () => {
+  it("is every 100 answers", () => {
+    expect(isMilestone(100)).toBe(true);
+    expect(isMilestone(200)).toBe(true);
+    expect(isMilestone(1300)).toBe(true);
+  });
+  it("is not zero, in between, negative or fractional", () => {
+    for (const n of [0, 1, 99, 101, 150, -100, 100.5, NaN]) expect(isMilestone(n)).toBe(false);
+  });
+});
+
+describe("parseShownMilestones", () => {
+  it("reads a stored list", () => {
+    expect(parseShownMilestones("[100,200]")).toEqual([100, 200]);
+  });
+  it("ignores missing, broken or odd data", () => {
+    expect(parseShownMilestones(null)).toEqual([]);
+    expect(parseShownMilestones("not json")).toEqual([]);
+    expect(parseShownMilestones('{"a":1}')).toEqual([]);
+    expect(parseShownMilestones('[100,"200",150,300]')).toEqual([100, 300]);
+  });
+});
+
+describe("shouldShowMilestone", () => {
+  it("shows a milestone not shown before", () => {
+    expect(shouldShowMilestone(100, [])).toBe(true);
+    expect(shouldShowMilestone(200, [100])).toBe(true);
+  });
+  it("doesn't show it twice, between milestones, or without a count", () => {
+    expect(shouldShowMilestone(100, [100])).toBe(false);
+    expect(shouldShowMilestone(101, [])).toBe(false);
+    expect(shouldShowMilestone(undefined, [])).toBe(false);
+  });
+});
+
+describe("withShownMilestone", () => {
+  it("adds, sorts and removes repeats", () => {
+    expect(withShownMilestone([200], 100)).toEqual([100, 200]);
+    expect(withShownMilestone([100], 100)).toEqual([100]);
+  });
+  it("keeps the list short", () => {
+    const many = Array.from({ length: 60 }, (_, i) => (i + 1) * 100);
+    const kept = withShownMilestone(many, 6100);
+    expect(kept).toHaveLength(50);
+    expect(kept.at(-1)).toBe(6100);
+  });
+});
+
+describe("milestoneHeading", () => {
+  it("names the count, with a thousands separator", () => {
+    expect(milestoneHeading(100)).toBe("You've done 100 questions so far!");
+    expect(milestoneHeading(1200)).toBe("You've done 1,200 questions so far!");
+  });
+});

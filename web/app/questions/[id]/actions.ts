@@ -71,6 +71,8 @@ export type AnswerExtras = {
   difficulty?: DifficultyDisplay;
   askRating: boolean;
   askDifficulty: boolean;
+  /** How many answers this person has saved in all, for the thank-you every 100 (27.1). */
+  answerCount?: number;
 };
 
 /**
@@ -91,13 +93,15 @@ export async function getAnswerExtras(questionId: string): Promise<AnswerExtras>
     // The sign-in check runs alongside: every query here is limited by the database's
     // own rules (signed-in only, and your own ratings and votes), and nothing is
     // returned unless the check passes.
-    const [user, versioned, renames, rated, voted, difficulty] = await Promise.all([
+    const [user, versioned, renames, rated, voted, difficulty, answers] = await Promise.all([
       getCurrentUser(),
       supabase.rpc("answer_choice_counts_by_version", { p_question_id: question.id }),
       supabase.rpc("question_option_renames", { p_question_id: question.id }),
       supabase.from("ratings").select("question_id").eq("question_id", question.id).limit(1),
       supabase.from("difficulty_votes").select("question_id").eq("question_id", question.id).limit(1),
       getDifficultyData(),
+      // A count only (no rows); RLS counts just this person's answers, this one included.
+      supabase.from("attempts").select("question_id", { count: "exact", head: true }),
     ]);
     time("queries together");
     if (!user) return none;
@@ -130,7 +134,8 @@ export async function getAnswerExtras(questionId: string): Promise<AnswerExtras>
         askingRating: askRating,
         roll: Math.random(),
       });
-    return { distribution, difficulty: shown, askRating, askDifficulty };
+    const answerCount = answers.error || answers.count === null ? undefined : answers.count;
+    return { distribution, difficulty: shown, askRating, askDifficulty, answerCount };
   } catch (error) {
     console.error("Could not load answer extras:", error);
     return none;

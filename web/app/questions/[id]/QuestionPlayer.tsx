@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { AnswerDetails } from "@/components/AnswerDetails";
+import { DonateDialog } from "@/components/DonateDialog";
+import { shouldShowMilestone } from "@/lib/donate/milestone";
+import { readShownMilestones, rememberShownMilestone } from "@/lib/donate/milestone-store";
 import type { AnswerReveal } from "@/lib/questions/answer";
 import { useShortcutsEnabled } from "@/lib/questions/shortcut-setting";
 import { letterRange, shortcutFor } from "@/lib/questions/shortcuts";
@@ -38,6 +41,7 @@ export function QuestionPlayer({
   const [saved, setSaved] = useState(true);
   const [askRating, setAskRating] = useState(false);
   const [askDifficulty, setAskDifficulty] = useState(false);
+  const [milestone, setMilestone] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const resultRef = useRef<HTMLParagraphElement>(null);
@@ -57,6 +61,7 @@ export function QuestionPlayer({
   useEffect(() => {
     if (!shortcutsOn) return;
     function onKey(e: KeyboardEvent) {
+      if (document.querySelector("dialog[open]")) return; // e.g. the thank-you (27.1) is open
       const el = e.target instanceof HTMLElement ? e.target : document.body;
       const action = shortcutFor(
         {
@@ -119,6 +124,11 @@ export function QuestionPlayer({
       setReveal((r) => (r ? { ...r, distribution: extras.distribution, difficulty: extras.difficulty ?? r.difficulty } : r));
       setAskRating(extras.askRating);
       setAskDifficulty(extras.askDifficulty);
+      // The thank-you every 100 answers (27.1), once per milestone on this device.
+      if (extras.answerCount !== undefined && shouldShowMilestone(extras.answerCount, readShownMilestones())) {
+        rememberShownMilestone(extras.answerCount);
+        setMilestone(extras.answerCount);
+      }
     } catch {
       // Nothing to show: the result and explanation are already on screen.
     }
@@ -206,6 +216,8 @@ export function QuestionPlayer({
 
         {askRating && <RatingPrompt questionId={questionId} />}
         {askDifficulty && <DifficultyPrompt questionId={questionId} />}
+
+        {milestone !== null && <DonateDialog count={milestone} onClose={() => setMilestone(null)} />}
 
         {!saved && (
           <p className="muted small">

@@ -645,7 +645,7 @@ The owner also asked for the starting explanation without "Answer" and for a Que
 
 ### Phase 27: Owner request: a thank-you and donation prompt every 100 questions (added 8 Dec 2026)
 
-- [ ] **27.1 Show a thank-you screen at every 100 answers**
+- [x] **27.1 Show a thank-you screen at every 100 answers**
   Owner request: each time a signed-in person reaches 100, 200, 300… answered questions, show a dialog such as "You've done 200 questions so far! Thanks for using LibreMedicine. It's free and run by volunteers; if it's helping you, please consider donating to keep it going, even £1 makes a difference." with a "Buy me a coffee" link to https://buymeacoffee.com/jack_beda (opens in a new tab, `rel="noopener"`) and a "Maybe later" button. Count every saved answer (attempt rows, RLS returns only your own), using one cheap count query (`head: true`) alongside the existing `getAnswerExtras` queries, after the answer is saved. Remember shown milestones in localStorage so a reload doesn't show it twice (log why not the database). Not in "Try 10 questions" (nothing saved). Accessible: a real modal dialog (`<dialog>` with `showModal`), focus moved into it and returned afterwards, Escape closes it, fine in light and dark mode and on a phone. Put the milestone logic (is this count a milestone, was it already shown, the wording) in a small pure module with unit tests. Log the wording.
   Done when: answering the 100th, 200th… question shows the dialog once, the logic has unit tests, and lint, build, tests and a11y pass.
 
