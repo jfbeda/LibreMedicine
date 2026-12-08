@@ -643,6 +643,92 @@ The owner also asked for the starting explanation without "Answer" and for a Que
   Feedback (26.7) only shows on the admin Feedback page, so it's easy to miss. Show admins a count of feedback not yet done, for example "Feedback (3)" in the admin header link (from one cheap count query, streamed behind Suspense like the rest of the header), with an accessible name such as "Feedback, 3 not done". Logged-out and non-admin people see nothing.
   Done when: admins see how much feedback is waiting, others don't, the count logic has a unit test, and lint, build and a11y pass.
 
+### Phase 27: Owner request: a thank-you and donation prompt every 100 questions (added 8 Dec 2026)
+
+- [ ] **27.1 Show a thank-you screen at every 100 answers**
+  Owner request: each time a signed-in person reaches 100, 200, 300… answered questions, show a dialog such as "You've done 200 questions so far! Thanks for using LibreMedicine. It's free and run by volunteers; if it's helping you, please consider donating to keep it going, even £1 makes a difference." with a "Buy me a coffee" link to https://buymeacoffee.com/jack_beda (opens in a new tab, `rel="noopener"`) and a "Maybe later" button. Count every saved answer (attempt rows, RLS returns only your own), using one cheap count query (`head: true`) alongside the existing `getAnswerExtras` queries, after the answer is saved. Remember shown milestones in localStorage so a reload doesn't show it twice (log why not the database). Not in "Try 10 questions" (nothing saved). Accessible: a real modal dialog (`<dialog>` with `showModal`), focus moved into it and returned afterwards, Escape closes it, fine in light and dark mode and on a phone. Put the milestone logic (is this count a milestone, was it already shown, the wording) in a small pure module with unit tests. Log the wording.
+  Done when: answering the 100th, 200th… question shows the dialog once, the logic has unit tests, and lint, build, tests and a11y pass.
+
+### Phase 28: Apps, part 1: get the website ready (owner request, 8 Dec 2026)
+
+The owner asked for an Android app and an iPhone app. The plan is in `docs/MOBILE-PLAN.md` (read it first): one Capacitor shell in a new `mobile/` folder that shows the live website and adds native features. Take it slowly, one task per commit.
+
+- [ ] **28.1 Let the website know when it's inside the app**
+  The shell will add `LibreMedicineApp/android` or `LibreMedicineApp/ios` to the user agent (29.1). Add `web/lib/app/native.ts`: a pure `appPlatform(userAgent)` returning `"android" | "ios" | null` (unit tests), a `useAppPlatform()` hook (`useSyncExternalStore`, `null` on the server so prerendered pages don't change), and a `nativePlugin(name)` helper that returns `window.Capacitor?.Plugins?.[name]` or undefined (typed loosely; no Capacitor dependency in `web/`). Use it to hide the Google sign-in button and the 27.1 donation dialog inside the apps (docs/MOBILE-PLAN.md explains why). Log it.
+  Done when: the detection has unit tests, Google sign-in and the donation dialog are hidden when the user agent says app, the website is unchanged otherwise, and lint, build, tests and a11y pass.
+
+- [ ] **28.2 A web app manifest and proper icons**
+  Add `web/app/manifest.ts` (name, short name, start URL `/`, display `standalone`, theme and background colours from the design tokens, icons). Generate PNG icons (192, 512 and a maskable 512 with safe padding) from `web/app/icon.svg` into `web/public/` with a small script (log the tool; no new runtime dependency). The same source art is reused for the app icons in 29.3.
+  Done when: the manifest is served, icons exist and look right, and lint, build and a11y pass.
+
+- [ ] **28.3 Phone layout: safe areas and touch targets**
+  Set `viewport-fit=cover` (Next.js `viewport` export) and pad the header, footer and fixed elements with `env(safe-area-inset-*)` so nothing hides under a notch or the home bar. Check touch targets are at least 44 px on the question page, the header menu and the practice controls, and that nothing relies on hover. Add a narrow-screen (390 px) pass to `npm run a11y` if it's simple, otherwise check by hand and log it.
+  Done when: pages fit a phone screen with a notch, touch targets are big enough, and lint, build and a11y pass.
+
+- [ ] **28.4 Delete your own account (required by both app stores)**
+  Moved from Parked: Apple and Google both require that people who can create an account in the app can also delete it there. Add "Delete my account" to the Account page: a clear warning (what's deleted: email, answers, ratings, reports, feedback; what stays: questions you wrote, released CC BY-SA 4.0, credited as "Anonymous"), and typing DELETE to confirm. A new migration (next free number) adds a `delete_my_account()` SECURITY DEFINER function that changes the caller's credits to "Anonymous" and deletes their `auth.users` row (cascades do the rest; check every table's foreign key), callable only by the signed-in user for themselves; `rls_check.sql` checks and a BLOCKERS.md line. Then sign out and show a goodbye page. Update the privacy notice and docs/BETA-CHECKLIST.md (deletion is no longer by email). Validation in a pure function with unit tests. Log it.
+  Done when: a signed-in person can delete their account from the Account page (via the migration), credits become "Anonymous", the checks are in rls_check.sql, and lint, build, tests and a11y pass.
+
+### Phase 29: Apps, part 2: the shared app shell (owner request, 8 Dec 2026)
+
+- [ ] **29.1 Create the app shell in `mobile/`**
+  New folder `mobile/` with its own `package.json` (Capacitor CLI and core, latest major, pinned), `capacitor.config.ts` (app id `org.libremedicine.app`, name "LibreMedicine", `server.url` from an `LM_SITE_URL` environment variable with the default `https://libremedicine.vercel.app`, `appendUserAgent: "LibreMedicineApp"` plus the platform, only the site's own host allowed inside the app), a minimal `www/index.html`, a `mobile/README.md` (what it is, how to run it) and `.gitignore` entries. Make sure `web/` lint, tests, build and Vercel are unaffected (Vercel's root directory is `web`). Add a BLOCKERS.md line asking the owner to confirm the live address. Log the app id and the choices.
+  Done when: `mobile/` installs and `npx cap doctor` (or equivalent) runs, the website's checks still pass, and the choices are logged.
+
+- [ ] **29.2 An offline screen**
+  When the site can't be reached (no signal, site down), show a friendly screen shipped inside the app instead of a browser error: the logo, "You're offline", a short explanation and a "Try again" button that reloads the site. Use Capacitor's error page setting (`server.errorPath`) or equivalent; check light and dark mode and accessibility. Log it.
+  Done when: the offline screen exists, is wired into the config, passes an axe check, and is documented in `mobile/README.md`.
+
+- [ ] **29.3 App icon and splash screen**
+  From the same source art as 28.2, make the app icon and a simple splash screen (logo on the background colour, light and dark) for both platforms, with `@capacitor/assets` or a small script (log which). Keep the source files in `mobile/assets/`.
+  Done when: the source assets and generation step exist and are documented, ready for 30.1 and 31.1 to produce the platform files.
+
+- [ ] **29.4 Native touches**
+  Using the plugins through `nativePlugin()` from 28.1: the Android back button goes back a page (and leaves the app from the home page), the status bar matches the site's light or dark theme, links to other sites open in the phone's browser, and a "Share" button on question pages uses the native share sheet in the app (and the Web Share API or copy-link on the website). Add the plugins to `mobile/package.json`. Keep each piece small and tested where it's logic. Log it.
+  Done when: the pieces exist, the website still works without them, and lint, build, tests and a11y pass.
+
+- [ ] **29.5 Daily practice reminder (app only)**
+  A real app feature for Apple's Guideline 4.2: on the Account page, inside the app only, "Remind me to practise each day" with a time picker, using local notifications (`@capacitor/local-notifications`; no server, no push). Ask for notification permission only when the person turns it on; save the setting on the phone. Tapping the notification opens Practise. Put the scheduling logic in a pure, unit-tested function. Log it.
+  Done when: the setting shows only in the app, schedules and cancels a daily reminder, the logic has unit tests, and lint, build, tests and a11y pass.
+
+### Phase 30: Apps, part 3: Android (owner request, 8 Dec 2026)
+
+- [ ] **30.1 Add the Android project**
+  `npx cap add android` in `mobile/`, then set the app name, id, version (versionCode and versionName scheme; log it), minimum Android version (log it), the icon and splash from 29.3, and permissions (internet, notifications for 29.5, nothing else). Commit the `android/` project without build outputs.
+  Done when: `mobile/android/` exists with the right name, id, icons and permissions, and is committed.
+
+- [ ] **30.2 Build an Android debug app**
+  Building needs JDK 21 and the Android SDK (this Mac has Java 16 and an SDK with only platform-tools). If they can be installed in the user's home folder without admin rights, do so (log what and where), then build a debug APK with Gradle (`./gradlew assembleDebug`) and record its size. If not, write the exact install and build steps in `mobile/README.md` and a BLOCKERS.md line. Keep build outputs out of git (the project folder syncs to Google Drive, so say how to keep big build folders small).
+  Done when: a debug APK builds, or the steps and the blocker are written down.
+
+- [ ] **30.3 Android release build and signing**
+  Set up release signing that reads the upload key's details from a gitignored `keystore.properties` (never committed), and document in `mobile/README.md` how the owner creates the upload key, builds the release bundle (`bundleRelease`, .aab), and keeps the key safe (losing it is serious). Add a BLOCKERS.md line.
+  Done when: the release build is configured, the steps are documented, and no secret is in git.
+
+- [ ] **30.4 Google Play listing pack**
+  Write `docs/store/google-play.md`: app name, short and full description, category (Education or Medical; log which), content rating answers, the Data safety answers (from what the site actually stores: account email, username, answers, ratings, reports, feedback; no ads, no tracking; deletion via 28.4), privacy policy URL (`/privacy`), account deletion URL, the screenshots needed, and the testing track steps (internal testing first). Add a BLOCKERS.md line for the Google Play developer account and upload.
+  Done when: the listing pack is complete and accurate, and the owner's steps are in BLOCKERS.md.
+
+### Phase 31: Apps, part 4: iPhone (owner request, 8 Dec 2026)
+
+- [ ] **31.1 Add the iOS project**
+  `npx cap add ios` in `mobile/` (log whether it uses Swift Package Manager or CocoaPods, and whether it works without Xcode), then set the display name, bundle id, version, the icon and splash from 29.3, and `Info.plist` entries (only what's used; the notification permission is asked at runtime). Commit the `ios/` project without build outputs.
+  Done when: `mobile/ios/` exists with the right name, id and icons and is committed, or what couldn't be done without Xcode is in BLOCKERS.md.
+
+- [ ] **31.2 iPhone details**
+  Swipe-from-the-edge to go back (`allowsBackForwardNavigationGestures`), status bar and safe areas on notched iPhones, no rubber-band scrolling showing a blank background, and links to other sites opening in Safari. Log anything that can only be checked in Xcode's simulator in BLOCKERS.md.
+  Done when: the settings are in place and documented.
+
+- [ ] **31.3 Building and the App Store pack**
+  Write the build steps (install Xcode, open `mobile/ios/App`, signing with the owner's Apple Developer team, run on a simulator and a phone, archive, TestFlight) in `mobile/README.md`, and `docs/store/app-store.md`: name, subtitle, description, keywords, category, age rating answers, App Privacy answers, privacy policy URL, review notes (what the native features are, why Google sign-in isn't offered, a demo account the owner must create), and screenshots needed. Add BLOCKERS.md lines for Xcode, the Apple Developer Program, signing and the demo account.
+  Done when: the steps and the App Store pack are complete, and the owner's steps are in BLOCKERS.md.
+
+### Phase 32: Wrap up the apps
+
+- [ ] **32.1 Check everything after Phases 27 to 31**
+  Run every check (validator, pytest, lint, type-check, tests, build, a11y, and the Android build if 30.2 set it up), update docs/STATUS.md and README.md ("What exists today", and a short "Apps" section pointing at `mobile/README.md`), and make sure docs/MOBILE-PLAN.md matches what was built. Add follow-up work as new `- [ ]` tasks under "Follow-ups" (likely: Google sign-in through the phone's browser with Sign in with Apple, push notifications, offline practice). Then tick this task.
+  Done when: all checks pass, the docs match, and follow-ups are listed.
+
 ## Parked (not active: do not start these)
 
 When you are ready for the next stage, change a bullet to `- [ ]`.
@@ -663,7 +749,7 @@ Added in 15.2 (17 Nov 2026), from re-reading PLAN.md:
 Found while building (17 Nov 2026):
 
 - Privacy notice page explaining what personal data is stored (email, answers, ratings, reports) and why; needed before a public UK launch (UK GDPR)
-- Self-service account deletion from the Account page, including changing username credits to "Anonymous" (for now it's done by email; see docs/BETA-CHECKLIST.md)
+- (Self-service account deletion moved to task 28.4 on 8 Dec 2026: the app stores require it.)
 - Tell authors when someone edits their question (email or an in-app notice)
 - Rate limits on reports and ratings to slow spam (saving questions is already limited to 30 an hour)
 - Show measured difficulty on topic lists (needs the difficulty data on pages that are currently static)
