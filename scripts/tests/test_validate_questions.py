@@ -309,3 +309,34 @@ def test_option_explanations_are_optional_and_checked(tmp_path):
     four = text.replace("  E: Option E\n", "")
     (qdir / VALID.name).write_text(four.replace(anchor, "option_explanations:\n  E: Gone\n" + anchor, 1), encoding="utf-8")
     assert any("option_explanations has E, but there is no option E" in e for e in errors_for(qdir))
+
+
+def test_citations_are_checked(tmp_path):
+    """\\cite{n} must be well-formed and point to a reference that exists (task 26.6)."""
+    qdir = tmp_path / "questions"
+    qdir.mkdir()
+    text = VALID.read_text(encoding="utf-8")
+    original = "B is right because this is a test fixture. A, C, D and E are wrong."
+    two_refs = (
+        "references:\n"
+        '  - title: "First source"\n'
+        '  - url: "https://example.org/second"\n'
+    )
+
+    def check(explanation: str, refs: str | None = two_refs, extra: str = "") -> list[str]:
+        body = text.replace(original, explanation)
+        if refs is not None:
+            body = body.replace("references: []\n", refs)
+        body = body.replace("tags:\n", extra + "tags:\n", 1)
+        (qdir / VALID.name).write_text(body, encoding="utf-8")
+        return errors_for(qdir)
+
+    assert check("Right \\cite{1}, see also \\cite{1, 2}.") == []
+    assert check("No citations at all.", refs=None) == []
+    assert any("cites reference 3, but there are 2" in e for e in check("Too far \\cite{3}."))
+    assert any("cites reference 1, but there are 0" in e for e in check("None \\cite{1}.", refs=None))
+    assert any("not a citation" in e for e in check("Typo \\cite{a}."))
+    assert any("not a citation" in e for e in check("Typo \\cite[1]."))
+    assert check("\\citation is just a word.") == []
+    reasons = "option_explanations:\n  A: Wrong \\cite{9}.\n"
+    assert any("option_explanations.A cites reference 9" in e for e in check("Fine \\cite{1}.", extra=reasons))

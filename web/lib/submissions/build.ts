@@ -2,6 +2,7 @@ import type { ValidateFunction } from "ajv";
 import { OPTION_LETTERS, type OptionLetter, type Question, type Reference } from "@/lib/questions/types";
 import { sortOptions } from "@/lib/questions/order";
 import { editorPlaceholderProblems, toBoxNumbers, toFileLetters } from "@/lib/questions/placeholders";
+import { citationProblems, citedNumbers, renumberCitations } from "@/lib/questions/citations";
 import { cleanTags, isAutoTag, tagProblems, TAG_PATTERN } from "@/lib/questions/tags";
 import { buildImage, imageCreditProblems, imageToInput, type ImageInput } from "@/lib/images/credit";
 
@@ -80,12 +81,14 @@ export function submissionProblems(input: SubmissionInput): string[] {
   // The editor numbers option boxes 1 to 5 (box 1 = A); placeholders use those numbers.
   const boxes = filled.map((l) => OPTION_LETTERS.indexOf(l) + 1);
   problems.push(...editorPlaceholderProblems(input.explanation, boxes));
+  problems.push(...editorCitationProblems(input.explanation, input.references));
   for (const l of filled) {
     const reason = reasonText(input, l);
     if (!reason) continue;
     const where = `Option ${OPTION_LETTERS.indexOf(l) + 1}'s reason`;
     if (reason.includes("______")) problems.push(`Fill in the blanks (______) in ${where.toLowerCase()}.`);
     problems.push(...editorPlaceholderProblems(reason, boxes, where));
+    problems.push(...editorCitationProblems(reason, input.references, where));
   }
 
   if (difficultyOf(input) === null && (input.difficulty ?? "").trim() !== "")
@@ -116,6 +119,38 @@ export function submissionProblems(input: SubmissionInput): string[] {
   return problems;
 }
 
+/** A reference row counts once it has a title or a link (the same rule as buildReferences). */
+const isFilledReference = (r: SubmissionInput["references"][number]) => Boolean(r.title.trim() || r.url.trim());
+
+/**
+ * Citation problems in editor text (26.6). The editor numbers reference boxes 1, 2, 3…
+ * by position, so \cite{n} means box n; it must exist and be filled in.
+ */
+function editorCitationProblems(text: string, rows: SubmissionInput["references"], where = "The explanation"): string[] {
+  const problems = citationProblems(text, rows.length, where);
+  for (const n of citedNumbers(text)) {
+    if (n >= 1 && n <= rows.length && !isFilledReference(rows[n - 1]))
+      problems.push(`${where} cites reference ${n}, but it's empty. Give it a title or a link.`);
+  }
+  return problems;
+}
+
+/**
+ * Editor reference box number -> number in the saved list. Empty boxes are left out
+ * when saving, so a later box moves up; citations follow it.
+ */
+function referenceNumbering(rows: SubmissionInput["references"]): Map<number, number | null> {
+  const mapping = new Map<number, number | null>();
+  let next = 1;
+  rows.forEach((r, i) => mapping.set(i + 1, isFilledReference(r) ? next++ : null));
+  return mapping;
+}
+
+/** Editor text with its \\cite numbers as they'll be saved (empty boxes left out), e.g. for the preview. */
+export function citationsAsSaved(text: string, rows: SubmissionInput["references"]): string {
+  return renumberCitations(text, referenceNumbering(rows));
+}
+
 /** An option's reason from the form, trimmed; "" if missing or not text (the server gets whatever is sent). */
 function reasonText(input: SubmissionInput, letter: OptionLetter): string {
   const raw = input.optionExplanations?.[letter];
@@ -136,7 +171,7 @@ function difficultyOf(input: SubmissionInput): number | null {
  */
 export function buildReferences(rows: SubmissionInput["references"]): Reference[] {
   return rows
-    .filter((r) => r.title.trim() || r.url.trim())
+    .filter(isFilledReference)
     .map((r) => ({
       ...(r.title.trim() ? { title: r.title.trim() } : {}),
       ...(r.publisher.trim() ? { publisher: r.publisher.trim() } : {}),
@@ -159,10 +194,13 @@ export function buildQuestion(input: SubmissionInput, id: string): Question {
   const tags = [...cleanTags(input.tags), ...(references.length === 0 ? ["needs-reference"] : [])];
   const difficulty = difficultyOf(input);
   // Reasons only for options that exist, trimmed, empty ones left out (26.5).
+  // Citations follow their reference when empty boxes are dropped (26.6).
+  const numbering = referenceNumbering(input.references);
+  const toFile = (text: string) => renumberCitations(toFileLetters(text), numbering);
   const reasons: Partial<Record<OptionLetter, string>> = {};
   for (const l of OPTION_LETTERS) {
     const reason = reasonText(input, l);
-    if (options[l] !== undefined && reason) reasons[l] = toFileLetters(reason);
+    if (options[l] !== undefined && reason) reasons[l] = toFile(reason);
   }
 
   const question: Question = {
@@ -171,7 +209,7 @@ export function buildQuestion(input: SubmissionInput, id: string): Question {
     stem: input.stem.trim(),
     options,
     answer: input.answer as OptionLetter,
-    explanation: toFileLetters(input.explanation.trim()),
+    explanation: toFile(input.explanation.trim()),
     ...(Object.keys(reasons).length > 0 ? { option_explanations: reasons } : {}),
     tags,
     ...(input.location.trim() ? { location: input.location.trim() } : {}),

@@ -38,7 +38,8 @@ answer: <A>
 
 # explanation: the key teaching point: why the answer is right, and what
 # students should take away. Name the source of key facts where you can, so
-# anyone can check them. Refer to options with placeholders, never bare
+# anyone can check them: write \cite{1} to point at the first reference below
+# (\cite{1,2} for several), and readers see a linked [1]. Refer to options with placeholders, never bare
 # letters, because letters change when options are re-sorted: \correct is the
 # correct answer, \answerA to \answerE is that option.
 explanation: |

@@ -7,7 +7,14 @@ import { ReferenceList } from "@/components/ReferenceList";
 import { OPTION_LETTERS, type OptionLetter } from "@/lib/questions/types";
 import { compareNatural, remapExplanation } from "@/lib/questions/order";
 import { fillPlaceholders, hasBlanks, remapPlaceholders, toFileLetters } from "@/lib/questions/placeholders";
-import { ANONYMOUS, buildReferences, submissionProblems, type SubmissionInput } from "@/lib/submissions/build";
+import {
+  ANONYMOUS,
+  buildReferences,
+  citationsAsSaved,
+  submissionProblems,
+  type SubmissionInput,
+} from "@/lib/submissions/build";
+import { citedNumbers, removalMapping, renumberCitations } from "@/lib/questions/citations";
 import { minorEditProblems } from "@/lib/submissions/minor";
 import type { TagCount, TagSynonym } from "@/lib/questions/tags";
 import { ImageUpload } from "./ImageUpload";
@@ -148,6 +155,27 @@ export function SubmitForm({
   const setOption = (letter: OptionLetter, value: string) =>
     setInput((prev) => ({ ...prev, options: { ...prev.options, [letter]: value } }));
   const setAnswer = (letter: OptionLetter) => setInput((prev) => ({ ...prev, answer: letter }));
+  // Removing a reference renumbers later citations; citations of the removed one become
+  // \cite{?}, which is flagged until fixed, so nothing silently points at another source (26.6).
+  const [removedNote, setRemovedNote] = useState("");
+  const removeReference = (i: number) => {
+    const mapping = removalMapping(i + 1, input.references.length);
+    const texts = [input.explanation, ...Object.values(input.optionExplanations ?? {})];
+    const wasCited = texts.some((t) => citedNumbers(t ?? "").includes(i + 1));
+    setRemovedNote(
+      wasCited
+        ? `Reference ${i + 1} was cited, so those citations now read \\cite{?}. Change them to the right number or delete them.`
+        : `Reference ${i + 1} removed.${i + 1 < input.references.length ? " Citations of later references were renumbered." : ""}`,
+    );
+    setInput({
+      ...input,
+      references: input.references.filter((_, j) => j !== i),
+      explanation: renumberCitations(input.explanation, mapping),
+      optionExplanations: Object.fromEntries(
+        Object.entries(input.optionExplanations ?? {}).map(([l, t]) => [l, renumberCitations(t ?? "", mapping)]),
+      ),
+    });
+  };
   const setReason = (letter: OptionLetter, value: string) =>
     setInput((prev) => ({ ...prev, optionExplanations: { ...prev.optionExplanations, [letter]: value } }));
   const setReference = (i: number, key: keyof typeof emptyReference, value: string) =>
@@ -196,14 +224,17 @@ export function SubmitForm({
   >;
   // The editor's box numbers (\answer1) become form letters, then the letters students will see.
   const previewAnswer = displayLetter[input.answer as OptionLetter] ?? "";
+  // Citations are numbered as they'll be saved, matching the preview's reference list (26.6).
   const previewExplanation = fillPlaceholders(
-    remapExplanation(toFileLetters(input.explanation), displayLetter),
+    remapExplanation(citationsAsSaved(toFileLetters(input.explanation), input.references), displayLetter),
     previewAnswer,
   );
   // Each option's reason (26.5), with its placeholders as students will see them.
   const previewReason = (l: OptionLetter) => {
     const reason = (input.optionExplanations?.[l] ?? "").trim();
-    return reason ? fillPlaceholders(remapPlaceholders(toFileLetters(reason), displayLetter), previewAnswer) : "";
+    if (!reason) return "";
+    const saved = citationsAsSaved(toFileLetters(reason), input.references);
+    return fillPlaceholders(remapPlaceholders(saved, displayLetter), previewAnswer);
   };
 
   const previewReferences = buildReferences(input.references);
@@ -307,7 +338,8 @@ export function SubmitForm({
           <p className="muted small" id="placeholder-help">
             Because letters can change, write <code>\correct</code> for the correct answer and <code>\answer1</code> to{" "}
             <code>\answer5</code> for an option, using the box numbers above, here and in the option boxes. Students see
-            the right letter.
+            the right letter. Cite a reference with <code>{"\\cite{1}"}</code>, or <code>{"\\cite{1,3}"}</code> for several, using
+            the reference numbers below; students see a linked [1].
             {/* Only while there's a blank left (24.6): an existing explanation usually has none. */}
             {hasBlanks(input.explanation) && " Replace each ______ with your reasoning."}
           </p>
@@ -333,7 +365,10 @@ export function SubmitForm({
           </p>
           <div className="stack">
             {input.references.map((r, i) => (
-              <div key={i} className="reference-row">
+              <div key={i} className="reference-row" role="group" aria-labelledby={`reference-row-${i + 1}`}>
+                <p className="reference-row-number" id={`reference-row-${i + 1}`}>
+                  Reference {i + 1} <span className="muted small">(cite as \cite{"{"}{i + 1}{"}"})</span>
+                </p>
                 <label className="field grow">
                   <span>
                     Title <span className="muted small">(optional with a link)</span>
@@ -362,15 +397,19 @@ export function SubmitForm({
                   <button
                     type="button"
                     className="button button-secondary"
-                    onClick={() =>
-                      setInput((prev) => ({ ...prev, references: prev.references.filter((_, j) => j !== i) }))
-                    }
+                    onClick={() => removeReference(i)}
+                    aria-label={`Remove reference ${i + 1}`}
                   >
                     Remove
                   </button>
                 )}
               </div>
             ))}
+            {removedNote && (
+              <p role="status" className="small muted">
+                {removedNote}
+              </p>
+            )}
             {input.references.length < MAX_REFERENCES && (
               <p>
                 <button
@@ -554,7 +593,7 @@ export function SubmitForm({
                   {/* Under its option, as students see it after answering (26.5). */}
                   {previewReason(l) && (
                     <div className="option-reason small">
-                      <Paragraphs text={previewReason(l)} />
+                      <Paragraphs text={previewReason(l)} referenceCount={previewReferences.length} />
                     </div>
                   )}
                 </li>
@@ -564,7 +603,7 @@ export function SubmitForm({
           {input.explanation.trim() && (
             <div>
               <h3>Explanation</h3>
-              <Paragraphs text={previewExplanation} optionLines />
+              <Paragraphs text={previewExplanation} optionLines referenceCount={previewReferences.length} />
             </div>
           )}
           {previewReferences.length > 0 && (

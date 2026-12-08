@@ -1,20 +1,24 @@
 import { referenceDetails, referenceLabel } from "@/lib/questions/references";
 import type { Reference } from "@/lib/questions/types";
 
-/** A question's references: title (or link) as the text, then "(publisher, year)" when known. */
+/**
+ * A question's references, numbered "[1]", "[2]"… so \cite{n} in the text can point
+ * at them (26.6; each item has the id reference-n): title (or link) as the text,
+ * then "(publisher, year)" when known.
+ */
 export function ReferenceList({ references }: { references: Reference[] }) {
   return (
-    <ul className="reference-list">
+    <ol className="reference-list">
       {references.map((r, i) => {
         const label = referenceLabel(r);
         const details = referenceDetails(r);
         return (
-          <li key={i}>
-            {r.url ? <a href={r.url}>{label}</a> : label}
+          <li key={i} id={`reference-${i + 1}`}>
+            <span className="reference-number">[{i + 1}]</span> {r.url ? <a href={r.url}>{label}</a> : label}
             {details && ` (${details})`}
           </li>
         );
       })}
-    </ul>
+    </ol>
   );
 }

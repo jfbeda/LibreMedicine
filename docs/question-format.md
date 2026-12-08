@@ -63,6 +63,12 @@ option_explanations:
 
 After answering, each reason is shown directly under its option, so it always sits next to the option it's about, whatever letter that option ends up with. When options are re-sorted, each reason moves with its option and its placeholders are rewritten too. Use `explanation` for the overall teaching point. Older questions without `option_explanations` show as before, with everything in `explanation`. On the website, each option box has its own "Why is this right or wrong?" box (using box numbers, `\answer1` to `\answer5`, like the explanation).
 
+### Citing a reference in the text
+
+References form a numbered list, in the order they're written in `references` (the first is 1). In `explanation` and `option_explanations`, write `\cite{1}` to point at reference 1, or `\cite{1,3}` for several. On screen a citation reads "[1]" or "[1, 3]", each number a link to that reference in the numbered list (screen readers hear "Reference 1"). It works alongside the placeholders, for example `\correct is right because adrenaline treats shock \cite{1}.`
+
+A citation must point at a reference that exists, and anything else that starts `\cite` (such as `\cite{a}` or `\cite[1]`) is reported as a typo by the validator and the website. If you remove or reorder references in a file, update the numbers yourself. On the website, removing a reference renumbers later citations, and a citation of the removed reference becomes `\cite{?}`, which must be fixed before saving. Questions without citations show as before.
+
 ### Difficulty scale
 
 | Value | Meaning |
@@ -94,7 +100,7 @@ Check every question (files starting with `_` are skipped):
 .venv/bin/python scripts/validate_questions.py
 ```
 
-It prints `OK` and exits 0 when all questions are valid. Otherwise it lists each failing file with its errors and exits 1. On top of the JSON Schema, it checks that the filename equals `id`, ids are unique, `answer` is one of the option letters, `original_work` is `true`, empty `references` comes with the `needs-reference` tag, each reference has a title or a url, `explanation` is not empty, options are in alphabetical order, placeholders in `explanation` and `option_explanations` are valid, `option_explanations` only uses letters that are options, and a question with `status: reviewed` has a `last_reviewed` date.
+It prints `OK` and exits 0 when all questions are valid. Otherwise it lists each failing file with its errors and exits 1. On top of the JSON Schema, it checks that the filename equals `id`, ids are unique, `answer` is one of the option letters, `original_work` is `true`, empty `references` comes with the `needs-reference` tag, each reference has a title or a url, `explanation` is not empty, options are in alphabetical order, placeholders in `explanation` and `option_explanations` are valid, `option_explanations` only uses letters that are options, citations (`\cite{n}`) point at references that exist, and a question with `status: reviewed` has a `last_reviewed` date.
 
 Run the validator's own tests:
 

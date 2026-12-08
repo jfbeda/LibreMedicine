@@ -413,3 +413,44 @@ describe("a reason for each option (26.5)", () => {
     expect(buildQuestion(input, "x-1")).toEqual(q);
   });
 });
+
+describe("citations (26.6)", () => {
+  const ref = (title: string) => ({ title, publisher: "", year: "", url: "" });
+  const empty = ref("");
+
+  it("accepts citations of filled reference boxes", () => {
+    const input = valid({ explanation: "See \\cite{1,2}.", references: [ref("One"), ref("Two")] });
+    expect(submissionProblems(input)).toEqual([]);
+  });
+
+  it("reports citations of missing or empty boxes, and typos, in the explanation and reasons", () => {
+    const input = valid({
+      explanation: "See \\cite{3} and \\cite{2} and \\cite{x}.",
+      references: [ref("One"), empty],
+      optionExplanations: { A: "As \\cite{5} says." },
+    });
+    const problems = submissionProblems(input).join("\n");
+    expect(problems).toMatch(/The explanation cites reference 3, but there are only 2 references/);
+    expect(problems).toMatch(/The explanation cites reference 2, but it's empty/);
+    expect(problems).toMatch(/isn't a citation/);
+    expect(problems).toMatch(/Option 1's reason cites reference 5/);
+  });
+
+  it("keeps citations pointing at the same source when an empty box is dropped on save", () => {
+    const input = valid({
+      explanation: "First \\cite{1}, third \\cite{3}, both \\cite{1,3}.",
+      references: [ref("One"), empty, ref("Three")],
+      optionExplanations: { B: "Per \\cite{3}." },
+    });
+    const q = buildQuestion(input, "x-1");
+    expect(q.references.map((r) => r.title)).toEqual(["One", "Three"]);
+    expect(q.explanation).toBe("First \\cite{1}, third \\cite{2}, both \\cite{1,2}.");
+    expect(q.option_explanations).toEqual({ D: "Per \\cite{2}." }); // option "Two" sorts to D
+    expect(schemaProblems(q, validate)).toEqual([]);
+  });
+
+  it("round-trips through the edit form unchanged", () => {
+    const q = buildQuestion(valid({ explanation: "X \\cite{1}.", references: [ref("One")] }), "x-1");
+    expect(buildQuestion(questionToInput(q), "x-1")).toEqual(q);
+  });
+});

@@ -20,6 +20,8 @@ schema/question.schema.json plus extra rules the schema cannot express:
     point to options that exist
   - option_explanations (optional, one reason per option) only use letters that
     are options, and their placeholders are valid too
+  - citations (\cite{1}, \cite{1,3}) in explanation and option_explanations are
+    well-formed and point to references that exist
 
 Usage:
   python scripts/validate_questions.py [QUESTIONS_DIR]
@@ -57,6 +59,25 @@ def placeholder_errors(explanation: str, letters: set[str], field: str = "explan
             errors.append(f"{field} has '{token}', which is not a placeholder (use \\correct or \\answerA to \\answerE)")
         elif token != "\\correct" and token[-1] not in letters:
             errors.append(f"{field} refers to {token}, but there is no option {token[-1]}")
+    return errors
+
+
+# Citations (task 26.6); same rules as web/lib/questions/citations.ts.
+CITE = re.compile(r"\\cite\{\s*(\d+(?:\s*,\s*\d+)*)\s*\}")
+LOOKS_LIKE_CITE = re.compile(r"\\cite(?![A-Za-z])(?:\{[^}\n]*\}?)?")
+
+
+def citation_errors(text: str, reference_count: int, field: str = "explanation") -> list[str]:
+    """Errors for citations that are misspelt or point to a reference that doesn't exist."""
+    errors: list[str] = []
+    for token in dict.fromkeys(m.group(0) for m in LOOKS_LIKE_CITE.finditer(text)):
+        match = CITE.fullmatch(token)
+        if not match:
+            errors.append(f"{field} has '{token}', which is not a citation (use \\cite{{1}} or \\cite{{1,3}})")
+            continue
+        for n in (int(x) for x in match.group(1).split(",")):
+            if n < 1 or n > reference_count:
+                errors.append(f"{field} cites reference {n}, but there are {reference_count} reference(s)")
     return errors
 
 
@@ -173,6 +194,9 @@ def check_question(path: Path, data: dict, validator: Draft202012Validator) -> l
         errors.append("explanation must not be empty")
     elif isinstance(options, dict):
         errors.extend(placeholder_errors(explanation, set(options)))
+    reference_count = len(refs) if isinstance(refs, list) else 0
+    if isinstance(explanation, str):
+        errors.extend(citation_errors(explanation, reference_count))
 
     # One reason per option (task 26.5), under the option it explains.
     reasons = data.get("option_explanations")
@@ -181,7 +205,9 @@ def check_question(path: Path, data: dict, validator: Draft202012Validator) -> l
             if letter not in options:
                 errors.append(f"option_explanations has {letter}, but there is no option {letter}")
             elif isinstance(reasons[letter], str):
-                errors.extend(placeholder_errors(reasons[letter], set(options), f"option_explanations.{letter}"))
+                field = f"option_explanations.{letter}"
+                errors.extend(placeholder_errors(reasons[letter], set(options), field))
+                errors.extend(citation_errors(reasons[letter], reference_count, field))
 
     if data.get("status") == "reviewed" and not data.get("last_reviewed"):
         errors.append("status is 'reviewed' but last_reviewed has no date")

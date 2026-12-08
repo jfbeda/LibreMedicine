@@ -16,6 +16,7 @@ export function AnsweredOptions({
   answer,
   distribution,
   reasons,
+  referenceCount = 0,
 }: {
   options: [OptionLetter, string][];
   chosen: OptionLetter;
@@ -23,6 +24,8 @@ export function AnsweredOptions({
   distribution?: AnswerDistribution;
   /** Why each option is right or wrong (26.5), by letter; placeholders already filled in. */
   reasons?: Partial<Record<OptionLetter, string>>;
+  /** How many references the question has, so \cite{n} in a reason links to them (26.6). */
+  referenceCount?: number;
 }) {
   const showShares = distribution !== undefined && distribution.total >= MIN_RESPONSES;
   return (
@@ -66,7 +69,7 @@ export function AnsweredOptions({
                   <span className="visually-hidden">
                     Why {letter} is {isAnswer ? "right" : "wrong"}:{" "}
                   </span>
-                  <Paragraphs text={reason} />
+                  <Paragraphs text={reason} referenceCount={referenceCount} />
                 </div>
               )}
             </li>

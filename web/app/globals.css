@@ -790,6 +790,33 @@ kbd {
   overflow-wrap: anywhere;
 }
 
+/* Numbered references (26.6): the visible "[1]" matches citations in the text. */
+ol.reference-list {
+  list-style: none;
+  padding-left: 0;
+}
+
+.reference-list li {
+  margin-bottom: 0.35rem;
+  scroll-margin-top: calc(var(--header-h) + 1rem);
+}
+
+.reference-list li:target {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.reference-number {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* "[1, 3]" in an explanation: each number links to its reference. */
+.cite {
+  white-space: nowrap;
+}
+
 /* ---------- Long-form text ---------- */
 .prose {
   max-width: var(--page);
@@ -1378,6 +1405,13 @@ label.option:hover {
 .reference-row {
   padding-bottom: 0.75rem;
   border-bottom: 1px dashed var(--border);
+}
+
+/* "Reference 1 (cite as \cite{1})" above each reference's boxes (26.6). */
+.reference-row-number {
+  flex: 1 1 100%;
+  margin: 0;
+  font-weight: 700;
 }
 
 .reference-row .year input {

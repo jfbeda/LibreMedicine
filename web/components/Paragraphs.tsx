@@ -1,9 +1,22 @@
+import { Fragment } from "react";
+import { splitCitations } from "@/lib/questions/citations";
+
 /**
  * Renders plain text from a question file: blank lines separate paragraphs.
  * With `optionLines`, a line starting "A:" to "E:" or "Answer A" to "Answer E"
  * also starts a new paragraph, so each option's explanation shows on its own.
+ * With `referenceCount` (explanations only, 26.6), \cite{1} and \cite{1,3} show as
+ * "[1]" and "[1, 3]", each number linking to that reference in the list below.
  */
-export function Paragraphs({ text, optionLines = false }: { text: string; optionLines?: boolean }) {
+export function Paragraphs({
+  text,
+  optionLines = false,
+  referenceCount,
+}: {
+  text: string;
+  optionLines?: boolean;
+  referenceCount?: number;
+}) {
   const prepared = optionLines ? text.replace(/\n(\s*(?:[A-E]:|Answer [A-E]\b))/g, "\n\n$1") : text;
   const paragraphs = prepared
     .split(/\n\s*\n/)
@@ -12,8 +25,38 @@ export function Paragraphs({ text, optionLines = false }: { text: string; option
   return (
     <>
       {paragraphs.map((p, i) => (
-        <p key={i}>{p}</p>
+        <p key={i}>{referenceCount === undefined ? p : <CitedText text={p} referenceCount={referenceCount} />}</p>
       ))}
+    </>
+  );
+}
+
+/** Text with its citations as bracketed links: "[1, 3]", each named "Reference 1" and so on. */
+function CitedText({ text, referenceCount }: { text: string; referenceCount: number }) {
+  return (
+    <>
+      {splitCitations(text).map((part, i) =>
+        part.kind === "text" ? (
+          <Fragment key={i}>{part.text}</Fragment>
+        ) : (
+          <span key={i} className="cite">
+            [
+            {part.numbers.map((n, j) => (
+              <Fragment key={j}>
+                {j > 0 && ", "}
+                {n >= 1 && n <= referenceCount ? (
+                  <a href={`#reference-${n}`} aria-label={`Reference ${n}`}>
+                    {n}
+                  </a>
+                ) : (
+                  n
+                )}
+              </Fragment>
+            ))}
+            ]
+          </span>
+        ),
+      )}
     </>
   );
 }
