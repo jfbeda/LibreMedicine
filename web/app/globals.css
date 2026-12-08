@@ -209,6 +209,28 @@ a {
   padding-bottom: 0.5rem;
 }
 
+/* "You've answered 12 of 33 questions" (26.3): under the header, not sticky. */
+.bank-progress {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.bank-progress-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  padding-top: 0.4rem;
+  padding-bottom: 0.4rem;
+}
+
+.bank-progress-inner progress {
+  flex: 1 1 8rem;
+  max-width: 14rem;
+  height: 0.6rem;
+  accent-color: var(--accent);
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
