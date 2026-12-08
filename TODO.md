@@ -697,7 +697,7 @@ The owner asked for an Android app and an iPhone app. The plan is in `docs/MOBIL
   `npx cap add android` in `mobile/`, then set the app name, id, version (versionCode and versionName scheme; log it), minimum Android version (log it), the icon and splash from 29.3, and permissions (internet, notifications for 29.5, nothing else). Commit the `android/` project without build outputs.
   Done when: `mobile/android/` exists with the right name, id, icons and permissions, and is committed.
 
-- [ ] **30.2 Build an Android debug app**
+- [x] **30.2 Build an Android debug app**
   Building needs JDK 21 and the Android SDK (this Mac has Java 16 and an SDK with only platform-tools). If they can be installed in the user's home folder without admin rights, do so (log what and where), then build a debug APK with Gradle (`./gradlew assembleDebug`) and record its size. If not, write the exact install and build steps in `mobile/README.md` and a BLOCKERS.md line. Keep build outputs out of git (the project folder syncs to Google Drive, so say how to keep big build folders small).
   Done when: a debug APK builds, or the steps and the blocker are written down.
 

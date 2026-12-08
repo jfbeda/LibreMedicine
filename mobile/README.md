@@ -100,3 +100,27 @@ Created with `npm run add:android` (task 30.1). Settings worth knowing:
 | Icons and splash | Made by `npm run assets -- --android` from `assets/`; the notification icon is `res/drawable/ic_stat_lm.xml` | `android/app/src/main/res/` |
 
 After changing `capacitor.config.ts` or adding a plugin, run `npm run sync:android`.
+
+## Building the Android app
+
+This Mac doesn't have the tools yet (it has Java 16; the build needs Java 21 and the Android SDK). Installing the SDK means accepting Google's Android SDK licence, which only you can do. The easiest way to get everything:
+
+1. **Install Android Studio** from <https://developer.android.com/studio> (pick the Mac with Apple chip download), open it, and follow the setup wizard with the **Standard** options. It downloads the Android SDK and asks you to accept the licences. It also includes Java 21.
+2. **Tell the build where they are.** In Terminal:
+   ```sh
+   export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+   export ANDROID_HOME="$HOME/Library/Android/sdk"
+   ```
+   (Add those two lines to `~/.zshrc` to keep them.)
+3. **Build a test version** (a "debug APK"):
+   ```sh
+   cd mobile
+   npm install
+   npm run build:android
+   ```
+   The app appears at `android/app/build/outputs/apk/debug/app-debug.apk`.
+4. **Try it.** Either open the `mobile/android` folder in Android Studio and press **Run** (it starts an emulator or uses a phone plugged in by USB with developer options on), or copy the APK to an Android phone and open it.
+
+What to check on a phone: the icon and splash screen, signing in with email and password, answering a question, the back button, Share on a question, turning on the daily reminder on the Account page (and that tapping it opens Practise), and the offline screen (turn on airplane mode and reopen the app).
+
+**Google Drive note:** this project folder syncs to Google Drive, and an Android build writes a few hundred MB into `android/app/build/` and `android/.gradle/` (both are ignored by git). Run `cd android && ./gradlew clean` after building to remove them, or keep a copy of the project outside Google Drive for building.
