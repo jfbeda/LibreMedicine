@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { feedbackKindLabel, MAX_FEEDBACK_LENGTH, parseFeedback } from "./feedback";
+import { feedbackKindLabel, feedbackLinkLabel, MAX_FEEDBACK_LENGTH, parseFeedback } from "./feedback";
 
 describe("parseFeedback", () => {
   it("accepts feedback and tidies it", () => {
@@ -32,6 +32,18 @@ describe("parseFeedback", () => {
 
   it("allows exactly the maximum length", () => {
     expect(parseFeedback({ kind: "other", message: "x".repeat(MAX_FEEDBACK_LENGTH) }, true).ok).toBe(true);
+  });
+});
+
+describe("feedbackLinkLabel", () => {
+  it("shows how many aren't done, with an accessible name", () => {
+    expect(feedbackLinkLabel(3)).toEqual({ label: "Feedback (3)", ariaLabel: "Feedback, 3 not done" });
+    expect(feedbackLinkLabel(1)).toEqual({ label: "Feedback (1)", ariaLabel: "Feedback, 1 not done" });
+  });
+
+  it("is plain when nothing is waiting or the count is unknown", () => {
+    expect(feedbackLinkLabel(0)).toEqual({ label: "Feedback" });
+    expect(feedbackLinkLabel(null)).toEqual({ label: "Feedback" });
   });
 });
 

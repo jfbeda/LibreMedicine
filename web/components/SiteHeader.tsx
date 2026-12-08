@@ -4,6 +4,8 @@ import { getCurrentUser, getMyRole } from "@/lib/auth/user";
 import { LogoMark } from "@/components/Logo";
 import { PracticeNavLink } from "@/components/PracticeNavLink";
 import { SignOutButton } from "@/components/SignOutButton";
+import { getFeedbackNotDone } from "@/lib/feedback/data";
+import { feedbackLinkLabel } from "@/lib/feedback/feedback";
 import { MAIN_NAV } from "@/lib/nav";
 
 function LoginLink() {
@@ -23,13 +25,15 @@ async function HeaderNav() {
   const user = await getCurrentUser();
   if (!user) return <LoginLink />;
   const role = await getMyRole();
-  const links = [
+  // Admins see how much feedback is waiting (26.12); nobody else's header queries it.
+  const feedback = role === "admin" ? feedbackLinkLabel(await getFeedbackNotDone()) : null;
+  const links: { href: string; label: string; ariaLabel?: string }[] = [
     ...MAIN_NAV,
-    ...(role === "admin"
+    ...(feedback
       ? [
           { href: "/moderation", label: "Moderation" },
           { href: "/admin/people", label: "People" },
-          { href: "/admin/feedback", label: "Feedback" },
+          { href: "/admin/feedback", ...feedback },
         ]
       : []),
   ];
@@ -43,7 +47,9 @@ async function HeaderNav() {
               {item.href === "/practice" ? (
                 <PracticeNavLink label={item.label} />
               ) : (
-                <Link href={item.href}>{item.label}</Link>
+                <Link href={item.href} aria-label={item.ariaLabel}>
+                  {item.label}
+                </Link>
               )}
             </li>
           ))}
@@ -63,7 +69,9 @@ async function HeaderNav() {
                 {item.href === "/practice" ? (
                   <PracticeNavLink label={item.label} />
                 ) : (
-                  <Link href={item.href}>{item.label}</Link>
+                  <Link href={item.href} aria-label={item.ariaLabel}>
+                    {item.label}
+                  </Link>
                 )}
               </li>
             ))}

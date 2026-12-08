@@ -18,6 +18,15 @@ export type Feedback = { kind: FeedbackKind; message: string; replyEmail: string
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
+/**
+ * The admin header link (26.12): "Feedback (3)" while 3 aren't done, with the accessible
+ * name "Feedback, 3 not done"; just "Feedback" when none are waiting or the count is unknown.
+ */
+export function feedbackLinkLabel(notDone: number | null): { label: string; ariaLabel?: string } {
+  if (!notDone || notDone < 1) return { label: "Feedback" };
+  return { label: `Feedback (${notDone})`, ariaLabel: `Feedback, ${notDone} not done` };
+}
+
 export function feedbackKindLabel(kind: string): string {
   return FEEDBACK_KINDS.find((k) => k.value === kind)?.label ?? kind;
 }

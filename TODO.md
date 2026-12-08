@@ -639,7 +639,7 @@ The owner also asked for the starting explanation without "Answer" and for a Que
   `npm run a11y` checks one prerendered question page, the first one built. When that question has an uploaded image, headless Chrome waits on the remote image, and the run took over 10 minutes in 26.7 (it passed, but looked stuck). Make the check independent of the network: for example, have the local server answer any request for a non-local image with a tiny placeholder, or prefer a question without an image. Log the choice.
   Done when: `npm run a11y` finishes in a couple of minutes whatever the first question is, still checks a question page, and still passes.
 
-- [ ] **26.12 Tell admins about new feedback**
+- [x] **26.12 Tell admins about new feedback**
   Feedback (26.7) only shows on the admin Feedback page, so it's easy to miss. Show admins a count of feedback not yet done, for example "Feedback (3)" in the admin header link (from one cheap count query, streamed behind Suspense like the rest of the header), with an accessible name such as "Feedback, 3 not done". Logged-out and non-admin people see nothing.
   Done when: admins see how much feedback is waiting, others don't, the count logic has a unit test, and lint, build and a11y pass.
 
