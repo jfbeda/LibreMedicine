@@ -7,8 +7,9 @@
  * - Public pages are fetched from the built app (`next start`), fully rendered.
  * - Signed-in pages can't be fetched without logging in, so their prerendered
  *   versions from .next/ are checked instead (the parts that need a session load later).
- * Each page is checked in light and dark mode (Chrome's preferredColorScheme setting). Exits with code 1 if any serious or
- * critical issue is found. Set CHROME_PATH if Chrome isn't in the default macOS place.
+ * Each page is checked in light and dark mode (Chrome's preferredColorScheme setting), and
+ * on a 390 px phone screen for tap-target size and sideways scrolling (28.3). Exits with
+ * code 1 if any serious or critical issue is found. Set CHROME_PATH if Chrome isn't in the default macOS place.
  */
 import { spawn, execFile } from "node:child_process";
 import { createServer } from "node:http";
@@ -22,6 +23,9 @@ const CHROME = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Conte
 // Override with A11Y_APP_PORT / A11Y_SERVE_PORT to run two checks at once (e.g. from two working copies).
 const APP_PORT = Number(process.env.A11Y_APP_PORT ?? 3199);
 const SERVE_PORT = Number(process.env.A11Y_SERVE_PORT ?? 3198);
+// A11Y_ONLY=/login checks one page; A11Y_PHONE_WIDTH changes the phone pass's width (default 390).
+const ONLY = process.env.A11Y_ONLY;
+const PHONE_WIDTH = Number(process.env.A11Y_PHONE_WIDTH ?? 390);
 
 const PUBLIC_PAGES = ["/", "/manifesto", "/licences", "/privacy", "/login", "/login?mode=signup", "/try", "/feedback"];
 // Files a phone fetches without being signed in (28.2): they must not redirect to /login.
@@ -64,16 +68,38 @@ async function waitFor(url) {
   throw new Error(`App did not start at ${url}`);
 }
 
-/** Script injected into each page: runs axe and writes the result into the title. */
+/**
+ * Script injected into each page: runs axe and writes the result into the title.
+ * On the phone pass (?phone=1, 28.3) it also turns on axe's tap-target size rule and
+ * reports anything wider than the screen, which on a phone means sideways scrolling.
+ */
 const probe = () => `
 <script>
   addEventListener("load", () => setTimeout(async () => {
-    const r = await axe.run(document, { resultTypes: ["violations"] });
+    const phone = new URLSearchParams(location.search).has("phone");
+    const r = await axe.run(document, {
+      resultTypes: ["violations"],
+      rules: phone ? { "target-size": { enabled: true } } : {},
+    });
     const v = r.violations.map(x => ({ id: x.id, impact: x.impact, help: x.help, nodes: x.nodes.length,
       targets: x.nodes.slice(0, 3).map(n => n.target.join(" ")) }));
-    document.title = "AXE:" + btoa(unescape(encodeURIComponent(JSON.stringify(v))));
+    if (phone && document.documentElement.scrollWidth > innerWidth + 1) {
+      const wide = [...document.body.querySelectorAll("*")]
+        .filter(el => el.getBoundingClientRect().right > innerWidth + 1)
+        .map(el => el.tagName.toLowerCase() + (el.className && typeof el.className === "string" ? "." + el.className.trim().split(/\\s+/).join(".") : ""));
+      v.push({ id: "horizontal-overflow", impact: "serious", nodes: wide.length, targets: wide.slice(0, 3),
+        help: "Page is wider than the phone screen (" + document.documentElement.scrollWidth + "px > " + innerWidth + "px)" });
+    }
+    document.title = "AXE:" + btoa(unescape(encodeURIComponent(JSON.stringify({ width: innerWidth, violations: v }))));
   }, 500));
 </script>`;
+
+// Desktop in light and dark mode, then a phone-sized screen (28.3) in light mode.
+const PASSES = [
+  { name: "light", scheme: "light", size: "1280,900" },
+  { name: "dark", scheme: "dark", size: "1280,900" },
+  { name: "phone", scheme: "light", size: "500,900", phone: true },
+];
 
 async function main() {
   await stat(path.join(WEB, ".next", "BUILD_ID")).catch(() => {
@@ -131,6 +157,19 @@ async function main() {
       }
     }
     const route = url.searchParams.get("route");
+    // Headless Chrome's window is at least 500 px wide, so the phone pass loads the page
+    // in a 390 px frame (its own width for CSS and axe) and copies the result out.
+    if (url.searchParams.has("phone") && !url.searchParams.has("framed")) {
+      if (!pages[route]) {
+        res.statusCode = 404;
+        return res.end();
+      }
+      res.setHeader("content-type", "text/html");
+      return res.end(`<!doctype html><html lang="en"><head><title>frame</title></head><body style="margin:0">
+<iframe id="f" title="page" style="width:${PHONE_WIDTH}px;height:844px;border:0" src="/?route=${encodeURIComponent(route)}&phone=1&framed=1"></iframe>
+<script>setInterval(() => { const t = document.getElementById("f").contentDocument?.title ?? ""; if (t.startsWith("AXE:")) document.title = t; }, 100);</script>
+</body></html>`);
+    }
     const html = pages[route];
     if (!html) {
       res.statusCode = 404;
@@ -144,9 +183,9 @@ async function main() {
   // 3. Check each page in light and dark mode.
   let serious = 0;
   try {
-    for (const route of Object.keys(pages)) {
-      for (const scheme of ["light", "dark"]) {
-        const url = `http://localhost:${SERVE_PORT}/?route=${encodeURIComponent(route)}&scheme=${scheme}`;
+    for (const route of Object.keys(pages).filter((r) => !ONLY || r === ONLY)) {
+      for (const { name, scheme, size, phone } of PASSES) {
+        const url = `http://localhost:${SERVE_PORT}/?route=${encodeURIComponent(route)}${phone ? "&phone=1" : ""}`;
         const { stdout } = await run(
           CHROME,
           [
@@ -157,7 +196,7 @@ async function main() {
             // Only localhost resolves, so remote files (such as a question's uploaded image)
             // fail at once instead of keeping the page waiting. The checks don't need them.
             "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost",
-            "--window-size=1280,900",
+            `--window-size=${size}`,
             "--virtual-time-budget=8000",
             `--blink-settings=preferredColorScheme=${scheme === "dark" ? 0 : 1}`,
             "--dump-dom",
@@ -167,15 +206,18 @@ async function main() {
         );
         const match = /<title>AXE:([^<]*)<\/title>/.exec(stdout);
         if (!match) {
-          console.log(`?  ${route} (${scheme}): axe did not finish`);
+          console.log(`?  ${route} (${name}): axe did not finish`);
           serious++;
           continue;
         }
-        const violations = JSON.parse(decodeURIComponent(escape(Buffer.from(match[1], "base64").toString("binary"))));
+        const { width, violations } = JSON.parse(
+          decodeURIComponent(escape(Buffer.from(match[1], "base64").toString("binary"))),
+        );
         const bad = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
         serious += bad.length;
         const mark = bad.length ? "✗" : "✓";
-        console.log(`${mark}  ${route} (${scheme}): ${violations.length} issue(s), ${bad.length} serious/critical`);
+        const at = phone ? `, ${width} px wide` : "";
+        console.log(`${mark}  ${route} (${name}${at}): ${violations.length} issue(s), ${bad.length} serious/critical`);
         for (const v of violations) {
           console.log(`     - [${v.impact}] ${v.id}: ${v.help} (${v.nodes}x) ${v.targets.join(" | ")}`);
         }

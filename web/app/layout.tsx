@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { BankProgress } from "@/components/BankProgress";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -8,6 +8,21 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "LibreMedicine",
   description: "A free, open, community-built medical question bank.",
+};
+
+/**
+ * Phones (28.3): draw under the notch and the home bar ("cover") so the header's and
+ * footer's backgrounds reach the screen edges; globals.css pads the content with
+ * env(safe-area-inset-*) so nothing hides there. The browser bar matches the page.
+ */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#121212" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

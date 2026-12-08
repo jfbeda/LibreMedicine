@@ -661,7 +661,7 @@ The owner asked for an Android app and an iPhone app. The plan is in `docs/MOBIL
   Add `web/app/manifest.ts` (name, short name, start URL `/`, display `standalone`, theme and background colours from the design tokens, icons). Generate PNG icons (192, 512 and a maskable 512 with safe padding) from `web/app/icon.svg` into `web/public/` with a small script (log the tool; no new runtime dependency). The same source art is reused for the app icons in 29.3.
   Done when: the manifest is served, icons exist and look right, and lint, build and a11y pass.
 
-- [ ] **28.3 Phone layout: safe areas and touch targets**
+- [x] **28.3 Phone layout: safe areas and touch targets**
   Set `viewport-fit=cover` (Next.js `viewport` export) and pad the header, footer and fixed elements with `env(safe-area-inset-*)` so nothing hides under a notch or the home bar. Check touch targets are at least 44 px on the question page, the header menu and the practice controls, and that nothing relies on hover. Add a narrow-screen (390 px) pass to `npm run a11y` if it's simple, otherwise check by hand and log it.
   Done when: pages fit a phone screen with a notch, touch targets are big enough, and lint, build and a11y pass.
 
