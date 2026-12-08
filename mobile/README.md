@@ -51,3 +51,9 @@ The app adds `LibreMedicineApp/android` or `LibreMedicineApp/ios` to the end of 
 ## Links to other sites
 
 Only the LibreMedicine site opens inside the app. Links anywhere else (references, GitHub, the donation page) open in the phone's own browser.
+
+## The offline screen
+
+When the site can't be reached (no signal, or the site is down), the app shows `www/offline.html` instead of a browser error: the logo, "You're offline", and a **Try again** button. It also tries again by itself when the phone comes back online. It's a single file with everything inline (nothing can be downloaded while offline), in the website's colours, light and dark. `npm run a11y` in `web/` checks it along with the website's pages.
+
+"Try again" goes to the site's address, which it reads from `www/site.js`. That file is written by `capacitor.config.ts` whenever any `cap` command runs (so it always matches `LM_SITE_URL`), and isn't committed.

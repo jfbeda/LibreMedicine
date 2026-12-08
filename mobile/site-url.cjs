@@ -29,4 +29,9 @@ function siteUrl(raw) {
   return { url: url.origin, host: url.host, cleartext: url.protocol === "http:" };
 }
 
-module.exports = { DEFAULT_SITE_URL, siteUrl };
+/** www/site.js: tells the offline screen (29.2) where "Try again" goes. */
+function siteScript(url) {
+  return `// Written by capacitor.config.ts from LM_SITE_URL; don't edit.\nwindow.LM_SITE_URL = ${JSON.stringify(url)};\n`;
+}
+
+module.exports = { DEFAULT_SITE_URL, siteScript, siteUrl };

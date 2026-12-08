@@ -26,3 +26,10 @@ test("refuses things that aren't a plain site address", () => {
   assert.throws(() => siteUrl("https://example.org/?x=1"), /just the site's address/);
   assert.throws(() => siteUrl("https://user:pass@example.org"), /just the site's address/);
 });
+
+test("writes the offline screen's address as safe JavaScript", () => {
+  const { siteScript } = siteUrlModule;
+  assert.match(siteScript("https://example.org"), /window\.LM_SITE_URL = "https:\/\/example\.org";/);
+  // JSON escaping: a quote can't end the string early.
+  assert.match(siteScript('https://a"b'), /"https:\/\/a\\"b"/);
+});

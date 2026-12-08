@@ -133,6 +133,9 @@ async function main() {
   for (const [route, file] of Object.entries(prerendered)) {
     pages[route] = await readFile(path.join(WEB, ".next", "server", "app", file), "utf8");
   }
+  // The phone app's offline screen (29.2), a plain file shipped inside the app.
+  const offline = await readFile(path.join(WEB, "..", "mobile", "www", "offline.html"), "utf8").catch(() => null);
+  if (offline) pages["(app) offline screen"] = offline;
 
   // 2. Serve them with the built static assets and axe injected.
   const server = createServer(async (req, res) => {

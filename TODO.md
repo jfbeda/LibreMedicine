@@ -675,7 +675,7 @@ The owner asked for an Android app and an iPhone app. The plan is in `docs/MOBIL
   New folder `mobile/` with its own `package.json` (Capacitor CLI and core, latest major, pinned), `capacitor.config.ts` (app id `org.libremedicine.app`, name "LibreMedicine", `server.url` from an `LM_SITE_URL` environment variable with the default `https://libremedicine.vercel.app`, `appendUserAgent: "LibreMedicineApp"` plus the platform, only the site's own host allowed inside the app), a minimal `www/index.html`, a `mobile/README.md` (what it is, how to run it) and `.gitignore` entries. Make sure `web/` lint, tests, build and Vercel are unaffected (Vercel's root directory is `web`). Add a BLOCKERS.md line asking the owner to confirm the live address. Log the app id and the choices.
   Done when: `mobile/` installs and `npx cap doctor` (or equivalent) runs, the website's checks still pass, and the choices are logged.
 
-- [ ] **29.2 An offline screen**
+- [x] **29.2 An offline screen**
   When the site can't be reached (no signal, site down), show a friendly screen shipped inside the app instead of a browser error: the logo, "You're offline", a short explanation and a "Try again" button that reloads the site. Use Capacitor's error page setting (`server.errorPath`) or equivalent; check light and dark mode and accessibility. Log it.
   Done when: the offline screen exists, is wired into the config, passes an axe check, and is documented in `mobile/README.md`.
 

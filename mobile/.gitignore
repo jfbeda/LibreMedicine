@@ -1,6 +1,9 @@
 # Capacitor app shell (29.1)
 node_modules/
 
+# Written by capacitor.config.ts on every `cap` command (29.2)
+www/site.js
+
 # Android build outputs (the project itself is committed, 30.1)
 android/.gradle/
 android/build/
