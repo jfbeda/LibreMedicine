@@ -1,0 +1,32 @@
+# Capacitor app shell (29.1)
+node_modules/
+
+# Android build outputs (the project itself is committed, 30.1)
+android/.gradle/
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/build/
+android/local.properties
+android/.idea/
+android/*.iml
+android/app/release/
+
+# Android signing: never commit keys or their passwords (30.3)
+*.jks
+*.keystore
+android/keystore.properties
+
+# iOS build outputs (31.1)
+ios/App/build/
+ios/App/Pods/
+ios/DerivedData/
+ios/App/App.xcworkspace/xcuserdata/
+ios/App/App.xcodeproj/xcuserdata/
+ios/App/App.xcodeproj/project.xcworkspace/xcuserdata/
+
+# Files Capacitor copies in on every `cap sync`
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+ios/App/App/public/
+ios/App/App/capacitor.config.json

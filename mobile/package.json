@@ -1,0 +1,27 @@
+{
+  "name": "libremedicine-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The LibreMedicine Android and iPhone apps: a Capacitor shell around the live website (see README.md).",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "sync": "cap sync",
+    "doctor": "cap doctor",
+    "config": "cap config",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "@capacitor/core": "9.1.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.1.1",
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "tar": "^8.1.5"
+  }
+}

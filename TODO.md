@@ -671,7 +671,7 @@ The owner asked for an Android app and an iPhone app. The plan is in `docs/MOBIL
 
 ### Phase 29: Apps, part 2: the shared app shell (owner request, 8 Dec 2026)
 
-- [ ] **29.1 Create the app shell in `mobile/`**
+- [x] **29.1 Create the app shell in `mobile/`**
   New folder `mobile/` with its own `package.json` (Capacitor CLI and core, latest major, pinned), `capacitor.config.ts` (app id `org.libremedicine.app`, name "LibreMedicine", `server.url` from an `LM_SITE_URL` environment variable with the default `https://libremedicine.vercel.app`, `appendUserAgent: "LibreMedicineApp"` plus the platform, only the site's own host allowed inside the app), a minimal `www/index.html`, a `mobile/README.md` (what it is, how to run it) and `.gitignore` entries. Make sure `web/` lint, tests, build and Vercel are unaffected (Vercel's root directory is `web`). Add a BLOCKERS.md line asking the owner to confirm the live address. Log the app id and the choices.
   Done when: `mobile/` installs and `npx cap doctor` (or equivalent) runs, the website's checks still pass, and the choices are logged.
 
