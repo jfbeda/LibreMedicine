@@ -37,6 +37,11 @@ export default function PrivacyPage() {
           reports you send. Before an image is uploaded, your browser removes its hidden data, such as where and when a
           photo was taken and on what device. When an image is replaced or removed, its file is deleted.
         </li>
+        <li>
+          <strong>Feedback you send</strong> from the <Link href="/feedback">Feedback</Link> page: what you wrote and
+          when, linked to your account if you&apos;re signed in, or the reply address you chose to give if you&apos;re
+          not.
+        </li>
       </ul>
       <p>
         We don&apos;t use advertising, analytics or tracking tools. The only cookies are the ones needed to keep you
@@ -60,8 +65,7 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Never public:</strong> your email address, your individual answers, ratings and votes, the tags you
-          follow, and the error
-          reports you send (only site admins see reports).
+          follow, and the error reports and feedback you send (only site admins see those).
         </li>
       </ul>
 
@@ -95,7 +99,7 @@ export default function PrivacyPage() {
         <li>
           You can ask for a copy of your data, or for your account to be deleted, by contacting{" "}
           <ContactLink subject="Data request" />. Deleting your account removes your email, username, answers, ratings,
-          votes and error reports. Questions and edits you made stay in the bank but are no longer linked to your
+          votes, error reports and feedback. Questions and edits you made stay in the bank but are no longer linked to your
           account, and where a question credits your username we change the credit to &ldquo;Anonymous&rdquo;.
         </li>
         <li>We&apos;ll reply within one month.</li>

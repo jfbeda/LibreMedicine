@@ -23,7 +23,7 @@ const CHROME = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Conte
 const APP_PORT = Number(process.env.A11Y_APP_PORT ?? 3199);
 const SERVE_PORT = Number(process.env.A11Y_SERVE_PORT ?? 3198);
 
-const PUBLIC_PAGES = ["/", "/manifesto", "/licences", "/privacy", "/login", "/login?mode=signup", "/try"];
+const PUBLIC_PAGES = ["/", "/manifesto", "/licences", "/privacy", "/login", "/login?mode=signup", "/try", "/feedback"];
 const PRERENDERED_PAGES = {
   "/practice": "practice.html",
   "/topics": "topics.html",

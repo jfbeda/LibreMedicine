@@ -21,6 +21,7 @@
 --   0019_edit_conflicts.sql and 0020_restore_renames.sql: saves from out-of-date pages; restore renames
 --   0021_delete_questions.sql: only admins delete and undo; deleted ids are public, reasons aren't
 --   0022_username_at_signup.sql: the username from the sign-up form lands on the profile
+--   0023_feedback.sql: anyone can send feedback, rate-limited; only admins read it or mark it done
 -- Run it after every migration has been run.
 --
 -- How to run: paste the whole file into the Supabase SQL Editor and click Run.
@@ -1803,6 +1804,121 @@ begin
   end;
   if not refused then
     raise exception 'FAIL: undoing a deletion that does not exist was accepted';
+  end if;
+end $$;
+
+reset role;
+
+-- Feedback (0023_feedback.sql). B is a plain user, A an admin.
+set local role authenticated;
+
+do $$
+declare
+  refused boolean;
+  changed integer;
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+  -- A signed-in sender's reply address is ignored: they're linked by account.
+  perform public.submit_feedback('feature', '  rls-check: please add dark mode  ', 'b@example.invalid');
+  if (select count(*) from public.feedback) <> 0 then
+    raise exception 'FAIL: a normal user can read feedback';
+  end if;
+  update public.feedback set done = true;
+  get diagnostics changed = row_count;
+  if changed <> 0 then
+    raise exception 'FAIL: a normal user can mark feedback done';
+  end if;
+  refused := false;
+  begin
+    insert into public.feedback (kind, message) values ('other', 'rls-check: direct insert');
+  exception when insufficient_privilege then
+    refused := true;
+  end;
+  if not refused then
+    raise exception 'FAIL: feedback can be inserted without submit_feedback';
+  end if;
+  refused := false;
+  begin
+    perform public.submit_feedback('complaint', 'rls-check: bad kind');
+  exception when others then
+    refused := true;
+  end;
+  if not refused then
+    raise exception 'FAIL: submit_feedback accepted an unknown kind';
+  end if;
+  -- Four more make five in the hour; the sixth is refused.
+  for i in 1..4 loop
+    perform public.submit_feedback('other', 'rls-check: message ' || i);
+  end loop;
+  refused := false;
+  begin
+    perform public.submit_feedback('other', 'rls-check: one too many');
+  exception when others then
+    refused := sqlerrm like 'Too much feedback%';
+  end;
+  if not refused then
+    raise exception 'FAIL: the hourly feedback limit for a signed-in person was not applied';
+  end if;
+end $$;
+
+reset role;
+set local role anon;
+
+do $$
+declare
+  refused boolean;
+begin
+  perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+  perform public.submit_feedback('problem', 'rls-check: logged-out feedback', 'visitor@example.invalid');
+  refused := false;
+  begin
+    perform 1 from public.feedback;
+  exception when insufficient_privilege then
+    refused := true;
+  end;
+  if not refused then
+    raise exception 'FAIL: a logged-out visitor can read feedback';
+  end if;
+  refused := false;
+  begin
+    perform public.submit_feedback('problem', 'rls-check: bad address', 'not-an-email');
+  exception when others then
+    refused := true;
+  end;
+  if not refused then
+    raise exception 'FAIL: submit_feedback accepted a reply address that is not an email address';
+  end if;
+end $$;
+
+reset role;
+set local role authenticated;
+
+do $$
+declare
+  changed integer;
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+  if (select count(*) from public.feedback where message like 'rls-check:%') <> 6 then
+    raise exception 'FAIL: an admin cannot read all feedback';
+  end if;
+  if exists (select 1 from public.feedback
+             where user_id = '22222222-2222-2222-2222-222222222222' and reply_email is not null) then
+    raise exception 'FAIL: a signed-in sender''s reply address was stored';
+  end if;
+  if not exists (select 1 from public.feedback
+                 where user_id is null and reply_email = 'visitor@example.invalid'
+                   and message = 'rls-check: logged-out feedback') then
+    raise exception 'FAIL: logged-out feedback or its reply address was not stored';
+  end if;
+  if not exists (select 1 from public.feedback where message = 'rls-check: please add dark mode') then
+    raise exception 'FAIL: feedback was not trimmed';
+  end if;
+  update public.feedback set done = true where message like 'rls-check:%';
+  get diagnostics changed = row_count;
+  if changed <> 6 then
+    raise exception 'FAIL: an admin cannot mark feedback done';
   end if;
 end $$;
 

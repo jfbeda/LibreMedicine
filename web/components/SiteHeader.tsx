@@ -29,6 +29,7 @@ async function HeaderNav() {
       ? [
           { href: "/moderation", label: "Moderation" },
           { href: "/admin/people", label: "People" },
+          { href: "/admin/feedback", label: "Feedback" },
         ]
       : []),
   ];

@@ -283,6 +283,21 @@ export type Database = {
         Update: { question_id?: string };
         Relationships: [];
       };
+      /** 0023: feedback from the Feedback page. Admins read it and set done; written only by submit_feedback(). */
+      feedback: {
+        Row: {
+          id: number;
+          kind: string;
+          message: string;
+          reply_email: string | null;
+          user_id: string | null;
+          done: boolean;
+          created_at: string;
+        };
+        Insert: { kind: string; message: string; reply_email?: string | null };
+        Update: { done?: boolean };
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -402,6 +417,11 @@ export type Database = {
       set_question_hidden: { Args: { p_id: string; p_hidden: boolean }; Returns: undefined };
       /** 0021: admins only. Deleting twice is harmless. */
       delete_question: { Args: { p_id: string; p_reason?: string | null }; Returns: undefined };
+      /** 0023: anyone, signed in or not; rate-limited. The reply address is kept only for logged-out senders. */
+      submit_feedback: {
+        Args: { p_kind: string; p_message: string; p_reply_email?: string | null };
+        Returns: undefined;
+      };
       /** 0021: admins only; errors if the question isn't deleted. */
       undelete_question: { Args: { p_id: string }; Returns: undefined };
       /** 0021: admins only, newest first. */
