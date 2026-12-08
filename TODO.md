@@ -635,7 +635,7 @@ The owner also asked for the starting explanation without "Answer" and for a Que
   Older questions explain each option inside the general explanation (lines starting `A:` or `\answerA is wrong because…`). When such a question is opened in the editor, offer a one-click "Move each option's lines into its own box" that splits those paragraphs into `optionExplanations` (by the option they name, following placeholders and re-lettering), leaving the rest as the general explanation. Never do it automatically; the writer sees the result in the preview before saving. Put the splitting in a pure function with unit tests (both line styles, placeholders, text before and after the option lines, nothing to split).
   Done when: an old-style question can be converted in the editor with one click, the preview shows the reasons under their options, the splitter has unit tests, and lint, build and a11y pass.
 
-- [ ] **26.11 Make the accessibility check fast and reliable on question pages with images**
+- [x] **26.11 Make the accessibility check fast and reliable on question pages with images**
   `npm run a11y` checks one prerendered question page, the first one built. When that question has an uploaded image, headless Chrome waits on the remote image, and the run took over 10 minutes in 26.7 (it passed, but looked stuck). Make the check independent of the network: for example, have the local server answer any request for a non-local image with a tiny placeholder, or prefer a question without an image. Log the choice.
   Done when: `npm run a11y` finishes in a couple of minutes whatever the first question is, still checks a question page, and still passes.
 

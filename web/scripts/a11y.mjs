@@ -143,6 +143,11 @@ async function main() {
           [
             "--headless=new",
             "--disable-gpu",
+            // No proxy auto-detection: on some networks it held each page up for ~13 s (26.11).
+            "--no-proxy-server",
+            // Only localhost resolves, so remote files (such as a question's uploaded image)
+            // fail at once instead of keeping the page waiting. The checks don't need them.
+            "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost",
             "--window-size=1280,900",
             "--virtual-time-budget=8000",
             `--blink-settings=preferredColorScheme=${scheme === "dark" ? 0 : 1}`,
