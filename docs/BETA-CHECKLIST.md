@@ -6,7 +6,7 @@ The goal: put the website online and send friends a link. The website, the datab
 
 ## To get a link you can share
 
-1. **Put it online with Vercel.** Sign in to vercel.com with your GitHub account, import the LibreMedicine repository, and paste in your settings. The full steps are in [SETUP-vercel.md](SETUP-vercel.md). Include `NEXT_PUBLIC_CONTACT_EMAIL` with your contact address. Vercel gives you an address like `libremedicine.vercel.app`.
+1. **Put it online with Vercel.** Sign in to vercel.com with your GitHub account, import the LibreMedicine repository, and paste in your settings. The full steps are in [SETUP-vercel.md](SETUP-vercel.md). Include `NEXT_PUBLIC_CONTACT_EMAIL` with the contact address, `libremedicine@gmail.com`. Vercel gives you an address like `libremedicine.vercel.app`.
 2. **Tell Supabase the new address,** so logging in works on the live site: set the **Site URL** and redirect URLs (also in [SETUP-vercel.md](SETUP-vercel.md)). The confirmation email link uses the Site URL, so this step is what makes sign-up links work.
 3. **Have a quick click around the live site:** sign up, set a username under **Account**, answer a few questions, and write one.
 4. **Send your friends the link.** Tell them two things:
