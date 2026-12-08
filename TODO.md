@@ -683,7 +683,7 @@ The owner asked for an Android app and an iPhone app. The plan is in `docs/MOBIL
   From the same source art as 28.2, make the app icon and a simple splash screen (logo on the background colour, light and dark) for both platforms, with `@capacitor/assets` or a small script (log which). Keep the source files in `mobile/assets/`.
   Done when: the source assets and generation step exist and are documented, ready for 30.1 and 31.1 to produce the platform files.
 
-- [ ] **29.4 Native touches**
+- [x] **29.4 Native touches**
   Using the plugins through `nativePlugin()` from 28.1: the Android back button goes back a page (and leaves the app from the home page), the status bar matches the site's light or dark theme, links to other sites open in the phone's browser, and a "Share" button on question pages uses the native share sheet in the app (and the Web Share API or copy-link on the website). Add the plugins to `mobile/package.json`. Keep each piece small and tested where it's logic. Log it.
   Done when: the pieces exist, the website still works without them, and lint, build, tests and a11y pass.
 

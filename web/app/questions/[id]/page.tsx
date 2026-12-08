@@ -15,6 +15,7 @@ import { AdminTools } from "./AdminTools";
 import { NextQuestion, SessionProgress, type TopicNext } from "./NextQuestion";
 import { QuestionPlayer } from "./QuestionPlayer";
 import { ReportError } from "./ReportError";
+import { ShareButton } from "./ShareButton";
 import { WithdrawnGate } from "./WithdrawnGate";
 
 type Params = Promise<{ id: string }>;
@@ -88,6 +89,7 @@ export default async function QuestionPage({ params }: { params: Params }) {
         <p className="row small">
           <Link href={`/questions/${q.id}/edit`}>Edit this question</Link>
           <Link href={`/questions/${q.id}/history`}>History</Link>
+          <ShareButton questionId={q.id} />
         </p>
         <ReportError questionId={q.id} />
         <Suspense fallback={null}>

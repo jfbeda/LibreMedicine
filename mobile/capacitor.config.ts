@@ -45,6 +45,26 @@ const config: CapacitorConfig = {
   ios: {
     appendUserAgent: "LibreMedicineApp/ios",
   },
+  plugins: {
+    // Built into Capacitor. Android draws the site edge to edge (the site sets
+    // viewport-fit=cover and pads with env(safe-area-inset-*), 28.3); the status bar's
+    // icons follow the phone's light or dark theme, as the site's colours do (29.4).
+    SystemBars: {
+      insetsHandling: "native",
+      initialViewportFitValueHint: "cover",
+      style: "DEFAULT",
+    },
+    // The splash screen (29.3 art) stays until the first page has had time to load.
+    SplashScreen: {
+      launchShowDuration: 1500,
+      launchAutoHide: true,
+      launchFadeOutDuration: 200,
+      backgroundColor: "#ffffff",
+      showSpinner: false,
+    },
+    // @capacitor/app's own back-button handling is kept on purpose: Android's back
+    // button goes back a page, and leaves the app from the first page (29.4).
+  },
 };
 
 export default config;

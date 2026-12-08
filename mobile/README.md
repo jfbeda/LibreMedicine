@@ -69,3 +69,15 @@ The source art is in `assets/`, drawn from the website's "LM" logo by `npm run a
 | `splash.png`, `splash-dark.png` | The splash screen in light and dark mode |
 
 `npm run assets` (the official `@capacitor/assets` tool) makes every size each platform needs inside `android/` and `ios/`. Run it after adding a platform and whenever the art changes.
+
+## Native touches
+
+| What | How |
+|---|---|
+| Android back button | Goes back a page, and leaves the app from the first page. This is `@capacitor/app`'s built-in handling, kept on purpose. |
+| Status bar | Capacitor's built-in SystemBars: edge to edge on Android (the site pads itself with `env(safe-area-inset-*)`), icons follow the phone's light or dark theme. |
+| Splash screen | `@capacitor/splash-screen`, shown for 1.5 s while the first page loads. |
+| Share | "Share" on every question page. In the app it opens the phone's share sheet (`@capacitor/share`, called by `web/app/questions/[id]/ShareButton.tsx`); on the website it uses the browser's share sheet, or copies the link. |
+| Links to other sites | Open in the phone's browser (Capacitor's default for addresses outside the app's own). |
+
+The website reaches the plugins through `window.Capacitor.Plugins`, which the app creates for every installed plugin on both Android (`JSExport.java`) and iOS (`JSExport.swift`), so the website doesn't need Capacitor installed.
