@@ -1,7 +1,7 @@
 /**
  * Route rules: which paths a logged-out visitor may see.
  *
- * Public:  "/", "/manifesto", "/licences", "/privacy", "/login", and "/auth" plus anything under it.
+ * Public:  "/", "/manifesto", "/licences", "/privacy", "/login", "/try" (26.2), and "/auth" plus anything under it.
  * Blocked: everything else, including look-alikes such as "/manifesto/x", "/login-evil"
  *          and "/authors". Matching is exact and case-sensitive, like Next.js routes.
  *
@@ -9,7 +9,7 @@
  */
 
 /** Paths that are public only as an exact match (a trailing slash is allowed). */
-const EXACT_PUBLIC_PATHS = ["/", "/manifesto", "/licences", "/privacy", "/login"];
+const EXACT_PUBLIC_PATHS = ["/", "/manifesto", "/licences", "/privacy", "/login", "/try"];
 
 /** Paths that are public along with everything beneath them. */
 const PUBLIC_PREFIXES = ["/auth"];

@@ -11,7 +11,7 @@ const steps = [
 ];
 
 /**
- * The main button: "Start questions" when signed in, "Get started" otherwise.
+ * The main button: "Start questions" when signed in; otherwise "Get started" and "Try 10 questions".
  * Reads the session, so it streams in behind Suspense and the rest of the page stays static.
  */
 async function HomeAction() {
@@ -21,9 +21,15 @@ async function HomeAction() {
       Start questions
     </Link>
   ) : (
-    <Link href={loginModeHref("signup")} className="button button-large">
-      Get started, it&apos;s free
-    </Link>
+    <>
+      <Link href={loginModeHref("signup")} className="button button-large">
+        Get started, it&apos;s free
+      </Link>
+      {/* 26.2: nothing is saved, so no account is needed. */}
+      <Link href="/try" className="button button-large button-secondary">
+        Try 10 questions without signing up
+      </Link>
+    </>
   );
 }
 

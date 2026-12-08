@@ -107,6 +107,17 @@ a {
   color: var(--accent);
 }
 
+/* A button that looks like a link, for actions inside a sentence (e.g. "Turn off"). */
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;

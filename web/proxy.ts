@@ -10,7 +10,8 @@ import { getSupabaseEnv, isSupabaseConfigured } from "@/lib/supabase/env";
  * Runs before every page request (Next.js 16 "proxy", formerly "middleware").
  * 1. Refreshes the Supabase session cookie so Server Components see a fresh login.
  * 2. Sends logged-out visitors on non-public paths to /login?next=<where they were going>.
- * 3. Sends signed-in users who open /login straight on (to ?next= or the questions).
+ * 3. Sends signed-in users who open /login straight on (to ?next= or the questions),
+ *    and those who open /try (for logged-out visitors) to Practise.
  *
  * This is an optimistic check for a better experience. Real protection of data
  * comes from row level security in the database.
@@ -46,6 +47,13 @@ export async function proxy(request: NextRequest) {
     const next = request.nextUrl.searchParams.get("next");
     const target = new URL(next ? safeNextPath(next) : START_PATH, request.url);
     const redirect = NextResponse.redirect(target);
+    for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
+    return redirect;
+  }
+
+  // "Try 10 questions" is for logged-out visitors; signed-in people practise properly (26.2).
+  if (loggedIn && (pathname === "/try" || pathname === "/try/")) {
+    const redirect = NextResponse.redirect(new URL(START_PATH, request.url));
     for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
     return redirect;
   }

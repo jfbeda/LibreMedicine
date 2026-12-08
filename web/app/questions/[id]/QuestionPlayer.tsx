@@ -7,6 +7,7 @@ import type { AnswerReveal } from "@/lib/questions/answer";
 import { useShortcutsEnabled } from "@/lib/questions/shortcut-setting";
 import { letterRange, shortcutFor } from "@/lib/questions/shortcuts";
 import type { OptionLetter } from "@/lib/questions/types";
+import { checkTryAnswer } from "@/app/try/actions";
 import { getAnswerExtras, submitAnswer } from "./actions";
 import { AnsweredOptions } from "./AnsweredOptions";
 import { DifficultyPrompt } from "./DifficultyPrompt";
@@ -16,8 +17,22 @@ import { RatingPrompt } from "./RatingPrompt";
  * Lets the user pick an option and submit. The server checks the answer, saves the
  * attempt and sends back the result with the explanation; the extras follow.
  * Right and wrong are shown with words and icons, not colour alone.
+ *
+ * `trial` is "Try 10 questions without signing up" (26.2): the answer is checked but not
+ * saved, and there are no extras (answer bars, prompts) or edit button. `onAnswered`
+ * tells the page whether it was right, for the score.
  */
-export function QuestionPlayer({ questionId, options }: { questionId: string; options: [OptionLetter, string][] }) {
+export function QuestionPlayer({
+  questionId,
+  options,
+  trial = false,
+  onAnswered,
+}: {
+  questionId: string;
+  options: [OptionLetter, string][];
+  trial?: boolean;
+  onAnswered?: (correct: boolean) => void;
+}) {
   const [selected, setSelected] = useState<OptionLetter | null>(null);
   const [reveal, setReveal] = useState<AnswerReveal | null>(null);
   const [saved, setSaved] = useState(true);
@@ -36,7 +51,7 @@ export function QuestionPlayer({ questionId, options }: { questionId: string; op
 
   // Keyboard shortcuts (25.4): A–E choose, Enter or Space submits, then goes to the next
   // question. The rules (what's ignored while typing, etc.) are in lib/questions/shortcuts.ts.
-  const [shortcutsOn] = useShortcutsEnabled();
+  const [shortcutsOn, setShortcutsOn] = useShortcutsEnabled();
   const formRef = useRef<HTMLFormElement>(null);
   const letters = options.map(([l]) => l);
   useEffect(() => {
@@ -80,9 +95,11 @@ export function QuestionPlayer({ questionId, options }: { questionId: string; op
     setError(null);
     startTransition(async () => {
       try {
-        const result = await submitAnswer(questionId, selected);
+        const result = trial ? await checkTryAnswer(questionId, selected) : await submitAnswer(questionId, selected);
         if (result.ok) {
           setReveal(result.reveal);
+          onAnswered?.(result.reveal.correct);
+          if (trial) return; // nothing saved, and no extras for logged-out visitors
           setSaved(result.saved);
           void loadExtras();
         } else {
@@ -146,7 +163,14 @@ export function QuestionPlayer({ questionId, options }: { questionId: string; op
         {shortcutsOn && (
           <p className="small muted shortcut-hint">
             Tip: press {letterRange(letters)} to answer, Enter to submit, and Enter again for the next question.{" "}
-            <Link href="/account#keyboard-shortcuts">Turn off</Link>
+            {trial ? (
+              // Logged-out visitors can't reach the Account page, so turn them off right here (WCAG 2.1.4).
+              <button type="button" className="link-button" onClick={() => setShortcutsOn(false)}>
+                Turn off
+              </button>
+            ) : (
+              <Link href="/account#keyboard-shortcuts">Turn off</Link>
+            )}
           </p>
         )}
       </form>
@@ -185,12 +209,14 @@ export function QuestionPlayer({ questionId, options }: { questionId: string; op
 
       <div className="stack">
         <AnswerDetails reveal={reveal} />
+        {!trial && (
         <p className="row">
           <Link href={`/questions/${questionId}/edit`} className="button button-secondary">
             Edit question
           </Link>
           <span className="muted small">Spotted a mistake or a clearer way to put it? Anyone can improve it.</span>
         </p>
+        )}
       </div>
     </div>
   );
