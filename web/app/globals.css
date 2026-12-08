@@ -209,6 +209,31 @@ a {
   padding-bottom: 0.5rem;
 }
 
+/* The header's Practise link while a session is running (26.4). */
+.nav-running {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+
+.nav-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--good);
+}
+
+/* "Resume your session" on the Practise page (26.4). */
+.resume-session {
+  margin-bottom: 1.5rem;
+}
+
+.resume-session h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
 /* "You've answered 12 of 33 questions" (26.3): under the header, not sticky. */
 .bank-progress {
   border-bottom: 1px solid var(--border);

@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { signOut } from "@/app/login/actions";
 import { getCurrentUser, getMyRole } from "@/lib/auth/user";
 import { LogoMark } from "@/components/Logo";
+import { PracticeNavLink } from "@/components/PracticeNavLink";
+import { SignOutButton } from "@/components/SignOutButton";
 import { MAIN_NAV } from "@/lib/nav";
 
 function LoginLink() {
@@ -10,16 +11,6 @@ function LoginLink() {
     <Link href="/login" className="button">
       Log in
     </Link>
-  );
-}
-
-function SignOutButton() {
-  return (
-    <form action={signOut}>
-      <button type="submit" className="button button-secondary">
-        Sign out
-      </button>
-    </form>
   );
 }
 
@@ -48,7 +39,11 @@ async function HeaderNav() {
         <ul className="nav-links">
           {links.map((item) => (
             <li key={item.href}>
-              <Link href={item.href}>{item.label}</Link>
+              {item.href === "/practice" ? (
+                <PracticeNavLink label={item.label} />
+              ) : (
+                <Link href={item.href}>{item.label}</Link>
+              )}
             </li>
           ))}
         </ul>
@@ -64,7 +59,11 @@ async function HeaderNav() {
           <ul className="nav-links nav-links-stacked">
             {links.map((item) => (
               <li key={item.href}>
-                <Link href={item.href}>{item.label}</Link>
+                {item.href === "/practice" ? (
+                  <PracticeNavLink label={item.label} />
+                ) : (
+                  <Link href={item.href}>{item.label}</Link>
+                )}
               </li>
             ))}
           </ul>

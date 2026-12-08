@@ -6,6 +6,7 @@ import { getMyAttempts } from "@/lib/progress/data";
 import { latestAttempts } from "@/lib/progress/summary";
 import { getAllQuestions } from "@/lib/questions/data";
 import { restartPractice } from "../actions";
+import { ClearSavedSession } from "./ClearSavedSession";
 
 export const metadata: Metadata = { title: "Results · LibreMedicine" };
 
@@ -99,6 +100,7 @@ export default function ResultsPage({ searchParams }: { searchParams: SearchPara
   return (
     <main className="container">
       <h1>Session results</h1>
+      <ClearSavedSession />
       <Suspense fallback={<p className="muted">Loading your results…</p>}>
         <Results searchParams={searchParams} />
       </Suspense>

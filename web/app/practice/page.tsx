@@ -5,6 +5,7 @@ import { getListedQuestions, getTagCounts } from "@/lib/questions/data";
 import { getMyFollows } from "@/lib/questions/follows";
 import { practicePreselect, practiceSections } from "@/lib/questions/topics";
 import { PracticeForm } from "./PracticeForm";
+import { ResumeSession } from "./ResumeSession";
 
 export const metadata: Metadata = { title: "Practise · LibreMedicine" };
 
@@ -41,6 +42,7 @@ export default async function PracticePage({ searchParams }: { searchParams: Sea
   return (
     <main className="container">
       <h1>Practise</h1>
+      <ResumeSession />
       <Suspense fallback={<PracticeForm {...sections} tagSets={tagSets} />}>
         <FormWithTag searchParams={searchParams} />
       </Suspense>

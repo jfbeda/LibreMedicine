@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useEffect } from "react";
+import { sessionFromUrl } from "@/lib/practice/saved-session";
+import { clearSavedSession, saveSession } from "@/lib/practice/saved-session-store";
 import { decodeSession, sessionPosition } from "@/lib/practice/session";
 import { chooseBack } from "@/lib/questions/back";
 
@@ -18,9 +21,19 @@ function useSession(questionId: string) {
   return position ? { ...position, query: `session=${session}&t=${encodeURIComponent(t)}` } : null;
 }
 
-/** "Question 3 of 10" at the top of the page during a practice session. */
+/**
+ * "Question 3 of 10" at the top of the page during a practice session. It also saves
+ * your place in the browser, so the header's Practise link can bring you back (26.4).
+ */
 export function SessionProgress({ questionId }: { questionId: string }) {
   const s = useSession(questionId);
+  const params = useSearchParams();
+  const sessionParam = params.get("session");
+  const startedParam = params.get("t");
+  useEffect(() => {
+    const saved = sessionFromUrl(questionId, sessionParam, startedParam, Date.now());
+    if (saved) saveSession(saved);
+  }, [questionId, sessionParam, startedParam]);
   if (!s) return null;
   return (
     <p className="row spread small">
@@ -29,7 +42,9 @@ export function SessionProgress({ questionId }: { questionId: string }) {
           Question {s.index + 1} of {s.total}
         </strong>
       </span>
-      <Link href="/practice">End session</Link>
+      <Link href="/practice" onClick={clearSavedSession}>
+        End session
+      </Link>
     </p>
   );
 }
