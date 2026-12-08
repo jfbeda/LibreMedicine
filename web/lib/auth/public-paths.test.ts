@@ -3,7 +3,7 @@ import { isPublicPath } from "./public-paths";
 
 describe("isPublicPath", () => {
   describe("allows the public pages", () => {
-    it.each(["/", "/manifesto", "/licences", "/privacy", "/login", "/try", "/feedback", "/auth", "/auth/callback", "/auth/anything/deeper"])(
+    it.each(["/", "/manifesto", "/licences", "/privacy", "/login", "/try", "/feedback", "/goodbye", "/auth", "/auth/callback", "/auth/anything/deeper"])(
       "%s",
       (path) => {
         expect(isPublicPath(path)).toBe(true);
@@ -38,6 +38,7 @@ describe("isPublicPath", () => {
       ["/try/x", "child of an exact-only path"],
       ["/trying", "shares a prefix with /try"],
       ["/feedback/x", "child of an exact-only path"],
+      ["/goodbye/x", "child of an exact-only path"],
       ["/authors", "shares a prefix with /auth"],
       ["/auth-evil", "shares a prefix with /auth"],
       ["/Login", "different case"],

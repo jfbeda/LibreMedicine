@@ -22,6 +22,7 @@
 --   0021_delete_questions.sql: only admins delete and undo; deleted ids are public, reasons aren't
 --   0022_username_at_signup.sql: the username from the sign-up form lands on the profile
 --   0023_feedback.sql: anyone can send feedback, rate-limited; only admins read it or mark it done
+--   0024_delete_my_account.sql: people delete only their own account; questions stay, credited "Anonymous"
 -- Run it after every migration has been run.
 --
 -- How to run: paste the whole file into the Supabase SQL Editor and click Run.
@@ -1919,6 +1920,122 @@ begin
   get diagnostics changed = row_count;
   if changed <> 6 then
     raise exception 'FAIL: an admin cannot mark feedback done';
+  end if;
+end $$;
+
+reset role;
+
+-- Deleting your own account (0024_delete_my_account.sql). I writes a question
+-- credited by name (with an image credited the same way), answers, and sends
+-- feedback, then deletes the account. B's question must be untouched.
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('99999999-9999-9999-9999-999999999999', 'rls-test-i@example.invalid', '{"username":"Writer I"}');
+
+set local role authenticated;
+
+do $$
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"99999999-9999-9999-9999-999999999999","role":"authenticated"}', true);
+  perform public.save_question('rls-check-delete-001',
+    '{"id": "rls-check-delete-001", "stem": "one", "author": "Writer I",
+      "image": {"path": "x.png", "alt": "x", "author": "Writer I", "licence": "CC BY-SA 4.0"}}', 'Written');
+  perform public.save_question('rls-check-delete-001',
+    '{"id": "rls-check-delete-001", "stem": "two", "author": "Writer I",
+      "image": {"path": "x.png", "alt": "x", "author": "Someone Else", "licence": "CC BY-SA 4.0"}}', 'Edited');
+  insert into public.attempts (question_id, chosen, correct) values ('rls-check-delete-001', 'A', true);
+  perform public.submit_feedback('other', 'rls-check: before deleting');
+
+  perform set_config('request.jwt.claims',
+    '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+  perform public.save_question('rls-check-delete-002',
+    '{"id": "rls-check-delete-002", "stem": "b", "author": "Writer I"}', 'Written');
+end $$;
+
+reset role;
+set local role anon;
+
+do $$
+declare
+  refused boolean := false;
+begin
+  perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+  begin
+    perform public.delete_my_account();
+  exception when insufficient_privilege then
+    refused := true;
+  end;
+  if not refused then
+    raise exception 'FAIL: a logged-out visitor can call delete_my_account';
+  end if;
+end $$;
+
+reset role;
+set local role authenticated;
+
+do $$
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"99999999-9999-9999-9999-999999999999","role":"authenticated"}', true);
+  perform public.delete_my_account();
+end $$;
+
+reset role;
+
+do $$
+begin
+  if exists (select 1 from auth.users where id = '99999999-9999-9999-9999-999999999999')
+     or exists (select 1 from public.profiles where id = '99999999-9999-9999-9999-999999999999') then
+    raise exception 'FAIL: delete_my_account did not delete the account and profile';
+  end if;
+  if exists (select 1 from public.attempts where user_id = '99999999-9999-9999-9999-999999999999')
+     or exists (select 1 from public.feedback where user_id = '99999999-9999-9999-9999-999999999999') then
+    raise exception 'FAIL: answers or feedback survived account deletion';
+  end if;
+  if (select content->>'author' from public.bank_questions where id = 'rls-check-delete-001') <> 'Anonymous'
+     or (select created_by from public.bank_questions where id = 'rls-check-delete-001') is not null then
+    raise exception 'FAIL: a deleted writer''s question is still credited or linked to them';
+  end if;
+  if (select content#>>'{image,author}' from public.bank_questions where id = 'rls-check-delete-001') <> 'Someone Else' then
+    raise exception 'FAIL: an image credited to someone else was changed';
+  end if;
+  if exists (select 1 from public.question_versions
+             where question_id = 'rls-check-delete-001' and content->>'author' <> 'Anonymous') then
+    raise exception 'FAIL: an old version still credits the deleted writer';
+  end if;
+  if (select content#>>'{image,author}' from public.question_versions
+      where question_id = 'rls-check-delete-001' and version = 1) <> 'Anonymous' then
+    raise exception 'FAIL: an image credited to the deleted writer was not changed';
+  end if;
+  if exists (select 1 from public.question_versions
+             where question_id = 'rls-check-delete-001' and editor_id is not null) then
+    raise exception 'FAIL: a deleted writer''s edits are still linked to them';
+  end if;
+  if (select content->>'author' from public.bank_questions where id = 'rls-check-delete-002') <> 'Writer I' then
+    raise exception 'FAIL: deleting an account changed someone else''s question';
+  end if;
+end $$;
+
+-- The last admin can't delete their own account. Make A the only admin for this
+-- check (rolled back at the end; the role guard allows the SQL Editor's own role).
+update public.profiles set role = 'user'
+where role = 'admin' and id <> '11111111-1111-1111-1111-111111111111';
+
+set local role authenticated;
+
+do $$
+declare
+  refused boolean := false;
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+  begin
+    perform public.delete_my_account();
+  exception when others then
+    refused := sqlerrm like 'You are the only admin%';
+  end;
+  if not refused then
+    raise exception 'FAIL: the last admin could delete their own account';
   end if;
 end $$;
 

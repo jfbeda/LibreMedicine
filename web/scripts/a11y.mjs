@@ -27,7 +27,7 @@ const SERVE_PORT = Number(process.env.A11Y_SERVE_PORT ?? 3198);
 const ONLY = process.env.A11Y_ONLY;
 const PHONE_WIDTH = Number(process.env.A11Y_PHONE_WIDTH ?? 390);
 
-const PUBLIC_PAGES = ["/", "/manifesto", "/licences", "/privacy", "/login", "/login?mode=signup", "/try", "/feedback"];
+const PUBLIC_PAGES = ["/", "/manifesto", "/licences", "/privacy", "/login", "/login?mode=signup", "/try", "/feedback", "/goodbye"];
 // Files a phone fetches without being signed in (28.2): they must not redirect to /login.
 const PUBLIC_FILES = ["/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png"];
 const PRERENDERED_PAGES = {

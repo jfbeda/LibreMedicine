@@ -5,6 +5,7 @@ import { ContactLink } from "@/components/ContactLink";
 import { UsernamePrompt } from "@/components/UsernamePrompt";
 import { getCurrentUser, getMyDisplayName } from "@/lib/auth/user";
 import { KeyboardShortcuts } from "./KeyboardShortcuts";
+import { DeleteAccountForm } from "./DeleteAccountForm";
 import { UsernameForm } from "./UsernameForm";
 import { FollowButton } from "@/app/tags/FollowButton";
 import { getMyFollows } from "@/lib/questions/follows";
@@ -54,23 +55,23 @@ async function Account() {
 
       <section aria-labelledby="delete-account" className="stack">
         <h2 id="delete-account">Delete my account</h2>
-        <p>
-          To delete your account, email <ContactLink subject="Please delete my LibreMedicine account" /> from the
-          address you signed up with ({user.email ?? "your account email"}). We&apos;ll reply within one month.
-        </p>
+        <p>This deletes your account straight away. It can&apos;t be undone.</p>
         <ul>
           <li>
             <strong>Removed:</strong> your login, email, username, answers, ratings, &ldquo;how hard&rdquo; votes, the
             tags you follow, error reports and feedback you sent.
           </li>
           <li>
-            <strong>Kept:</strong> questions you wrote and edits you made, because others build on them. They&apos;re no
-            longer linked to your account, edits show as &ldquo;A user&rdquo;, and questions credited to your username
-            are changed to &ldquo;Anonymous&rdquo;.
+            <strong>Kept:</strong> questions you wrote and edits you made, because others build on them (they&apos;re
+            released under CC BY-SA 4.0). They&apos;re no longer linked to your account, edits show as &ldquo;A
+            user&rdquo;, and questions that credit you by name are changed to &ldquo;Anonymous&rdquo;.
           </li>
         </ul>
+        <DeleteAccountForm />
         <p className="small muted">
-          More in our <Link href="/privacy">privacy notice</Link>.
+          If it doesn&apos;t work, email <ContactLink subject="Please delete my LibreMedicine account" /> from the
+          address you signed up with and we&apos;ll do it within one month. More in our{" "}
+          <Link href="/privacy">privacy notice</Link>.
         </p>
       </section>
     </div>

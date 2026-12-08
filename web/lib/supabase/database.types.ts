@@ -418,6 +418,11 @@ export type Database = {
       /** 0021: admins only. Deleting twice is harmless. */
       delete_question: { Args: { p_id: string; p_reason?: string | null }; Returns: undefined };
       /** 0023: anyone, signed in or not; rate-limited. The reply address is kept only for logged-out senders. */
+      /** 0024: deletes the caller's own account; their questions stay, credited "Anonymous". */
+      delete_my_account: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
       submit_feedback: {
         Args: { p_kind: string; p_message: string; p_reply_email?: string | null };
         Returns: undefined;

@@ -14,7 +14,7 @@ export default function PrivacyPage() {
   return (
     <main className="container prose">
       <h1>Privacy</h1>
-      <p className="muted">Last updated: 17 November 2026. LibreMedicine is in an early beta.</p>
+      <p className="muted">Last updated: 8 December 2026. LibreMedicine is in an early beta.</p>
 
       <p>
         This page explains, in plain English, what LibreMedicine stores about you, why, and what you can ask us to do
@@ -99,10 +99,14 @@ export default function PrivacyPage() {
       <ul>
         <li>You can post questions anonymously, and you can change your username on the Account page.</li>
         <li>
-          You can ask for a copy of your data, or for your account to be deleted, by contacting{" "}
-          <ContactLink subject="Data request" />. Deleting your account removes your email, username, answers, ratings,
-          votes, error reports and feedback. Questions and edits you made stay in the bank but are no longer linked to your
-          account, and where a question credits your username we change the credit to &ldquo;Anonymous&rdquo;.
+          You can delete your account yourself, straight away, from the <Link href="/account">Account</Link> page
+          (or ask us to, by contacting <ContactLink subject="Data request" />). Deleting your account removes your
+          email, username, answers, ratings, votes, the tags you follow, error reports and feedback. Questions and edits
+          you made stay in the bank but are no longer linked to your account, and where a question you wrote credits
+          you by name, the credit becomes &ldquo;Anonymous&rdquo;.
+        </li>
+        <li>
+          You can ask for a copy of your data by contacting <ContactLink subject="Data request" />.
         </li>
         <li>We&apos;ll reply within one month.</li>
       </ul>

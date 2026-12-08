@@ -1,8 +1,11 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { redirect } from "next/navigation";
+import { deleteAccountError, isDeleteConfirmed } from "@/lib/auth/delete-account";
 import { getCurrentUser } from "@/lib/auth/user";
 import { parseUsername } from "@/lib/auth/username";
+import { BANK_TAG } from "@/lib/questions/data";
 import { createClient } from "@/lib/supabase/server";
 
 export type AccountState = { error?: string; message?: string };
@@ -19,4 +22,27 @@ export async function saveUsername(_prev: AccountState, formData: FormData): Pro
   if (error) return { error: "Your username couldn't be saved. Please try again." };
   revalidatePath("/account");
   return { message: `Saved. You'll be credited as ${parsed.username}.` };
+}
+
+/**
+ * Deletes the signed-in person's own account (28.4) through delete_my_account()
+ * (migration 0024), which first changes their question credits to "Anonymous". Then
+ * signs out (clearing the login cookies) and shows the goodbye page.
+ */
+export async function deleteAccount(_prev: AccountState, formData: FormData): Promise<AccountState> {
+  const user = await getCurrentUser();
+  if (!user) return { error: "Please log in again." };
+  if (!isDeleteConfirmed(String(formData.get("confirm") ?? ""))) {
+    return { error: "Type DELETE in the box to confirm." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("delete_my_account");
+  if (error) {
+    console.error("Could not delete account:", error.message);
+    return { error: deleteAccountError(error) };
+  }
+  updateTag(BANK_TAG); // their questions now say "Anonymous"
+  await supabase.auth.signOut().catch(() => undefined); // the account is gone; just clear the cookies
+  redirect("/goodbye");
 }

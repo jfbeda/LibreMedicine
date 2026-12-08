@@ -36,6 +36,8 @@ Open the question, click **History**, and use **Restore this version** on the la
 
 ### Handle a deletion request
 
+Once migration 0024 has run, people delete their own account from the **Account** page ("Delete my account", typing DELETE to confirm), and their question credits change to "Anonymous" automatically. If someone emails instead, first suggest the Account page; if they can't log in, do it for them with the steps below.
+
 Reply within one month. Check the request comes from the account's own email address.
 
 1. In Supabase, open **Authentication**, then **Users**, find the person, and copy their **User UID** and username.
