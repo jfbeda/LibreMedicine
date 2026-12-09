@@ -40,11 +40,7 @@ Signed-in pages are checked by build, unit tests and prerendered pages only (the
 
 | Needed | Why | How |
 | --- | --- | --- |
-| **Run migrations 0026 and 0027** | 0026 removes the broken tag-follows table so `rls_check.sql` can finish; 0027 makes usernames unique | Supabase SQL Editor, then `rls_check.sql`; see [BLOCKERS.md](../BLOCKERS.md) |
-| **Contact email** | Shown on the Privacy and Account pages; now `libremedicine@gmail.com` | `NEXT_PUBLIC_CONTACT_EMAIL` in `web/.env.local` and on Vercel, then redeploy |
-| **Old email on past commits** (optional) | Earlier commits show the old address; new ones use libremedicine@gmail.com | Command in [BLOCKERS.md](../BLOCKERS.md); rewrites history |
 | **Click through the site** | Confirm Phase 26 works while signed in | Sign up, practise, leave and resume a session, write a question with reasons and citations, send feedback |
-| **Confirm the app's address** | The apps load `https://libremedicine.vercel.app` | Check, or change `DEFAULT_SITE_URL` in `mobile/site-url.cjs` |
 | **Android app** | Build, try and publish | Install Android Studio, make the upload key, Google Play account; see [mobile/README.md](../mobile/README.md) and [docs/store/google-play.md](store/google-play.md) |
 | **iPhone app** | Build, try and publish | Install Xcode, Apple Developer Program, a reviewer account; see [mobile/README.md](../mobile/README.md) and [docs/store/app-store.md](store/app-store.md) |
 | **Email sender** | Gmail works for a small beta; a domain sender before sharing widely | Step 3b of [SETUP-supabase.md](SETUP-supabase.md) |
