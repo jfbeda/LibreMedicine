@@ -20,7 +20,8 @@ export const USER_START = 1500;
 export const LEVEL_STEP = 200;
 /** People needed before the measured difficulty is shown instead of the estimate. */
 export const MIN_PEOPLE_FOR_MEASURED = 20;
-const USER_K = 32;
+/** How far a person's own rating moves on each answer. */
+export const USER_K = 32;
 
 export function levelToRating(level: number): number {
   return USER_START + (level - 3) * LEVEL_STEP;

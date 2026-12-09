@@ -3,7 +3,7 @@ import { isPublicPath } from "./public-paths";
 
 describe("isPublicPath", () => {
   describe("allows the public pages", () => {
-    it.each(["/", "/manifesto", "/licences", "/privacy", "/terms", "/login", "/try", "/feedback", "/goodbye", "/auth", "/auth/callback", "/auth/anything/deeper"])(
+    it.each(["/", "/manifesto", "/licences", "/privacy", "/terms", "/login", "/try", "/feedback", "/goodbye", "/behind-the-scenes", "/auth", "/auth/callback", "/auth/anything/deeper"])(
       "%s",
       (path) => {
         expect(isPublicPath(path)).toBe(true);

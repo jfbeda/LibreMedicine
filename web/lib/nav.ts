@@ -17,4 +17,5 @@ export const FOOTER_NAV: { href: string; label: string }[] = [
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
   { href: "/feedback", label: "Feedback" },
+  { href: "/behind-the-scenes", label: "Behind the scenes" },
 ];

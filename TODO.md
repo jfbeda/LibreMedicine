@@ -820,7 +820,7 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   Remove "A country code of 2 to 5 capital letters, like IE or USA." under "New location" on the question form; leave the rest as it is.
   Done when: the hint is gone.
 
-- [ ] **34.2 "Behind the scenes" page**
+- [x] **34.2 "Behind the scenes" page**
   A plain-English page linked in the footer after "Feedback" that explains how difficulty is measured and the other clever parts: quality ranking, taking questions out of rotation, the answer bars, letters that follow re-sorted options, versions and edit conflicts, instant results. Every number on it must match the code (read the constants, don't guess). Public, and in the a11y check.
   Done when: the page is live in the footer, accurate, and the checks pass.
 
