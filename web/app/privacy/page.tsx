@@ -29,8 +29,8 @@ export default function PrivacyPage() {
           you set one, your role on the site, and whether an admin has suspended the account.
         </li>
         <li>
-          <strong>How you practise:</strong> the answers you give, the ratings and &ldquo;how hard was this?&rdquo;
-          votes you choose to give, and when.
+          <strong>How you practise:</strong> the answers you give, the ratings you choose to give, and when (and any
+          &ldquo;how hard was this?&rdquo; votes given before December 2026, when we stopped asking).
         </li>
         <li>
           <strong>What you contribute:</strong> questions you write, edits you make, images you upload, and error

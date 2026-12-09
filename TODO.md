@@ -782,7 +782,7 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   Both feel slow. Preload what comes next while the person reads: prefetch the next question while the current one is shown, and make submitting show the result without waiting for a full page load.
   Done when: Next question opens from a prefetched page, submitting shows the result quickly, and the checks pass.
 
-- [ ] **33.9 Remove the "How hard was this question?" prompt**
+- [x] **33.9 Remove the "How hard was this question?" prompt**
   Difficulty will come only from first attempts by signed-in users (share answered correctly first time). Remove the vote prompt; leave the old votes in the database.
   Done when: the prompt is gone, and difficulty shown on the site uses first-time correct answers only.
 

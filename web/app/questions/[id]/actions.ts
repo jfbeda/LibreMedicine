@@ -13,7 +13,7 @@ import {
 } from "@/lib/questions/distribution";
 import { estimateOf, optionEntries, type Question } from "@/lib/questions/types";
 import { getQuestion } from "@/lib/questions/data";
-import { difficultyDisplay, shouldAskDifficulty, type DifficultyDisplay } from "@/lib/difficulty/elo";
+import { difficultyDisplay, type DifficultyDisplay } from "@/lib/difficulty/elo";
 import { getDifficultyData } from "@/lib/difficulty/data";
 import { parseRating, shouldAskForRating } from "@/lib/quality/prompt";
 import { parseReport, type ReportInput } from "@/lib/reports/report";
@@ -71,19 +71,18 @@ export type AnswerExtras = {
   distribution?: AnswerDistribution;
   difficulty?: DifficultyDisplay;
   askRating: boolean;
-  askDifficulty: boolean;
   /** How many answers this person has saved in all, for the thank-you every 100 (27.1). */
   answerCount?: number;
 };
 
 /**
  * What's shown after right or wrong (task 23.1): how others answered, the measured
- * difficulty, and whether to ask for a rating or "how hard was this?". Called once the
+ * difficulty, and whether to ask for a rating. Called once the
  * result is on screen. The queries run together, and the Elo replay is reused for a
  * few minutes rather than redone on every answer (getDifficultyData).
  */
 export async function getAnswerExtras(questionId: string): Promise<AnswerExtras> {
-  const none: AnswerExtras = { askRating: false, askDifficulty: false };
+  const none: AnswerExtras = { askRating: false };
   const time = stepTimer("getAnswerExtras");
   const question = await getQuestion(questionId);
   if (!question) return none;
@@ -92,14 +91,13 @@ export async function getAnswerExtras(questionId: string): Promise<AnswerExtras>
     const supabase = await createClient();
     const options = optionEntries(question);
     // The sign-in check runs alongside: every query here is limited by the database's
-    // own rules (signed-in only, and your own ratings and votes), and nothing is
+    // own rules (signed-in only, and your own ratings), and nothing is
     // returned unless the check passes.
-    const [user, versioned, renames, rated, voted, difficulty, answers] = await Promise.all([
+    const [user, versioned, renames, rated, difficulty, answers] = await Promise.all([
       getCurrentUser(),
       supabase.rpc("answer_choice_counts_by_version", { p_question_id: question.id }),
       supabase.rpc("question_option_renames", { p_question_id: question.id }),
       supabase.from("ratings").select("question_id").eq("question_id", question.id).limit(1),
-      supabase.from("difficulty_votes").select("question_id").eq("question_id", question.id).limit(1),
       getDifficultyData(),
       // A count only (no rows); RLS counts just this person's answers, this one included.
       supabase.from("attempts").select("question_id", { count: "exact", head: true }),
@@ -124,19 +122,9 @@ export async function getAnswerExtras(questionId: string): Promise<AnswerExtras>
 
     // Difficulty to show: measured once enough people have answered, otherwise the estimate.
     const measured = difficulty.measured.get(question.id);
-    const shown = difficultyDisplay(estimateOf(question), measured, difficulty.votes.get(question.id));
-
-    // While data is thin, sometimes ask "how hard was this?" (never with a rating prompt).
-    const askDifficulty =
-      !voted.error &&
-      shouldAskDifficulty({
-        people: measured?.people ?? 0,
-        alreadyVoted: (voted.data ?? []).length > 0,
-        askingRating: askRating,
-        roll: Math.random(),
-      });
+    const shown = difficultyDisplay(estimateOf(question), measured);
     const answerCount = answers.error || answers.count === null ? undefined : answers.count;
-    return { distribution, difficulty: shown, askRating, askDifficulty, answerCount };
+    return { distribution, difficulty: shown, askRating, answerCount };
   } catch (error) {
     console.error("Could not load answer extras:", error);
     return none;
@@ -180,30 +168,6 @@ export async function rateQuestion(
   } catch (error) {
     console.error("Could not save rating:", error);
     return { ok: false, error: "Your rating couldn't be saved. Please try again later." };
-  }
-}
-
-/** Records the user's "how hard was this?" answer (1 very easy - 5 very hard), once per question. */
-export async function voteDifficulty(questionId: string, level: number): Promise<RateResult> {
-  const user = await getCurrentUser();
-  if (!user) return { ok: false, error: "Please log in again." };
-
-  const question = await getQuestion(questionId);
-  if (!question) return { ok: false, error: "That question no longer exists." };
-  if (!Number.isInteger(level) || level < 1 || level > 5) return { ok: false, error: "Please choose a level." };
-
-  try {
-    const supabase = await createClient();
-    const { error } = await supabase.from("difficulty_votes").insert({ question_id: question.id, level });
-    // A duplicate means they already voted: treat as done.
-    if (error && error.code !== "23505") {
-      console.error("Could not save difficulty vote:", error.message);
-      return { ok: false, error: suspendedOr(error, "Your answer couldn't be saved. Please try again later.") };
-    }
-    return { ok: true };
-  } catch (error) {
-    console.error("Could not save difficulty vote:", error);
-    return { ok: false, error: "Your answer couldn't be saved. Please try again later." };
   }
 }
 

@@ -14,7 +14,6 @@ import type { OptionLetter } from "@/lib/questions/types";
 import { checkTryAnswer } from "@/app/try/actions";
 import { getAnswerExtras, submitAnswer } from "./actions";
 import { AnsweredOptions } from "./AnsweredOptions";
-import { DifficultyPrompt } from "./DifficultyPrompt";
 import { RatingPrompt } from "./RatingPrompt";
 
 /**
@@ -41,7 +40,6 @@ export function QuestionPlayer({
   const [reveal, setReveal] = useState<AnswerReveal | null>(null);
   const [saved, setSaved] = useState(true);
   const [askRating, setAskRating] = useState(false);
-  const [askDifficulty, setAskDifficulty] = useState(false);
   const [milestone, setMilestone] = useState<number | null>(null);
   // No donation prompt inside the phone app (28.1): app store rules on payment links.
   const inApp = useAppPlatform() !== null;
@@ -126,7 +124,6 @@ export function QuestionPlayer({
       const extras = await getAnswerExtras(questionId);
       setReveal((r) => (r ? { ...r, distribution: extras.distribution, difficulty: extras.difficulty ?? r.difficulty } : r));
       setAskRating(extras.askRating);
-      setAskDifficulty(extras.askDifficulty);
       // The thank-you every 100 answers (27.1), once per milestone on this device.
       if (extras.answerCount !== undefined && shouldShowMilestone(extras.answerCount, readShownMilestones())) {
         rememberShownMilestone(extras.answerCount);
@@ -218,7 +215,6 @@ export function QuestionPlayer({
         />
 
         {askRating && <RatingPrompt questionId={questionId} />}
-        {askDifficulty && <DifficultyPrompt questionId={questionId} />}
 
         {milestone !== null && !inApp && <DonateDialog count={milestone} onClose={() => setMilestone(null)} />}
 

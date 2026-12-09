@@ -5,7 +5,6 @@ import type { AnswerReveal } from "@/lib/questions/answer";
 function difficultySource(reveal: AnswerReveal): string {
   const d = reveal.difficulty;
   if (d?.kind === "measured") return `from ${d.people} people's first answers`;
-  if (d && d.votes > 0) return `author's estimate adjusted by ${d.votes} ${d.votes === 1 ? "vote" : "votes"}`;
   return "author's estimate";
 }
 

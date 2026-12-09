@@ -57,7 +57,7 @@ export async function startPractice(_prev: PracticeFormState, formData: FormData
   const level = new Map(
     questions.map((q) => [
       q.id,
-      difficultyDisplay(estimateOf(q), difficulty.measured.get(q.id), difficulty.votes.get(q.id)).level,
+      difficultyDisplay(estimateOf(q), difficulty.measured.get(q.id)).level,
     ]),
   );
 

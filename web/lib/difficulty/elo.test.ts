@@ -4,11 +4,9 @@ import {
   expectedCorrect,
   levelToRating,
   MIN_PEOPLE_FOR_MEASURED,
-  priorLevel,
   questionK,
   ratingToLevel,
   replayElo,
-  shouldAskDifficulty,
   type FirstAttempt,
 } from "./elo";
 
@@ -37,17 +35,6 @@ describe("questionK", () => {
     expect(questionK(0)).toBe(40);
     expect(questionK(20)).toBe(20);
     expect(questionK(10_000)).toBe(8);
-  });
-});
-
-describe("priorLevel", () => {
-  it("is the author's estimate without votes", () => {
-    expect(priorLevel(4)).toBe(4);
-    expect(priorLevel(4, { count: 0, mean: 0 })).toBe(4);
-  });
-
-  it("blends votes in, weighting the author as 3 votes", () => {
-    expect(priorLevel(4, { count: 3, mean: 2 })).toBe(3);
   });
 });
 
@@ -115,21 +102,7 @@ describe("difficultyDisplay", () => {
     expect(d).toMatchObject({ kind: "measured", level: 2, people: MIN_PEOPLE_FOR_MEASURED });
   });
 
-  it("blends votes into the estimate", () => {
-    expect(difficultyDisplay(4, undefined, { count: 3, mean: 2 })).toMatchObject({
-      kind: "estimate",
-      level: 3,
-      votes: 3,
-    });
+  it("uses the author's estimate before anyone has answered", () => {
+    expect(difficultyDisplay(4, undefined)).toEqual({ kind: "estimate", level: 4, people: 0 });
   });
-});
-
-describe("shouldAskDifficulty", () => {
-  const base = { people: 0, alreadyVoted: false, askingRating: false, roll: 0 };
-  it("asks while data is thin", () => expect(shouldAskDifficulty(base)).toBe(true));
-  it("stops once measured", () =>
-    expect(shouldAskDifficulty({ ...base, people: MIN_PEOPLE_FOR_MEASURED })).toBe(false));
-  it("never asks twice", () => expect(shouldAskDifficulty({ ...base, alreadyVoted: true })).toBe(false));
-  it("never alongside a rating prompt", () => expect(shouldAskDifficulty({ ...base, askingRating: true })).toBe(false));
-  it("asks only sometimes", () => expect(shouldAskDifficulty({ ...base, roll: 0.9 })).toBe(false));
 });
