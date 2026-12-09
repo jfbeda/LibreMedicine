@@ -747,6 +747,73 @@ The owner asked for an Android app and an iPhone app. The plan is in `docs/MOBIL
   Strengthens the apps against Apple's "just a website" rule (4.2) and helps on the Tube. A small set of questions (for example the last practice session's, or 20 best-rated) saved on the phone for answering without a connection, with answers queued and sent when back online. Needs a design first, because answers are checked on the server today so the correct answer never reaches the phone early: write it up in DECISIONS.md (what's stored, how the answer stays hidden or why it's acceptable offline), then build it.
   Done when: the design is logged, the app can answer saved questions in airplane mode, and queued answers are sent on reconnecting.
 
+### Phase 33: Website polish from the owner's testing (9 Dec 2026)
+
+The owner wants to focus on the website for now; the apps wait until there is a user base.
+
+- [ ] **33.1 Fix the infinite recursion in tag_follows policies**
+  Running `rls_check.sql` on the live database failed with `42P17: infinite recursion detected in policy for relation "tag_follows"` on `insert into public.tag_follows`. Find the policy that refers back to its own table, fix it in a new migration, and make `rls_check.sql` run to the end. (33.12 removes following tags from the site, but the table and check must still work, or be dropped cleanly.)
+  Done when: the policy no longer refers to itself, and the migration is in BLOCKERS.md for the owner to run.
+
+- [ ] **33.2 Progress bar only on My progress**
+  Remove the progress bar everywhere except the My progress page.
+  Done when: it appears only on My progress, and the checks pass.
+
+- [ ] **33.3 Fix the "Blocking Route" errors in local development**
+  `npm run dev` shows `Route "/": Next.js encountered the unstable value Date.now() while prerendering` (also /practice, /my-questions), coming from the Supabase session read in SiteHeader inside RootLayout. Make the header's user lookup dynamic (inside Suspense, after a dynamic data access) so prerendering doesn't hit it.
+  Done when: the dev server shows no Blocking Route errors on those pages, and the build passes.
+
+- [ ] **33.4 Drop "(with descriptions)" after "Browse all tags"**
+  Done when: the link reads just "Browse all tags".
+
+- [ ] **33.5 Disclaimer once on the practice page**
+  When answering, "Questions are written and edited by the community and may contain errors. A study aid, not clinical advice." appears under the question and in the footer. Keep it under the question; remove it from the footer.
+  Done when: the footer no longer carries it, and it still appears under questions.
+
+- [ ] **33.6 Usernames must be unique at sign-up**
+  The owner signed up a new account with the username of an existing account. Check whether the username is taken before creating the account ("That username is already taken"), and make the database refuse duplicates (case-insensitive), in a migration if needed.
+  Done when: a taken username is refused at sign-up and on the Account page, and the database enforces it.
+
+- [ ] **33.7 Say the email is never shown**
+  Start the sign-up username note with "Your email is never shown publicly."
+  Done when: the sentence is there.
+
+- [ ] **33.8 Faster Submit answer and Next question**
+  Both feel slow. Preload what comes next while the person reads: prefetch the next question while the current one is shown, and make submitting show the result without waiting for a full page load.
+  Done when: Next question opens from a prefetched page, submitting shows the result quickly, and the checks pass.
+
+- [ ] **33.9 Remove the "How hard was this question?" prompt**
+  Difficulty will come only from first attempts by signed-in users (share answered correctly first time). Remove the vote prompt; leave the old votes in the database.
+  Done when: the prompt is gone, and difficulty shown on the site uses first-time correct answers only.
+
+- [ ] **33.10 Clearer Session results list**
+  Colour-coded labels in their own column: green "Correct", red "Incorrect", grey "Not answered". Long question text is cut with … so every row is one line and the label never wraps.
+  Done when: the labels are coloured, in a column, and rows stay on one line on a phone.
+
+- [ ] **33.11 Remove the key point hint text**
+  Remove "The key point: what students should take away (leave a blank line between paragraphs)" from the Write a question form; leave everything else as it is.
+  Done when: the text is gone.
+
+- [ ] **33.12 Add a new location or exam**
+  In "Location (optional)" and "Exam (optional)" on the question form, add an "Add location…" / "Add exam…" option where the writer can type a new one, which then appears in the dropdown for everyone.
+  Done when: a new value can be added and appears in the dropdown afterwards, and the checks pass.
+
+- [ ] **33.13 Remove following tags**
+  Following a tag failed with "That tag couldn't be followed (you can follow up to 50)". The owner doesn't need the feature: remove the Follow button and everything that uses it on the site.
+  Done when: no Follow button or followed-tags feature remains on the site, and the checks pass.
+
+- [ ] **33.14 One Write a question button on My questions**
+  With no questions: keep only the filled button under "You haven't written any questions yet." With questions: no buttons (the header's "Write a question" is enough).
+  Done when: the page shows at most one button.
+
+- [ ] **33.15 Front page wording**
+  Change "Open source, code and questions" to "Creative Commons questions, open source code".
+  Done when: the front page shows the new wording.
+
+- [ ] **33.16 Check everything after Phase 33**
+  Run every check, update docs/STATUS.md, remind the owner about migrations to run, and add any follow-ups as new `- [ ]` tasks. Then tick this task.
+  Done when: all checks pass and follow-ups are listed.
+
 ## Parked (not active: do not start these)
 
 When you are ready for the next stage, change a bullet to `- [ ]`.
