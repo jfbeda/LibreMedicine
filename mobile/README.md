@@ -153,3 +153,19 @@ It asks for a password and your name. Keep the `.jks` file **outside this projec
 3. Upload `android/app/build/outputs/bundle/release/app-release.aab` in the Play Console (start with **Internal testing**; see `docs/store/google-play.md`).
 
 Without `keystore.properties`, release builds come out unsigned and Play refuses them; debug builds don't need it.
+
+## iPhone project (`ios/`)
+
+Created with `npm run add:ios` (task 31.1). It uses Swift Package Manager, not CocoaPods, so there's no `pod install`: Xcode fetches the plugins itself from `node_modules/` (via `ios/App/CapApp-SPM/Package.swift`, which Capacitor manages). Run `npm install` in `mobile/` before opening it.
+
+| Setting | Value | Where |
+|---|---|---|
+| Bundle id | `org.libremedicine.app` | Xcode project (`PRODUCT_BUNDLE_IDENTIFIER`) |
+| Name on the home screen | LibreMedicine | `Info.plist` (`CFBundleDisplayName`) |
+| Version | `1.0.0` (build `1`). Raise the build number for every upload to App Store Connect. | Xcode project (`MARKETING_VERSION`, `CURRENT_PROJECT_VERSION`) |
+| iOS versions | 16 and newer | Xcode project |
+| Devices | iPhone only for now (it still runs on iPads, in iPhone mode) | Xcode project (`TARGETED_DEVICE_FAMILY`) |
+| Encryption | Only standard HTTPS, so `ITSAppUsesNonExemptEncryption` is false and App Store Connect doesn't ask about export rules each time | `Info.plist` |
+| Icon and splash | Made by `npm run assets -- --ios` from `assets/` | `ios/App/App/Assets.xcassets/` |
+
+Notifications need no `Info.plist` text: iOS asks "Allow notifications?" itself when someone turns on the daily reminder. After changing `capacitor.config.ts` or adding a plugin, run `npm run sync:ios`.

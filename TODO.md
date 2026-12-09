@@ -711,7 +711,7 @@ The owner asked for an Android app and an iPhone app. The plan is in `docs/MOBIL
 
 ### Phase 31: Apps, part 4: iPhone (owner request, 8 Dec 2026)
 
-- [ ] **31.1 Add the iOS project**
+- [x] **31.1 Add the iOS project**
   `npx cap add ios` in `mobile/` (log whether it uses Swift Package Manager or CocoaPods, and whether it works without Xcode), then set the display name, bundle id, version, the icon and splash from 29.3, and `Info.plist` entries (only what's used; the notification permission is asked at runtime). Commit the `ios/` project without build outputs.
   Done when: `mobile/ios/` exists with the right name, id and icons and is committed, or what couldn't be done without Xcode is in BLOCKERS.md.
 
