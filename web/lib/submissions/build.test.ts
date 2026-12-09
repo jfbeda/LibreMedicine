@@ -63,6 +63,30 @@ describe("submissionProblems", () => {
   });
 });
 
+describe("no explanation when every wrong option is explained (36.8)", () => {
+  const reasons = { A: "Not one.", C: "Not three.", D: "Not four." };
+
+  it("accepts an empty explanation, and the saved question passes the schema", () => {
+    const input = valid({ explanation: "  ", optionExplanations: reasons });
+    expect(submissionProblems(input)).toEqual([]);
+    const q = buildQuestion(input, "respiratory-abc123");
+    expect(q.explanation).toBe("");
+    expect(schemaProblems(q, validate)).toEqual([]);
+  });
+
+  it("still needs the explanation if a wrong option has no reason", () => {
+    const input = valid({ explanation: "", optionExplanations: { A: "Not one.", C: "Not three." } });
+    expect(submissionProblems(input)).toEqual([
+      "Write the explanation, or say why each wrong option is wrong in the boxes under the options.",
+    ]);
+  });
+
+  it("doesn't count the correct option's reason as a wrong option's", () => {
+    const input = valid({ explanation: "", optionExplanations: { B: "Two is right.", C: "x", D: "y" } });
+    expect(submissionProblems(input).join()).toMatch(/Write the explanation/);
+  });
+});
+
 describe("optional reference title and publisher (19.3)", () => {
   const ref = (r: Partial<SubmissionInput["references"][number]>) => ({ title: "", publisher: "", year: "", url: "", ...r });
 

@@ -12,10 +12,13 @@ function difficultySource(reveal: AnswerReveal): string {
 export function AnswerDetails({ reveal }: { reveal: AnswerReveal }) {
   return (
     <>
-      <section aria-labelledby="explanation">
-        <h2 id="explanation">Explanation</h2>
-        <Paragraphs text={reveal.explanation} optionLines referenceCount={reveal.references.length} />
-      </section>
+      {/* A question may have no explanation when every wrong option has its own reason (36.8). */}
+      {reveal.explanation.trim() && (
+        <section aria-labelledby="explanation">
+          <h2 id="explanation">Explanation</h2>
+          <Paragraphs text={reveal.explanation} optionLines referenceCount={reveal.references.length} />
+        </section>
+      )}
 
       <section aria-labelledby="references">
         <h2 id="references">References</h2>

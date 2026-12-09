@@ -340,3 +340,22 @@ def test_citations_are_checked(tmp_path):
     assert check("\\citation is just a word.") == []
     reasons = "option_explanations:\n  A: Wrong \\cite{9}.\n"
     assert any("option_explanations.A cites reference 9" in e for e in check("Fine \\cite{1}.", extra=reasons))
+
+
+def test_explanation_may_be_empty_when_every_wrong_option_is_explained(tmp_path):
+    """Task 36.8: no explanation is fine if each wrong option has a reason; otherwise it's required."""
+    qdir = tmp_path / "questions"
+    qdir.mkdir()
+    text = VALID.read_text(encoding="utf-8")
+    old = "explanation: |\n  B is right because this is a test fixture. A, C, D and E are wrong.\n"
+    assert old in text
+
+    def check(replacement: str) -> list[str]:
+        (qdir / VALID.name).write_text(text.replace(old, replacement, 1), encoding="utf-8")
+        return errors_for(qdir)
+
+    all_wrong = "option_explanations:\n  A: Not A.\n  C: Not C.\n  D: Not D.\n  E: Not E.\n"
+    assert check('explanation: ""\n' + all_wrong) == []
+    missing_e = "option_explanations:\n  A: Not A.\n  C: Not C.\n  D: Not D.\n  B: B is right.\n"
+    assert any("explanation must not be empty" in e for e in check('explanation: ""\n' + missing_e))
+    assert any("explanation must not be empty" in e for e in check('explanation: ""\n'))

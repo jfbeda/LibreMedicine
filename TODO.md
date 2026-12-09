@@ -848,7 +848,7 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   The CI "App shell" job failed: `node --test test/` works on Node 26 (used locally) but not Node 24 (used by GitHub), which treats the folder as a file. Use a file pattern instead. Also move GitHub's checkout and setup actions to their Node 24 versions, which clears the deprecation warnings.
   Done when: the app shell tests pass on Node 24 and Node 26.
 
-- [ ] **36.8 Allow no explanation when every wrong option is explained**
+- [x] **36.8 Allow no explanation when every wrong option is explained**
   On the question form, the explanation may be left empty as long as every "Why is option X wrong" box is filled. Keep it required otherwise. Apply the same rule in the question checker (`scripts/validate_questions.py` and the schema), so saved and exported questions agree.
   Done when: a question with all wrong options explained and no explanation saves, passes the validator and displays well; one missing either is refused with a clear message; and the checks pass.
 

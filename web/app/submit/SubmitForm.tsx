@@ -190,7 +190,9 @@ export function SubmitForm({
     const boxes = split.moved.map((l) => OPTION_LETTERS.indexOf(l) + 1).join(", ");
     setSplitNote(
       `Moved into the boxes under option${split.moved.length === 1 ? "" : "s"} ${boxes}. Check the preview before saving.` +
-        (split.explanation.trim() ? "" : " The explanation is now empty: add the key point students should take away."),
+        (split.explanation.trim()
+          ? ""
+          : " The explanation is now empty, which is fine if every wrong option has a reason; or add the key point students should take away."),
     );
   };
   const setReason = (letter: OptionLetter, value: string) =>
@@ -353,7 +355,8 @@ export function SubmitForm({
         <fieldset id="section-explanation">
           <legend>Explanation</legend>
           <p className="muted small" id="placeholder-help">
-            Because letters can change, write <code>\correct</code> for the correct answer and <code>\answer1</code> to{" "}
+            The key point students should take away. You can leave it empty if you&apos;ve said why each wrong option
+            is wrong in the boxes above. Because letters can change, write <code>\correct</code> for the correct answer and <code>\answer1</code> to{" "}
             <code>\answer5</code> for an option, using the box numbers above, here and in the option boxes. Students see
             the right letter. Cite a reference with <code>{"\\cite{1}"}</code>, or <code>{"\\cite{1,3}"}</code> for several, using
             the reference numbers below; students see a linked [1].

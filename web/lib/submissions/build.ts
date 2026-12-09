@@ -76,8 +76,10 @@ export function submissionProblems(input: SubmissionInput): string[] {
     problems.push("Fill the options in order, without gaps (1, 2, 3, 4, then 5).");
 
   if (!filled.includes(input.answer as OptionLetter)) problems.push("Choose which option is the correct answer.");
-  if (!input.explanation.trim()) problems.push("Write the explanation: the key point students should take away.");
-  else if (input.explanation.includes("______")) problems.push("Fill in the blanks (______) in the explanation.");
+  if (!input.explanation.trim()) {
+    if (!everyWrongOptionExplained(input))
+      problems.push("Write the explanation, or say why each wrong option is wrong in the boxes under the options.");
+  } else if (input.explanation.includes("______")) problems.push("Fill in the blanks (______) in the explanation.");
   // The editor numbers option boxes 1 to 5 (box 1 = A); placeholders use those numbers.
   const boxes = filled.map((l) => OPTION_LETTERS.indexOf(l) + 1);
   problems.push(...editorPlaceholderProblems(input.explanation, boxes));
@@ -149,6 +151,16 @@ function referenceNumbering(rows: SubmissionInput["references"]): Map<number, nu
 /** Editor text with its \\cite numbers as they'll be saved (empty boxes left out), e.g. for the preview. */
 export function citationsAsSaved(text: string, rows: SubmissionInput["references"]): string {
   return renumberCitations(text, referenceNumbering(rows));
+}
+
+/**
+ * True when every option that isn't the correct answer has a reason (36.8): then the
+ * explanation may be left empty, as the reasons under the options say it all.
+ */
+export function everyWrongOptionExplained(input: SubmissionInput): boolean {
+  const filled = OPTION_LETTERS.filter((l) => (input.options[l] ?? "").trim() !== "");
+  const wrong = filled.filter((l) => l !== input.answer);
+  return wrong.length > 0 && filled.includes(input.answer as OptionLetter) && wrong.every((l) => reasonText(input, l) !== "");
 }
 
 /** An option's reason from the form, trimmed; "" if missing or not text (the server gets whatever is sent). */

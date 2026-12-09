@@ -55,9 +55,8 @@
       "enum": ["A", "B", "C", "D", "E"]
     },
     "explanation": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "\\S"
+      "$comment": "May be empty only when every wrong option has a reason in option_explanations (task 36.8; checked by scripts/validate_questions.py and the site's form).",
+      "type": "string"
     },
     "option_explanations": {
       "$comment": "Optional (task 26.5): why each option is right or wrong, keyed by option letter, shown under that option after answering. Each key must be one of the question's options (checked by scripts/validate_questions.py).",

@@ -13,7 +13,8 @@ schema/question.schema.json plus extra rules the schema cannot express:
   - each reference has a title or a url (publisher and year are optional)
   - an image has its credit: source, author, licence (CC-BY-SA-4.0 for own work),
     a source_url for someone else's image, and the patient-privacy confirmation
-  - explanation is not empty
+  - explanation is not empty, unless every wrong option has a reason in
+    option_explanations (task 36.8)
   - a reviewed question has a last_reviewed date
   - options are in alphabetical order
   - explanation placeholders (\correct, \answerA to \answerE) are valid and
@@ -65,6 +66,14 @@ def placeholder_errors(explanation: str, letters: set[str], field: str = "explan
 # Citations (task 26.6); same rules as web/lib/questions/citations.ts.
 CITE = re.compile(r"\\cite\{\s*(\d+(?:\s*,\s*\d+)*)\s*\}")
 LOOKS_LIKE_CITE = re.compile(r"\\cite(?![A-Za-z])(?:\{[^}\n]*\}?)?")
+
+
+def every_wrong_option_explained(options, answer, reasons) -> bool:
+    """True when every option except the answer has a non-empty reason (task 36.8)."""
+    if not isinstance(options, dict) or not isinstance(reasons, dict) or answer not in options:
+        return False
+    wrong = [letter for letter in options if letter != answer]
+    return bool(wrong) and all(isinstance(reasons.get(l), str) and reasons[l].strip() for l in wrong)
 
 
 def citation_errors(text: str, reference_count: int, field: str = "explanation") -> list[str]:
@@ -190,8 +199,10 @@ def check_question(path: Path, data: dict, validator: Draft202012Validator) -> l
                 errors.append(f"image needs {field} (who made it and under what licence)")
 
     explanation = data.get("explanation")
+    reasons = data.get("option_explanations")
     if not isinstance(explanation, str) or not explanation.strip():
-        errors.append("explanation must not be empty")
+        if not every_wrong_option_explained(options, data.get("answer"), reasons):
+            errors.append("explanation must not be empty, unless every wrong option has a reason in option_explanations")
     elif isinstance(options, dict):
         errors.extend(placeholder_errors(explanation, set(options)))
     reference_count = len(refs) if isinstance(refs, list) else 0
@@ -199,7 +210,6 @@ def check_question(path: Path, data: dict, validator: Draft202012Validator) -> l
         errors.extend(citation_errors(explanation, reference_count))
 
     # One reason per option (task 26.5), under the option it explains.
-    reasons = data.get("option_explanations")
     if isinstance(reasons, dict) and isinstance(options, dict):
         for letter in sorted(reasons):
             if letter not in options:
