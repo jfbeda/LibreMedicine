@@ -21,7 +21,7 @@ schema/question.schema.json plus extra rules the schema cannot express:
     point to options that exist
   - option_explanations (optional, one reason per option) only use letters that
     are options, and their placeholders are valid too
-  - citations (\cite{1}, \cite{1,3}) in explanation and option_explanations are
+  - citations (\cite{1}, \cite{1,3}, \cite[p. 3]{1}) in explanation and option_explanations are
     well-formed and point to references that exist
 
 Usage:
@@ -64,8 +64,9 @@ def placeholder_errors(explanation: str, letters: set[str], field: str = "explan
 
 
 # Citations (task 26.6); same rules as web/lib/questions/citations.ts.
-CITE = re.compile(r"\\cite\{\s*(\d+(?:\s*,\s*\d+)*)\s*\}")
-LOOKS_LIKE_CITE = re.compile(r"\\cite(?![A-Za-z])(?:\{[^}\n]*\}?)?")
+# An optional note in square brackets, such as a page, as in LaTeX: \cite[p. 3]{1} (task 37.2).
+CITE = re.compile(r"\\cite(?:\[([^\]\n]*)\])?\{\s*(\d+(?:\s*,\s*\d+)*)\s*\}")
+LOOKS_LIKE_CITE = re.compile(r"\\cite(?![A-Za-z])(?:\[[^\]\n]*\]?)?(?:\{[^}\n]*\}?)?")
 
 
 def every_wrong_option_explained(options, answer, reasons) -> bool:
@@ -82,9 +83,9 @@ def citation_errors(text: str, reference_count: int, field: str = "explanation")
     for token in dict.fromkeys(m.group(0) for m in LOOKS_LIKE_CITE.finditer(text)):
         match = CITE.fullmatch(token)
         if not match:
-            errors.append(f"{field} has '{token}', which is not a citation (use \\cite{{1}} or \\cite{{1,3}})")
+            errors.append(f"{field} has '{token}', which is not a citation (use \\cite{{1}}, \\cite{{1,3}} or \\cite[p. 3]{{1}})")
             continue
-        for n in (int(x) for x in match.group(1).split(",")):
+        for n in (int(x) for x in match.group(2).split(",")):
             if n < 1 or n > reference_count:
                 errors.append(f"{field} cites reference {n}, but there are {reference_count} reference(s)")
     return errors

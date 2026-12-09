@@ -31,6 +31,7 @@ function question(id: string, extra: Partial<Question> = {}): Question {
 describe("toParagraphs", () => {
   it("splits on blank lines, joins wrapped lines and shows citations in brackets", () => {
     expect(toParagraphs("One\ntwo \\cite{1,3}.\n\n\nThree")).toEqual(["One two [1, 3].", "Three"]);
+    expect(toParagraphs("See \\cite[p. 3]{1}.")).toEqual(["See [1, p. 3]."]);
   });
 
   it("drops empty text", () => {

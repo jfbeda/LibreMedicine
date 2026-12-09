@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   citationProblems,
+  citationLabel,
   citedNumbers,
   hasCitations,
   removalMapping,
@@ -80,6 +81,43 @@ describe("renumberCitations", () => {
 
   it("leaves text without citations unchanged", () => {
     expect(renumberCitations("Nothing to do.", removalMapping(1, 2))).toBe("Nothing to do.");
+  });
+});
+
+describe("citations with a note, as in LaTeX (37.2)", () => {
+  it("reads the note in square brackets", () => {
+    expect(splitCitations("See \\cite[p. 3]{1}.")).toEqual([
+      { kind: "text", text: "See " },
+      { kind: "cite", numbers: [1], note: "p. 3" },
+      { kind: "text", text: "." },
+    ]);
+  });
+
+  it("leaves out an empty note", () => {
+    expect(splitCitations("\\cite[ ]{2}")).toEqual([{ kind: "cite", numbers: [2] }]);
+  });
+
+  it("labels it like LaTeX", () => {
+    expect(citationLabel({ numbers: [1], note: "p. 3" })).toBe("[1, p. 3]");
+    expect(citationLabel({ numbers: [1, 3], note: "ch. 2" })).toBe("[1, 3, ch. 2]");
+    expect(citationLabel({ numbers: [1, 3] })).toBe("[1, 3]");
+  });
+
+  it("checks its numbers like any citation", () => {
+    expect(citationProblems("\\cite[p. 3]{1} \\cite[pp. 4-5]{1,2}", 2)).toEqual([]);
+    expect(citationProblems("\\cite[p. 3]{3}", 2)).toEqual([
+      "The explanation cites reference 3, but there are only 2 references.",
+    ]);
+  });
+
+  it.each(["\\cite[p. 3]", "\\cite[p. 3]{}", "\\cite[p. 3]{a}", "\\cite[p. 3{1}"])("reports the typo %j", (text) => {
+    expect(citationProblems(text, 3)).toHaveLength(1);
+  });
+
+  it("keeps the note when renumbering", () => {
+    expect(renumberCitations("\\cite[p. 3]{3} \\cite[p. 1]{2}", removalMapping(2, 3))).toBe(
+      `\\cite[p. 3]{2} ${REMOVED_CITE}`,
+    );
   });
 });
 

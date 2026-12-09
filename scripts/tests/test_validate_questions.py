@@ -337,6 +337,9 @@ def test_citations_are_checked(tmp_path):
     assert any("cites reference 1, but there are 0" in e for e in check("None \\cite{1}.", refs=None))
     assert any("not a citation" in e for e in check("Typo \\cite{a}."))
     assert any("not a citation" in e for e in check("Typo \\cite[1]."))
+    assert check("A page \\cite[p. 3]{1}, two \\cite[ch. 2]{1,2}.") == []
+    assert any("cites reference 3, but there are 2" in e for e in check("Page too far \\cite[p. 3]{3}."))
+    assert any("not a citation" in e for e in check("No number \\cite[p. 3]{}."))
     assert check("\\citation is just a word.") == []
     reasons = "option_explanations:\n  A: Wrong \\cite{9}.\n"
     assert any("option_explanations.A cites reference 9" in e for e in check("Fine \\cite{1}.", extra=reasons))

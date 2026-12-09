@@ -65,9 +65,9 @@ After answering, each reason is shown directly under its option, so it always si
 
 ### Citing a reference in the text
 
-References form a numbered list, in the order they're written in `references` (the first is 1). In `explanation` and `option_explanations`, write `\cite{1}` to point at reference 1, or `\cite{1,3}` for several. On screen a citation reads "[1]" or "[1, 3]", each number a link to that reference in the numbered list (screen readers hear "Reference 1"). It works alongside the placeholders, for example `\correct is right because adrenaline treats shock \cite{1}.`
+References form a numbered list, in the order they're written in `references` (the first is 1). In `explanation` and `option_explanations`, write `\cite{1}` to point at reference 1, or `\cite{1,3}` for several. On screen a citation reads "[1]" or "[1, 3]", each number a link to that reference in the numbered list (screen readers hear "Reference 1"). As in LaTeX, a note such as a page or section can go in square brackets before the number: `\cite[p. 3]{1}` reads "[1, p. 3]", and `\cite[ch. 2]{1,3}` reads "[1, 3, ch. 2]". It works alongside the placeholders, for example `\correct is right because adrenaline treats shock \cite{1}.`
 
-A citation must point at a reference that exists, and anything else that starts `\cite` (such as `\cite{a}` or `\cite[1]`) is reported as a typo by the validator and the website. If you remove or reorder references in a file, update the numbers yourself. On the website, removing a reference renumbers later citations, and a citation of the removed reference becomes `\cite{?}`, which must be fixed before saving. Questions without citations show as before.
+A citation must point at a reference that exists, and anything else that starts `\cite` (such as `\cite{a}`, or `\cite[1]` with no number in curly brackets) is reported as a typo by the validator and the website. If you remove or reorder references in a file, update the numbers yourself. On the website, removing a reference renumbers later citations, and a citation of the removed reference becomes `\cite{?}`, which must be fixed before saving. Questions without citations show as before.
 
 ### Difficulty scale
 

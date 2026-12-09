@@ -14,7 +14,7 @@
  *
  * mobile/www/offline.html reads these formats: keep them in step (PACK_VERSION).
  */
-import { splitCitations } from "@/lib/questions/citations";
+import { citationLabel, splitCitations } from "@/lib/questions/citations";
 import { fillPlaceholders } from "@/lib/questions/placeholders";
 import { OPTION_LETTERS, optionEntries, type OptionLetter, type Question } from "@/lib/questions/types";
 
@@ -57,7 +57,7 @@ export function toParagraphs(text: string): string[] {
     .split(/\n\s*\n/)
     .map((p) =>
       splitCitations(p.replace(/\s*\n\s*/g, " ").trim())
-        .map((part) => (part.kind === "text" ? part.text : `[${part.numbers.join(", ")}]`))
+        .map((part) => (part.kind === "text" ? part.text : citationLabel(part)))
         .join(""),
     )
     .filter(Boolean);

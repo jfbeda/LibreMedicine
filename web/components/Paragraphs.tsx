@@ -6,7 +6,8 @@ import { splitCitations } from "@/lib/questions/citations";
  * With `optionLines`, a line starting "A:" to "E:" or "Answer A" to "Answer E"
  * also starts a new paragraph, so each option's explanation shows on its own.
  * With `referenceCount` (explanations only, 26.6), \cite{1} and \cite{1,3} show as
- * "[1]" and "[1, 3]", each number linking to that reference in the list below.
+ * "[1]" and "[1, 3]", each number linking to that reference in the list below, and
+ * \cite[p. 3]{1} as "[1, p. 3]".
  */
 export function Paragraphs({
   text,
@@ -31,7 +32,7 @@ export function Paragraphs({
   );
 }
 
-/** Text with its citations as bracketed links: "[1, 3]", each named "Reference 1" and so on. */
+/** Text with its citations as bracketed links: "[1, 3]" or "[1, p. 3]", each number named "Reference 1" and so on. */
 function CitedText({ text, referenceCount }: { text: string; referenceCount: number }) {
   return (
     <>
@@ -53,6 +54,7 @@ function CitedText({ text, referenceCount }: { text: string; referenceCount: num
                 )}
               </Fragment>
             ))}
+            {part.note && `, ${part.note}`}
             ]
           </span>
         ),

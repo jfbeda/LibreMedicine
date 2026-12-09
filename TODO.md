@@ -860,6 +860,10 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   The sign-in form links to a page that emails a link to choose a new password; the link signs the person in and opens a page to set it. The account page links to the same page to change a password.
   Done when: both pages work, the reset form doesn't reveal whether an account exists, the Supabase email template step is in docs/SETUP-supabase.md, and the checks pass.
 
+- [x] **37.2 Page numbers in citations, as in LaTeX**
+  `\cite[p. 3]{1}` shows as "[1, p. 3]" (and `\cite[ch. 2]{1,3}` as "[1, 3, ch. 2]"), on the site, in the editor preview and offline in the app; the validator and the editor accept it, and renumbering references keeps the note.
+  Done when: it renders as above, typos such as `\cite[p. 3]` without a number are reported, the docs and help text mention it, and the checks pass.
+
 ## Parked (not active: do not start these)
 
 When you are ready for the next stage, change a bullet to `- [ ]`.
