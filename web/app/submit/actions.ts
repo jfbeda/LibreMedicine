@@ -1,6 +1,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
+import { suspendedOr } from "@/lib/auth/suspension";
 import { getCurrentUser, getMyDisplayName } from "@/lib/auth/user";
 import { loadQuestionValidator } from "@/lib/questions/load";
 import { BANK_TAG, getBank, getFileQuestions, getQuestion, getTagSynonyms } from "@/lib/questions/data";
@@ -75,7 +76,7 @@ export async function submitQuestion(sent: SubmissionInput): Promise<SubmitResul
     const limit = /Too many saves/.test(error.message);
     return {
       ok: false,
-      problems: [limit ? error.message : "Your question couldn't be saved right now. Please try again later."],
+      problems: [limit ? error.message : suspendedOr(error, "Your question couldn't be saved right now. Please try again later.")],
     };
   }
   return { ok: false, problems: ["Your question couldn't be saved right now. Please try again."] };
@@ -153,7 +154,7 @@ export async function editQuestion(
     const readable = /Too many saves|minor edit can't/i.test(error.message);
     return {
       ok: false,
-      problems: [readable ? error.message : "Your changes couldn't be saved right now. Please try again later."],
+      problems: [readable ? error.message : suspendedOr(error, "Your changes couldn't be saved right now. Please try again later.")],
     };
   }
   updateTag(BANK_TAG);

@@ -1,6 +1,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
+import { isSuspendedError, SUSPENDED_MESSAGE } from "@/lib/auth/suspension";
 import { getCurrentUser, getMyRole } from "@/lib/auth/user";
 import { deleteUnusedImage } from "@/lib/images/storage";
 import { loadQuestionValidator } from "@/lib/questions/load";
@@ -54,6 +55,7 @@ export async function revertQuestion(
 
   let newVersion: number | null = null;
   let errorText = "";
+  let suspended = false;
   let conflict = false;
   const base = Number.isInteger(baseVersion) ? baseVersion : undefined;
   if (restored?.image && restored.image.url !== current?.image?.url && !(await imageStillStored(restored.image.url))) {
@@ -72,6 +74,7 @@ export async function revertQuestion(
     else {
       console.error("Could not restore without the image:", error?.message);
       conflict = isEditConflict(error);
+      suspended = isSuspendedError(error);
       errorText = error?.message ?? "";
     }
   } else {
@@ -94,6 +97,7 @@ export async function revertQuestion(
     else {
       console.error("Could not revert:", error?.message);
       conflict = isEditConflict(error);
+      suspended = isSuspendedError(error);
       errorText = error?.message ?? "";
     }
   }
@@ -107,7 +111,11 @@ export async function revertQuestion(
   if (newVersion === null) {
     return {
       ok: false,
-      error: /Too many saves/.test(errorText) ? errorText : "That version couldn't be restored.",
+      error: suspended
+        ? SUSPENDED_MESSAGE
+        : /Too many saves/.test(errorText)
+          ? errorText
+          : "That version couldn't be restored.",
     };
   }
 

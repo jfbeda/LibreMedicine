@@ -14,7 +14,7 @@ export default function PrivacyPage() {
   return (
     <main className="container prose">
       <h1>Privacy</h1>
-      <p className="muted">Last updated: 8 December 2026. LibreMedicine is in an early beta.</p>
+      <p className="muted">Last updated: 9 December 2026. LibreMedicine is in an early beta.</p>
 
       <p>
         This page explains, in plain English, what LibreMedicine stores about you, why, and what you can ask us to do
@@ -26,7 +26,7 @@ export default function PrivacyPage() {
         <li>
           <strong>Your account:</strong> your email address
           {google && <> (and, if you use &ldquo;Continue with Google&rdquo;, the name Google shares)</>}, a username if
-          you set one, and your role on the site.
+          you set one, your role on the site, and whether an admin has suspended the account.
         </li>
         <li>
           <strong>How you practise:</strong> the answers you give, the ratings and &ldquo;how hard was this?&rdquo;

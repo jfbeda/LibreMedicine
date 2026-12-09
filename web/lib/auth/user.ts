@@ -47,3 +47,19 @@ export async function getMyDisplayName(): Promise<string | null> {
     return null;
   }
 }
+
+/**
+ * Whether the signed-in user's account is suspended (task 32.4). False when signed
+ * out, or before migration 0025 has run (the function doesn't exist yet).
+ */
+export async function getAmISuspended(): Promise<boolean> {
+  const user = await getCurrentUser();
+  if (!user) return false;
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc("is_suspended");
+    return !error && data === true;
+  } catch {
+    return false;
+  }
+}

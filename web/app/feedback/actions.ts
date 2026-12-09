@@ -1,6 +1,7 @@
 "use server";
 
 import { getCurrentUser } from "@/lib/auth/user";
+import { isSuspendedError, SUSPENDED_MESSAGE } from "@/lib/auth/suspension";
 import { parseFeedback } from "@/lib/feedback/feedback";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
@@ -35,6 +36,7 @@ export async function sendFeedback(_prev: FeedbackState, formData: FormData): Pr
   });
   if (error) {
     if (error.message.startsWith("Too much feedback")) return { errors: [error.message] };
+    if (isSuspendedError(error)) return { errors: [SUSPENDED_MESSAGE] };
     if (!NO_SUCH_FUNCTION.has(error.code ?? "")) console.error("Could not save feedback:", error.message);
     return { errors: ["Your feedback couldn't be sent right now. Please try again later."] };
   }

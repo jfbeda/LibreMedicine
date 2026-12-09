@@ -61,8 +61,8 @@ export default function TermsPage() {
         </li>
         <li>Every edit is kept in a public history, and anyone signed in can restore an earlier version.</li>
         <li>
-          Site admins can delete questions and remove content that breaks these terms, and can close accounts that
-          repeatedly or seriously break them.
+          Site admins can delete questions and remove content that breaks these terms, and can suspend or close accounts
+          that repeatedly or seriously break them.
         </li>
         <li>
           To report something that needs an admin, such as a copied question or an image that identifies a patient, use

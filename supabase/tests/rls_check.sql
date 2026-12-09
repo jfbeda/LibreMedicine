@@ -23,6 +23,7 @@
 --   0022_username_at_signup.sql: the username from the sign-up form lands on the profile
 --   0023_feedback.sql: anyone can send feedback, rate-limited; only admins read it or mark it done
 --   0024_delete_my_account.sql: people delete only their own account; questions stay, credited "Anonymous"
+--   0025_suspend_users.sql: only admins suspend; suspended accounts can't write anything public
 -- Run it after every migration has been run.
 --
 -- How to run: paste the whole file into the Supabase SQL Editor and click Run.
@@ -2036,6 +2037,208 @@ begin
   end;
   if not refused then
     raise exception 'FAIL: the last admin could delete their own account';
+  end if;
+end $$;
+
+reset role;
+
+-- Suspending abusive users (0025_suspend_users.sql). A is the only admin here
+-- (from the check above). J writes a question, is suspended by A, and then can't
+-- write anything public, but can still practise; unsuspended, J can write again.
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'rls-test-j@example.invalid', '{"username":"Writer J"}');
+
+set local role authenticated;
+
+do $$
+declare
+  refused boolean;
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa","role":"authenticated"}', true);
+  perform public.save_question('rls-check-suspend-001',
+    '{"id": "rls-check-suspend-001", "stem": "one", "author": "Writer J"}', 'Written');
+  perform public.save_question('rls-check-suspend-001',
+    '{"id": "rls-check-suspend-001", "stem": "two", "author": "Writer J"}', 'Edited');
+
+  -- J can't unsuspend or suspend anyone, or set the column directly.
+  refused := false;
+  begin
+    perform public.set_user_suspended('22222222-2222-2222-2222-222222222222', true);
+  exception when others then
+    refused := sqlerrm like 'Only admins%';
+  end;
+  if not refused then
+    raise exception 'FAIL: a non-admin could suspend someone';
+  end if;
+  refused := false;
+  begin
+    update public.profiles set suspended_at = now() where id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+  exception when others then
+    refused := sqlerrm like 'Use set_user_suspended%';
+  end;
+  if not refused then
+    raise exception 'FAIL: a user could set suspended_at directly';
+  end if;
+
+  -- A (admin) can't suspend themselves, but can suspend J.
+  perform set_config('request.jwt.claims',
+    '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+  refused := false;
+  begin
+    perform public.set_user_suspended('11111111-1111-1111-1111-111111111111', true);
+  exception when others then
+    refused := sqlerrm like 'You can''t suspend yourself%';
+  end;
+  if not refused then
+    raise exception 'FAIL: an admin could suspend themselves';
+  end if;
+  perform public.set_user_suspended('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', true);
+end $$;
+
+reset role;
+
+do $$
+begin
+  if (select suspended_at from public.profiles where id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa') is null then
+    raise exception 'FAIL: set_user_suspended did not suspend J';
+  end if;
+end $$;
+
+-- Admins can't be suspended: make B an admin for a moment.
+update public.profiles set role = 'admin' where id = '22222222-2222-2222-2222-222222222222';
+
+set local role authenticated;
+
+do $$
+declare
+  refused boolean := false;
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+  begin
+    perform public.set_user_suspended('22222222-2222-2222-2222-222222222222', true);
+  exception when others then
+    refused := sqlerrm like 'Admins can''t be suspended%';
+  end;
+  if not refused then
+    raise exception 'FAIL: an admin could be suspended';
+  end if;
+  -- A suspended person can't be made an admin.
+  refused := false;
+  begin
+    update public.profiles set role = 'admin' where id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+  exception when others then
+    refused := sqlerrm like 'A suspended account can''t be an admin%';
+  end;
+  if not refused then
+    raise exception 'FAIL: a suspended person could be made an admin';
+  end if;
+end $$;
+
+reset role;
+update public.profiles set role = 'user' where id = '22222222-2222-2222-2222-222222222222';
+set local role authenticated;
+
+-- Suspended J: every public write is refused with SQLSTATE LMSUS.
+do $$
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa","role":"authenticated"}', true);
+
+  begin
+    perform public.save_question('rls-check-suspend-002',
+      '{"id": "rls-check-suspend-002", "stem": "new", "author": "Writer J"}', 'Written');
+    raise exception 'FAIL: a suspended user could write a question';
+  exception when sqlstate 'LMSUS' then null;
+  end;
+  begin
+    perform public.save_question('rls-check-suspend-001',
+      '{"id": "rls-check-suspend-001", "stem": "vandal", "author": "Writer J"}', 'Edited');
+    raise exception 'FAIL: a suspended user could edit a question';
+  exception when sqlstate 'LMSUS' then null;
+  end;
+  begin
+    perform public.revert_question('rls-check-suspend-001', 1, 'Restore while suspended');
+    raise exception 'FAIL: a suspended user could restore a version';
+  exception when sqlstate 'LMSUS' then null;
+  end;
+  begin
+    insert into public.ratings (question_id, stars) values ('rls-check-suspend-001', 5);
+    raise exception 'FAIL: a suspended user could rate a question';
+  exception when sqlstate 'LMSUS' then null;
+  end;
+  begin
+    insert into public.difficulty_votes (question_id, level) values ('rls-check-suspend-001', 3);
+    raise exception 'FAIL: a suspended user could vote on difficulty';
+  exception when sqlstate 'LMSUS' then null;
+  end;
+  begin
+    insert into public.reports (question_id, reason, details) values ('rls-check-suspend-001', 'other', 'x');
+    raise exception 'FAIL: a suspended user could send an error report';
+  exception when sqlstate 'LMSUS' then null;
+  end;
+  begin
+    perform public.submit_feedback('other', 'rls-check: while suspended');
+    raise exception 'FAIL: a suspended user could send feedback';
+  exception when sqlstate 'LMSUS' then null;
+  end;
+  begin
+    perform public.save_tag_description('rls-check-suspend-tag', 'Vandalism');
+    raise exception 'FAIL: a suspended user could edit a tag description';
+  exception when sqlstate 'LMSUS' then null;
+  end;
+  begin
+    update public.profiles set display_name = 'Vandal' where id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+    raise exception 'FAIL: a suspended user could change their username';
+  exception when sqlstate 'LMSUS' then null;
+  end;
+  begin
+    insert into storage.objects (bucket_id, name)
+    values ('question-images', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/rlschecksuspended.png');
+    raise exception 'FAIL: a suspended user could upload an image';
+  exception when insufficient_privilege then null;
+  end;
+
+  -- Practising still works, and J can see that they're suspended.
+  insert into public.attempts (question_id, chosen, correct) values ('rls-check-suspend-001', 'A', true);
+  if not public.is_suspended() then
+    raise exception 'FAIL: is_suspended() is false for a suspended user';
+  end if;
+
+  -- Another user isn't affected.
+  perform set_config('request.jwt.claims',
+    '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+  if public.is_suspended() then
+    raise exception 'FAIL: is_suspended() is true for someone who isn''t suspended';
+  end if;
+  insert into public.ratings (question_id, stars) values ('rls-check-suspend-001', 4);
+
+  -- A unsuspends J, and J can write again.
+  perform set_config('request.jwt.claims',
+    '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+  perform public.set_user_suspended('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', false);
+  perform set_config('request.jwt.claims',
+    '{"sub":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa","role":"authenticated"}', true);
+  perform public.save_question('rls-check-suspend-003',
+    '{"id": "rls-check-suspend-003", "stem": "back", "author": "Writer J"}', 'Written');
+end $$;
+
+reset role;
+set local role anon;
+
+do $$
+declare
+  refused boolean := false;
+begin
+  perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+  begin
+    perform public.set_user_suspended('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', true);
+  exception when insufficient_privilege then
+    refused := true;
+  end;
+  if not refused then
+    raise exception 'FAIL: a logged-out visitor can call set_user_suspended';
   end if;
 end $$;
 

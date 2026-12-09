@@ -1,6 +1,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
+import { suspendedOr } from "@/lib/auth/suspension";
 import { getCurrentUser } from "@/lib/auth/user";
 import { BANK_TAG } from "@/lib/questions/data";
 import { isAutoTag, TAG_PATTERN, tagDescriptionProblems } from "@/lib/questions/tags";
@@ -22,7 +23,9 @@ export async function saveTagDescription(tag: string, text: string): Promise<Des
     console.error("Could not save tag description:", error.message);
     return {
       ok: false,
-      error: /Too many saves/.test(error.message) ? error.message : "The description couldn't be saved right now.",
+      error: /Too many saves/.test(error.message)
+        ? error.message
+        : suspendedOr(error, "The description couldn't be saved right now."),
     };
   }
   updateTag(BANK_TAG);

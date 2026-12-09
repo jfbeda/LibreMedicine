@@ -739,7 +739,7 @@ The owner asked for an Android app and an iPhone app. The plan is in `docs/MOBIL
   Google Play's and Apple's rules for apps with user content expect terms people agree to (found in 30.4 and 31.3). Write a short, plain-English `/terms` page in the style of the privacy page: what LibreMedicine is (a study aid, not clinical advice), the licences people's contributions are released under (CC BY-SA 4.0 for questions), what isn't allowed (copied questions from paid banks, patient-identifiable images, abuse), how moderation works, and the contact address. Mark it clearly as a draft for the owner to check (log it in BLOCKERS.md), link it from the footer, the sign-up form ("By creating an account you agree to the terms"), and the store packs; add it to public paths and the a11y check.
   Done when: the page exists and is linked, the checks pass, and the owner's review is in BLOCKERS.md.
 
-- [ ] **32.4 Admins can suspend abusive users**
+- [x] **32.4 Admins can suspend abusive users**
   Apple's user-content rule asks for a way to block abusive users (found in 31.3). Add a migration with a `suspended_at` column on profiles (set only by admins, through a SECURITY DEFINER function), make row level security refuse writes (questions, edits, reports, ratings, feedback, uploads) from suspended accounts, add Suspend and Unsuspend to the admin People page, and tell a suspended person on the Account page. Extend `rls_check.sql`. Add a BLOCKERS line for running the migration.
   Done when: suspended accounts can't write anything (checked in `rls_check.sql`), admins can suspend and unsuspend, and the checks pass.
 

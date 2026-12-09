@@ -24,6 +24,7 @@ export type Database = {
           role: UserRole;
           created_at: string;
           updated_at: string;
+          suspended_at: string | null;
         };
         Insert: {
           id: string;
@@ -31,6 +32,7 @@ export type Database = {
           role?: UserRole;
           created_at?: string;
           updated_at?: string;
+          suspended_at?: string | null;
         };
         Update: {
           id?: string;
@@ -38,6 +40,7 @@ export type Database = {
           role?: UserRole;
           created_at?: string;
           updated_at?: string;
+          suspended_at?: string | null;
         };
         Relationships: [];
       };
@@ -421,6 +424,11 @@ export type Database = {
       /** 0024: deletes the caller's own account; their questions stay, credited "Anonymous". */
       delete_my_account: {
         Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
+      is_suspended: { Args: Record<PropertyKey, never>; Returns: boolean };
+      set_user_suspended: {
+        Args: { p_user: string; p_suspended: boolean };
         Returns: undefined;
       };
       submit_feedback: {

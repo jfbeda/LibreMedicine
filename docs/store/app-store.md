@@ -5,7 +5,7 @@ _Drafted 9 December 2026 (task 31.3). Everything here is a draft for the owner t
 ## Before you start
 
 - The **Apple Developer Program** (yearly fee; an individual account shows your own name as the seller, and an organisation account needs a D-U-N-S number).
-- Migrations **0022 to 0024** run on the live database. Account deletion (0024) is required: apps that let people create an account must let them delete it in the app.
+- Migrations **0022 to 0025** run on the live database (0025 lets admins suspend abusive users). Account deletion (0024) is required: apps that let people create an account must let them delete it in the app.
 - The live address confirmed (BLOCKERS.md, "Confirm the app's address").
 - A **reviewer account** (see "Review notes").
 
@@ -86,7 +86,7 @@ The daily reminder time stays on the phone and isn't collected.
 >
 > Sign-in is by email and password only. The app offers no third-party or social login, so Sign in with Apple isn't required.
 >
-> User-generated content: every question has "Report an error"; three reports take a question out of rotation until it's fixed; every edit is kept in a public history and anyone signed in can restore an earlier version; admins can delete questions. Contact: libremedicine@gmail.com.
+> User-generated content: every question has "Report an error"; three reports take a question out of rotation until it's fixed; every edit is kept in a public history and anyone signed in can restore an earlier version; admins can delete questions and suspend abusive users. Contact: libremedicine@gmail.com.
 >
 > Terms of use, which people agree to when creating an account: <live address>/terms
 >
@@ -97,7 +97,7 @@ The daily reminder time stays on the phone and isn't collected.
 ## Things App Review may raise
 
 - **"Just a website" (guideline 4.2, minimum functionality).** Apps that only wrap a website are often rejected. The app adds reminders, the share sheet, swipe navigation, an offline screen and a phone-shaped layout, and the review note lists them. If it's still rejected, the likely next step is offline practice (a follow-up in TODO.md).
-- **User-generated content (guideline 1.2).** Apple asks apps with user content for a way to filter objectionable material, a way to report it, **a way to block abusive users**, and published contact details. Reporting, moderation and the contact address exist; the terms of use are at `<live address>/terms` (a draft to check; people agree to them when creating an account). **There's no way to block or suspend a user yet**: a follow-up in TODO.md; consider doing it before submitting.
+- **User-generated content (guideline 1.2).** Apple asks apps with user content for a way to filter objectionable material, a way to report it, **a way to block abusive users**, and published contact details. Reporting, moderation and the contact address exist; the terms of use are at `<live address>/terms` (a draft to check; people agree to them when creating an account). Admins can suspend abusive users from the People page (migration 0025).
 - **Medical apps (guideline 1.4.1).** The app gives no diagnosis or treatment advice to patients; the description says it's a study aid. If asked, explain it's exam revision for students.
 
 ## Screenshots

@@ -1,6 +1,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
+import { suspendedOr } from "@/lib/auth/suspension";
 import { QUALITY_TAG } from "@/lib/quality/community";
 import { getCurrentUser } from "@/lib/auth/user";
 import { checkAnswer, type AnswerReveal } from "@/lib/questions/answer";
@@ -172,7 +173,7 @@ export async function rateQuestion(
     );
     if (error) {
       console.error("Could not save rating:", error.message);
-      return { ok: false, error: "Your rating couldn't be saved. Please try again later." };
+      return { ok: false, error: suspendedOr(error, "Your rating couldn't be saved. Please try again later.") };
     }
     updateTag(QUALITY_TAG);
     return { ok: true };
@@ -197,7 +198,7 @@ export async function voteDifficulty(questionId: string, level: number): Promise
     // A duplicate means they already voted: treat as done.
     if (error && error.code !== "23505") {
       console.error("Could not save difficulty vote:", error.message);
-      return { ok: false, error: "Your answer couldn't be saved. Please try again later." };
+      return { ok: false, error: suspendedOr(error, "Your answer couldn't be saved. Please try again later.") };
     }
     return { ok: true };
   } catch (error) {
@@ -224,7 +225,7 @@ export async function reportError(questionId: string, input: ReportInput): Promi
     const { error } = await supabase.from("reports").insert({ question_id: question.id, ...parsed.report });
     if (error) {
       console.error("Could not save report:", error.message);
-      return { ok: false, problems: ["Your report couldn't be saved right now. Please try again later."] };
+      return { ok: false, problems: [suspendedOr(error, "Your report couldn't be saved right now. Please try again later.")] };
     }
     updateTag(QUALITY_TAG);
     return { ok: true };

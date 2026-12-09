@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
+import { suspendedOr } from "@/lib/auth/suspension";
 import { redirect } from "next/navigation";
 import { deleteAccountError, isDeleteConfirmed } from "@/lib/auth/delete-account";
 import { getCurrentUser } from "@/lib/auth/user";
@@ -19,7 +20,7 @@ export async function saveUsername(_prev: AccountState, formData: FormData): Pro
 
   const supabase = await createClient();
   const { error } = await supabase.from("profiles").update({ display_name: parsed.username }).eq("id", user.id);
-  if (error) return { error: "Your username couldn't be saved. Please try again." };
+  if (error) return { error: suspendedOr(error, "Your username couldn't be saved. Please try again.") };
   revalidatePath("/account");
   return { message: `Saved. You'll be credited as ${parsed.username}.` };
 }

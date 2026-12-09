@@ -6,7 +6,7 @@ _Drafted 9 December 2026 (task 30.4). Everything here is a draft for the owner t
 
 - A **Google Play developer account** (one-off registration fee, identity check). Personal accounts created recently must run a **closed test** with a minimum number of testers for a couple of weeks before the app can go to production; the Play Console shows the exact current numbers.
 - A signed **App Bundle**: see "Releasing on Google Play" in `mobile/README.md`.
-- Migrations **0022 to 0024** run on the live database (account deletion, 0024, is required by Play).
+- Migrations **0022 to 0025** run on the live database (account deletion, 0024, is required by Play).
 - The live address confirmed (BLOCKERS.md, "Confirm the app's address").
 
 ## Store listing
@@ -62,7 +62,7 @@ Suggested screenshots, in order: the home page; a question before answering; the
 **Target audience and content:** 18 and over (medical students and doctors). Not designed for children.
 
 **Content rating questionnaire (IARC):** category "Reference, news or educational". Answer honestly; points that matter:
-- **User-generated content:** yes. Users write and edit questions and upload images. There's moderation: "Report an error" on every question, three reports take a question out of rotation, anyone signed in can restore an earlier version, and admins can delete questions.
+- **User-generated content:** yes. Users write and edit questions and upload images. There's moderation: "Report an error" on every question, three reports take a question out of rotation, anyone signed in can restore an earlier version, and admins can delete questions and suspend abusive users.
 - **Users can interact or exchange content with each other:** check what the questionnaire means by this. There's no chat or messaging; questions and edits are public.
 - **Medical images:** clinical images may appear in questions (for example, a rash or an X-ray).
 - No violence, gambling, purchases, location sharing or unrestricted web browsing (links open in the phone's browser).

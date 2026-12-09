@@ -34,6 +34,10 @@ Open **Moderation** (in the header when you're an admin) every few days:
 
 Open the question, click **History**, and use **Restore this version** on the last good version, with a short note on why (it starts as "Restored the version from …"). Anyone signed in can do this once migration 0015 has run; until then, only admins. Nothing is lost: the restore is saved as a new version, credited to whoever restored it, and counts towards the 30-saves-an-hour limit.
 
+### Suspend someone abusive
+
+Once migration 0025 has run, open **People** (admin menu) and click **Suspend** next to the person. They can still sign in and practise, but can't write, edit, restore, rate, report, upload images, change their username or send feedback, and their Account page says so (with the contact address). Undo their changes as above. **Unsuspend** reverses it. Admins can't be suspended (change their role first), and you can't suspend yourself. To remove someone completely, delete them in Supabase (**Authentication**, **Users**) after anonymising as below.
+
 ### Handle a deletion request
 
 Once migration 0024 has run, people delete their own account from the **Account** page ("Delete my account", typing DELETE to confirm), and their question credits change to "Anonymous" automatically. If someone emails instead, first suggest the Account page; if they can't log in, do it for them with the steps below.

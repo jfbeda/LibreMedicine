@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ContactLink } from "@/components/ContactLink";
 import { UsernamePrompt } from "@/components/UsernamePrompt";
-import { getCurrentUser, getMyDisplayName } from "@/lib/auth/user";
+import { getAmISuspended, getCurrentUser, getMyDisplayName } from "@/lib/auth/user";
 import { KeyboardShortcuts } from "./KeyboardShortcuts";
 import { DeleteAccountForm } from "./DeleteAccountForm";
 import { ReminderSetting } from "./ReminderSetting";
@@ -17,13 +17,25 @@ export const metadata: Metadata = { title: "Account · LibreMedicine" };
 async function Account() {
   const user = await getCurrentUser();
   if (!user) return <p className="notice">Please log in to see your account.</p>;
-  const [follows, username] = await Promise.all([getMyFollows(), getMyDisplayName()]);
+  const [follows, username, suspended] = await Promise.all([getMyFollows(), getMyDisplayName(), getAmISuspended()]);
   return (
     <div className="stack">
       {user.email && (
         <p className="muted">
           Signed in as {user.email} (never shown publicly). See our <Link href="/privacy">privacy notice</Link>.
         </p>
+      )}
+      {suspended && (
+        <div className="notice" role="note">
+          <p>
+            <strong>Your account is suspended.</strong> You can still sign in and practise, but you can&apos;t write,
+            edit, rate or report questions, change your username or send feedback, because an admin found it broke
+            the <Link href="/terms">terms of use</Link>.
+          </p>
+          <p>
+            If you think this is a mistake, email <ContactLink subject="My LibreMedicine account was suspended" />.
+          </p>
+        </div>
       )}
       <UsernamePrompt username={username} onAccountPage />
       <UsernameForm current={username} />
