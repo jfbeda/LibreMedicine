@@ -701,7 +701,7 @@ The owner asked for an Android app and an iPhone app. The plan is in `docs/MOBIL
   Building needs JDK 21 and the Android SDK (this Mac has Java 16 and an SDK with only platform-tools). If they can be installed in the user's home folder without admin rights, do so (log what and where), then build a debug APK with Gradle (`./gradlew assembleDebug`) and record its size. If not, write the exact install and build steps in `mobile/README.md` and a BLOCKERS.md line. Keep build outputs out of git (the project folder syncs to Google Drive, so say how to keep big build folders small).
   Done when: a debug APK builds, or the steps and the blocker are written down.
 
-- [ ] **30.3 Android release build and signing**
+- [x] **30.3 Android release build and signing**
   Set up release signing that reads the upload key's details from a gitignored `keystore.properties` (never committed), and document in `mobile/README.md` how the owner creates the upload key, builds the release bundle (`bundleRelease`, .aab), and keeps the key safe (losing it is serious). Add a BLOCKERS.md line.
   Done when: the release build is configured, the steps are documented, and no secret is in git.
 

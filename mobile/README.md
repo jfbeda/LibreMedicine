@@ -124,3 +124,32 @@ This Mac doesn't have the tools yet (it has Java 16; the build needs Java 21 and
 What to check on a phone: the icon and splash screen, signing in with email and password, answering a question, the back button, Share on a question, turning on the daily reminder on the Account page (and that tapping it opens Practise), and the offline screen (turn on airplane mode and reopen the app).
 
 **Google Drive note:** this project folder syncs to Google Drive, and an Android build writes a few hundred MB into `android/app/build/` and `android/.gradle/` (both are ignored by git). Run `cd android && ./gradlew clean` after building to remove them, or keep a copy of the project outside Google Drive for building.
+
+## Releasing on Google Play
+
+Google Play needs an **Android App Bundle** (`.aab`) signed with your **upload key**. With Play App Signing (the default for new apps), Google keeps the key that signs what people download; your upload key only proves uploads come from you, and Google can reset it if it's lost. Still, treat it like a password.
+
+**Once: make the upload key.** With Java 21 set up as in "Building the Android app":
+
+```sh
+mkdir -p ~/keys
+keytool -genkeypair -v -keystore ~/keys/libremedicine-upload.jks -alias upload \
+  -keyalg RSA -keysize 2048 -validity 10000
+```
+
+It asks for a password and your name. Keep the `.jks` file **outside this project folder** (it syncs to Google Drive and is a git repository), and save the file and password in your password manager.
+
+**Once: tell the build about it.** Copy `android/keystore.properties.example` to `android/keystore.properties` and fill in the path and passwords. That file is ignored by git; never commit it.
+
+**Each release:**
+
+1. Raise `versionCode` by 1 (and set `versionName`, such as `1.0.1`) in `android/app/build.gradle`.
+2. Build the bundle:
+   ```sh
+   cd mobile
+   npx cap sync android
+   cd android && ./gradlew bundleRelease
+   ```
+3. Upload `android/app/build/outputs/bundle/release/app-release.aab` in the Play Console (start with **Internal testing**; see `docs/store/google-play.md`).
+
+Without `keystore.properties`, release builds come out unsigned and Play refuses them; debug builds don't need it.
