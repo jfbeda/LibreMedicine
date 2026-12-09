@@ -15,6 +15,7 @@ import { estimateOf, optionEntries, type Question } from "@/lib/questions/types"
 import { getQuestion } from "@/lib/questions/data";
 import { difficultyDisplay, type DifficultyDisplay } from "@/lib/difficulty/elo";
 import { getDifficultyData } from "@/lib/difficulty/data";
+import { milestoneCount } from "@/lib/donate/milestone";
 import { parseRating, shouldAskForRating } from "@/lib/quality/prompt";
 import { parseReport, type ReportInput } from "@/lib/reports/report";
 import { createClient } from "@/lib/supabase/server";
@@ -82,7 +83,10 @@ export type AnswerExtras = {
   distribution?: AnswerDistribution;
   difficulty?: DifficultyDisplay;
   askRating: boolean;
-  /** How many answers this person has saved in all, for the thank-you every 100 (27.1). */
+  /**
+   * How many different questions this person has answered, for the thank-you every 100
+   * (27.1, 35.1); only set when this was their first answer to this question.
+   */
   answerCount?: number;
 };
 
@@ -104,14 +108,16 @@ export async function getAnswerExtras(questionId: string): Promise<AnswerExtras>
     // The sign-in check runs alongside: every query here is limited by the database's
     // own rules (signed-in only, and your own ratings), and nothing is
     // returned unless the check passes.
-    const [user, versioned, renames, rated, difficulty, answers] = await Promise.all([
+    const [user, versioned, renames, rated, difficulty, questionsAnswered, tries] = await Promise.all([
       getCurrentUser(),
       supabase.rpc("answer_choice_counts_by_version", { p_question_id: question.id }),
       supabase.rpc("question_option_renames", { p_question_id: question.id }),
       supabase.from("ratings").select("question_id").eq("question_id", question.id).limit(1),
       getDifficultyData(),
-      // A count only (no rows); RLS counts just this person's answers, this one included.
-      supabase.from("attempts").select("question_id", { count: "exact", head: true }),
+      // Different questions this person has answered, this one included (migration 0028).
+      supabase.rpc("my_answered_question_count"),
+      // A count only (no rows); RLS counts just this person's answers to this question.
+      supabase.from("attempts").select("question_id", { count: "exact", head: true }).eq("question_id", question.id),
     ]);
     time("queries together");
     if (!user) return none;
@@ -134,7 +140,10 @@ export async function getAnswerExtras(questionId: string): Promise<AnswerExtras>
     // Difficulty to show: measured once enough people have answered, otherwise the estimate.
     const measured = difficulty.measured.get(question.id);
     const shown = difficultyDisplay(estimateOf(question), measured);
-    const answerCount = answers.error || answers.count === null ? undefined : answers.count;
+    const answerCount = milestoneCount(
+      questionsAnswered.error || typeof questionsAnswered.data !== "number" ? undefined : questionsAnswered.data,
+      tries.error || tries.count === null ? undefined : tries.count,
+    );
     return { distribution, difficulty: shown, askRating, answerCount };
   } catch (error) {
     console.error("Could not load answer extras:", error);

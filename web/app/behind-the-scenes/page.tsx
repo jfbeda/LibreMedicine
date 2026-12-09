@@ -189,8 +189,8 @@ export default function BehindTheScenesPage() {
           Practise link takes you back to where you left off.
         </li>
         <li>
-          Every {MILESTONE_EVERY} answers, a thank-you note appears once, remembered in your browser rather than on our
-          servers.
+          Every {MILESTONE_EVERY} different questions you answer, a thank-you note appears once (going back over old
+          questions doesn&apos;t count), remembered in your browser rather than on our servers.
         </li>
         <li>
           Right and wrong are always shown with words and symbols, not colour alone, and the site&apos;s pages are

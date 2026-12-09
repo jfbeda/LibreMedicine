@@ -420,6 +420,8 @@ export type Database = {
         Returns: undefined;
       };
       is_suspended: { Args: Record<PropertyKey, never>; Returns: boolean };
+      /** 0028: how many different questions the caller has answered. */
+      my_answered_question_count: { Args: Record<PropertyKey, never>; Returns: number };
       /** 0027: whether nobody else has this username (case-insensitive). */
       username_available: { Args: { p_name: string }; Returns: boolean };
       set_user_suspended: {

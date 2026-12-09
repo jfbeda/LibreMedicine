@@ -26,6 +26,7 @@
 --   0025_suspend_users.sql: only admins suspend; suspended accounts can't write anything public
 --   0026_drop_tag_follows.sql: the tag_follows table is gone
 --   0027_unique_usernames.sql: usernames are unique, ignoring capitals; sign-up skips a taken one
+--   0028_answered_question_count.sql: counts the caller's own different questions answered
 -- Run it after every migration has been run.
 --
 -- How to run: paste the whole file into the Supabase SQL Editor and click Run.
@@ -2252,6 +2253,47 @@ begin
     raise exception 'FAIL: sign-up gave a new account a username someone else has';
   end if;
 end $$;
+
+-- ===========================================================================
+-- Different questions answered (0028_answered_question_count.sql). L answers one
+-- question twice and another once: 2 questions. Only your own answers count.
+-- ===========================================================================
+
+insert into auth.users (id, email) values ('cccccccc-cccc-cccc-cccc-cccccccccccc', 'rls-check-l@example.invalid');
+
+set local role authenticated;
+
+do $$
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"cccccccc-cccc-cccc-cccc-cccccccccccc","role":"authenticated"}', true);
+  insert into public.attempts (question_id, chosen, correct) values ('rls-check-count-001', 'A', false);
+  insert into public.attempts (question_id, chosen, correct) values ('rls-check-count-001', 'B', true);
+  insert into public.attempts (question_id, chosen, correct) values ('rls-check-count-002', 'A', true);
+  if public.my_answered_question_count() <> 2 then
+    raise exception 'FAIL: my_answered_question_count() gave %, expected 2', public.my_answered_question_count();
+  end if;
+end $$;
+
+reset role;
+set local role anon;
+
+do $$
+declare
+  refused boolean := false;
+begin
+  perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+  begin
+    perform public.my_answered_question_count();
+  exception when insufficient_privilege then
+    refused := true;
+  end;
+  if not refused then
+    raise exception 'FAIL: a logged-out visitor can call my_answered_question_count';
+  end if;
+end $$;
+
+reset role;
 
 -- Only reached if every check above passed.
 select 'ALL CHECKS PASSED' as result;

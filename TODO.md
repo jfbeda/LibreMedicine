@@ -824,6 +824,12 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   A plain-English page linked in the footer after "Feedback" that explains how difficulty is measured and the other clever parts: quality ranking, taking questions out of rotation, the answer bars, letters that follow re-sorted options, versions and edit conflicts, instant results. Every number on it must match the code (read the constants, don't guess). Public, and in the a11y check.
   Done when: the page is live in the footer, accurate, and the checks pass.
 
+### Phase 35: Owner requests (9 Dec 2026)
+
+- [x] **35.1 Thank-you note every 100 different questions**
+  The note counted every saved answer, so re-answering counted. Count different questions answered (migration 0028, `my_answered_question_count()`), and show it only when the answer reaching the milestone is a first answer to that question.
+  Done when: re-answers don't count, the checks pass, and the migration is in BLOCKERS.md.
+
 ## Parked (not active: do not start these)
 
 When you are ready for the next stage, change a bullet to `- [ ]`.

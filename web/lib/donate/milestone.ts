@@ -1,11 +1,12 @@
 /**
- * The thank-you and donation prompt every 100 answers (27.1). Pure, so it's tested
+ * The thank-you and donation prompt every 100 questions (27.1). Pure, so it's tested
  * without a browser; the localStorage side is in milestone-store.ts.
  *
- * It counts every saved answer (attempt rows), not distinct questions, because answering
- * the same question again is still practice. It shows on the exact milestone only (100,
- * 200, …): if an answer wasn't saved and the count skipped one, that milestone is missed
- * rather than shown late, which is the less annoying failure.
+ * It counts different questions answered, not answers (35.1, the owner's choice):
+ * answering a question again doesn't count, and the note only appears on a first answer
+ * to a question (see milestoneCount). It shows on the exact milestone only (100, 200, …):
+ * if an answer wasn't saved and the count skipped one, that milestone is missed rather
+ * than shown late, which is the less annoying failure.
  */
 export const MILESTONE_EVERY = 100;
 export const DONATE_URL = "https://buymeacoffee.com/jack_beda";
@@ -24,6 +25,15 @@ export function parseShownMilestones(raw: string | null): number[] {
   } catch {
     return [];
   }
+}
+
+/**
+ * The count to check for a milestone after an answer: the number of different questions
+ * answered, but only when this answer was the person's first to this question (so going
+ * back over old questions never brings the note up). Undefined means "don't check".
+ */
+export function milestoneCount(questionsAnswered: number | undefined, triesAtThisQuestion: number | undefined) {
+  return triesAtThisQuestion === 1 ? questionsAnswered : undefined;
 }
 
 export function shouldShowMilestone(count: number | undefined, shown: number[]): boolean {

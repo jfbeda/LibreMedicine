@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  milestoneCount,
   isMilestone,
   milestoneHeading,
   parseShownMilestones,
@@ -59,5 +60,14 @@ describe("milestoneHeading", () => {
   it("names the count, with a thousands separator", () => {
     expect(milestoneHeading(100)).toBe("You've done 100 questions so far!");
     expect(milestoneHeading(1200)).toBe("You've done 1,200 questions so far!");
+  });
+});
+
+describe("milestoneCount (35.1)", () => {
+  it("counts different questions, and only on a first answer to this question", () => {
+    expect(milestoneCount(100, 1)).toBe(100);
+    expect(milestoneCount(100, 2)).toBeUndefined(); // going back over an old question
+    expect(milestoneCount(undefined, 1)).toBeUndefined(); // before migration 0028
+    expect(milestoneCount(100, undefined)).toBeUndefined();
   });
 });
