@@ -14,6 +14,7 @@ import {
   NEW_MIN_RATINGS,
 } from "@/lib/quality/ranking";
 import { MIN_RESPONSES } from "@/lib/questions/distribution";
+import { DonatePreview } from "./DonatePreview";
 
 export const metadata: Metadata = {
   title: "Behind the scenes · LibreMedicine",
@@ -190,7 +191,7 @@ export default function BehindTheScenesPage() {
         </li>
         <li>
           Every {MILESTONE_EVERY} different questions you answer, a thank-you note appears once (going back over old
-          questions doesn&apos;t count), remembered in your browser rather than on our servers.
+          questions doesn&apos;t count), remembered in your browser rather than on our servers. <DonatePreview />
         </li>
         <li>
           Right and wrong are always shown with words and symbols, not colour alone, and the site&apos;s pages are
