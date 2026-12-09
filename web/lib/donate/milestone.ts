@@ -64,8 +64,12 @@ export const WRITE_PROMPT_MESSAGE =
   "Every question here was written by someone using the site, just like you. If there's a topic you know well, or one " +
   "you wish had more questions, why not write one? Others will get to practise with it, and anyone can improve it later.";
 
-export const MILESTONE_MESSAGE =
-  "Thanks for using LibreMedicine. LibreMedicine is free to use, but it's not free to run: if you think " +
-  `you've gotten at least £1 of value out of the last ${MILESTONE_EVERY} questions you have done, please consider ` +
-  "a small donation to keep the project going, especially for those for whom paying for question banks is " +
-  "simply not an option.";
+/** The thank-you's text, naming the running total (the owner's choice): "the last 200 questions" at 200. */
+export function milestoneMessage(count: number): string {
+  return (
+    "Thanks for using LibreMedicine. LibreMedicine is free to use, but it's not free to run: if you think " +
+    `you've gotten at least £1 of value out of the last ${count.toLocaleString("en-GB")} questions you have done, ` +
+    "please consider a small donation to keep the project going, especially for those for whom paying for " +
+    "question banks is simply not an option."
+  );
+}

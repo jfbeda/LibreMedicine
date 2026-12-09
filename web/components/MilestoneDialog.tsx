@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import {
   DONATE_URL,
-  MILESTONE_MESSAGE,
   WRITE_PROMPT_MESSAGE,
   milestoneHeading,
+  milestoneMessage,
   type MilestoneKind,
 } from "@/lib/donate/milestone";
 
@@ -48,7 +48,7 @@ export function MilestoneDialog({
           <span aria-hidden="true">{kind === "donate" ? "🎉 " : "✍️ "}</span>
           {milestoneHeading(count)}
         </h2>
-        <p id="milestone-message">{kind === "donate" ? MILESTONE_MESSAGE : WRITE_PROMPT_MESSAGE}</p>
+        <p id="milestone-message">{kind === "donate" ? milestoneMessage(count) : WRITE_PROMPT_MESSAGE}</p>
         <div className="row">
           {kind === "donate" ? (
             <a className="button" href={DONATE_URL} target="_blank" rel="noopener noreferrer">

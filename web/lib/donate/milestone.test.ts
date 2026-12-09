@@ -4,6 +4,7 @@ import {
   isMilestone,
   milestoneHeading,
   milestoneKind,
+  milestoneMessage,
   parseShownMilestones,
   shouldShowMilestone,
   withShownMilestone,
@@ -76,5 +77,12 @@ describe("milestoneCount (35.1)", () => {
     expect(milestoneCount(100, 2)).toBeUndefined(); // going back over an old question
     expect(milestoneCount(undefined, 1)).toBeUndefined(); // before migration 0028
     expect(milestoneCount(100, undefined)).toBeUndefined();
+  });
+});
+
+describe("milestoneMessage", () => {
+  it("names the running total", () => {
+    expect(milestoneMessage(200)).toContain("out of the last 200 questions you have done");
+    expect(milestoneMessage(1200)).toContain("out of the last 1,200 questions");
   });
 });
