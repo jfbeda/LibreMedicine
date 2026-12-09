@@ -31,6 +31,21 @@ async function getBankRows(): Promise<BankRow[]> {
   return (data ?? []) as BankRow[];
 }
 
+/**
+ * When each site question was added and last changed (37.4, for sorting the Questions
+ * page), cached with the bank. Questions only in files have no entry. Null if unavailable.
+ */
+export async function getQuestionDates(): Promise<Record<string, { createdAt: string; updatedAt: string }> | null> {
+  "use cache";
+  cacheTag(BANK_TAG);
+  cacheLife("hours");
+  const supabase = createPublicClient();
+  if (!supabase) return null;
+  const { data, error } = await supabase.from("bank_questions").select("id, created_at, updated_at");
+  if (error || !data) return null;
+  return Object.fromEntries(data.map((r) => [r.id, { createdAt: r.created_at, updatedAt: r.updated_at }]));
+}
+
 /** Ids of questions an admin deleted (24.8). Empty if unavailable (before migration 0021). */
 async function getDeletedIds(): Promise<Set<string>> {
   const supabase = createPublicClient();

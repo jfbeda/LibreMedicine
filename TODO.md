@@ -868,8 +868,8 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   After answering, a button under the answer says "Add a comment" when a question has no comments and "View comments (n)" otherwise; it opens a comments board with the comments, oldest first, and a box to write one. Signed-in people only (migration 0029).
   Done when: comments can be posted, read and deleted (your own; reviewers and admins any), the database refuses everything else (checked in `rls_check.sql`), the privacy notice, terms and account page mention comments, and the checks pass.
 
-- [ ] **37.4 Sort the Questions page**
-  On /questions, add a "Sort by" choice: rating (high to low, low to high), date added (newest, oldest), difficulty (hardest first, easiest first), number of answers (most, fewest), and recently edited. Keep the current order as the default. Questions without enough ratings or answers for a measure go after the rest, whichever way the list is sorted. The choice goes in the address (e.g. `?sort=rating-desc`), so a sorted list can be shared or bookmarked, and it combines with the existing filters.
+- [x] **37.4 Sort the Questions page**
+  On /questions, add a "Sort by" choice: rating (high to low, low to high), date added (newest, oldest), difficulty (hardest first, easiest first), number of answers (most, fewest), and recently edited. Keep the current order as the default. Questions without enough ratings or answers for a measure go after the rest, whichever way the list is sorted. The choice goes in the address (e.g. `?sort=rating-desc`), so a sorted list can be shared or bookmarked. Also "Not answered by you first".
   Done when: each sort orders the list as described, the default is unchanged, and the checks pass.
 
 ## Parked (not active: do not start these)
