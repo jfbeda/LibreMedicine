@@ -52,6 +52,13 @@ You need:
       ```
 
    3. Save. The link now goes to the app's `/auth/confirm` page. This uses the **Site URL** from step 5, so keep that set to the address people actually use.
+5. Do the same for the **forgot password** email. In **Emails** (or **Email Templates**), choose **Reset password** (or **Reset Password**), replace `{{ .ConfirmationURL }}` with the line below, and save:
+
+   ```text
+   {{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password
+   ```
+
+   The link then signs the person in and opens the page where they choose a new password. Without this change, the link still works, but only in the browser where they asked for it.
 
 Supabase's built-in email sender only sends a few emails an hour and is meant for testing. With real testers, sign-up and confirmation emails would start failing, so set up your own email sender before inviting people:
 

@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { NOT_CONFIGURED_MESSAGE, friendlyAuthError, loginErrorPath } from "@/lib/auth/errors";
 import { googleLoginEnabled } from "@/lib/auth/google";
+import { RESET_EMAIL_SENT_MESSAGE, RESET_PASSWORD_PATH } from "@/lib/auth/password";
 import { safeNextPath } from "@/lib/auth/redirect";
 import { USERNAME_TAKEN_MESSAGE, parseUsername } from "@/lib/auth/username";
 import { isUsernameTaken } from "@/lib/auth/user";
@@ -69,6 +70,28 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
   if (data.session) redirect(next);
 
   return { message: "Check your email for a link to confirm your account, then sign in." };
+}
+
+/**
+ * Emails a link to choose a new password (37.1). The link signs the person in and
+ * opens /reset-password. Says the same thing whether or not the account exists.
+ */
+export async function requestPasswordReset(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  if (!isSupabaseConfigured()) return { error: NOT_CONFIGURED_MESSAGE };
+  const email = String(formData.get("email") ?? "").trim();
+  if (!email) return { error: "Enter your email address." };
+
+  const supabase = await createClient();
+  const origin = await getOrigin();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(RESET_PASSWORD_PATH)}`,
+  });
+  // Only a rate limit is shown: anything else could reveal whether the account exists.
+  if (error?.code === "over_email_send_rate_limit" || error?.code === "over_request_rate_limit") {
+    return { error: friendlyAuthError(error) };
+  }
+  if (error) console.error("Password reset email failed:", error.message);
+  return { message: RESET_EMAIL_SENT_MESSAGE };
 }
 
 export async function signInWithGoogle(formData: FormData): Promise<void> {

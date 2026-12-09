@@ -37,7 +37,8 @@ export const LOGIN_ERROR_MESSAGES = {
   over_request_rate_limit: "Too many attempts. Please wait a few minutes and try again.",
   over_email_send_rate_limit: "Too many attempts. Please wait a few minutes and try again.",
   provider_disabled: "This sign-in method is not turned on yet.",
-  otp_expired: "This link has expired or has already been used. Sign in, or request a new link by signing up again.",
+  otp_expired:
+    "This link has expired or has already been used. Sign in, or get a new link by signing up again or using \"Forgot your password?\".",
   access_denied: "Sign-in was cancelled or refused. Please try again.",
   bad_code_verifier:
     "This sign-in link must be opened in the same browser you started in. Please try again from that browser.",

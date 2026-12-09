@@ -37,6 +37,13 @@ async function Account() {
       <UsernamePrompt username={username} onAccountPage />
       <UsernameForm current={username} />
 
+      <section aria-labelledby="password" className="stack">
+        <h2 id="password">Password</h2>
+        <p>
+          <Link href="/reset-password">Change your password</Link>
+        </p>
+      </section>
+
       <ReminderSetting />
       <KeyboardShortcuts />
 

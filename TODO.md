@@ -856,6 +856,10 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   Pull every question from the site, and for those whose explanation still has a paragraph per option (\answer1…, \correct…, "C: …"), move each paragraph into that option's box, as the editor's "Move each option's lines into its own box" button does. Keep the paragraph about the correct answer in the explanation where moving it would leave an empty explanation without every wrong option explained (36.8). Write the changes back to the site as minor edits, so each question keeps its history.
   Done when: the files are converted and valid, and the SQL that saves them on the site is ready for the owner (in BLOCKERS.md).
 
+- [x] **37.1 "Forgot your password?"**
+  The sign-in form links to a page that emails a link to choose a new password; the link signs the person in and opens a page to set it. The account page links to the same page to change a password.
+  Done when: both pages work, the reset form doesn't reveal whether an account exists, the Supabase email template step is in docs/SETUP-supabase.md, and the checks pass.
+
 ## Parked (not active: do not start these)
 
 When you are ready for the next stage, change a bullet to `- [ ]`.

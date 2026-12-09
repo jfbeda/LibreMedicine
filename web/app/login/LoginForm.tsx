@@ -97,6 +97,9 @@ export function LoginForm({
             <span>Password</span>
             <input name="password" type="password" autoComplete="current-password" minLength={8} required />
           </label>
+          <p className="small">
+            <Link href="/forgot-password">Forgot your password?</Link>
+          </p>
           <p>
             <button type="submit" className="button" disabled={busy}>
               {signingIn ? "Signing in…" : "Sign in"}
