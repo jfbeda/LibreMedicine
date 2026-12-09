@@ -6,7 +6,6 @@ Purpose: things that can't be finished without the owner (accounts, keys, decisi
 
 The steps before a beta, in order, are in `docs/BETA-CHECKLIST.md`.
 
-- **Push the rewritten history** (task 26.8). Every past commit was rewritten on 9 Dec 2026, at the owner's request, to use libremedicine@gmail.com (as author and committer, and in file text), so all commit ids changed. GitHub still has the old history. Needs: the owner to run `git push --force -u origin main` (Claude's force-push was blocked by the permission settings). Until then, don't `git pull`, which would merge the old history back in. A backup of the repository from before the rewrite is in `~/LibreMedicine-before-email-rewrite.bundle`.
 - **Build and try the Android app** (task 30.2). This Mac has Java 16 and no Android SDK, and installing the SDK means accepting Google's SDK licence, so the app hasn't been built here. Needs: the owner to install Android Studio (it includes Java 21 and asks for the licence), then follow "Building the Android app" in `mobile/README.md` (`npm run build:android`) and try the listed things on a phone or emulator. Note: `cap add android` already downloaded Gradle 9.8.2 (about 570 MB) into `~/.gradle`.
 - **Make the Android upload key** (task 30.3). Release builds are signed with an upload key that only the owner should hold. Needs: the owner to create it with `keytool` and fill in `mobile/android/keystore.properties` (from the `.example` next to it), as in "Releasing on Google Play" in `mobile/README.md`. Keep the key outside the project folder and backed up.
 - **Publish on Google Play** (task 30.4). Needs: the owner to register a Google Play developer account (one-off fee and identity check), create the app, fill in the listing, content rating and Data safety form from `docs/store/google-play.md`, create a reviewer test account, take phone screenshots, and go through internal then closed testing. A terms of use page is a follow-up in TODO.md.
@@ -18,6 +17,7 @@ The steps before a beta, in order, are in `docs/BETA-CHECKLIST.md`.
 
 ## Resolved
 
+- **Old email on past commits** (task 26.8). Resolved 9 Dec 2026, at the owner's request: every past commit was rewritten to use libremedicine@gmail.com (author, committer and file text) and the owner force-pushed it to GitHub. All commit ids changed; a backup from before is in `~/LibreMedicine-before-email-rewrite.bundle`.
 - **Save the moved option explanations on the site** (task 36.9). Resolved 9 Dec 2026: the owner ran `supabase/one-off/2026-12-09_move_option_reasons.sql`.
 - **Confirm the app's address** (task 29.1). Resolved 9 Dec 2026: the owner confirmed the live address is `https://libremedicine.vercel.app`, which is what the apps already use.
 - **Check the terms of use** (task 32.3). Resolved 9 Dec 2026: the owner has checked `/terms`.
