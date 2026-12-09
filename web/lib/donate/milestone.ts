@@ -70,6 +70,7 @@ export function milestoneMessage(count: number): string {
     "Thanks for using LibreMedicine. LibreMedicine is free to use, but it's not free to run: if you think " +
     `you've gotten at least £1 of value out of the last ${count.toLocaleString("en-GB")} questions you have done, ` +
     "please consider a small donation to keep the project going, especially for those for whom paying for " +
-    "question banks is simply not an option."
+    "question banks is simply not an option. All of the donations we receive go to keeping the website and " +
+    "the project running."
   );
 }
