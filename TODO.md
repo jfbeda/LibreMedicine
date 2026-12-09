@@ -810,7 +810,7 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   Change "Open source, code and questions" to "Creative Commons questions, open source code".
   Done when: the front page shows the new wording.
 
-- [ ] **33.16 Check everything after Phase 33**
+- [x] **33.16 Check everything after Phase 33**
   Run every check, update docs/STATUS.md, remind the owner about migrations to run, and add any follow-ups as new `- [ ]` tasks. Then tick this task.
   Done when: all checks pass and follow-ups are listed.
 
@@ -873,3 +873,8 @@ Found during Phases 27 to 31 (9 Dec 2026), needing the owner's accounts or decis
 - Push notifications (for example "someone edited your question"), which need Firebase and Apple push keys from the owner's accounts
 - iPad layout and screenshots, if the owner wants the iPhone app listed for iPad too
 - A donation link inside the apps, if the store rules allow it (the popup is hidden in the apps today; Apple 3.1.1 and Google Play's payments policy)
+
+Found during Phase 33 (9 Dec 2026):
+
+- The phone apps are paused until the website has a user base (owner's decision). The Android and iPhone projects in `mobile/` are kept as they are; building and publishing them is in BLOCKERS.md.
+- A clean-up migration that drops `difficulty_votes` and `question_difficulty_votes()` (unused since 33.9), together with the review-model leftovers listed under Phase 16, so the owner runs one migration instead of two
