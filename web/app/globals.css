@@ -735,26 +735,6 @@ kbd {
   flex: 1;
 }
 
-.tag-card .follow-button {
-  align-self: flex-start;
-}
-
-.your-tags {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.5rem;
-  max-width: 32rem;
-}
-
-.follow-button {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-}
-
 /* Tag descriptions (task 20.7). */
 .tag-card-description {
   color: var(--foreground);
@@ -1332,7 +1312,7 @@ label.option:hover {
   gap: 0.5rem 1rem;
 }
 
-/* Practise: Your tags, Most used tags and More tags as groups inside the Topics box (20.3, 23.2). */
+/* Practise: Most used tags and More tags as groups inside the Topics box (20.3, 23.2). */
 .practice-form .topic-group {
   margin: 0;
   padding: 0;

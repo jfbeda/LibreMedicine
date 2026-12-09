@@ -30,7 +30,7 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>How you practise:</strong> the answers you give, the ratings and &ldquo;how hard was this?&rdquo;
-          votes you choose to give, the tags you follow, and when.
+          votes you choose to give, and when.
         </li>
         <li>
           <strong>What you contribute:</strong> questions you write, edits you make, images you upload, and error
@@ -102,7 +102,7 @@ export default function PrivacyPage() {
         <li>
           You can delete your account yourself, straight away, from the <Link href="/account">Account</Link> page
           (or ask us to, by contacting <ContactLink subject="Data request" />). Deleting your account removes your
-          email, username, answers, ratings, votes, the tags you follow, error reports and feedback. Questions and edits
+          email, username, answers, ratings, votes, error reports and feedback. Questions and edits
           you made stay in the bank but are no longer linked to your account, and where a question you wrote credits
           you by name, the credit becomes &ldquo;Anonymous&rdquo;.
         </li>

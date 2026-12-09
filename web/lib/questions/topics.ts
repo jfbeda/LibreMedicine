@@ -32,22 +32,13 @@ export function topTagSummaries(counts: TagCount[], limit = TOP_TAGS_LIMIT): Top
   return tagSummaries(counts).slice(0, limit);
 }
 
-/**
- * Practise's tag groups: "Your tags" (followed tags that have questions, in the order
- * they were followed, task 20.8), then the most used other tags, then every other tag
- * under "More tags". No tag appears twice.
- */
+/** Practise's tag groups: the most used tags, then every other tag under "More tags". */
 export function practiceSections(
   counts: TagCount[],
-  follows: string[],
   limit = PRACTICE_TOP_TAGS,
-): { yourTags: TopicSummary[]; topTags: TopicSummary[]; moreTags: TopicSummary[] } {
+): { topTags: TopicSummary[]; moreTags: TopicSummary[] } {
   const all = tagSummaries(counts);
-  const byTag = new Map(all.map((t) => [t.tag, t]));
-  const yourTags = [...new Set(follows)].flatMap((tag) => byTag.get(tag) ?? []);
-  const followed = new Set(yourTags.map((t) => t.tag));
-  const rest = all.filter((t) => !followed.has(t.tag));
-  return { yourTags, topTags: rest.slice(0, limit), moreTags: rest.slice(limit) };
+  return { topTags: all.slice(0, limit), moreTags: all.slice(limit) };
 }
 
 /**

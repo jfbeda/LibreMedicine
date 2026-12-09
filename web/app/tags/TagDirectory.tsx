@@ -2,16 +2,12 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { filterTags, isAutoTag } from "@/lib/questions/tags";
-import { FollowButton } from "./FollowButton";
+import { filterTags } from "@/lib/questions/tags";
 
 type Row = { tag: string; label: string; count: number; description?: string };
 
-/**
- * The tag list with a filter box. Every tag links to its questions. With `follows`
- * (the signed-in user's followed tags, task 20.8), each card also has a Follow toggle.
- */
-export function TagDirectory({ tags, follows }: { tags: Row[]; follows?: string[] }) {
+/** The tag list with a filter box. Every tag links to its questions. */
+export function TagDirectory({ tags }: { tags: Row[] }) {
   const [query, setQuery] = useState("");
   const shown = filterTags(tags, query);
 
@@ -46,7 +42,6 @@ export function TagDirectory({ tags, follows }: { tags: Row[]; follows?: string[
                 </span>
                 {t.description && <span className="small tag-card-description">{t.description}</span>}
               </Link>
-              {follows && !isAutoTag(t.tag) && <FollowButton tag={t.tag} initial={follows.includes(t.tag)} />}
             </li>
           ))}
         </ul>

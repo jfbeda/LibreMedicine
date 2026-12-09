@@ -106,20 +106,17 @@ function MoreTags({
 }
 
 export function PracticeForm({
-  yourTags = [],
   topTags,
   moreTags = [],
   ticked = [],
   initialMatch = "any",
   tagSets,
 }: {
-  /** Tags the user follows (20.8), shown first. */
-  yourTags?: TopicSummary[];
   /** The most used other tags. */
   topTags: TopicSummary[];
   /** Every other tag, under "More tags" (23.2). */
   moreTags?: TopicSummary[];
-  /** Tags ticked when the form loads: from the address (20.5, 23.3), or the followed tags. */
+  /** Tags ticked when the form loads, from the address (20.5, 23.3). */
   ticked?: string[];
   /** Any or all of the ticked tags, from ?match= (23.3). */
   initialMatch?: TagMatch;
@@ -175,7 +172,6 @@ export function PracticeForm({
           any of them or all of them.
         </p>
         <div className="stack">
-          <TopicBoxes legend="Your tags" topics={yourTags} ticked={tickedAtStart} counts={counts} />
           <TopicBoxes legend="Most used tags" topics={topTags} ticked={tickedAtStart} counts={counts} />
           <MoreTags topics={moreTags} ticked={tickedAtStart} counts={counts} />
           <fieldset className="topic-group">

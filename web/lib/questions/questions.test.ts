@@ -86,7 +86,7 @@ describe("tags instead of specialties (23.2)", () => {
   });
 });
 
-describe("practiceSections (20.8, 23.2)", () => {
+describe("practiceSections (23.2)", () => {
   const counts = [
     { tag: "respiratory", count: 4 },
     { tag: "drug-interactions", count: 3 },
@@ -94,17 +94,8 @@ describe("practiceSections (20.8, 23.2)", () => {
     { tag: "needs-reference", count: 2 },
   ];
 
-  it("puts followed tags first, in follow order, then the most used, then the rest under More tags", () => {
-    const s = practiceSections(counts, ["bronchiolitis", "respiratory", "not-in-bank"], 1);
-    expect(s.yourTags.map((t) => t.tag)).toEqual(["bronchiolitis", "respiratory"]);
-    expect(s.yourTags[1]).toEqual({ tag: "respiratory", label: "Respiratory", total: 4 });
-    expect(s.topTags.map((t) => t.tag)).toEqual(["drug-interactions"]);
-    expect(s.moreTags).toEqual([]);
-  });
-
   it("offers every tag somewhere, exactly once, without automatic tags", () => {
-    const s = practiceSections(counts, [], 2);
-    expect(s.yourTags).toEqual([]);
+    const s = practiceSections(counts, 2);
     expect(s.topTags.map((t) => t.tag)).toEqual(["respiratory", "drug-interactions"]);
     expect(s.moreTags.map((t) => t.tag)).toEqual(["bronchiolitis"]);
   });

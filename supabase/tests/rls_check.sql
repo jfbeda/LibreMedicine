@@ -17,13 +17,14 @@
 --   0015_restore_for_all.sql: anyone signed in can restore a version, rate-limited and credited
 --   0016_tag_synonyms.sql: only admins merge tags; questions get new versions; synonyms are public
 --   0017_tag_descriptions.sql: anyone signed in edits descriptions, with history and an hourly limit
---   0018_tag_follows.sql: follows are private; users change only their own
+--   0018_tag_follows.sql: removed again by 0026_drop_tag_follows.sql
 --   0019_edit_conflicts.sql and 0020_restore_renames.sql: saves from out-of-date pages; restore renames
 --   0021_delete_questions.sql: only admins delete and undo; deleted ids are public, reasons aren't
 --   0022_username_at_signup.sql: the username from the sign-up form lands on the profile
 --   0023_feedback.sql: anyone can send feedback, rate-limited; only admins read it or mark it done
 --   0024_delete_my_account.sql: people delete only their own account; questions stay, credited "Anonymous"
 --   0025_suspend_users.sql: only admins suspend; suspended accounts can't write anything public
+--   0026_drop_tag_follows.sql: the tag_follows table is gone
 -- Run it after every migration has been run.
 --
 -- How to run: paste the whole file into the Supabase SQL Editor and click Run.
@@ -1461,64 +1462,15 @@ end $$;
 reset role;
 
 -- ===========================================================================
--- Following tags (0018_tag_follows.sql). Follows are private to each user.
+-- Following tags was removed (0026_drop_tag_follows.sql): the table is gone.
 -- ===========================================================================
 
-set local role authenticated;
-
 do $$
 begin
-  perform set_config('request.jwt.claims',
-    '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
-  insert into public.tag_follows (tag) values ('asthma'), ('copd');
-  if (select count(*) from public.tag_follows) <> 2 then
-    raise exception 'FAIL: a user could not follow tags';
-  end if;
-  begin
-    insert into public.tag_follows (user_id, tag) values ('44444444-4444-4444-4444-444444444444', 'asthma');
-    raise exception 'FAIL: a user followed a tag for someone else';
-  exception when others then
-    if sqlerrm like 'FAIL:%' then raise; end if;
-  end;
-  begin
-    insert into public.tag_follows (tag) values ('needs-reference');
-    raise exception 'FAIL: needs-reference could be followed';
-  exception when others then
-    if sqlerrm like 'FAIL:%' then raise; end if;
-  end;
-  delete from public.tag_follows where tag = 'copd';
-  if (select count(*) from public.tag_follows) <> 1 then
-    raise exception 'FAIL: a user could not unfollow a tag';
-  end if;
-
-  -- D can't see or remove B's follows.
-  perform set_config('request.jwt.claims',
-    '{"sub":"44444444-4444-4444-4444-444444444444","role":"authenticated"}', true);
-  if exists (select 1 from public.tag_follows) then
-    raise exception 'FAIL: a user can see someone else''s follows';
-  end if;
-  delete from public.tag_follows where tag = 'asthma';
-  perform set_config('request.jwt.claims',
-    '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
-  if not exists (select 1 from public.tag_follows where tag = 'asthma') then
-    raise exception 'FAIL: a user removed someone else''s follow';
+  if to_regclass('public.tag_follows') is not null then
+    raise exception 'FAIL: tag_follows still exists (run 0026_drop_tag_follows.sql)';
   end if;
 end $$;
-
-reset role;
-set local role anon;
-
-do $$
-begin
-  begin
-    perform 1 from public.tag_follows;
-    raise exception 'FAIL: a logged-out visitor can read follows';
-  exception when others then
-    if sqlerrm like 'FAIL:%' then raise; end if;
-  end;
-end $$;
-
-reset role;
 
 -- ===========================================================================
 -- Edit conflicts (0019_edit_conflicts.sql). E, a fresh user (the others have used

@@ -751,7 +751,7 @@ The owner asked for an Android app and an iPhone app. The plan is in `docs/MOBIL
 
 The owner wants to focus on the website for now; the apps wait until there is a user base.
 
-- [ ] **33.1 Fix the infinite recursion in tag_follows policies**
+- [x] **33.1 Fix the infinite recursion in tag_follows policies**
   Running `rls_check.sql` on the live database failed with `42P17: infinite recursion detected in policy for relation "tag_follows"` on `insert into public.tag_follows`. Find the policy that refers back to its own table, fix it in a new migration, and make `rls_check.sql` run to the end. (33.12 removes following tags from the site, but the table and check must still work, or be dropped cleanly.)
   Done when: the policy no longer refers to itself, and the migration is in BLOCKERS.md for the owner to run.
 
@@ -798,7 +798,7 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   In "Location (optional)" and "Exam (optional)" on the question form, add an "Add location…" / "Add exam…" option where the writer can type a new one, which then appears in the dropdown for everyone.
   Done when: a new value can be added and appears in the dropdown afterwards, and the checks pass.
 
-- [ ] **33.13 Remove following tags**
+- [x] **33.13 Remove following tags**
   Following a tag failed with "That tag couldn't be followed (you can follow up to 50)". The owner doesn't need the feature: remove the Follow button and everything that uses it on the site.
   Done when: no Follow button or followed-tags feature remains on the site, and the checks pass.
 

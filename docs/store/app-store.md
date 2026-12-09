@@ -70,7 +70,7 @@ Based on what the site actually stores (see `web/app/privacy/page.tsx` and the m
 | Identifiers: **User ID** | Yes | Yes | App functionality |
 | User content: **Photos or videos** | Yes (only images people choose to upload to a question) | Yes | App functionality |
 | User content: **Other user content** | Yes (questions, edits, error reports, feedback, the chosen username) | Yes | App functionality |
-| Usage data: **Product interaction** | Yes (answers, ratings, votes, tags followed) | Yes | App functionality, analytics (question difficulty and ranking) |
+| Usage data: **Product interaction** | Yes (answers, ratings, votes) | Yes | App functionality, analytics (question difficulty and ranking) |
 | Location, health, financial, contacts, browsing history, search history, diagnostics, sensitive info | No | | |
 
 The daily reminder time and the questions saved for offline practice stay on the phone and aren't collected. Answers given offline are sent later and counted under Product interaction, like any other answer.

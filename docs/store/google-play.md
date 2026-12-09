@@ -84,7 +84,7 @@ Based on what the site actually stores (see `web/app/privacy/page.tsx` and the d
 | Personal info: **Name** | Yes | Optional | Account management, app functionality | The username people choose; shown only if they credit themselves on a question |
 | Personal info: **User IDs** | Yes | Yes | Account management | The account's internal id |
 | Photos and videos: **Photos** | Yes | Optional | App functionality | Only images people choose to upload to a question; location and camera data are removed in the browser before upload |
-| App activity: **App interactions** | Yes | Yes (answers), optional (ratings, votes, tags followed) | App functionality, analytics (difficulty and ranking) | Answers are private; only totals are public |
+| App activity: **App interactions** | Yes | Yes (answers), optional (ratings, votes) | App functionality, analytics (difficulty and ranking) | Answers are private; only totals are public |
 | App activity: **Other user-generated content** | Yes | Optional | App functionality | Questions, edits, error reports, feedback |
 | Location, contacts, financial, health, messages, audio, files, calendar, web history, device IDs | No | | | |
 | App info and performance: **Crash logs / diagnostics** | No | | | The app collects none. (The hosting provider keeps short-lived server logs.) |
