@@ -34,13 +34,18 @@ The full design, including the reasons behind it, is in [PLAN.md](PLAN.md).
 | Validator and its tests | Done: [scripts/validate_questions.py](scripts/validate_questions.py), [scripts/tests/](scripts/tests/) |
 | Questions | 33 files in [questions/](questions/), including 20 seed questions written by Claude ([docs/seed-questions.md](docs/seed-questions.md)), plus more written on the live site |
 | Question quality checklist | For writers and editors: [docs/question-quality-checklist.md](docs/question-quality-checklist.md) |
-| Web app | Built in [web/](web/) and live on Vercel: sign-up with a username, "try 10 questions" without an account, practice sessions you can leave and resume, community tags, question pages with keyboard shortcuts, per-option explanations and linked citations, progress (including how much of the bank you've done), ratings, difficulty, writing and editing questions (with history and images), downvoting, error reports, a feedback form and admin moderation |
-| Database | Migrations with row level security in [supabase/migrations/](supabase/migrations/), checked by [supabase/tests/rls_check.sql](supabase/tests/rls_check.sql). Migrations 0001 to 0021 are live; the newest, 0022 and 0023, are still to run |
+| Web app | Built in [web/](web/) and live on Vercel: sign-up with a username, "try 10 questions" without an account, practice sessions you can leave and resume, community tags, question pages with keyboard shortcuts, per-option explanations and linked citations, progress (including how much of the bank you've done), ratings, difficulty, writing and editing questions (with history and images), downvoting, error reports, a feedback form, admin moderation, self-service account deletion, and a thank-you and donation prompt every 100 questions |
+| Database | Migrations with row level security in [supabase/migrations/](supabase/migrations/), checked by [supabase/tests/rls_check.sql](supabase/tests/rls_check.sql). Migrations 0001 to 0021 are live; the newest, 0022 to 0024, are still to run |
+| Phone apps | Android and iPhone projects in [mobile/](mobile/): see [Apps](#apps) below. Ready to build; not built or published yet |
 | Setup guides for the owner | [Supabase](docs/SETUP-supabase.md), [Vercel](docs/SETUP-vercel.md), [local database](docs/SETUP-local-database.md) |
 | Decisions waiting for the owner | [docs/OPEN-DECISIONS.md](docs/OPEN-DECISIONS.md) |
 | Beta launch steps | [docs/BETA-CHECKLIST.md](docs/BETA-CHECKLIST.md) |
 
 Work in progress is tracked in [TODO.md](TODO.md). Choices made along the way are logged in [DECISIONS.md](DECISIONS.md), and things waiting on the project owner are in [BLOCKERS.md](BLOCKERS.md).
+
+## Apps
+
+The Android and iPhone apps are a thin [Capacitor](https://capacitorjs.com) shell around the live website, so every website update reaches the apps straight away. They add an offline screen, a daily practice reminder, the phone's share sheet, swipe-back and the Android back button. How to build, sign and release them is in [mobile/README.md](mobile/README.md); store listing drafts are in [docs/store/](docs/store/); why it's built this way is in [docs/MOBILE-PLAN.md](docs/MOBILE-PLAN.md).
 
 ## Repository layout
 
@@ -50,6 +55,7 @@ schema/         JSON Schema for a question file
 scripts/        Validator and its tests
 docs/           Format spec, quality checklist, seed question list, design docs, status
 web/            Next.js web app (see web/README.md)
+mobile/         Android and iPhone apps (see mobile/README.md)
 supabase/       Database migrations and security checks
 .github/        Automatic checks on every push (GitHub Actions)
 PLAN.md         Project plan

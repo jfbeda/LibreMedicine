@@ -49,7 +49,7 @@ These go in BLOCKERS.md as they come up:
 - **Apple Developer Program** (yearly fee) and **Xcode** (free, from the Mac App Store; needs an Apple ID) to build and publish the iPhone app. Xcode isn't installed on this Mac, so the iPhone app can be prepared but not built here.
 - **Signing keys**: the Android upload key and Apple certificates belong to the owner and must never be committed.
 - **A reviewer account**: Apple asks for a demo login for App Review.
-- **Store listings**: screenshots, final description and age rating answers (drafts will be in `docs/`).
+- **Store listings**: screenshots, final description and age rating answers (drafts are in `docs/store/`).
 - **Migrations**: account deletion needs a new migration.
 
 ## Order of work
@@ -62,3 +62,14 @@ These go in BLOCKERS.md as they come up:
 6. Phase 32: check everything and list follow-ups.
 
 Each task is committed on its own, so nothing is lost if work stops part-way.
+
+## How it turned out (9 December 2026)
+
+Built as planned, with these differences and details:
+
+- **Neither app has been built yet.** The Android build needs the Android SDK, and installing it means accepting Google's licence, which is the owner's call; the iPhone build needs Xcode. Both projects are committed and ready, with step-by-step instructions in `mobile/README.md`.
+- **iPhone project uses Swift Package Manager**, not CocoaPods (Capacitor's default now), so there's no `pod install`.
+- **Swipe-back on iPhone** needed a few lines of Swift (`ios/App/App/CapacitorView.swift`), since Capacitor has no setting for it.
+- **Android drops the exact-alarm permission**: the daily reminder doesn't need to fire to the second, and Google Play restricts that permission.
+- **The donation popup** is hidden inside the apps, as planned; it only appears on the website.
+- **New things the stores expect** that came up along the way: a terms of use page (Google Play and Apple, for user content) and a way to block abusive users (Apple). Both are follow-ups in TODO.md.

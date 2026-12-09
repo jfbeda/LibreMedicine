@@ -725,9 +725,27 @@ The owner asked for an Android app and an iPhone app. The plan is in `docs/MOBIL
 
 ### Phase 32: Wrap up the apps
 
-- [ ] **32.1 Check everything after Phases 27 to 31**
+- [x] **32.1 Check everything after Phases 27 to 31**
   Run every check (validator, pytest, lint, type-check, tests, build, a11y, and the Android build if 30.2 set it up), update docs/STATUS.md and README.md ("What exists today", and a short "Apps" section pointing at `mobile/README.md`), and make sure docs/MOBILE-PLAN.md matches what was built. Add follow-up work as new `- [ ]` tasks under "Follow-ups" (likely: a terms of use page, which Google Play's user-content policy expects (found in 30.4); Google sign-in through the phone's browser with Sign in with Apple; push notifications; offline practice; a way for admins to block or suspend abusive users, which Apple's user-content rule expects (found in 31.3)). Then tick this task.
   Done when: all checks pass, the docs match, and follow-ups are listed.
+
+### Follow-ups from Phases 27 to 31 (found in 32.1, 9 Dec 2026)
+
+- [ ] **32.2 Run the app shell's tests in CI**
+  `.github/workflows/ci.yml` runs the question checks and the website's checks but not `mobile/`. Add a step (or job) that runs `npm ci` and `npm test` in `mobile/`, with the same Node version as the web job.
+  Done when: the workflow runs the mobile tests, and the YAML is valid.
+
+- [ ] **32.3 Terms of use page**
+  Google Play's and Apple's rules for apps with user content expect terms people agree to (found in 30.4 and 31.3). Write a short, plain-English `/terms` page in the style of the privacy page: what LibreMedicine is (a study aid, not clinical advice), the licences people's contributions are released under (CC BY-SA 4.0 for questions), what isn't allowed (copied questions from paid banks, patient-identifiable images, abuse), how moderation works, and the contact address. Mark it clearly as a draft for the owner to check (log it in BLOCKERS.md), link it from the footer, the sign-up form ("By creating an account you agree to the terms"), and the store packs; add it to public paths and the a11y check.
+  Done when: the page exists and is linked, the checks pass, and the owner's review is in BLOCKERS.md.
+
+- [ ] **32.4 Admins can suspend abusive users**
+  Apple's user-content rule asks for a way to block abusive users (found in 31.3). Add a migration with a `suspended_at` column on profiles (set only by admins, through a SECURITY DEFINER function), make row level security refuse writes (questions, edits, reports, ratings, feedback, uploads) from suspended accounts, add Suspend and Unsuspend to the admin People page, and tell a suspended person on the Account page. Extend `rls_check.sql`. Add a BLOCKERS line for running the migration.
+  Done when: suspended accounts can't write anything (checked in `rls_check.sql`), admins can suspend and unsuspend, and the checks pass.
+
+- [ ] **32.5 Offline practice in the apps**
+  Strengthens the apps against Apple's "just a website" rule (4.2) and helps on the Tube. A small set of questions (for example the last practice session's, or 20 best-rated) saved on the phone for answering without a connection, with answers queued and sent when back online. Needs a design first, because answers are checked on the server today so the correct answer never reaches the phone early: write it up in DECISIONS.md (what's stored, how the answer stays hidden or why it's acceptable offline), then build it.
+  Done when: the design is logged, the app can answer saved questions in airplane mode, and queued answers are sent on reconnecting.
 
 ## Parked (not active: do not start these)
 
@@ -781,3 +799,10 @@ Found during Phase 19 (28 Nov 2026):
 
 - Run `supabase/tests/rls_check.sql` against a local database in CI, so SQL changes such as 0013 are tested before the owner runs them (needs Docker and the Supabase CLI; see docs/SETUP-local-database.md)
 - Offer to convert explanations in the older "B: …" line style to placeholders when a question is opened in the editor, since the editor now numbers its option boxes
+
+Found during Phases 27 to 31 (9 Dec 2026), needing the owner's accounts or decisions:
+
+- Google sign-in inside the apps, through the phone's browser (Google blocks it in app web views), together with Sign in with Apple, which Apple then requires (needs Google Cloud and Apple Developer setup; owner's decision)
+- Push notifications (for example "someone edited your question"), which need Firebase and Apple push keys from the owner's accounts
+- iPad layout and screenshots, if the owner wants the iPhone app listed for iPad too
+- A donation link inside the apps, if the store rules allow it (the popup is hidden in the apps today; Apple 3.1.1 and Google Play's payments policy)
