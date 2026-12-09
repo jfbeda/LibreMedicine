@@ -830,6 +830,28 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   The note counted every saved answer, so re-answering counted. Count different questions answered (migration 0028, `my_answered_question_count()`), and show it only when the answer reaching the milestone is a first answer to that question.
   Done when: re-answers don't count, the checks pass, and the migration is in BLOCKERS.md.
 
+### Phase 36: Owner requests (9 Dec 2026)
+
+- [x] **36.1 Preview the milestone notes**
+  "See the note" links on Behind the scenes open the real notes; fix the note closing itself straight away in development.
+  Done when: the notes open from Behind the scenes and stay open.
+
+- [x] **36.2 Write-a-question note every 20 questions**
+  At 20, 40, 60, 80, 120… different questions, a note suggests writing a question, linking to Write a question; 100, 200… keep the thank-you.
+  Done when: the right note shows at each milestone, and the checks pass.
+
+- [x] **36.3–36.6 New wording for both notes**
+  The owner's wording, with the running total ("the last 200 questions") and where donations go.
+  Done when: the notes read as the owner asked.
+
+- [x] **36.7 Fix the failing App shell check on GitHub**
+  The CI "App shell" job failed: `node --test test/` works on Node 26 (used locally) but not Node 24 (used by GitHub), which treats the folder as a file. Use a file pattern instead. Also move GitHub's checkout and setup actions to their Node 24 versions, which clears the deprecation warnings.
+  Done when: the app shell tests pass on Node 24 and Node 26.
+
+- [ ] **36.8 Allow no explanation when every wrong option is explained**
+  On the question form, the explanation may be left empty as long as every "Why is option X wrong" box is filled. Keep it required otherwise. Apply the same rule in the question checker (`scripts/validate_questions.py` and the schema), so saved and exported questions agree.
+  Done when: a question with all wrong options explained and no explanation saves, passes the validator and displays well; one missing either is refused with a clear message; and the checks pass.
+
 ## Parked (not active: do not start these)
 
 When you are ready for the next stage, change a bullet to `- [ ]`.
