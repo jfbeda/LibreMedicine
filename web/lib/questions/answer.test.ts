@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkAnswer, isOptionOf } from "./answer";
+import { answerKeyOf, checkAnswer, isOptionOf, revealFromKey } from "./answer";
 import type { Question } from "./types";
 
 const question = {
@@ -41,5 +41,14 @@ describe("each option's reason (26.5)", () => {
 
   it("is absent for older questions", () => {
     expect(checkAnswer(question, "A")).not.toHaveProperty("optionExplanations");
+  });
+});
+
+describe("instant reveal from the answer key (33.8)", () => {
+  it("gives exactly what the server's check gives, for every option", () => {
+    const key = answerKeyOf(question);
+    for (const letter of ["A", "B", "C", "D"] as const) {
+      expect(revealFromKey(key, letter)).toEqual(checkAnswer(question, letter));
+    }
   });
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { sessionFromUrl } from "@/lib/practice/saved-session";
 import { clearSavedSession, saveSession } from "@/lib/practice/saved-session-store";
@@ -60,12 +60,34 @@ export function SessionProgress({ questionId }: { questionId: string }) {
 export function NextQuestion({ questionId, topics }: { questionId: string; topics: TopicNext[] }) {
   const s = useSession(questionId);
   const params = useSearchParams();
+  const router = useRouter();
   const back = chooseBack({
     inSession: Boolean(s),
     from: params.get("from"),
     topic: params.get("topic"),
     tags: topics.map((t) => t.tag),
   });
+  const current = back.kind === "topic" ? topics.find((t) => t.tag === back.tag) : undefined;
+
+  // Where "Next question" (or "See results") leads, if anywhere.
+  const nextHref =
+    back.kind === "my-questions"
+      ? null
+      : s
+        ? s.nextId
+          ? `/questions/${s.nextId}?${s.query}`
+          : `/practice/results?${s.query}`
+        : current?.nextId
+          ? `/questions/${current.nextId}?topic=${current.tag}`
+          : null;
+
+  // Start loading the next question while this one is being read (33.8), even if the
+  // button is still below the fold, so it opens at once. Not the results page: loaded
+  // now, it would miss the answer about to be given. Prefetching only runs in production.
+  const prefetchNext = Boolean(nextHref?.startsWith("/questions/"));
+  useEffect(() => {
+    if (nextHref && prefetchNext) router.prefetch(nextHref);
+  }, [router, nextHref, prefetchNext]);
 
   if (back.kind === "my-questions") {
     return (
@@ -79,27 +101,20 @@ export function NextQuestion({ questionId, topics }: { questionId: string; topic
     return (
       <div className="row spread">
         <Link href="/practice">← Practise something else</Link>
-        {s.nextId ? (
-          <Link href={`/questions/${s.nextId}?${s.query}`} className="button" data-shortcut-next>
-            Next question →
-          </Link>
-        ) : (
-          <Link href={`/practice/results?${s.query}`} className="button" data-shortcut-next>
-            See results →
-          </Link>
-        )}
+        <Link href={nextHref!} prefetch={prefetchNext ? true : null} className="button" data-shortcut-next>
+          {s.nextId ? "Next question →" : "See results →"}
+        </Link>
       </div>
     );
   }
 
-  const current = back.kind === "topic" ? topics.find((t) => t.tag === back.tag) : undefined;
   if (!current) return null;
 
   return (
     <div className="row spread">
       <Link href={`/topics/${current.tag}`}>← Back to {current.label}</Link>
-      {current.nextId ? (
-        <Link href={`/questions/${current.nextId}?topic=${current.tag}`} className="button" data-shortcut-next>
+      {nextHref ? (
+        <Link href={nextHref} prefetch className="button" data-shortcut-next>
           Next question →
         </Link>
       ) : (

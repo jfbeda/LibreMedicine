@@ -19,7 +19,7 @@ LibreMedicine/
 ## Why a shell around the website, not a separate app
 
 - **One codebase.** The website does a lot: questions, practice sessions, community editing, ratings, moderation, admin. A separate React Native app would have to rebuild all of it and would drift out of step with every change. With a shell, a website deploy updates the apps straight away, with no store review.
-- **The answer stays secret.** Answers are checked on the server (server actions), so the correct answer never reaches the phone before you choose. A separate app would need a new API to keep that guarantee.
+- **The answer stays secret.** Answers are checked on the server (server actions), so the correct answer never reaches the phone before you choose. A separate app would need a new API to keep that guarantee. (Since 33.8 the answer key is fetched while a question is read, so results show instantly; the server still marks and saves every answer. The bank is open, so this gives nothing away that GitHub doesn't.)
 - **Cost.** It's a few weeks of careful work instead of months.
 
 Alternatives considered: React Native or Expo, a full rewrite (rejected for the reasons above); an Android-only Trusted Web Activity (simple, but there's no iPhone equivalent, so we'd still need Capacitor for iOS).

@@ -778,7 +778,7 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   Start the sign-up username note with "Your email is never shown publicly."
   Done when: the sentence is there.
 
-- [ ] **33.8 Faster Submit answer and Next question**
+- [x] **33.8 Faster Submit answer and Next question**
   Both feel slow. Preload what comes next while the person reads: prefetch the next question while the current one is shown, and make submitting show the result without waiting for a full page load.
   Done when: Next question opens from a prefetched page, submitting shows the result quickly, and the checks pass.
 

@@ -4,7 +4,7 @@ import { updateTag } from "next/cache";
 import { suspendedOr } from "@/lib/auth/suspension";
 import { QUALITY_TAG } from "@/lib/quality/community";
 import { getCurrentUser } from "@/lib/auth/user";
-import { checkAnswer, type AnswerReveal } from "@/lib/questions/answer";
+import { answerKeyOf, checkAnswer, type AnswerKey, type AnswerReveal } from "@/lib/questions/answer";
 import {
   answerDistribution,
   followRenames,
@@ -47,6 +47,17 @@ export async function submitAnswer(questionId: string, chosen: string): Promise<
   time("user and insert");
   if (!user) return { ok: false, error: "Please log in again to answer questions." };
   return { ok: true, reveal, saved };
+}
+
+/**
+ * The answer and explanation, fetched while the question is being read so the result
+ * shows the moment "Submit answer" is pressed (33.8). submitAnswer still marks and
+ * saves the answer. Null if the question no longer exists.
+ */
+export async function getAnswerKey(questionId: string): Promise<AnswerKey | null> {
+  // Question pages are for signed-in people; the check runs alongside the (cached) lookup.
+  const [user, question] = await Promise.all([getCurrentUser(), getQuestion(questionId)]);
+  return user && question ? answerKeyOf(question) : null;
 }
 
 /** Inserts the attempt; true if it was saved. */

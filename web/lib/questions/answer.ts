@@ -3,7 +3,7 @@ import type { AnswerDistribution } from "./distribution";
 import { fillPlaceholders } from "./placeholders";
 import { estimateOf, type OptionLetter, type Question, type Reference } from "./types";
 
-/** What the user sees after answering. Sent to the browser only after they submit. */
+/** What the user sees after answering. */
 export type AnswerReveal = {
   correct: boolean;
   chosen: OptionLetter;
@@ -30,12 +30,16 @@ export function isOptionOf(question: Question, value: unknown): value is OptionL
   );
 }
 
-/** Marks an answer and builds what to reveal. Returns null if `chosen` isn't one of the options. */
-export function checkAnswer(question: Question, chosen: unknown): AnswerReveal | null {
-  if (!isOptionOf(question, chosen)) return null;
+/**
+ * Everything shown after answering except which option was chosen (33.8). Fetched in the
+ * background while the question is read, so "Submit answer" shows the result at once;
+ * the server still marks and saves the answer. Acceptable because the bank is open
+ * (answers are public in the repository), as for offline practice (32.5).
+ */
+export type AnswerKey = Omit<AnswerReveal, "correct" | "chosen">;
+
+export function answerKeyOf(question: Question): AnswerKey {
   return {
-    correct: chosen === question.answer,
-    chosen,
     answer: question.answer,
     explanation: fillPlaceholders(question.explanation, question.answer),
     ...(question.option_explanations
@@ -50,4 +54,15 @@ export function checkAnswer(question: Question, chosen: unknown): AnswerReveal |
     exam: question.exam,
     difficultyEstimate: estimateOf(question),
   };
+}
+
+/** The reveal for a chosen option, from a key fetched earlier (in the browser, 33.8). */
+export function revealFromKey(key: AnswerKey, chosen: OptionLetter): AnswerReveal {
+  return { ...key, correct: chosen === key.answer, chosen };
+}
+
+/** Marks an answer and builds what to reveal. Returns null if `chosen` isn't one of the options. */
+export function checkAnswer(question: Question, chosen: unknown): AnswerReveal | null {
+  if (!isOptionOf(question, chosen)) return null;
+  return revealFromKey(answerKeyOf(question), chosen);
 }

@@ -7,18 +7,21 @@ import { useAppPlatform } from "@/lib/app/native-client";
 import { DonateDialog } from "@/components/DonateDialog";
 import { shouldShowMilestone } from "@/lib/donate/milestone";
 import { readShownMilestones, rememberShownMilestone } from "@/lib/donate/milestone-store";
-import type { AnswerReveal } from "@/lib/questions/answer";
+import { revealFromKey, type AnswerKey, type AnswerReveal } from "@/lib/questions/answer";
 import { useShortcutsEnabled } from "@/lib/questions/shortcut-setting";
 import { letterRange, shortcutFor } from "@/lib/questions/shortcuts";
 import type { OptionLetter } from "@/lib/questions/types";
-import { checkTryAnswer } from "@/app/try/actions";
-import { getAnswerExtras, submitAnswer } from "./actions";
+import { checkTryAnswer, getTryAnswerKey } from "@/app/try/actions";
+import { getAnswerExtras, getAnswerKey, submitAnswer } from "./actions";
 import { AnsweredOptions } from "./AnsweredOptions";
 import { RatingPrompt } from "./RatingPrompt";
 
 /**
- * Lets the user pick an option and submit. The server checks the answer, saves the
- * attempt and sends back the result with the explanation; the extras follow.
+ * Lets the user pick an option and submit. While the question is read, the answer key
+ * (answer and explanation) loads in the background, so the result shows the moment
+ * "Submit answer" is pressed (33.8); meanwhile the server marks and saves the attempt,
+ * and its result wins if they ever differ (an edit in between). Without the key yet,
+ * it waits for the server as before. The extras follow.
  * Right and wrong are shown with words and icons, not colour alone.
  *
  * `trial` is "Try 10 questions without signing up" (26.2): the answer is checked but not
@@ -39,6 +42,8 @@ export function QuestionPlayer({
   const [selected, setSelected] = useState<OptionLetter | null>(null);
   const [reveal, setReveal] = useState<AnswerReveal | null>(null);
   const [saved, setSaved] = useState(true);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const keyRef = useRef<AnswerKey | null>(null);
   const [askRating, setAskRating] = useState(false);
   const [milestone, setMilestone] = useState<number | null>(null);
   // No donation prompt inside the phone app (28.1): app store rules on payment links.
@@ -46,6 +51,19 @@ export function QuestionPlayer({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const resultRef = useRef<HTMLParagraphElement>(null);
+
+  // Fetch the answer key while the question is read (33.8). If it fails, submitting just waits for the server.
+  useEffect(() => {
+    let live = true;
+    (trial ? getTryAnswerKey(questionId) : getAnswerKey(questionId))
+      .then((key) => {
+        if (live) keyRef.current = key;
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [questionId, trial]);
 
   // Move keyboard and screen-reader focus to the result once answered (not again when
   // the extras arrive, which would pull focus back from wherever the user has moved it).
@@ -99,6 +117,15 @@ export function QuestionPlayer({
   function submit() {
     if (!selected) return;
     setError(null);
+    const key = keyRef.current;
+    if (key && letters.includes(selected)) {
+      // Instant: show the result from the key, then save in the background.
+      const instant = revealFromKey(key, selected);
+      setReveal(instant);
+      onAnswered?.(instant.correct);
+      if (!trial) void saveInBackground(selected, instant);
+      return;
+    }
     startTransition(async () => {
       try {
         const result = trial ? await checkTryAnswer(questionId, selected) : await submitAnswer(questionId, selected);
@@ -115,6 +142,26 @@ export function QuestionPlayer({
         setError("Something went wrong checking your answer. Please try again.");
       }
     });
+  }
+
+  // The server marks and saves the answer shown instantly; its verdict wins if the
+  // question changed in between. Then the extras load, as they include this answer.
+  async function saveInBackground(chosen: OptionLetter, instant: AnswerReveal) {
+    try {
+      const result = await submitAnswer(questionId, chosen);
+      if (!result.ok) {
+        setSaved(false);
+        setSaveError(result.error);
+        return;
+      }
+      setSaved(result.saved);
+      if (result.reveal.correct !== instant.correct || result.reveal.answer !== instant.answer) {
+        setReveal(result.reveal);
+      }
+      void loadExtras();
+    } catch {
+      setSaved(false);
+    }
   }
 
   // Right or wrong shows straight away; the answer bars, measured difficulty and the
@@ -219,8 +266,9 @@ export function QuestionPlayer({
         {milestone !== null && !inApp && <DonateDialog count={milestone} onClose={() => setMilestone(null)} />}
 
         {!saved && (
-          <p className="muted small">
-            Your answer couldn&apos;t be saved this time, so it won&apos;t count towards your progress.
+          <p className="muted small" role="status">
+            {saveError ? `${saveError} ` : ""}Your answer couldn&apos;t be saved this time, so it won&apos;t count
+            towards your progress.
           </p>
         )}
       </div>
