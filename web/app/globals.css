@@ -552,6 +552,15 @@ a {
   font-weight: 600;
 }
 
+/* Location and exam on the question form (33.12): top-aligned while one shows its "New" box. */
+.detail-select {
+  align-self: flex-start;
+}
+
+.detail-select .field .small {
+  font-weight: 400;
+}
+
 .field input {
   font: inherit;
   font-weight: 400;

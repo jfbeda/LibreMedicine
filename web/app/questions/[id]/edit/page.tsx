@@ -3,7 +3,14 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { SubmitForm } from "@/app/submit/SubmitForm";
 import { getMyDisplayName } from "@/lib/auth/user";
-import { getBaseVersion, getQuestion, getTagCounts, getTagDescriptions, getTagSynonyms } from "@/lib/questions/data";
+import {
+  getBaseVersion,
+  getDetailChoices,
+  getQuestion,
+  getTagCounts,
+  getTagDescriptions,
+  getTagSynonyms,
+} from "@/lib/questions/data";
 import { questionToInput } from "@/lib/submissions/build";
 
 export const metadata: Metadata = { title: "Edit question · LibreMedicine" };
@@ -12,13 +19,14 @@ type Params = Promise<{ id: string }>;
 
 async function Editor({ params }: { params: Params }) {
   const { id } = await params;
-  const [question, baseVersion, counts, username, synonyms, { descriptions }] = await Promise.all([
+  const [question, baseVersion, counts, username, synonyms, { descriptions }, details] = await Promise.all([
     getQuestion(id),
     getBaseVersion(id),
     getTagCounts(),
     getMyDisplayName(),
     getTagSynonyms(),
     getTagDescriptions(),
+    getDetailChoices(),
   ]);
   if (!question) {
     return (
@@ -45,6 +53,7 @@ async function Editor({ params }: { params: Params }) {
         editQuestionId={id}
         baseVersion={baseVersion}
         username={username}
+        detailChoices={details}
       />
     </>
   );

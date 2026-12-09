@@ -1,5 +1,7 @@
 "use client";
 
+import { DEFAULT_EXAMS, DEFAULT_LOCATIONS, tidyExam, tidyLocation, type DetailChoices } from "@/lib/questions/details";
+import { DetailSelect } from "./DetailSelect";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Paragraphs } from "@/components/Paragraphs";
@@ -34,14 +36,6 @@ const CONFIRMATION =
 
 const MAX_REFERENCES = 5;
 
-/** Choices for the optional location and exam ("" = none). */
-const LOCATIONS = ["", "UK"];
-const EXAMS = ["", "UKMLA"];
-
-/** Keeps a question's existing value selectable when editing, even if it isn't a standard choice. */
-const withCurrent = (choices: string[], current: string) =>
-  current && !choices.includes(current) ? [...choices, current] : choices;
-
 const emptyReference = { title: "", publisher: "", year: "", url: "" };
 
 export function SubmitForm({
@@ -52,6 +46,7 @@ export function SubmitForm({
   editQuestionId,
   baseVersion,
   username,
+  detailChoices = { locations: DEFAULT_LOCATIONS, exams: DEFAULT_EXAMS },
 }: {
   /** Tags already in the bank with their counts, most used first (for suggestions). */
   tagCounts: TagCount[];
@@ -67,6 +62,8 @@ export function SubmitForm({
   baseVersion?: number;
   /** The writer's username, if they've set one (for "Credit my username"). */
   username?: string | null;
+  /** Locations and exams to offer: the standard ones and any already in the bank (33.12). */
+  detailChoices?: DetailChoices;
 }) {
   const editing = Boolean(editQuestionId);
 
@@ -469,30 +466,24 @@ export function SubmitForm({
         <fieldset>
           <legend>Details</legend>
           <div className="row">
-            <label className="field">
-              <span>
-                Location <span className="muted small">(optional)</span>
-              </span>
-              <select value={input.location} onChange={(e) => set("location", e.target.value)}>
-                {withCurrent(LOCATIONS, input.location).map((l) => (
-                  <option key={l} value={l}>
-                    {l || "None"}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="field">
-              <span>
-                Exam <span className="muted small">(optional)</span>
-              </span>
-              <select value={input.exam} onChange={(e) => set("exam", e.target.value)}>
-                {withCurrent(EXAMS, input.exam).map((x) => (
-                  <option key={x} value={x}>
-                    {x || "None"}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <DetailSelect
+              label="Location"
+              noun="location"
+              hint="A country code of 2 to 5 capital letters, like IE or USA."
+              choices={detailChoices.locations}
+              value={input.location}
+              onChange={(v) => set("location", v)}
+              tidy={tidyLocation}
+            />
+            <DetailSelect
+              label="Exam"
+              noun="exam"
+              hint="Capital letters, numbers and hyphens, like PLAB-1."
+              choices={detailChoices.exams}
+              value={input.exam}
+              onChange={(v) => set("exam", v)}
+              tidy={tidyExam}
+            />
           </div>
         </fieldset>
 

@@ -794,7 +794,7 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   Remove "The key point: what students should take away (leave a blank line between paragraphs)" from the Write a question form; leave everything else as it is.
   Done when: the text is gone.
 
-- [ ] **33.12 Add a new location or exam**
+- [x] **33.12 Add a new location or exam**
   In "Location (optional)" and "Exam (optional)" on the question form, add an "Add location…" / "Add exam…" option where the writer can type a new one, which then appears in the dropdown for everyone.
   Done when: a new value can be added and appears in the dropdown afterwards, and the checks pass.
 

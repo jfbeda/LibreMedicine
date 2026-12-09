@@ -1,4 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
+import { detailChoices, type DetailChoices } from "./details";
 import { getCommunityQuality, isOutOfBank, type CommunityQuality } from "@/lib/quality/community";
 import { createPublicClient } from "@/lib/supabase/public";
 import { baseVersionOf } from "./conflict";
@@ -93,6 +94,11 @@ export async function getListedQuestions(): Promise<{ questions: Question[]; com
  */
 export async function getTagCounts(): Promise<TagCount[]> {
   return tagCounts((await getListedQuestions()).questions);
+}
+
+/** Locations and exams for the question form: the standard ones and any already in the bank (33.12). */
+export async function getDetailChoices(): Promise<DetailChoices> {
+  return detailChoices(await getAllQuestions());
 }
 
 /**
