@@ -1245,6 +1245,56 @@ label.option:hover {
   border-bottom: 1px solid var(--border);
 }
 
+/* Session results (33.10): question text on one line, cut with …, and the result in its own column. */
+.result-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  column-gap: 0.75rem;
+}
+
+.result-list li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.result-question {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.result-status {
+  white-space: nowrap;
+  text-align: center;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid;
+  border-radius: var(--radius);
+  font-weight: 600;
+}
+
+.result-status-correct {
+  color: var(--good);
+  background: color-mix(in srgb, var(--good) 8%, var(--background));
+}
+
+.result-status-wrong {
+  color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 8%, var(--background));
+}
+
+.result-status-skipped {
+  color: var(--muted);
+  background: var(--surface);
+}
+
 /* ---------- Rating prompt ---------- */
 .rating fieldset {
   border: 0;

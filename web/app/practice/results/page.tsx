@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Results · LibreMedicine" };
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
-function preview(stem: string, max = 90): string {
+function preview(stem: string, max = 160): string {
   const flat = stem.replace(/\s+/g, " ").trim();
   return flat.length <= max ? flat : `${flat.slice(0, max).replace(/\s+\S*$/, "")}…`;
 }
@@ -55,27 +55,21 @@ async function Results({ searchParams }: { searchParams: SearchParams }) {
         )}
       </p>
 
-      <ol className="history">
-        {rows.map(({ question, attempt }) => (
-          <li key={question.id} className="row spread">
-            <Link href={`/questions/${question.id}`}>{preview(question.stem)}</Link>
-            <span className="small">
-              {attempt ? (
-                attempt.correct ? (
-                  <>
-                    <span aria-hidden="true">✓ </span>Correct
-                  </>
-                ) : (
-                  <>
-                    <span aria-hidden="true">✗ </span>Incorrect
-                  </>
-                )
-              ) : (
-                <span className="muted">Not answered</span>
-              )}
-            </span>
-          </li>
-        ))}
+      {/* One line per question: the text is cut with … and the coloured label has its own column (33.10). */}
+      <ol className="result-list">
+        {rows.map(({ question, attempt }) => {
+          const status = !attempt ? "skipped" : attempt.correct ? "correct" : "wrong";
+          return (
+            <li key={question.id}>
+              <Link href={`/questions/${question.id}`} className="result-question">
+                {preview(question.stem)}
+              </Link>
+              <span className={`result-status result-status-${status} small`}>
+                {status === "correct" ? "Correct" : status === "wrong" ? "Incorrect" : "Not answered"}
+              </span>
+            </li>
+          );
+        })}
       </ol>
 
       <div className="row">

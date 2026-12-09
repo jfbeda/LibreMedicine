@@ -786,7 +786,7 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   Difficulty will come only from first attempts by signed-in users (share answered correctly first time). Remove the vote prompt; leave the old votes in the database.
   Done when: the prompt is gone, and difficulty shown on the site uses first-time correct answers only.
 
-- [ ] **33.10 Clearer Session results list**
+- [x] **33.10 Clearer Session results list**
   Colour-coded labels in their own column: green "Correct", red "Incorrect", grey "Not answered". Long question text is cut with … so every row is one line and the label never wraps.
   Done when: the labels are coloured, in a column, and rows stay on one line on a phone.
 
