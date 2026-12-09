@@ -44,6 +44,13 @@ const config: CapacitorConfig = {
   },
   ios: {
     appendUserAgent: "LibreMedicineApp/ios",
+    // The site pads itself for the notch and home bar (viewport-fit=cover and
+    // env(safe-area-inset-*), 28.3), so the web view adds no insets of its own (31.2).
+    contentInset: "never",
+    // Phone layout even on larger screens; long-press link previews off, since they'd
+    // preview pages outside the app.
+    preferredContentMode: "mobile",
+    allowsLinkPreview: false,
   },
   plugins: {
     // Built into Capacitor. Android draws the site edge to edge (the site sets

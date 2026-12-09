@@ -715,7 +715,7 @@ The owner asked for an Android app and an iPhone app. The plan is in `docs/MOBIL
   `npx cap add ios` in `mobile/` (log whether it uses Swift Package Manager or CocoaPods, and whether it works without Xcode), then set the display name, bundle id, version, the icon and splash from 29.3, and `Info.plist` entries (only what's used; the notification permission is asked at runtime). Commit the `ios/` project without build outputs.
   Done when: `mobile/ios/` exists with the right name, id and icons and is committed, or what couldn't be done without Xcode is in BLOCKERS.md.
 
-- [ ] **31.2 iPhone details**
+- [x] **31.2 iPhone details**
   Swipe-from-the-edge to go back (`allowsBackForwardNavigationGestures`), status bar and safe areas on notched iPhones, no rubber-band scrolling showing a blank background, and links to other sites opening in Safari. Log anything that can only be checked in Xcode's simulator in BLOCKERS.md.
   Done when: the settings are in place and documented.
 

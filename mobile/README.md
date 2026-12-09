@@ -169,3 +169,15 @@ Created with `npm run add:ios` (task 31.1). It uses Swift Package Manager, not C
 | Icon and splash | Made by `npm run assets -- --ios` from `assets/` | `ios/App/App/Assets.xcassets/` |
 
 Notifications need no `Info.plist` text: iOS asks "Allow notifications?" itself when someone turns on the daily reminder. After changing `capacitor.config.ts` or adding a plugin, run `npm run sync:ios`.
+
+### iPhone details
+
+| What | How |
+|---|---|
+| Swipe from the left edge to go back | `allowsBackForwardNavigationGestures`, set in `ios/App/App/CapacitorView.swift` |
+| Notch and home bar | The site pads itself (`viewport-fit=cover`), so the web view adds no insets (`ios.contentInset: "never"`) |
+| Pulling past the top or bottom | Shows the page's own background colour (iOS does this by itself), so no white flash in dark mode |
+| Links to other sites, including ones that open a new tab | Open in Safari (Capacitor's default) |
+| Long-press link previews | Off (`ios.allowsLinkPreview: false`) |
+
+These need checking in Xcode's simulator or on an iPhone: see "Building the iPhone app".
