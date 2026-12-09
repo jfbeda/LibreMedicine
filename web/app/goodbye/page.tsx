@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ClearSavedSession } from "@/app/practice/results/ClearSavedSession";
+import { ClearOfflineData } from "@/components/OfflineSync";
 
 export const metadata: Metadata = {
   title: "Account deleted · LibreMedicine",
@@ -13,6 +14,7 @@ export default function GoodbyePage() {
     <main className="container prose">
       {/* A practice session saved in this browser belonged to the deleted account. */}
       <ClearSavedSession />
+      <ClearOfflineData />
       <h1>Your account has been deleted</h1>
       <p>
         Your login, answers, ratings and the rest of your personal data are gone. Questions you wrote stay in the bank

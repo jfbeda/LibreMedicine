@@ -72,4 +72,5 @@ Built as planned, with these differences and details:
 - **Swipe-back on iPhone** needed a few lines of Swift (`ios/App/App/CapacitorView.swift`), since Capacitor has no setting for it.
 - **Android drops the exact-alarm permission**: the daily reminder doesn't need to fire to the second, and Google Play restricts that permission.
 - **The donation popup** is hidden inside the apps, as planned; it only appears on the website.
+- **Offline practice** was added after the first version (task 32.5): questions saved through the Preferences plugin, which the website and the offline screen can both read, answered on the offline screen and sent when back online.
 - **New things the stores expect** that came up along the way: a terms of use page (Google Play and Apple, for user content) and a way to block abusive users (Apple). Both were added afterwards (tasks 32.3 and 32.4).

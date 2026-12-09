@@ -30,6 +30,7 @@ _Drafted 9 December 2026 (task 31.3). Everything here is a draft for the owner t
 > • Spot a mistake? Report it, or fix it yourself: anyone can improve a question, and every change is kept in its history
 > • Write your own questions and share them with everyone
 > • A daily reminder to practise, if you'd like one
+> • Practise offline: questions are saved on your phone for when there's no signal
 >
 > Free for good: no subscription, no adverts, no tracking. The questions are released under CC BY-SA 4.0 and the code under the AGPL, so the bank can never be locked away.
 >
@@ -72,7 +73,7 @@ Based on what the site actually stores (see `web/app/privacy/page.tsx` and the m
 | Usage data: **Product interaction** | Yes (answers, ratings, votes, tags followed) | Yes | App functionality, analytics (question difficulty and ranking) |
 | Location, health, financial, contacts, browsing history, search history, diagnostics, sensitive info | No | | |
 
-The daily reminder time stays on the phone and isn't collected.
+The daily reminder time and the questions saved for offline practice stay on the phone and aren't collected. Answers given offline are sent later and counted under Product interaction, like any other answer.
 
 ## Review notes (App Review Information)
 
@@ -82,7 +83,7 @@ The daily reminder time stays on the phone and isn't collected.
 
 > LibreMedicine is a free, open-source question bank for medical students. Sign in with the email and password above.
 >
-> Features that use the phone: a daily practice reminder (local notification; Account → Daily reminder; tapping it opens Practise), the iOS share sheet on every question (Share button), swipe back between pages, an offline screen when there's no connection, and light and dark mode following the system.
+> Features that use the phone: offline practice (with no connection, the app offers about 30 saved questions; answers are added to your progress when back online), a daily practice reminder (local notification; Account → Daily reminder; tapping it opens Practise), the iOS share sheet on every question (Share button), swipe back between pages, an offline screen when there's no connection, and light and dark mode following the system.
 >
 > Sign-in is by email and password only. The app offers no third-party or social login, so Sign in with Apple isn't required.
 >
@@ -96,7 +97,7 @@ The daily reminder time stays on the phone and isn't collected.
 
 ## Things App Review may raise
 
-- **"Just a website" (guideline 4.2, minimum functionality).** Apps that only wrap a website are often rejected. The app adds reminders, the share sheet, swipe navigation, an offline screen and a phone-shaped layout, and the review note lists them. If it's still rejected, the likely next step is offline practice (a follow-up in TODO.md).
+- **"Just a website" (guideline 4.2, minimum functionality).** Apps that only wrap a website are often rejected. The app adds reminders, the share sheet, swipe navigation, an offline screen and a phone-shaped layout, and the review note lists them. Offline practice (task 32.5) is the strongest of these; mention it first if asked.
 - **User-generated content (guideline 1.2).** Apple asks apps with user content for a way to filter objectionable material, a way to report it, **a way to block abusive users**, and published contact details. Reporting, moderation and the contact address exist; the terms of use are at `<live address>/terms` (a draft to check; people agree to them when creating an account). Admins can suspend abusive users from the People page (migration 0025).
 - **Medical apps (guideline 1.4.1).** The app gives no diagnosis or treatment advice to patients; the description says it's a study aid. If asked, explain it's exam revision for students.
 

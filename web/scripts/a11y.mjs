@@ -101,6 +101,62 @@ const PASSES = [
   { name: "phone", scheme: "light", size: "500,900", phone: true },
 ];
 
+const SAMPLE_PACK = {
+  version: 1,
+  user: "a11y-user",
+  savedAt: 0,
+  questions: [
+    {
+      id: "a11y-offline-1",
+      stem: ["A sample stem for the accessibility check.", "Which option is right?"],
+      options: [
+        { letter: "A", text: "The first option" },
+        { letter: "B", text: "The second option, which is longer so that it wraps onto a second line on a phone" },
+        { letter: "C", text: "The third option" },
+      ],
+      answer: "B",
+      explanation: ["B is right [1].", "A and C are not."],
+      reasons: { A: "Not this one.", B: "This one." },
+    },
+    {
+      id: "a11y-offline-2",
+      stem: ["A second question."],
+      options: [
+        { letter: "A", text: "Yes" },
+        { letter: "B", text: "No" },
+      ],
+      answer: "A",
+      explanation: ["A."],
+      reasons: {},
+    },
+  ],
+};
+
+/** The offline screen with a fake Preferences plugin, practice started, and optionally answered (wrongly). */
+function withOfflinePack(html, answer) {
+  const stub = `<script>
+window.Capacitor = { Plugins: { Preferences: {
+  get: async ({ key }) => ({ value: key === "lm-offline-pack" ? ${JSON.stringify(JSON.stringify(SAMPLE_PACK))} : null }),
+  set: async () => {},
+  remove: async () => {},
+} } };
+</script>`;
+  const drive = `<script>
+addEventListener("load", () => setTimeout(() => {
+  document.getElementById("start").click();
+  ${answer ? 'document.querySelector("#options .option").click();' : ""}
+  const ok = !document.getElementById("practice").hidden && (${answer} ? !document.getElementById("feedback").hidden : true);
+  if (!ok) {
+    const img = document.createElement("img");
+    img.id = "offline-practice-did-not-start";
+    img.src = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
+    document.body.appendChild(img);
+  }
+}, 150));
+</script>`;
+  return html.replace('<script src="site.js">', `${stub}<script src="site.js">`).replace("</body>", `${drive}</body>`);
+}
+
 async function main() {
   await stat(path.join(WEB, ".next", "BUILD_ID")).catch(() => {
     throw new Error("Run `npm run build` first.");
@@ -135,7 +191,14 @@ async function main() {
   }
   // The phone app's offline screen (29.2), a plain file shipped inside the app.
   const offline = await readFile(path.join(WEB, "..", "mobile", "www", "offline.html"), "utf8").catch(() => null);
-  if (offline) pages["(app) offline screen"] = offline;
+  if (offline) {
+    pages["(app) offline screen"] = offline;
+    // Offline practice (32.5): the same screen with a stand-in for the app's Preferences
+    // plugin holding two saved questions, then started (and answered). If practice
+    // doesn't start, an image with no text is added, which axe reports, so the run fails.
+    pages["(app) offline practice, question"] = withOfflinePack(offline, false);
+    pages["(app) offline practice, answered"] = withOfflinePack(offline, true);
+  }
 
   // 2. Serve them with the built static assets and axe injected.
   const server = createServer(async (req, res) => {

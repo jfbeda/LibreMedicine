@@ -45,7 +45,7 @@ Work in progress is tracked in [TODO.md](TODO.md). Choices made along the way ar
 
 ## Apps
 
-The Android and iPhone apps are a thin [Capacitor](https://capacitorjs.com) shell around the live website, so every website update reaches the apps straight away. They add an offline screen, a daily practice reminder, the phone's share sheet, swipe-back and the Android back button. How to build, sign and release them is in [mobile/README.md](mobile/README.md); store listing drafts are in [docs/store/](docs/store/); why it's built this way is in [docs/MOBILE-PLAN.md](docs/MOBILE-PLAN.md).
+The Android and iPhone apps are a thin [Capacitor](https://capacitorjs.com) shell around the live website, so every website update reaches the apps straight away. They add offline practice, a daily practice reminder, the phone's share sheet, swipe-back and the Android back button. How to build, sign and release them is in [mobile/README.md](mobile/README.md); store listing drafts are in [docs/store/](docs/store/); why it's built this way is in [docs/MOBILE-PLAN.md](docs/MOBILE-PLAN.md).
 
 ## Repository layout
 

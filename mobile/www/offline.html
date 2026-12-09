@@ -16,6 +16,8 @@
         --muted: #555555;
         --accent: #0b5cad;
         --on-accent: #ffffff;
+        --right: #1b6e33;
+        --wrong: #b3261e;
         color-scheme: light dark;
       }
       @media (prefers-color-scheme: dark) {
@@ -25,6 +27,8 @@
           --muted: #b0b0b0;
           --accent: #7db8f5;
           --on-accent: #0d1b2a;
+          --right: #7fd48f;
+          --wrong: #f2b8b5;
         }
       }
       * {
@@ -90,10 +94,93 @@
         outline: 3px solid var(--accent);
         outline-offset: 3px;
       }
+      [hidden] {
+        display: none !important;
+      }
+      .secondary {
+        background: transparent;
+        color: var(--accent);
+        border: 2px solid var(--accent);
+      }
+      /* Offline practice (task 32.5) */
+      body.practising {
+        display: block;
+        text-align: left;
+      }
+      #practice {
+        max-width: 40rem;
+        margin: 0 auto;
+      }
+      #practice h1,
+      #practice h2 {
+        margin: 0 0 1rem;
+        font-size: 1.2rem;
+      }
+      .options {
+        list-style: none;
+        margin: 0 0 1rem;
+        padding: 0;
+      }
+      .options li {
+        margin: 0 0 0.6rem;
+      }
+      .option {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        text-align: left;
+        font-weight: 400;
+        background: transparent;
+        color: var(--foreground);
+        border: 2px solid var(--muted);
+      }
+      .option:disabled {
+        cursor: default;
+        opacity: 1;
+      }
+      .option.right {
+        border-color: var(--right);
+      }
+      .option.wrong {
+        border-color: var(--wrong);
+      }
+      .tag {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+      }
+      .right .tag {
+        color: var(--right);
+      }
+      .wrong .tag {
+        color: var(--wrong);
+      }
+      .reason {
+        display: block;
+        margin-top: 0.3rem;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+      #result {
+        margin: 0 0 0.75rem;
+        font-size: 1.15rem;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin: 1.25rem 0;
+      }
+      .banner {
+        padding: 0.75rem 1rem;
+        border: 2px solid var(--accent);
+        border-radius: 10px;
+        margin: 0 0 1rem;
+      }
     </style>
   </head>
   <body>
-    <main>
+    <main id="home">
       <svg width="64" height="64" viewBox="0 0 32 32" aria-hidden="true">
         <rect class="tile" width="32" height="32" rx="8" />
         <path
@@ -109,12 +196,38 @@
       <p>LibreMedicine needs an internet connection to load questions. Check your Wi-Fi or mobile data, then try again.</p>
       <p><button type="button" id="retry">Try again</button></p>
       <p class="muted" id="status" role="status">It will also try again by itself when you're back online.</p>
+      <div id="practice-entry" hidden>
+        <p><button type="button" class="secondary" id="start">Practise offline</button></p>
+        <p class="muted" id="saved-count"></p>
+      </div>
+    </main>
+    <main id="practice" hidden>
+      <div class="banner" id="online-banner" role="status" hidden>
+        <p>You're back online.</p>
+        <p><button type="button" id="go-online">Go to LibreMedicine</button></p>
+      </div>
+      <h1 id="question-heading" tabindex="-1"></h1>
+      <div id="stem"></div>
+      <ul class="options" id="options" aria-labelledby="question-heading"></ul>
+      <div id="feedback" hidden>
+        <h2 id="result" tabindex="-1"></h2>
+        <div id="explanation"></div>
+      </div>
+      <div class="actions">
+        <button type="button" id="next" hidden>Next question</button>
+        <button type="button" class="secondary" id="stop">Stop practising</button>
+      </div>
+      <p class="muted">
+        Your answers are saved on this phone and added to your progress next time LibreMedicine opens online.
+        Questions are written by the community and may contain errors.
+      </p>
     </main>
     <!-- site.js sets window.LM_SITE_URL; capacitor.config.ts writes it on every `cap` command. -->
     <script src="site.js"></script>
     <script>
       (function () {
         var status = document.getElementById("status");
+        var practising = false;
         function retry() {
           status.textContent = "Trying again…";
           if (window.LM_SITE_URL) {
@@ -124,7 +237,162 @@
           }
         }
         document.getElementById("retry").addEventListener("click", retry);
-        window.addEventListener("online", retry);
+        document.getElementById("go-online").addEventListener("click", retry);
+        // Back online: reload the site, unless someone is in the middle of practising.
+        window.addEventListener("online", function () {
+          if (practising) document.getElementById("online-banner").hidden = false;
+          else retry();
+        });
+
+        // Offline practice (task 32.5). The site saves questions and reads the answers
+        // through the Preferences plugin; formats in web/lib/app/offline-pack.ts.
+        var PACK_KEY = "lm-offline-pack";
+        var QUEUE_KEY = "lm-offline-queue";
+        var PACK_VERSION = 1;
+        var QUEUE_MAX = 200;
+        var plugins = window.Capacitor && window.Capacitor.Plugins;
+        var prefs = plugins && plugins.Preferences;
+        if (!prefs) return;
+
+        var pack = null;
+        var queue = [];
+        var todo = [];
+        var index = 0;
+        var answered = 0;
+
+        function parse(text) {
+          try {
+            return JSON.parse(text);
+          } catch (e) {
+            return null;
+          }
+        }
+        function el(tag, className, text) {
+          var node = document.createElement(tag);
+          if (className) node.className = className;
+          if (text !== undefined) node.textContent = text;
+          return node;
+        }
+        function paragraphs(container, list) {
+          container.textContent = "";
+          (list || []).forEach(function (text) {
+            container.appendChild(el("p", "", text));
+          });
+        }
+
+        Promise.all([prefs.get({ key: PACK_KEY }), prefs.get({ key: QUEUE_KEY })])
+          .then(function (results) {
+            pack = parse(results[0].value);
+            if (!pack || pack.version !== PACK_VERSION || !Array.isArray(pack.questions)) return;
+            queue = parse(results[1].value);
+            if (!Array.isArray(queue)) queue = [];
+            var done = {};
+            queue.forEach(function (a) {
+              if (a && a.id) done[a.id] = true;
+            });
+            todo = pack.questions.filter(function (q) {
+              return q && !done[q.id];
+            });
+            var count = document.getElementById("saved-count");
+            if (todo.length > 0) {
+              count.textContent =
+                todo.length + (todo.length === 1 ? " saved question" : " saved questions") + " ready to answer.";
+            } else if (pack.questions.length > 0) {
+              count.textContent =
+                "You've answered all your saved questions. New ones are saved next time LibreMedicine opens online.";
+              document.getElementById("start").hidden = true;
+            } else {
+              return;
+            }
+            document.getElementById("practice-entry").hidden = false;
+          })
+          .catch(function () {});
+
+        function show(position) {
+          var q = todo[position];
+          document.getElementById("question-heading").textContent =
+            "Question " + (position + 1) + " of " + todo.length;
+          paragraphs(document.getElementById("stem"), q.stem);
+          var list = document.getElementById("options");
+          list.textContent = "";
+          q.options.forEach(function (option) {
+            var item = el("li");
+            var button = el("button", "option");
+            button.type = "button";
+            button.dataset.letter = option.letter;
+            button.appendChild(el("span", "", option.letter + ". " + option.text));
+            button.addEventListener("click", function () {
+              answer(q, option.letter);
+            });
+            item.appendChild(button);
+            list.appendChild(item);
+          });
+          document.getElementById("feedback").hidden = true;
+          document.getElementById("next").hidden = true;
+          document.getElementById("question-heading").focus();
+          window.scrollTo(0, 0);
+        }
+
+        function answer(q, chosen) {
+          if (queue.length < QUEUE_MAX) {
+            queue.push({ id: q.id, chosen: chosen, user: pack.user });
+            prefs.set({ key: QUEUE_KEY, value: JSON.stringify(queue) }).catch(function () {});
+          }
+          answered += 1;
+          var buttons = document.querySelectorAll("#options .option");
+          Array.prototype.forEach.call(buttons, function (button) {
+            var letter = button.dataset.letter;
+            button.disabled = true;
+            var label = "";
+            if (letter === q.answer) {
+              button.classList.add("right");
+              label = letter === chosen ? "Your answer: correct" : "Correct answer";
+            } else if (letter === chosen) {
+              button.classList.add("wrong");
+              label = "Your answer";
+            }
+            if (label) button.insertBefore(el("span", "tag", label), button.firstChild);
+            if (q.reasons && q.reasons[letter]) button.appendChild(el("span", "reason", q.reasons[letter]));
+          });
+          document.getElementById("result").textContent =
+            chosen === q.answer ? "Correct" : "Not quite: the answer is " + q.answer;
+          paragraphs(document.getElementById("explanation"), q.explanation);
+          document.getElementById("feedback").hidden = false;
+          var next = document.getElementById("next");
+          next.textContent = index + 1 < todo.length ? "Next question" : "Finish";
+          next.hidden = false;
+          document.getElementById("result").focus();
+        }
+
+        function stop() {
+          practising = false;
+          document.body.classList.remove("practising");
+          document.getElementById("practice").hidden = true;
+          document.getElementById("home").hidden = false;
+          if (answered > 0) {
+            document.getElementById("saved-count").textContent =
+              "You answered " + answered + (answered === 1 ? " question" : " questions") +
+              ". They'll be added to your progress when you're back online.";
+          }
+          if (index >= todo.length) document.getElementById("start").hidden = true;
+          if (navigator.onLine) retry();
+          else document.getElementById("retry").focus();
+        }
+
+        document.getElementById("start").addEventListener("click", function () {
+          if (index >= todo.length) return;
+          practising = true;
+          document.body.classList.add("practising");
+          document.getElementById("home").hidden = true;
+          document.getElementById("practice").hidden = false;
+          show(index);
+        });
+        document.getElementById("next").addEventListener("click", function () {
+          index += 1;
+          if (index < todo.length) show(index);
+          else stop();
+        });
+        document.getElementById("stop").addEventListener("click", stop);
       })();
     </script>
   </body>

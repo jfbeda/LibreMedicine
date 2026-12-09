@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { BankProgress } from "@/components/BankProgress";
 import { NotificationOpener } from "@/components/NotificationOpener";
+import { OfflineSync } from "@/components/OfflineSync";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import "./globals.css";
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div className="site-main">{children}</div>
         <SiteFooter />
         <NotificationOpener />
+        <OfflineSync />
       </body>
     </html>
   );

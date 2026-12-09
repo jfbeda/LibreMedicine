@@ -28,6 +28,7 @@ _Drafted 9 December 2026 (task 30.4). Everything here is a draft for the owner t
 > • Spot a mistake? Report it, or fix it yourself: anyone can improve a question, and every change is kept in its history
 > • Write your own questions and share them with everyone
 > • A daily reminder to practise, if you'd like one
+> • Practise offline: questions are saved on your phone for when there's no signal
 >
 > Free for good: no subscription, no adverts, no tracking. The questions are released under CC BY-SA 4.0 and the code under the AGPL, so the bank can never be locked away.
 >
@@ -90,7 +91,7 @@ Based on what the site actually stores (see `web/app/privacy/page.tsx` and the d
 
 **Account deletion:** in the app (Account, then "Delete my account"), and on the web at `<live address>/account` after signing in, or by emailing libremedicine@gmail.com. Questions people wrote stay (CC BY-SA), credited "Anonymous". Play asks for a deletion web link: use `<live address>/privacy` (it explains both routes).
 
-**Data that's processed but not stored on the phone:** the daily reminder time is kept only on the phone.
+**Kept only on the phone:** the daily reminder time, and questions saved for offline practice. Answers given offline wait on the phone and are then saved to the account like any other answer (already covered by App interactions above).
 
 ## Testing and release
 

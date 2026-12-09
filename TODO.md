@@ -743,7 +743,7 @@ The owner asked for an Android app and an iPhone app. The plan is in `docs/MOBIL
   Apple's user-content rule asks for a way to block abusive users (found in 31.3). Add a migration with a `suspended_at` column on profiles (set only by admins, through a SECURITY DEFINER function), make row level security refuse writes (questions, edits, reports, ratings, feedback, uploads) from suspended accounts, add Suspend and Unsuspend to the admin People page, and tell a suspended person on the Account page. Extend `rls_check.sql`. Add a BLOCKERS line for running the migration.
   Done when: suspended accounts can't write anything (checked in `rls_check.sql`), admins can suspend and unsuspend, and the checks pass.
 
-- [ ] **32.5 Offline practice in the apps**
+- [x] **32.5 Offline practice in the apps**
   Strengthens the apps against Apple's "just a website" rule (4.2) and helps on the Tube. A small set of questions (for example the last practice session's, or 20 best-rated) saved on the phone for answering without a connection, with answers queued and sent when back online. Needs a design first, because answers are checked on the server today so the correct answer never reaches the phone early: write it up in DECISIONS.md (what's stored, how the answer stays hidden or why it's acceptable offline), then build it.
   Done when: the design is logged, the app can answer saved questions in airplane mode, and queued answers are sent on reconnecting.
 

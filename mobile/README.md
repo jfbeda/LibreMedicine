@@ -86,6 +86,21 @@ The website reaches the plugins through `window.Capacitor.Plugins`, which the ap
 
 Inside the app only, the Account page shows **Daily reminder**: "Remind me to practise each day" and a time (7 pm to start with). It uses `@capacitor/local-notifications`: the reminder is set on the phone itself, with no server and no push service. The phone asks for notification permission only when the person turns it on. Tapping the reminder opens Practise (`web/components/NotificationOpener.tsx`). The logic is in `web/lib/app/reminder.ts`, with tests.
 
+## Offline practice
+
+With no connection, the offline screen offers **Practise offline**: about 30 saved questions (ones you haven't answered first, best-rated first; questions with images are left out, since the image couldn't load). Answers are marked straight away and queued on the phone; the next time the app opens online, they're sent and marked again on the server against the live question, then a new set of questions is saved.
+
+| Part | Where |
+|---|---|
+| Choosing and saving the questions, sending the answers | `web/components/OfflineSync.tsx` (runs in the app when the site loads), `web/app/practice/offline-actions.ts` |
+| The saved format and its tests | `web/lib/app/offline-pack.ts` |
+| The offline player | `www/offline.html` (plain JavaScript; text only, never HTML) |
+| Storage shared by the site and the offline screen | `@capacitor/preferences` (native storage, so both can read it although they're different web addresses) |
+
+The saved questions include their answers, so they can be marked offline. The bank is open (every answer is public in the repository), so this gives nothing away; online, the answer still reaches the phone only after choosing. The queue only sends answers for the account that saved the questions, and deleting an account clears both (the goodbye page).
+
+To check on a phone: open the app online and signed in, wait a few seconds, turn on airplane mode, reopen the app, choose **Practise offline**, answer a few, turn airplane mode off, reopen the app, and see the answers on the Progress page.
+
 ## Android project (`android/`)
 
 Created with `npm run add:android` (task 30.1). Settings worth knowing:
