@@ -735,7 +735,7 @@ The owner asked for an Android app and an iPhone app. The plan is in `docs/MOBIL
   `.github/workflows/ci.yml` runs the question checks and the website's checks but not `mobile/`. Add a step (or job) that runs `npm ci` and `npm test` in `mobile/`, with the same Node version as the web job.
   Done when: the workflow runs the mobile tests, and the YAML is valid.
 
-- [ ] **32.3 Terms of use page**
+- [x] **32.3 Terms of use page**
   Google Play's and Apple's rules for apps with user content expect terms people agree to (found in 30.4 and 31.3). Write a short, plain-English `/terms` page in the style of the privacy page: what LibreMedicine is (a study aid, not clinical advice), the licences people's contributions are released under (CC BY-SA 4.0 for questions), what isn't allowed (copied questions from paid banks, patient-identifiable images, abuse), how moderation works, and the contact address. Mark it clearly as a draft for the owner to check (log it in BLOCKERS.md), link it from the footer, the sign-up form ("By creating an account you agree to the terms"), and the store packs; add it to public paths and the a11y check.
   Done when: the page exists and is linked, the checks pass, and the owner's review is in BLOCKERS.md.
 

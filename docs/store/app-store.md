@@ -88,6 +88,8 @@ The daily reminder time stays on the phone and isn't collected.
 >
 > User-generated content: every question has "Report an error"; three reports take a question out of rotation until it's fixed; every edit is kept in a public history and anyone signed in can restore an earlier version; admins can delete questions. Contact: libremedicine@gmail.com.
 >
+> Terms of use, which people agree to when creating an account: <live address>/terms
+>
 > Account deletion: Account → Delete my account.
 
 **Contact:** your name, phone number and email (App Review uses them only if they need to reach you).
@@ -95,7 +97,7 @@ The daily reminder time stays on the phone and isn't collected.
 ## Things App Review may raise
 
 - **"Just a website" (guideline 4.2, minimum functionality).** Apps that only wrap a website are often rejected. The app adds reminders, the share sheet, swipe navigation, an offline screen and a phone-shaped layout, and the review note lists them. If it's still rejected, the likely next step is offline practice (a follow-up in TODO.md).
-- **User-generated content (guideline 1.2).** Apple asks apps with user content for a way to filter objectionable material, a way to report it, **a way to block abusive users**, and published contact details. Reporting, moderation and the contact address exist; **there's no way to block or suspend a user yet**, and no terms of use page. Both are follow-ups in TODO.md; consider doing them before submitting.
+- **User-generated content (guideline 1.2).** Apple asks apps with user content for a way to filter objectionable material, a way to report it, **a way to block abusive users**, and published contact details. Reporting, moderation and the contact address exist; the terms of use are at `<live address>/terms` (a draft to check; people agree to them when creating an account). **There's no way to block or suspend a user yet**: a follow-up in TODO.md; consider doing it before submitting.
 - **Medical apps (guideline 1.4.1).** The app gives no diagnosis or treatment advice to patients; the description says it's a study aid. If asked, explain it's exam revision for students.
 
 ## Screenshots

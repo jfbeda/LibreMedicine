@@ -73,6 +73,9 @@ export function LoginForm({
           <p id="username-note" className="muted small">
             {USERNAME_PRIVACY_NOTE}
           </p>
+          <p className="muted small">
+            By creating an account you agree to the <Link href="/terms">terms of use</Link>.
+          </p>
           <p>
             <button type="submit" className="button" disabled={busy}>
               {signingUp ? "Creating account…" : "Create account"}

@@ -71,7 +71,7 @@ Suggested screenshots, in order: the home page; a question before answering; the
 
 **Data safety:** see below.
 
-**User-generated content policy:** Play expects apps with user content to have terms people agree to, a way to report content, and moderation. Reporting and moderation exist. **There's no terms of use page yet**: see the follow-up in TODO.md.
+**User-generated content policy:** Play expects apps with user content to have terms people agree to, a way to report content, and moderation. Reporting and moderation exist, and the terms of use are at `<live address>/terms` (people agree to them when creating an account). Check the terms before publishing: they're a draft.
 
 ## Data safety form
 

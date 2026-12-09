@@ -15,5 +15,6 @@ export const FOOTER_NAV: { href: string; label: string }[] = [
   { href: "/manifesto", label: "Manifesto" },
   { href: "/licences", label: "Licences" },
   { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
   { href: "/feedback", label: "Feedback" },
 ];
