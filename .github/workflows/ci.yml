@@ -44,3 +44,20 @@ jobs:
       # The build reads ../questions and ../schema, so it also catches a broken question.
       # No Supabase keys are needed to build.
       - run: npm run build
+
+  mobile:
+    name: App shell
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      # Also checks the lock file still matches package.json.
+      - run: npm ci
+      - run: npm test

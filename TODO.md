@@ -731,7 +731,7 @@ The owner asked for an Android app and an iPhone app. The plan is in `docs/MOBIL
 
 ### Follow-ups from Phases 27 to 31 (found in 32.1, 9 Dec 2026)
 
-- [ ] **32.2 Run the app shell's tests in CI**
+- [x] **32.2 Run the app shell's tests in CI**
   `.github/workflows/ci.yml` runs the question checks and the website's checks but not `mobile/`. Add a step (or job) that runs `npm ci` and `npm test` in `mobile/`, with the same Node version as the web job.
   Done when: the workflow runs the mobile tests, and the YAML is valid.
 

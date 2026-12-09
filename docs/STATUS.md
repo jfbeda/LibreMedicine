@@ -99,4 +99,4 @@ Paste [supabase/tests/rls_check.sql](../supabase/tests/rls_check.sql) into the S
 
 ### Automatically
 
-[.github/workflows/ci.yml](../.github/workflows/ci.yml) runs the question checks and the web lint, tests and build on every push to `main` and on every pull request.
+[.github/workflows/ci.yml](../.github/workflows/ci.yml) runs the question checks, the web lint, tests and build, and the app shell's tests on every push to `main` and on every pull request.
