@@ -469,7 +469,6 @@ export function SubmitForm({
             <DetailSelect
               label="Location"
               noun="location"
-              hint="A country code of 2 to 5 capital letters, like IE or USA."
               choices={detailChoices.locations}
               value={input.location}
               onChange={(v) => set("location", v)}

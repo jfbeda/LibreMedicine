@@ -23,8 +23,8 @@ export function DetailSelect({
   label: string;
   /** "location" or "exam", for "Add location…". */
   noun: string;
-  /** Under the new-value box, e.g. "2 to 5 capital letters, like IE". */
-  hint: string;
+  /** Under the new-value box, if anything needs saying. */
+  hint?: string;
   choices: string[];
   value: string;
   onChange: (value: string) => void;
@@ -73,11 +73,13 @@ export function DetailSelect({
             autoCapitalize="characters"
             spellCheck={false}
             autoFocus
-            aria-describedby={hintId}
+            aria-describedby={hint ? hintId : undefined}
           />
-          <span id={hintId} className="muted small">
-            {hint}
-          </span>
+          {hint && (
+            <span id={hintId} className="muted small">
+              {hint}
+            </span>
+          )}
         </label>
       )}
     </div>
