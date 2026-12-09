@@ -1509,7 +1509,7 @@ begin
     raise exception 'FAIL: a save from an out-of-date edit page was not refused with LM409';
   end if;
   if (select content->>'stem' from public.bank_questions where id = 'rls-check-conflict-001') <> 'one'
-     or (select count(*) from public.question_versions where question_id = 'rls-check-conflict-001') <> 1 then
+     or (select count(*) from public.question_history('rls-check-conflict-001')) <> 1 then
     raise exception 'FAIL: a refused save changed the question or its history';
   end if;
 
