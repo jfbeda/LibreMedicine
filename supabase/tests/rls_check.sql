@@ -25,6 +25,7 @@
 --   0024_delete_my_account.sql: people delete only their own account; questions stay, credited "Anonymous"
 --   0025_suspend_users.sql: only admins suspend; suspended accounts can't write anything public
 --   0026_drop_tag_follows.sql: the tag_follows table is gone
+--   0027_unique_usernames.sql: usernames are unique, ignoring capitals; sign-up skips a taken one
 -- Run it after every migration has been run.
 --
 -- How to run: paste the whole file into the Supabase SQL Editor and click Run.
@@ -2195,6 +2196,62 @@ begin
 end $$;
 
 reset role;
+
+-- ===========================================================================
+-- Unique usernames (0027_unique_usernames.sql). B takes a name; D can't take it
+-- in other capitals; username_available says so, to anyone, without listing names.
+-- ===========================================================================
+
+set local role authenticated;
+
+do $$
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+  update public.profiles set display_name = 'Rls Check Name' where id = '22222222-2222-2222-2222-222222222222';
+  if not public.username_available('rls check name') then
+    raise exception 'FAIL: a person''s own username shows as taken to them';
+  end if;
+
+  perform set_config('request.jwt.claims',
+    '{"sub":"44444444-4444-4444-4444-444444444444","role":"authenticated"}', true);
+  if public.username_available('  RLS CHECK NAME ') then
+    raise exception 'FAIL: username_available says a taken name (other capitals) is free';
+  end if;
+  begin
+    update public.profiles set display_name = 'rls check name' where id = '44444444-4444-4444-4444-444444444444';
+    raise exception 'FAIL: two accounts can have the same username';
+  exception when unique_violation then
+    null;
+  end;
+end $$;
+
+reset role;
+set local role anon;
+
+do $$
+begin
+  perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+  if public.username_available('Rls Check Name') then
+    raise exception 'FAIL: the sign-up check (logged out) says a taken name is free';
+  end if;
+  if not public.username_available('rls-check-unused-name') then
+    raise exception 'FAIL: the sign-up check says an unused name is taken';
+  end if;
+end $$;
+
+reset role;
+
+-- A sign-up asking for a taken name still succeeds, without the name.
+insert into auth.users (id, email, raw_user_meta_data)
+values ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'rls-check-k@example.invalid', '{"username": "RLS check name"}');
+
+do $$
+begin
+  if (select display_name from public.profiles where id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb') is not null then
+    raise exception 'FAIL: sign-up gave a new account a username someone else has';
+  end if;
+end $$;
 
 -- Only reached if every check above passed.
 select 'ALL CHECKS PASSED' as result;

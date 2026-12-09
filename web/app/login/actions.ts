@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { NOT_CONFIGURED_MESSAGE, friendlyAuthError, loginErrorPath } from "@/lib/auth/errors";
 import { googleLoginEnabled } from "@/lib/auth/google";
 import { safeNextPath } from "@/lib/auth/redirect";
-import { parseUsername } from "@/lib/auth/username";
+import { USERNAME_TAKEN_MESSAGE, parseUsername } from "@/lib/auth/username";
+import { isUsernameTaken } from "@/lib/auth/user";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
@@ -45,9 +46,10 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
   const { email, password, next } = readCredentials(formData);
   if (!email || !password) return { error: "Enter an email and a password." };
   if (password.length < 8) return { error: "Use a password of at least 8 characters." };
-  // The same rules as the Account page (26.1). Usernames aren't unique, so there's no clash to check.
+  // The same rules as the Account page (26.1), and nobody else may have it (33.6).
   const parsed = parseUsername(String(formData.get("username") ?? ""));
   if (!parsed.ok) return { error: `Username: ${parsed.error}` };
+  if (await isUsernameTaken(parsed.username)) return { error: USERNAME_TAKEN_MESSAGE };
 
   const supabase = await createClient();
   const origin = await getOrigin();

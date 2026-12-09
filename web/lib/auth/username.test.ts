@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseUsername } from "./username";
+import { isUsernameTakenError, parseUsername } from "./username";
 
 describe("parseUsername", () => {
   it("accepts ordinary names and tidies spaces", () => {
@@ -10,5 +10,13 @@ describe("parseUsername", () => {
 
   it.each(["a", "x".repeat(41), "<script>", "name@email.com", "Anonymous", "anonymous"])("rejects %j", (name) => {
     expect(parseUsername(name).ok).toBe(false);
+  });
+});
+
+describe("isUsernameTakenError (33.6)", () => {
+  it("recognises the unique index refusal and nothing else", () => {
+    expect(isUsernameTakenError({ code: "23505" })).toBe(true);
+    expect(isUsernameTakenError({ code: "LMSUS" })).toBe(false);
+    expect(isUsernameTakenError(null)).toBe(false);
   });
 });

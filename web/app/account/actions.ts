@@ -4,8 +4,8 @@ import { revalidatePath, updateTag } from "next/cache";
 import { suspendedOr } from "@/lib/auth/suspension";
 import { redirect } from "next/navigation";
 import { deleteAccountError, isDeleteConfirmed } from "@/lib/auth/delete-account";
-import { getCurrentUser } from "@/lib/auth/user";
-import { parseUsername } from "@/lib/auth/username";
+import { getCurrentUser, isUsernameTaken } from "@/lib/auth/user";
+import { USERNAME_TAKEN_MESSAGE, isUsernameTakenError, parseUsername } from "@/lib/auth/username";
 import { BANK_TAG } from "@/lib/questions/data";
 import { createClient } from "@/lib/supabase/server";
 
@@ -17,9 +17,11 @@ export async function saveUsername(_prev: AccountState, formData: FormData): Pro
   if (!user) return { error: "Please log in again." };
   const parsed = parseUsername(String(formData.get("username") ?? ""));
   if (!parsed.ok) return { error: parsed.error };
+  if (await isUsernameTaken(parsed.username)) return { error: USERNAME_TAKEN_MESSAGE };
 
   const supabase = await createClient();
   const { error } = await supabase.from("profiles").update({ display_name: parsed.username }).eq("id", user.id);
+  if (isUsernameTakenError(error)) return { error: USERNAME_TAKEN_MESSAGE };
   if (error) return { error: suspendedOr(error, "Your username couldn't be saved. Please try again.") };
   revalidatePath("/account");
   return { message: `Saved. You'll be credited as ${parsed.username}.` };

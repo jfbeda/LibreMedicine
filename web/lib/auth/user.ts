@@ -63,3 +63,20 @@ export async function getAmISuspended(): Promise<boolean> {
     return false;
   }
 }
+
+/**
+ * Whether someone else already has this username (33.6), through username_available()
+ * (migration 0027). Works logged out, for the sign-up form. False if it can't be
+ * checked (before 0027 runs), so sign-up isn't blocked; the database still refuses
+ * a duplicate once the unique index exists.
+ */
+export async function isUsernameTaken(username: string): Promise<boolean> {
+  if (!isSupabaseConfigured()) return false;
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc("username_available", { p_name: username });
+    return !error && data === false;
+  } catch {
+    return false;
+  }
+}

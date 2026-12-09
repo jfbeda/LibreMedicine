@@ -770,7 +770,7 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   When answering, "Questions are written and edited by the community and may contain errors. A study aid, not clinical advice." appears under the question and in the footer. Keep it under the question; remove it from the footer.
   Done when: the footer no longer carries it, and it still appears under questions.
 
-- [ ] **33.6 Usernames must be unique at sign-up**
+- [x] **33.6 Usernames must be unique at sign-up**
   The owner signed up a new account with the username of an existing account. Check whether the username is taken before creating the account ("That username is already taken"), and make the database refuse duplicates (case-insensitive), in a migration if needed.
   Done when: a taken username is refused at sign-up and on the Account page, and the database enforces it.
 
