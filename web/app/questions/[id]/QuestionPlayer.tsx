@@ -14,6 +14,7 @@ import type { OptionLetter } from "@/lib/questions/types";
 import { checkTryAnswer, getTryAnswerKey } from "@/app/try/actions";
 import { getAnswerExtras, getAnswerKey, submitAnswer } from "./actions";
 import { AnsweredOptions } from "./AnsweredOptions";
+import { QuestionComments } from "./QuestionComments";
 import { RatingPrompt } from "./RatingPrompt";
 
 /**
@@ -239,55 +240,59 @@ export function QuestionPlayer({
   const { correct, chosen, answer, distribution, optionExplanations } = reveal;
 
   return (
-    <div className="answered-layout">
-      <div className="stack">
-        <p
-          ref={resultRef}
-          tabIndex={-1}
-          role="status"
-          className={`notice ${correct ? "notice-correct" : "notice-error"}`}
-        >
-          <strong>
-            <span aria-hidden="true">{correct ? "✓ " : "✗ "}</span>
-            {correct ? "Correct." : "Incorrect."}
-          </strong>{" "}
-          You chose {chosen}.{!correct && ` The answer is ${answer}.`}
-        </p>
-
-        <AnsweredOptions
-          options={options}
-          chosen={chosen}
-          answer={answer}
-          distribution={distribution}
-          reasons={optionExplanations}
-          referenceCount={reveal.references.length}
-        />
-
-        {askRating && <RatingPrompt questionId={questionId} />}
-
-        {milestone !== null && !(inApp && milestoneKind(milestone) === "donate") && (
-          <MilestoneDialog count={milestone} kind={milestoneKind(milestone)} onClose={() => setMilestone(null)} />
-        )}
-
-        {!saved && (
-          <p className="muted small" role="status">
-            {saveError ? `${saveError} ` : ""}Your answer couldn&apos;t be saved this time, so it won&apos;t count
-            towards your progress.
+    <>
+      <div className="answered-layout">
+        <div className="stack">
+          <p
+            ref={resultRef}
+            tabIndex={-1}
+            role="status"
+            className={`notice ${correct ? "notice-correct" : "notice-error"}`}
+          >
+            <strong>
+              <span aria-hidden="true">{correct ? "✓ " : "✗ "}</span>
+              {correct ? "Correct." : "Incorrect."}
+            </strong>{" "}
+            You chose {chosen}.{!correct && ` The answer is ${answer}.`}
           </p>
-        )}
-      </div>
 
-      <div className="stack">
-        <AnswerDetails reveal={reveal} />
-        {!trial && (
-        <p className="row">
-          <Link href={`/questions/${questionId}/edit`} className="button button-secondary">
-            Edit question
-          </Link>
-          <span className="muted small">Spotted a mistake or a clearer way to put it? Anyone can improve it.</span>
-        </p>
-        )}
+          <AnsweredOptions
+            options={options}
+            chosen={chosen}
+            answer={answer}
+            distribution={distribution}
+            reasons={optionExplanations}
+            referenceCount={reveal.references.length}
+          />
+
+          {askRating && <RatingPrompt questionId={questionId} />}
+
+          {milestone !== null && !(inApp && milestoneKind(milestone) === "donate") && (
+            <MilestoneDialog count={milestone} kind={milestoneKind(milestone)} onClose={() => setMilestone(null)} />
+          )}
+
+          {!saved && (
+            <p className="muted small" role="status">
+              {saveError ? `${saveError} ` : ""}Your answer couldn&apos;t be saved this time, so it won&apos;t count
+              towards your progress.
+            </p>
+          )}
+        </div>
+
+        <div className="stack">
+          <AnswerDetails reveal={reveal} />
+          {!trial && (
+          <p className="row">
+            <Link href={`/questions/${questionId}/edit`} className="button button-secondary">
+              Edit question
+            </Link>
+            <span className="muted small">Spotted a mistake or a clearer way to put it? Anyone can improve it.</span>
+          </p>
+          )}
+        </div>
       </div>
-    </div>
+      {/* The comments board (37.3), only once answered and not in the logged-out trial. */}
+      {!trial && <QuestionComments questionId={questionId} />}
+    </>
   );
 }

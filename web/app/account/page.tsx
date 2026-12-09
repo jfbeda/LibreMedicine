@@ -52,8 +52,8 @@ async function Account() {
         <p>This deletes your account straight away. It can&apos;t be undone.</p>
         <ul>
           <li>
-            <strong>Removed:</strong> your login, email, username, answers, ratings, &ldquo;how hard&rdquo; votes, error
-            reports and feedback you sent.
+            <strong>Removed:</strong> your login, email, username, answers, ratings, &ldquo;how hard&rdquo; votes,
+            comments, error reports and feedback you sent.
           </li>
           <li>
             <strong>Kept:</strong> questions you wrote and edits you made, because others build on them (they&apos;re

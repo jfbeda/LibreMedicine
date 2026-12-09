@@ -61,6 +61,10 @@ export default function TermsPage() {
         </li>
         <li>Every edit is kept in a public history, and anyone signed in can restore an earlier version.</li>
         <li>
+          You can delete your own comments on questions. Reviewers and admins can delete any comment that breaks these
+          terms; tell us about one on the <Link href="/feedback">Feedback</Link> page.
+        </li>
+        <li>
           Site admins can delete questions and remove content that breaks these terms, and can suspend or close accounts
           that repeatedly or seriously break them.
         </li>

@@ -2295,6 +2295,116 @@ end $$;
 
 reset role;
 
+-- Comments on questions (0029_question_comments.sql). A is an admin, B a plain
+-- user, C (33333333) a reviewer.
+set local role authenticated;
+
+do $$
+declare
+  refused boolean;
+  b_comment bigint;
+  a_comment bigint;
+  c_comment bigint;
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+  b_comment := public.add_question_comment('rls-check-comment-001', '  rls-check: B says hi  ');
+  if (select body from public.question_comments_for('rls-check-comment-001') where id = b_comment)
+     is distinct from 'rls-check: B says hi' then
+    raise exception 'FAIL: add_question_comment did not save the tidied comment';
+  end if;
+  if not (select mine and can_delete from public.question_comments_for('rls-check-comment-001') where id = b_comment) then
+    raise exception 'FAIL: a writer cannot delete their own comment';
+  end if;
+  refused := false;
+  begin
+    perform count(*) from public.question_comments;
+  exception when insufficient_privilege then
+    refused := true;
+  end;
+  if not refused then
+    raise exception 'FAIL: the comments table can be read directly';
+  end if;
+  refused := false;
+  begin
+    insert into public.question_comments (question_id, user_id, body)
+    values ('rls-check-comment-001', '22222222-2222-2222-2222-222222222222', 'rls-check: direct');
+  exception when insufficient_privilege then
+    refused := true;
+  end;
+  if not refused then
+    raise exception 'FAIL: comments can be inserted without add_question_comment';
+  end if;
+  refused := false;
+  begin
+    perform public.add_question_comment('rls-check-comment-001', '   ');
+  exception when others then
+    refused := true;
+  end;
+  if not refused then
+    raise exception 'FAIL: an empty comment was accepted';
+  end if;
+
+  -- The admin's comment: B can't delete it; the reviewer can delete B's.
+  perform set_config('request.jwt.claims',
+    '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+  a_comment := public.add_question_comment('rls-check-comment-001', 'rls-check: A replies');
+  perform set_config('request.jwt.claims',
+    '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+  if (select can_delete from public.question_comments_for('rls-check-comment-001') where id = a_comment) then
+    raise exception 'FAIL: a plain user is offered deleting someone else''s comment';
+  end if;
+  refused := false;
+  begin
+    perform public.delete_question_comment(a_comment);
+  exception when others then
+    refused := true;
+  end;
+  if not refused then
+    raise exception 'FAIL: a plain user deleted someone else''s comment';
+  end if;
+  perform set_config('request.jwt.claims',
+    '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', true);
+  c_comment := public.add_question_comment('rls-check-comment-001', 'rls-check: C too');
+  perform public.delete_question_comment(b_comment);
+  if exists (select 1 from public.question_comments_for('rls-check-comment-001') where id = b_comment) then
+    raise exception 'FAIL: a reviewer could not delete a comment';
+  end if;
+  -- 19 more make 20 in the hour for C; the next is refused.
+  for i in 1..19 loop
+    perform public.add_question_comment('rls-check-comment-002', 'rls-check: comment ' || i);
+  end loop;
+  refused := false;
+  begin
+    perform public.add_question_comment('rls-check-comment-002', 'rls-check: one too many');
+  exception when others then
+    refused := sqlerrm like 'You''ve written a lot of comments%';
+  end;
+  if not refused then
+    raise exception 'FAIL: the hourly comment limit was not applied';
+  end if;
+end $$;
+
+reset role;
+set local role anon;
+
+do $$
+declare
+  refused boolean := false;
+begin
+  perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+  begin
+    perform public.question_comments_for('rls-check-comment-001');
+  exception when insufficient_privilege then
+    refused := true;
+  end;
+  if not refused then
+    raise exception 'FAIL: a logged-out visitor can read comments';
+  end if;
+end $$;
+
+reset role;
+
 -- Only reached if every check above passed.
 select 'ALL CHECKS PASSED' as result;
 

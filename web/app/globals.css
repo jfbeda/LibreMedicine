@@ -1205,6 +1205,34 @@ label.option:hover {
   }
 }
 
+/* The comments board under an answered question (37.3). */
+.comments h2 {
+  margin: 0;
+}
+
+.comment-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.comment {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.comment p {
+  margin: 0;
+}
+
+.comment-body {
+  margin-top: 0.25rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .details {
   display: flex;
   flex-wrap: wrap;

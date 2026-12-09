@@ -413,6 +413,22 @@ export type Database = {
       set_question_hidden: { Args: { p_id: string; p_hidden: boolean }; Returns: undefined };
       /** 0021: admins only. Deleting twice is harmless. */
       delete_question: { Args: { p_id: string; p_reason?: string | null }; Returns: undefined };
+      /** 0029: a question's comments, oldest first, with usernames (never ids). Signed-in only. */
+      question_comments_for: {
+        Args: { p_question_id: string };
+        Returns: {
+          id: number;
+          body: string;
+          created_at: string;
+          author_name: string;
+          mine: boolean;
+          can_delete: boolean;
+        }[];
+      };
+      /** 0029: adds a comment as the caller; returns its id. 20 an hour. */
+      add_question_comment: { Args: { p_question_id: string; p_body: string }; Returns: number };
+      /** 0029: deletes your own comment, or anyone's for reviewers and admins. */
+      delete_question_comment: { Args: { p_id: number }; Returns: undefined };
       /** 0023: anyone, signed in or not; rate-limited. The reply address is kept only for logged-out senders. */
       /** 0024: deletes the caller's own account; their questions stay, credited "Anonymous". */
       delete_my_account: {

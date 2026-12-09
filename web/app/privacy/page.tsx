@@ -33,8 +33,8 @@ export default function PrivacyPage() {
           &ldquo;how hard was this?&rdquo; votes given before December 2026, when we stopped asking).
         </li>
         <li>
-          <strong>What you contribute:</strong> questions you write, edits you make, images you upload, and error
-          reports you send. Before an image is uploaded, your browser removes its hidden data, such as where and when a
+          <strong>What you contribute:</strong> questions you write, edits you make, images you upload, comments you
+          post on questions, and error reports you send. Before an image is uploaded, your browser removes its hidden data, such as where and when a
           photo was taken and on what device. When an image is replaced or removed, its file is deleted.
         </li>
         <li>
@@ -65,6 +65,10 @@ export default function PrivacyPage() {
           that), uploaded images, the edit history of each question (shown with usernames, or &ldquo;A user&rdquo;), and
           totals such as how many people answered a question or its average rating. Questions are released under{" "}
           <Link href="/licences">CC BY-SA 4.0</Link>, so anyone may copy them.
+        </li>
+        <li>
+          <strong>Seen by everyone signed in:</strong> comments you post on questions, with your username (or
+          &ldquo;A user&rdquo;) and when you posted them.
         </li>
         <li>
           <strong>Never public:</strong> your email address, your individual answers, ratings and votes, the tags you
@@ -102,7 +106,7 @@ export default function PrivacyPage() {
         <li>
           You can delete your account yourself, straight away, from the <Link href="/account">Account</Link> page
           (or ask us to, by contacting <ContactLink subject="Data request" />). Deleting your account removes your
-          email, username, answers, ratings, votes, error reports and feedback. Questions and edits
+          email, username, answers, ratings, votes, comments, error reports and feedback. Questions and edits
           you made stay in the bank but are no longer linked to your account, and where a question you wrote credits
           you by name, the credit becomes &ldquo;Anonymous&rdquo;.
         </li>
