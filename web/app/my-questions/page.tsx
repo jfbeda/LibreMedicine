@@ -120,12 +120,7 @@ async function MyQuestions() {
 export default function MyQuestionsPage() {
   return (
     <main className="container">
-      <div className="row spread">
-        <h1>My questions</h1>
-        <Link href="/submit" className="button button-secondary">
-          Write a question
-        </Link>
-      </div>
+      <h1>My questions</h1>
       <Suspense fallback={<p className="muted">Loading your questions…</p>}>
         <MyQuestions />
       </Suspense>

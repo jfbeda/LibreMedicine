@@ -802,7 +802,7 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   Following a tag failed with "That tag couldn't be followed (you can follow up to 50)". The owner doesn't need the feature: remove the Follow button and everything that uses it on the site.
   Done when: no Follow button or followed-tags feature remains on the site, and the checks pass.
 
-- [ ] **33.14 One Write a question button on My questions**
+- [x] **33.14 One Write a question button on My questions**
   With no questions: keep only the filled button under "You haven't written any questions yet." With questions: no buttons (the header's "Write a question" is enough).
   Done when: the page shows at most one button.
 
