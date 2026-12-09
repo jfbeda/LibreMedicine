@@ -15,12 +15,17 @@
  * - icon-background.png  1024 px, plain blue (Android puts the foreground on it)
  * - splash.png / splash-dark.png  2732 px, the logo tile centred on the page colour,
  *                        in the website's light and dark colours
+ *
+ * It also draws the store images (30.4) into docs/store/images/:
+ * - play-icon-512.png       Google Play's 512 px icon (a full square; Play rounds it)
+ * - play-feature-1024x500.png  Google Play's feature graphic: logo and name
  */
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 
 const OUT = path.resolve(import.meta.dirname, "..", "assets");
+const STORE = path.resolve(import.meta.dirname, "..", "..", "docs", "store", "images");
 const MONOGRAM_PATH = "M15 25H9V7L16 17L23 7V25";
 const LIGHT = { page: "#ffffff", tile: "#0b5cad", ink: "#ffffff" };
 const DARK = { page: "#121212", tile: "#7db8f5", ink: "#0d1b2a" };
@@ -48,13 +53,27 @@ function splash({ page, tile, ink }, size = 6) {
   );
 }
 
-async function png(source, size, name) {
+async function png(source, size, name, dir = OUT) {
   const buffer = await sharp(Buffer.from(source), { density: 72 * (size / 32) })
     .resize(size, size)
     .png()
     .toBuffer();
-  await writeFile(path.join(OUT, name), buffer);
-  console.log(`wrote assets/${name}`);
+  await writeFile(path.join(dir, name), buffer);
+  console.log(`wrote ${path.relative(path.resolve(OUT, "..", ".."), path.join(dir, name))}`);
+}
+
+/** Google Play's feature graphic: the logo tile and the name on the accent blue. */
+async function featureGraphic(name) {
+  const source = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+  <rect width="1024" height="500" fill="${LIGHT.tile}"/>
+  <g transform="translate(120 150) scale(6.25)">
+    <rect width="32" height="32" rx="8" fill="#ffffff"/>${monogram(1, LIGHT.tile)}
+  </g>
+  <text x="360" y="245" font-family="-apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="76" font-weight="800" fill="#ffffff" letter-spacing="-1.5">LibreMedicine</text>
+  <text x="362" y="310" font-family="-apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="32" fill="#ffffff">Free, open medical exam questions</text>
+</svg>`;
+  await writeFile(path.join(STORE, name), await sharp(Buffer.from(source)).png().toBuffer());
+  console.log(`wrote docs/store/images/${name}`);
 }
 
 await png(svg(monogram(0.9, LIGHT.ink), LIGHT.tile), 1024, "icon-only.png");
@@ -66,3 +85,5 @@ await png(svg(monogram(0.9, LIGHT.ink)), 1024, "icon-foreground.png");
 await png(svg("", LIGHT.tile), 1024, "icon-background.png");
 await png(splash(LIGHT), 2732, "splash.png");
 await png(splash(DARK), 2732, "splash-dark.png");
+await png(svg(monogram(0.9, LIGHT.ink), LIGHT.tile), 512, "play-icon-512.png", STORE);
+await featureGraphic("play-feature-1024x500.png");
