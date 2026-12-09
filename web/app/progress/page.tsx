@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { BankProgress } from "@/components/BankProgress";
 import { START_PATH } from "@/lib/auth/routes";
+import { answeredIds } from "@/lib/progress/answered";
+import { bankProgress } from "@/lib/progress/bank";
 import { getMyAttempts } from "@/lib/progress/data";
 import { accuracy, summarizeProgress } from "@/lib/progress/summary";
-import { getAllQuestions } from "@/lib/questions/data";
+import { getAllQuestions, getListedQuestions } from "@/lib/questions/data";
 import { firstTagOf } from "@/lib/questions/topics";
 import { TagProgressTable } from "./TagProgressTable";
 
@@ -29,7 +32,7 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
 
 /** Reads the user's attempts, so it renders inside Suspense. */
 async function Progress() {
-  const [questions, mine] = await Promise.all([getAllQuestions(), getMyAttempts()]);
+  const [questions, mine, listed] = await Promise.all([getAllQuestions(), getMyAttempts(), getListedQuestions()]);
 
   if (!mine.ok) {
     return (
@@ -56,8 +59,14 @@ async function Progress() {
     );
   }
 
+  const bank = bankProgress(
+    answeredIds(mine.attempts),
+    listed.questions.map((q) => q.id),
+  );
+
   return (
     <div className="stack">
+      <BankProgress progress={bank} />
       <dl className="stat-row">
         <div className="card">
           <dt className="muted small">Questions answered</dt>

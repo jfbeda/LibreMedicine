@@ -755,7 +755,7 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   Running `rls_check.sql` on the live database failed with `42P17: infinite recursion detected in policy for relation "tag_follows"` on `insert into public.tag_follows`. Find the policy that refers back to its own table, fix it in a new migration, and make `rls_check.sql` run to the end. (33.12 removes following tags from the site, but the table and check must still work, or be dropped cleanly.)
   Done when: the policy no longer refers to itself, and the migration is in BLOCKERS.md for the owner to run.
 
-- [ ] **33.2 Progress bar only on My progress**
+- [x] **33.2 Progress bar only on My progress**
   Remove the progress bar everywhere except the My progress page.
   Done when: it appears only on My progress, and the checks pass.
 
