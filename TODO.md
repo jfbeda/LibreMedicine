@@ -759,7 +759,7 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   Remove the progress bar everywhere except the My progress page.
   Done when: it appears only on My progress, and the checks pass.
 
-- [ ] **33.3 Fix the "Blocking Route" errors in local development**
+- [x] **33.3 Fix the "Blocking Route" errors in local development**
   `npm run dev` shows `Route "/": Next.js encountered the unstable value Date.now() while prerendering` (also /practice, /my-questions), coming from the Supabase session read in SiteHeader inside RootLayout. Make the header's user lookup dynamic (inside Suspense, after a dynamic data access) so prerendering doesn't hit it.
   Done when: the dev server shows no Blocking Route errors on those pages, and the build passes.
 

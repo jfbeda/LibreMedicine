@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import type { Database } from "./database.types";
 import { getSupabaseEnv } from "./env";
 
@@ -10,6 +11,10 @@ import { getSupabaseEnv } from "./env";
 export async function createClient() {
   const { url, anonKey } = getSupabaseEnv();
   const cookieStore = await cookies();
+  // Reading the session calls Date.now(). Cookies alone still let Next prerender the
+  // page with them, which it refuses for the current time ("Blocking Route" in
+  // development, 33.3), so mark everything after this as request-time only.
+  await connection();
 
   return createServerClient<Database>(url, anonKey, {
     cookies: {
