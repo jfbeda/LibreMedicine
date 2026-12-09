@@ -9,7 +9,13 @@ options:
   D: Sinus Tachycardia
   E: Ventricular Tachycardia
 answer: D
-explanation: "This is sinus tachycardia: P waves and QRS complexes are both present and the rhythm is regular, but fast."
+explanation: "This is sinus tachycardia: P waves and QRS complexes are both present and the rhythm is regular, but fast \\cite{1}."
+option_explanations:
+  A: If this were atrial fibrillation, we would see a lack of P-waves, as well as an irregularly irregular rhythm, which we do not see.
+  B: Atrial flutter would typically present on an ECG with a "sawtooth" pattern that we do not see here.
+  C: While the rhythm is indeed sinus, since the heart rate is roughly 110 BPM, sinus tachycardia is a better answer.
+  D: The rhythm is sinus, but the heart rate is high (roughly 110 BPM).
+  E: Ventricular tachycardia would typically present on an ECG with much wider QRS complexes (i.e. >120 ms) which we do not see here.
 tags:
   - cardiovascular
   - ecg-interpretation
@@ -21,7 +27,6 @@ references:
   - url: https://commons.wikimedia.org/wiki/File:12_lead_sinus_tachycardia_young.JPG
 author: jack_beda
 image:
-  alt: ECG showing sinus tachycardia
   url: https://sitrsjtqztyojgiifeow.supabase.co/storage/v1/object/public/question-images/ef8a69b7-4a4a-44dd-8461-e3ea2bc38e83/l9phx1cwupkxivyi.jpg
   author: Glenlarson
   source: external

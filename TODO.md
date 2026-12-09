@@ -852,6 +852,10 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   On the question form, the explanation may be left empty as long as every "Why is option X wrong" box is filled. Keep it required otherwise. Apply the same rule in the question checker (`scripts/validate_questions.py` and the schema), so saved and exported questions agree.
   Done when: a question with all wrong options explained and no explanation saves, passes the validator and displays well; one missing either is refused with a clear message; and the checks pass.
 
+- [x] **36.9 Move per-option lines into the option boxes, across the bank**
+  Pull every question from the site, and for those whose explanation still has a paragraph per option (\answer1…, \correct…, "C: …"), move each paragraph into that option's box, as the editor's "Move each option's lines into its own box" button does. Keep the paragraph about the correct answer in the explanation where moving it would leave an empty explanation without every wrong option explained (36.8). Write the changes back to the site as minor edits, so each question keeps its history.
+  Done when: the files are converted and valid, and the SQL that saves them on the site is ready for the owner (in BLOCKERS.md).
+
 ## Parked (not active: do not start these)
 
 When you are ready for the next stage, change a bullet to `- [ ]`.

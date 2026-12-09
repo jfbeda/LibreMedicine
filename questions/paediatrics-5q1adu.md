@@ -9,16 +9,13 @@ options:
   D: Moro reflex
   E: Ortolani reflex
 answer: D
-explanation: |-
-  \correct is correct because this is the name for the reflex.
-
-  \answerB is wrong because this is the "fencing reflex".
-
-  \answerC is wrong and doesn't exist; the "Barlow manoeuvre" is something else in paediatrics.
-
-  \answerE is wrong and doesn't exist; the "Ortolani manoeuvre" is something else in paediatrics.
-
-  \answerA is wrong because this reflex does not exist.
+explanation: The Moro reflex, also known as the "startle reflex" is the name for the reflex in question \cite{1}.
+option_explanations:
+  A: This reflex does not exist.
+  B: This is the "fencing reflex".
+  C: This reflex doesn't exist; the "Barlow manoeuvre" is an unrelated manoeuvre in paediatrics used to test for hip dislocation.
+  D: This is the name for the reflex, also called the "startle reflex".
+  E: This reflex doesn't exist; the "Ortolani manoeuvre" is an unrelated manoeuvre in paediatrics used to return a dislocated hip to the correct position.
 tags:
   - paediatrics
   - reflexes

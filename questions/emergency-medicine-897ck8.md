@@ -16,6 +16,7 @@ tags:
   - emergency-medicine
   - musculoskeletal
   - trauma
+  - clinical
 location: UK
 exam: UKMLA
 difficulty_estimate: 2

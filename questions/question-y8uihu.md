@@ -1,7 +1,7 @@
 ---
 id: question-y8uihu
 format_version: 1
-stem: What is the typical age range in which the reflex shown in the image below is present?
+stem: What is the typical age range for which the reflex shown in the image below is present?
 options:
   A: 0–6 months
   B: 6–12 months
@@ -21,7 +21,6 @@ references:
     publisher: Cleveland Clinic
 author: jack_beda
 image:
-  alt: Child demonstrating the fencing reflex
   url: https://sitrsjtqztyojgiifeow.supabase.co/storage/v1/object/public/question-images/ef8a69b7-4a4a-44dd-8461-e3ea2bc38e83/vnt970rqlt8uy4ty.jpg
   author: Sgfin
   source: external

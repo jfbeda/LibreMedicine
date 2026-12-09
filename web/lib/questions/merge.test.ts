@@ -37,7 +37,7 @@ describe("mergeBank", () => {
   });
 
   it("lets a database row replace the file with the same id", () => {
-    const base = files.find((q) => q.id === "resp-pe-investigation-001")!;
+    const base = files[0];
     const edited = { ...base, stem: base.stem + "\n\nEdited." };
     const m = mergeBank(files, [row(edited, { source: "file", version: 2 })], validate);
     expect(m.questions).toHaveLength(files.length);
@@ -45,7 +45,7 @@ describe("mergeBank", () => {
   });
 
   it("records every row's version, including skipped rows, for edit conflicts (22.1)", () => {
-    const base = files.find((q) => q.id === "resp-pe-investigation-001")!;
+    const base = files[0];
     const m = mergeBank(
       files,
       [row({ ...base, stem: "" }, { source: "file", version: 5 }), row({ ...base, id: "new-001" }, { version: 2 })],
@@ -59,14 +59,14 @@ describe("mergeBank", () => {
   });
 
   it("removes hidden questions, including hidden edits of files", () => {
-    const base = files.find((q) => q.id === "resp-pe-investigation-001")!;
+    const base = files[0];
     const m = mergeBank(files, [row(base, { hidden: true, source: "file" })], validate);
     expect(m.questions.some((q) => q.id === base.id)).toBe(false);
     expect(m.hidden.has(base.id)).toBe(true);
   });
 
   it("leaves out deleted questions, file-only or edited on the site, and keeps them for undoing (24.8)", () => {
-    const fileOnly = files.find((q) => q.id === "resp-pe-investigation-001")!;
+    const fileOnly = files[0];
     const editedFile = files.find((q) => q.id !== fileOnly.id)!;
     const site = { ...files[0], id: "respiratory-new001" };
     const edited = { ...editedFile, stem: `${editedFile.stem} Edited.` };

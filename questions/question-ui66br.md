@@ -9,16 +9,13 @@ options:
   D: Salbutamol
   E: Tiotropium
 answer: B
-explanation: |-
-  \correct is correct because metformin is not used in COPD. Instead, metformin is the first-line treatment in type 2 diabetes. 
-
-  \answerA is wrong because budesonide is an inhaled corticosteroid.
-
-  \answerC is wrong because oxygen may be given in acute exacerbations of COPD.
-
-  \answerD is wrong because salbutamol is a short-acting beta agonist (SABA).
-
-  \answerE is wrong because tiotropium is a long-acting muscarinic antagonist (LAMA).
+explanation: ""
+option_explanations:
+  A: \answerA is wrong because budesonide is an inhaled corticosteroid.
+  B: \correct is correct because metformin is not used in COPD. Instead, metformin is the first-line treatment in type 2 diabetes.
+  C: \answerC is wrong because oxygen may be given in acute exacerbations of COPD.
+  D: \answerD is wrong because salbutamol is a short-acting beta agonist (SABA).
+  E: \answerE is wrong because tiotropium is a long-acting muscarinic antagonist (LAMA).
 tags:
   - prescribing
   - copd

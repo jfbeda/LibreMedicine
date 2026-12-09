@@ -16,17 +16,15 @@ explanation: |-
   NICE guidance recommends the basics of COPD care (smoking cessation, vaccinations, pulmonary rehab, and inhaler technique) before stepping up inhaled therapy. This man has had all of these and is still limited by breathlessness on a short-acting bronchodilator.
 
   The next step depends on whether he has asthmatic features or features suggesting steroid responsiveness. He has none of these, so the guideline says to offer LABA + LAMA.
-
-  \answerA (triple therapy) comes later. NICE reserves it for people who, despite treatment, have day-to-day symptoms that adversely impact quality of life, or 1 severe or 2 moderate exacerbations within a year. 
-
-  \answerC (LABA + ICS) would be correct for patients with asthmatic or steroid-responsive features.
-
-  \answerD (theophylline) is only used after a trial of long-acting bronchodilators, or in people who can't use inhalers.
-
-  \answerE (azithromycin) is considered for people who don't smoke and keep having exacerbations despite optimised treatment. This man has had none.
+option_explanations:
+  A: \answerA (triple therapy) comes later. NICE reserves it for people who, despite treatment, have day-to-day symptoms that adversely impact quality of life, or 1 severe or 2 moderate exacerbations within a year.
+  C: \answerC (LABA + ICS) would be correct for patients with asthmatic or steroid-responsive features.
+  D: \answerD (theophylline) is only used after a trial of long-acting bronchodilators, or in people who can't use inhalers.
+  E: \answerE (azithromycin) is considered for people who don't smoke and keep having exacerbations despite optimised treatment. This man has had none.
 tags:
   - copd
   - prescribing
+  - clinical
 location: UK
 exam: UKMLA
 difficulty_estimate: 3

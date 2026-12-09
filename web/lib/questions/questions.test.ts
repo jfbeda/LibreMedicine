@@ -24,20 +24,19 @@ describe("the real question bank", () => {
     questions = await loadQuestionsFromDir();
   });
 
-  it("loads every question file (the 20 seed questions plus any exported from the site)", async () => {
+  it("loads every question file", async () => {
     const files = (await readdir(path.join(REPO_ROOT, "questions"))).filter(isQuestionFilename);
     expect(questions).toHaveLength(files.length);
-    expect(questions.filter((q) => q.author === "claude-draft")).toHaveLength(20);
+    expect(questions.length).toBeGreaterThan(0);
   });
 
   it("has unique ids", () => {
     expect(new Set(questions.map((q) => q.id)).size).toBe(questions.length);
   });
 
-  it("keeps the CLAUDE.md status on Claude's seed questions (a site edit may drop the legacy field, never change it)", () => {
+  it("keeps the CLAUDE.md status on any of Claude's seed questions left (a site edit may drop it, never change it)", () => {
     const seeds = questions.filter((q) => q.author === "claude-draft");
     expect(seeds.every((q) => q.status === undefined || q.status === "draft-needs-clinical-review")).toBe(true);
-    expect(seeds.filter((q) => q.status === "draft-needs-clinical-review").length).toBeGreaterThan(0);
   });
 
   it("counts every tag to match its question list (20.2)", () => {
@@ -136,18 +135,19 @@ describe("tagsOf and firstTagOf", () => {
 describe("parseQuestionFile", () => {
   let validate: ValidateFunction;
   let validText: string;
-  const filename = "resp-pe-investigation-001.md";
+  // The validator's fixture, not a bank question: bank questions can be deleted on the site.
+  const filename = "test-valid-001.md";
 
   beforeAll(async () => {
     validate = compileQuestionSchema(
       JSON.parse(await readFile(path.join(REPO_ROOT, "schema", "question.schema.json"), "utf8")),
     );
-    validText = await readFile(path.join(REPO_ROOT, "questions", filename), "utf8");
+    validText = await readFile(path.join(REPO_ROOT, "scripts", "tests", "fixtures", "valid", filename), "utf8");
   });
 
   it("parses a valid file", () => {
     const q = parseQuestionFile(filename, validText, validate);
-    expect(q.id).toBe("resp-pe-investigation-001");
+    expect(q.id).toBe("test-valid-001");
     expect(optionEntries(q).map(([letter]) => letter)).toEqual(["A", "B", "C", "D", "E"]);
   });
 

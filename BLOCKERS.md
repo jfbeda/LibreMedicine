@@ -6,7 +6,7 @@ Purpose: things that can't be finished without the owner (accounts, keys, decisi
 
 The steps before a beta, in order, are in `docs/BETA-CHECKLIST.md`.
 
-- **Run migration 0028** (task 35.1). `supabase/migrations/0028_answered_question_count.sql` lets the thank-you note count different questions answered, not answers. Until it runs, the note doesn't appear at all. Needs: the owner to run it in the Supabase SQL Editor, then `supabase/tests/rls_check.sql`.
+- **Save the moved option explanations on the site** (task 36.9). The question files in `questions/` now have each option's explanation in its own box, but the site's copies don't yet. Needs: the owner to run `supabase/one-off/2026-12-09_move_option_reasons.sql` once in the Supabase SQL Editor. It saves 12 questions as minor edits credited to the admin account, skips any edited since 9 Dec 2026, and lists what happened to each.
 - **Confirm the app's address** (task 29.1). The phone apps load `https://libremedicine.vercel.app` (the example address in docs/SETUP-vercel.md; the real one wasn't written down anywhere in the project). Needs: the owner to check it's the live address, or change `DEFAULT_SITE_URL` in `mobile/site-url.cjs` (and the test in `mobile/test/`). If the site later moves to its own domain, change it there and release a new app version.
 - **Build and try the Android app** (task 30.2). This Mac has Java 16 and no Android SDK, and installing the SDK means accepting Google's SDK licence, so the app hasn't been built here. Needs: the owner to install Android Studio (it includes Java 21 and asks for the licence), then follow "Building the Android app" in `mobile/README.md` (`npm run build:android`) and try the listed things on a phone or emulator. Note: `cap add android` already downloaded Gradle 9.8.2 (about 570 MB) into `~/.gradle`.
 - **Make the Android upload key** (task 30.3). Release builds are signed with an upload key that only the owner should hold. Needs: the owner to create it with `keytool` and fill in `mobile/android/keystore.properties` (from the `.example` next to it), as in "Releasing on Google Play" in `mobile/README.md`. Keep the key outside the project folder and backed up.
@@ -22,6 +22,7 @@ The steps before a beta, in order, are in `docs/BETA-CHECKLIST.md`.
 
 ## Resolved
 
+- **Run migration 0028** (task 35.1). Resolved 9 Dec 2026: the owner ran it, then `supabase/tests/rls_check.sql`.
 - **Run migrations 0026 and 0027** (tasks 33.1 and 33.6). Resolved 9 Dec 2026: the owner ran them. The security check then stopped at a mistake in the check itself (it counted admin-only version rows as a normal user), fixed the same day; the rest of the check still needs a full run (see "Run migration 0028").
 - **Run migrations 0022 to 0025** (tasks 26.1, 26.7, 28.4 and 32.4). Resolved 9 Dec 2026: the owner ran them in the Supabase SQL Editor. The security check then stopped at the tag follows block (see "Run migration 0026").
 - **Run migrations 0013 to 0021** (tasks 19.1 to 24.8). Resolved 8 Dec 2026: the owner ran them in the Supabase SQL Editor.
