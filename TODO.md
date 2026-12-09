@@ -766,7 +766,7 @@ The owner wants to focus on the website for now; the apps wait until there is a 
 - [x] **33.4 Drop "(with descriptions)" after "Browse all tags"**
   Done when: the link reads just "Browse all tags".
 
-- [ ] **33.5 Disclaimer once on the practice page**
+- [x] **33.5 Disclaimer once on the practice page**
   When answering, "Questions are written and edited by the community and may contain errors. A study aid, not clinical advice." appears under the question and in the footer. Keep it under the question; remove it from the footer.
   Done when: the footer no longer carries it, and it still appears under questions.
 

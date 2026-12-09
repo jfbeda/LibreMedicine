@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { DISCLAIMER } from "@/lib/disclaimer";
 import { FOOTER_NAV } from "@/lib/nav";
 
 export function SiteFooter() {
@@ -15,7 +14,6 @@ export function SiteFooter() {
             ))}
           </ul>
         </nav>
-        <p className="muted">{DISCLAIMER}</p>
       </div>
     </footer>
   );
