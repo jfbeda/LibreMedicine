@@ -364,12 +364,9 @@ export function SubmitForm({
             {hasBlanks(input.explanation) && " Replace each ______ with your reasoning."}
           </p>
           <label className="field">
-            <span>
-              The key point: what students should take away{" "}
-              <span className="muted small">(leave a blank line between paragraphs)</span>
-            </span>
             <textarea
               rows={6}
+              aria-label="Explanation"
               value={input.explanation}
               onChange={(e) => set("explanation", e.target.value)}
               aria-describedby="placeholder-help"

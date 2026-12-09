@@ -94,7 +94,7 @@ export default function Home() {
             <ul className="hero-facts">
               <li>Free, no subscription</li>
               <li>
-                <Link href="/licences">Open source, code and questions</Link>
+                <Link href="/licences">Creative Commons questions, open source code</Link>
               </li>
             </ul>
           </div>

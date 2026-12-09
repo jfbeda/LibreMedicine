@@ -11,4 +11,4 @@ export function parseUsername(input: string): { ok: true; username: string } | {
 
 /** Shown beside the username box on the sign-up form (26.1). */
 export const USERNAME_PRIVACY_NOTE =
-  "Your username is only shown publicly if you write or edit a question and choose to be credited by name. Otherwise nobody sees it. You can change it later on your Account page.";
+  "Your email is never shown publicly. Your username is only shown publicly if you write or edit a question and choose to be credited by name. Otherwise nobody sees it. You can change it later on your Account page.";

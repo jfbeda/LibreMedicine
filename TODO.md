@@ -763,7 +763,7 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   `npm run dev` shows `Route "/": Next.js encountered the unstable value Date.now() while prerendering` (also /practice, /my-questions), coming from the Supabase session read in SiteHeader inside RootLayout. Make the header's user lookup dynamic (inside Suspense, after a dynamic data access) so prerendering doesn't hit it.
   Done when: the dev server shows no Blocking Route errors on those pages, and the build passes.
 
-- [ ] **33.4 Drop "(with descriptions)" after "Browse all tags"**
+- [x] **33.4 Drop "(with descriptions)" after "Browse all tags"**
   Done when: the link reads just "Browse all tags".
 
 - [ ] **33.5 Disclaimer once on the practice page**
@@ -774,7 +774,7 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   The owner signed up a new account with the username of an existing account. Check whether the username is taken before creating the account ("That username is already taken"), and make the database refuse duplicates (case-insensitive), in a migration if needed.
   Done when: a taken username is refused at sign-up and on the Account page, and the database enforces it.
 
-- [ ] **33.7 Say the email is never shown**
+- [x] **33.7 Say the email is never shown**
   Start the sign-up username note with "Your email is never shown publicly."
   Done when: the sentence is there.
 
@@ -790,7 +790,7 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   Colour-coded labels in their own column: green "Correct", red "Incorrect", grey "Not answered". Long question text is cut with … so every row is one line and the label never wraps.
   Done when: the labels are coloured, in a column, and rows stay on one line on a phone.
 
-- [ ] **33.11 Remove the key point hint text**
+- [x] **33.11 Remove the key point hint text**
   Remove "The key point: what students should take away (leave a blank line between paragraphs)" from the Write a question form; leave everything else as it is.
   Done when: the text is gone.
 
@@ -806,7 +806,7 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   With no questions: keep only the filled button under "You haven't written any questions yet." With questions: no buttons (the header's "Write a question" is enough).
   Done when: the page shows at most one button.
 
-- [ ] **33.15 Front page wording**
+- [x] **33.15 Front page wording**
   Change "Open source, code and questions" to "Creative Commons questions, open source code".
   Done when: the front page shows the new wording.
 
