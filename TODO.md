@@ -719,14 +719,14 @@ The owner asked for an Android app and an iPhone app. The plan is in `docs/MOBIL
   Swipe-from-the-edge to go back (`allowsBackForwardNavigationGestures`), status bar and safe areas on notched iPhones, no rubber-band scrolling showing a blank background, and links to other sites opening in Safari. Log anything that can only be checked in Xcode's simulator in BLOCKERS.md.
   Done when: the settings are in place and documented.
 
-- [ ] **31.3 Building and the App Store pack**
+- [x] **31.3 Building and the App Store pack**
   Write the build steps (install Xcode, open `mobile/ios/App`, signing with the owner's Apple Developer team, run on a simulator and a phone, archive, TestFlight) in `mobile/README.md`, and `docs/store/app-store.md`: name, subtitle, description, keywords, category, age rating answers, App Privacy answers, privacy policy URL, review notes (what the native features are, why Google sign-in isn't offered, a demo account the owner must create), and screenshots needed. Add BLOCKERS.md lines for Xcode, the Apple Developer Program, signing and the demo account.
   Done when: the steps and the App Store pack are complete, and the owner's steps are in BLOCKERS.md.
 
 ### Phase 32: Wrap up the apps
 
 - [ ] **32.1 Check everything after Phases 27 to 31**
-  Run every check (validator, pytest, lint, type-check, tests, build, a11y, and the Android build if 30.2 set it up), update docs/STATUS.md and README.md ("What exists today", and a short "Apps" section pointing at `mobile/README.md`), and make sure docs/MOBILE-PLAN.md matches what was built. Add follow-up work as new `- [ ]` tasks under "Follow-ups" (likely: a terms of use page, which Google Play's user-content policy expects (found in 30.4); Google sign-in through the phone's browser with Sign in with Apple; push notifications; offline practice). Then tick this task.
+  Run every check (validator, pytest, lint, type-check, tests, build, a11y, and the Android build if 30.2 set it up), update docs/STATUS.md and README.md ("What exists today", and a short "Apps" section pointing at `mobile/README.md`), and make sure docs/MOBILE-PLAN.md matches what was built. Add follow-up work as new `- [ ]` tasks under "Follow-ups" (likely: a terms of use page, which Google Play's user-content policy expects (found in 30.4); Google sign-in through the phone's browser with Sign in with Apple; push notifications; offline practice; a way for admins to block or suspend abusive users, which Apple's user-content rule expects (found in 31.3)). Then tick this task.
   Done when: all checks pass, the docs match, and follow-ups are listed.
 
 ## Parked (not active: do not start these)

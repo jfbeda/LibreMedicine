@@ -181,3 +181,37 @@ Notifications need no `Info.plist` text: iOS asks "Allow notifications?" itself 
 | Long-press link previews | Off (`ios.allowsLinkPreview: false`) |
 
 These need checking in Xcode's simulator or on an iPhone: see "Building the iPhone app".
+
+## Building the iPhone app
+
+iPhone apps can only be built on a Mac with **Xcode**, which isn't installed on this Mac yet.
+
+1. **Install Xcode** from the Mac App Store (it's large, around 10 GB or more). Open it once, accept Apple's licence, and let it install the iOS platform and a simulator when it asks.
+2. **Install the app's packages and copy the settings in:**
+   ```sh
+   cd mobile
+   npm install
+   npm run sync:ios
+   ```
+3. **Open the project:** in Xcode, File → Open, and choose `mobile/ios/App/App.xcodeproj`. The first time, Xcode spends a minute fetching the plugins (Swift packages); wait for it to finish (top of the window).
+4. **Run it in the simulator:** choose an iPhone (for example "iPhone 17") in the device menu at the top, then press **Run** (▶). No Apple account is needed for the simulator.
+5. **Run it on your own iPhone:** sign in with your Apple ID in Xcode → Settings → Accounts. Click the **App** project in the left sidebar, then the **App** target → **Signing & Capabilities**, tick "Automatically manage signing", and choose your team. Plug in the iPhone, turn on **Developer Mode** on the phone when asked (Settings → Privacy & Security), choose it in the device menu, and press Run. With a free Apple ID the app stops opening after 7 days; with the Apple Developer Program it doesn't.
+
+What to check (simulator or phone): the icon and splash screen, light and dark mode, signing in with email and password, answering a question, **swiping from the left edge to go back**, nothing hidden under the notch, status bar or home bar, pulling past the top of a page (no white band in dark mode), Share on a question, a link to another site (opens in Safari), the daily reminder on the Account page (iOS asks to allow notifications; tapping the reminder opens Practise), and the offline screen (airplane mode, then reopen).
+
+## Releasing on the App Store
+
+Needs the **Apple Developer Program** (a yearly fee, enrolled at <https://developer.apple.com/programs/>). The listing text and answers are in `docs/store/app-store.md`.
+
+**Once:**
+
+1. In **App Store Connect** (<https://appstoreconnect.apple.com>), My Apps → **+** → New App: platform iOS, name LibreMedicine, primary language English (UK), bundle id `org.libremedicine.app` (register it under Certificates, Identifiers & Profiles first if it isn't offered), SKU `libremedicine`.
+2. In Xcode, choose your paid team under Signing & Capabilities (step 5 above). Automatic signing makes the certificates and profiles itself.
+
+**Each release:**
+
+1. Raise the **Build** number (and set the **Version**, such as `1.0.1`, for a new release) in the App target's **General** tab. Every upload needs a new build number.
+2. Choose **Any iOS Device (arm64)** in the device menu, then **Product → Archive**.
+3. When the Organizer window opens, choose the archive → **Distribute App** → **App Store Connect** → Upload.
+4. After a few minutes of processing it appears in App Store Connect under **TestFlight**. Add yourself (and up to 100 people in your team) as internal testers and install it through the TestFlight app; external testers need a short beta review first.
+5. When it's ready: on the App Store tab, fill in the listing from `docs/store/app-store.md`, pick the build, and **Submit for Review**.
