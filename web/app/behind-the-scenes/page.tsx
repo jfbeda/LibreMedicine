@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DIFFICULTY_REUSE_MS } from "@/lib/difficulty/data";
 import { LEVEL_STEP, MIN_PEOPLE_FOR_MEASURED, USER_K, USER_START, questionK } from "@/lib/difficulty/elo";
-import { MILESTONE_EVERY } from "@/lib/donate/milestone";
+import { MILESTONE_EVERY, WRITE_PROMPT_EVERY } from "@/lib/donate/milestone";
 import { WITHDRAW_AT_REPORTERS } from "@/lib/moderation/flags";
 import { RATING_PROMPT_CHANCE } from "@/lib/quality/prompt";
 import {
@@ -14,7 +14,7 @@ import {
   NEW_MIN_RATINGS,
 } from "@/lib/quality/ranking";
 import { MIN_RESPONSES } from "@/lib/questions/distribution";
-import { DonatePreview } from "./DonatePreview";
+import { MilestonePreview } from "./MilestonePreview";
 
 export const metadata: Metadata = {
   title: "Behind the scenes · LibreMedicine",
@@ -191,7 +191,10 @@ export default function BehindTheScenesPage() {
         </li>
         <li>
           Every {MILESTONE_EVERY} different questions you answer, a thank-you note appears once (going back over old
-          questions doesn&apos;t count), remembered in your browser rather than on our servers. <DonatePreview />
+          questions doesn&apos;t count), remembered in your browser rather than on our servers.{" "}
+          <MilestonePreview kind="donate">See the thank-you note</MilestonePreview>. In between, every{" "}
+          {WRITE_PROMPT_EVERY} questions, a note suggests writing a question of your own.{" "}
+          <MilestonePreview kind="write">See that note</MilestonePreview>.
         </li>
         <li>
           Right and wrong are always shown with words and symbols, not colour alone, and the site&apos;s pages are

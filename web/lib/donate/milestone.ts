@@ -1,5 +1,6 @@
 /**
- * The thank-you and donation prompt every 100 questions (27.1). Pure, so it's tested
+ * The thank-you and donation prompt every 100 questions (27.1), and the note asking people
+ * to write a question every 20 in between (36.2). Pure, so it's tested
  * without a browser; the localStorage side is in milestone-store.ts.
  *
  * It counts different questions answered, not answers (35.1, the owner's choice):
@@ -9,10 +10,20 @@
  * than shown late, which is the less annoying failure.
  */
 export const MILESTONE_EVERY = 100;
+/** The note asking people to write a question of their own (36.2), on the other multiples of 20. */
+export const WRITE_PROMPT_EVERY = 20;
 export const DONATE_URL = "https://buymeacoffee.com/jack_beda";
 
+export type MilestoneKind = "donate" | "write";
+
+/** Any count that brings up a note: every 20 (100, 200, … are the thank-you instead). */
 export function isMilestone(count: number): boolean {
-  return Number.isInteger(count) && count > 0 && count % MILESTONE_EVERY === 0;
+  return Number.isInteger(count) && count > 0 && count % WRITE_PROMPT_EVERY === 0;
+}
+
+/** Which note a milestone brings up: the thank-you wins when both fall on the same count. */
+export function milestoneKind(count: number): MilestoneKind {
+  return count % MILESTONE_EVERY === 0 ? "donate" : "write";
 }
 
 /** Milestones already shown on this device, from the stored text (bad data: none). */
@@ -48,6 +59,10 @@ export function withShownMilestone(shown: number[], count: number): number[] {
 export function milestoneHeading(count: number): string {
   return `You've done ${count.toLocaleString("en-GB")} questions so far!`;
 }
+
+export const WRITE_PROMPT_MESSAGE =
+  "Every question here was written by someone using the site. If there's a topic you know well, or one " +
+  "you wish had more questions, why not write one? Others will get to practise with it, and anyone can improve it later.";
 
 export const MILESTONE_MESSAGE =
   "Thanks for using LibreMedicine. It's free, has no adverts and is run by volunteers. " +

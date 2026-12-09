@@ -3,19 +3,25 @@ import {
   milestoneCount,
   isMilestone,
   milestoneHeading,
+  milestoneKind,
   parseShownMilestones,
   shouldShowMilestone,
   withShownMilestone,
 } from "./milestone";
 
 describe("isMilestone", () => {
-  it("is every 100 answers", () => {
-    expect(isMilestone(100)).toBe(true);
-    expect(isMilestone(200)).toBe(true);
-    expect(isMilestone(1300)).toBe(true);
+  it("is every 20 questions", () => {
+    for (const n of [20, 40, 100, 120, 200, 1300]) expect(isMilestone(n)).toBe(true);
   });
   it("is not zero, in between, negative or fractional", () => {
-    for (const n of [0, 1, 99, 101, 150, -100, 100.5, NaN]) expect(isMilestone(n)).toBe(false);
+    for (const n of [0, 1, 19, 99, 101, 150, -100, 100.5, NaN]) expect(isMilestone(n)).toBe(false);
+  });
+});
+
+describe("milestoneKind (36.2)", () => {
+  it("is the thank-you every 100, and the write-a-question note at the other multiples of 20", () => {
+    for (const n of [100, 200, 1300]) expect(milestoneKind(n)).toBe("donate");
+    for (const n of [20, 40, 60, 80, 120, 1320]) expect(milestoneKind(n)).toBe("write");
   });
 });
 
@@ -27,7 +33,7 @@ describe("parseShownMilestones", () => {
     expect(parseShownMilestones(null)).toEqual([]);
     expect(parseShownMilestones("not json")).toEqual([]);
     expect(parseShownMilestones('{"a":1}')).toEqual([]);
-    expect(parseShownMilestones('[100,"200",150,300]')).toEqual([100, 300]);
+    expect(parseShownMilestones('[100,"200",150,300,40]')).toEqual([100, 300, 40]);
   });
 });
 
@@ -35,6 +41,7 @@ describe("shouldShowMilestone", () => {
   it("shows a milestone not shown before", () => {
     expect(shouldShowMilestone(100, [])).toBe(true);
     expect(shouldShowMilestone(200, [100])).toBe(true);
+    expect(shouldShowMilestone(20, [])).toBe(true);
   });
   it("doesn't show it twice, between milestones, or without a count", () => {
     expect(shouldShowMilestone(100, [100])).toBe(false);

@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { AnswerDetails } from "@/components/AnswerDetails";
 import { useAppPlatform } from "@/lib/app/native-client";
-import { DonateDialog } from "@/components/DonateDialog";
-import { shouldShowMilestone } from "@/lib/donate/milestone";
+import { MilestoneDialog } from "@/components/MilestoneDialog";
+import { milestoneKind, shouldShowMilestone } from "@/lib/donate/milestone";
 import { readShownMilestones, rememberShownMilestone } from "@/lib/donate/milestone-store";
 import { revealFromKey, type AnswerKey, type AnswerReveal } from "@/lib/questions/answer";
 import { useShortcutsEnabled } from "@/lib/questions/shortcut-setting";
@@ -47,6 +47,7 @@ export function QuestionPlayer({
   const [askRating, setAskRating] = useState(false);
   const [milestone, setMilestone] = useState<number | null>(null);
   // No donation prompt inside the phone app (28.1): app store rules on payment links.
+  // (The write-a-question nudge is fine there.)
   const inApp = useAppPlatform() !== null;
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -171,7 +172,8 @@ export function QuestionPlayer({
       const extras = await getAnswerExtras(questionId);
       setReveal((r) => (r ? { ...r, distribution: extras.distribution, difficulty: extras.difficulty ?? r.difficulty } : r));
       setAskRating(extras.askRating);
-      // The thank-you every 100 answers (27.1), once per milestone on this device.
+      // The thank-you every 100 questions (27.1), or the nudge to write one every 20 (36.2),
+      // once per milestone on this device.
       if (extras.answerCount !== undefined && shouldShowMilestone(extras.answerCount, readShownMilestones())) {
         rememberShownMilestone(extras.answerCount);
         setMilestone(extras.answerCount);
@@ -263,7 +265,9 @@ export function QuestionPlayer({
 
         {askRating && <RatingPrompt questionId={questionId} />}
 
-        {milestone !== null && !inApp && <DonateDialog count={milestone} onClose={() => setMilestone(null)} />}
+        {milestone !== null && !(inApp && milestoneKind(milestone) === "donate") && (
+          <MilestoneDialog count={milestone} kind={milestoneKind(milestone)} onClose={() => setMilestone(null)} />
+        )}
 
         {!saved && (
           <p className="muted small" role="status">
