@@ -1,5 +1,6 @@
 "use server";
 
+import { sortOptions } from "@/lib/questions/order";
 import { updateTag } from "next/cache";
 import { suspendedOr } from "@/lib/auth/suspension";
 import { getCurrentUser, getMyDisplayName } from "@/lib/auth/user";
@@ -108,8 +109,10 @@ export async function editQuestion(
   if (note.length > 300) return { ok: false, problems: ["Keep the summary under 300 characters."] };
 
   const files = await getFileQuestions();
-  const existing = await getQuestion(questionId);
-  if (!existing) return { ok: false, problems: ["That question couldn't be found."] };
+  const stored = await getQuestion(questionId);
+  if (!stored) return { ok: false, problems: ["That question couldn't be found."] };
+  // The editor's boxes follow the sorted options (questionToInput, 39.5), so compare with those.
+  const existing = sortOptions(stored).question;
 
   // Options are matched by form box, which questionToInput fills with the saved letters.
   if (minor) {

@@ -242,7 +242,10 @@ export function schemaProblems(question: Question, validate: ValidateFunction): 
 }
 
 /** Turns a saved question back into form input, for editing. */
-export function questionToInput(q: Question): SubmissionInput {
+export function questionToInput(stored: Question): SubmissionInput {
+  // Boxes in the order students see the options (39.5): every save sorts them already,
+  // but a restored old version, or one saved before 16.6, may not be.
+  const q = sortOptions(stored).question;
   return {
     tags: q.tags.filter((t) => !isAutoTag(t)),
     stem: q.stem,

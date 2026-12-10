@@ -894,7 +894,7 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   A tick box on the Practise screen. In incognito, nothing from the session is saved: answers don't count as done, don't appear in progress, don't move any Elo rating and don't bring up milestone notes. Comments and ratings still work as usual. Under the box: "Good for letting a friend use your account without changing your scores." A question first seen in incognito still counts as a first answer later; the owner is happy with that (10 Dec 2026).
   Done when: an incognito session saves no attempts (checked), it's clear on screen that incognito is on, comments and ratings still work, and the checks pass.
 
-- [ ] **39.5 Save options in alphabetical order**
+- [x] **39.5 Save options in alphabetical order**
   When a question is saved, put its options in alphabetical order (as they're shown to students), with the correct answer, each option's reason and any `\answerX` placeholders following their option, so the editor later shows them in the same order.
   Done when: a question saved with options out of order comes back from the editor in alphabetical order, the answer and reasons still match their options, the answer bars still count correctly, and the checks pass.
 

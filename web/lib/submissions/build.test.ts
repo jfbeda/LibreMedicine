@@ -191,6 +191,23 @@ describe("questionToInput", () => {
     expect(buildQuestion({ ...back, originalWork: true }, q.id)).toEqual(q);
   });
 
+  it("puts the boxes in alphabetical order even if the stored question isn't (39.5)", () => {
+    const q = buildQuestion(valid(), "respiratory-abc123");
+    // A stored question with its options out of order, as an old version might be.
+    const unsorted = {
+      ...q,
+      options: { A: "Zinc", B: "Adrenaline", C: "Magnesium" },
+      answer: "B" as const,
+      explanation: "\\correct first; not \\answerA.",
+      option_explanations: { A: "Zinc is wrong.", C: "Magnesium is wrong." },
+    };
+    const back = questionToInput(unsorted);
+    expect([back.options.A, back.options.B, back.options.C]).toEqual(["Adrenaline", "Magnesium", "Zinc"]);
+    expect(back.answer).toBe("A");
+    expect(back.optionExplanations).toMatchObject({ B: "Magnesium is wrong.", C: "Zinc is wrong." });
+    expect(back.explanation).toBe("\\correct first; not \\answer3.");
+  });
+
   it("restores the needs-reference tick", () => {
     const q = buildQuestion(valid({ references: [], needsReference: true }), "respiratory-abc123");
     const back = questionToInput(q);
