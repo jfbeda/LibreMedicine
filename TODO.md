@@ -886,7 +886,7 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   Remove the "Not answered by you first" sort. Add a choice next to the sorts: All questions / Only ones I've answered / Only ones I haven't. It goes in the address with the sort (e.g. `?sort=rating-desc&show=unanswered`) and works without JavaScript.
   Done when: each choice lists the right questions, it combines with every sort, the count above the list matches, and the checks pass.
 
-- [ ] **39.3 Account page: turn off the "write a question" notes**
+- [x] **39.3 Account page: turn off the "write a question" notes**
   A setting on the Account page that stops the note every 20 different questions asking people to write one. The donation note every 100 can't be turned off. The setting follows the account across devices.
   Done when: with it off, the write-a-question note never shows and the donation note still does; with it on, nothing changes; and the checks pass.
 

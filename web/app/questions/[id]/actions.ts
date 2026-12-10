@@ -146,6 +146,14 @@ export async function getAnswerExtras(questionId: string): Promise<AnswerExtras>
       questionsAnswered.error || typeof questionsAnswered.data !== "number" ? undefined : questionsAnswered.data,
       tries.error || tries.count === null ? undefined : tries.count,
     );
+    // The "write a question" note can be turned off on the Account page (39.3). Read only
+    // on those milestones (every 20), and shown if the setting can't be read.
+    let shownCount = answerCount;
+    if (answerCount !== undefined && isMilestone(answerCount) && milestoneKind(answerCount) === "write") {
+      const setting = await supabase.from("profiles").select("write_prompts").eq("id", user.id).maybeSingle();
+      if (!setting.error && setting.data?.write_prompts === false) shownCount = undefined;
+    }
+
     // Only on a thank-you milestone (rare), so ordinary answers don't pay for the count.
     let answerTotal: number | undefined;
     if (answerCount !== undefined && isMilestone(answerCount) && milestoneKind(answerCount) === "donate") {
@@ -153,7 +161,7 @@ export async function getAnswerExtras(questionId: string): Promise<AnswerExtras>
       const total = await supabase.from("attempts").select("question_id", { count: "exact", head: true });
       if (!total.error && total.count !== null) answerTotal = total.count;
     }
-    return { distribution, difficulty: shown, askRating, answerCount, answerTotal };
+    return { distribution, difficulty: shown, askRating, answerCount: shownCount, answerTotal };
   } catch (error) {
     console.error("Could not load answer extras:", error);
     return none;

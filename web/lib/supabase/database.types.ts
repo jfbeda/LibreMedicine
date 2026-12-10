@@ -25,6 +25,8 @@ export type Database = {
           created_at: string;
           updated_at: string;
           suspended_at: string | null;
+          /** 0030: show the "write a question" note (39.3). */
+          write_prompts: boolean;
         };
         Insert: {
           id: string;
@@ -33,6 +35,7 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
           suspended_at?: string | null;
+          write_prompts?: boolean;
         };
         Update: {
           id?: string;
@@ -41,6 +44,7 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
           suspended_at?: string | null;
+          write_prompts?: boolean;
         };
         Relationships: [];
       };

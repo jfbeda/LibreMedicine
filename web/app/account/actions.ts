@@ -27,6 +27,19 @@ export async function saveUsername(_prev: AccountState, formData: FormData): Pro
   return { message: `Saved. You'll be credited as ${parsed.username}.` };
 }
 
+/** Turns the "write a question" note every 20 questions on or off (39.3). */
+export async function saveWritePrompts(on: boolean): Promise<AccountState> {
+  const user = await getCurrentUser();
+  if (!user) return { error: "Please log in again." };
+  const supabase = await createClient();
+  const { error } = await supabase.from("profiles").update({ write_prompts: on }).eq("id", user.id);
+  if (error) {
+    console.error("Could not save the write prompt setting:", error.message);
+    return { error: "The setting couldn't be saved. Please try again." };
+  }
+  return { message: on ? "Saved: the note will show." : "Saved: the note won't show." };
+}
+
 /**
  * Deletes the signed-in person's own account (28.4) through delete_my_account()
  * (migration 0024), which first changes their question credits to "Anonymous". Then

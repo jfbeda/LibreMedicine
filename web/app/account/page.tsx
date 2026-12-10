@@ -3,18 +3,23 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ContactLink } from "@/components/ContactLink";
 import { UsernamePrompt } from "@/components/UsernamePrompt";
-import { getAmISuspended, getCurrentUser, getMyDisplayName } from "@/lib/auth/user";
+import { getAmISuspended, getCurrentUser, getMyDisplayName, getMyWritePrompts } from "@/lib/auth/user";
 import { KeyboardShortcuts } from "./KeyboardShortcuts";
 import { DeleteAccountForm } from "./DeleteAccountForm";
 import { ReminderSetting } from "./ReminderSetting";
 import { UsernameForm } from "./UsernameForm";
+import { WritePromptSetting } from "./WritePromptSetting";
 
 export const metadata: Metadata = { title: "Account · LibreMedicine" };
 
 async function Account() {
   const user = await getCurrentUser();
   if (!user) return <p className="notice">Please log in to see your account.</p>;
-  const [username, suspended] = await Promise.all([getMyDisplayName(), getAmISuspended()]);
+  const [username, suspended, writePrompts] = await Promise.all([
+    getMyDisplayName(),
+    getAmISuspended(),
+    getMyWritePrompts(),
+  ]);
   return (
     <div className="stack">
       {user.email && (
@@ -44,6 +49,8 @@ async function Account() {
         </p>
       </section>
 
+      {/* Hidden until migration 0030 adds the setting. */}
+      {writePrompts !== null && <WritePromptSetting initial={writePrompts} />}
       <ReminderSetting />
       <KeyboardShortcuts />
 

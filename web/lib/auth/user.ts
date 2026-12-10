@@ -49,6 +49,23 @@ export async function getMyDisplayName(): Promise<string | null> {
 }
 
 /**
+ * Whether the signed-in user wants the "write a question" note every 20 questions (39.3).
+ * Null when signed out or before migration 0030 has run (no setting to show yet).
+ */
+export async function getMyWritePrompts(): Promise<boolean | null> {
+  const user = await getCurrentUser();
+  if (!user) return null;
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.from("profiles").select("write_prompts").eq("id", user.id).maybeSingle();
+    if (error || !data) return null;
+    return data.write_prompts;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Whether the signed-in user's account is suspended (task 32.4). False when signed
  * out, or before migration 0025 has run (the function doesn't exist yet).
  */

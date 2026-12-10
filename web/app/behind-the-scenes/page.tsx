@@ -209,7 +209,8 @@ export default function BehindTheScenesPage() {
           questions doesn&apos;t count), remembered in your browser rather than on our servers.{" "}
           <MilestonePreview kind="donate">See the thank-you note</MilestonePreview>. In between, every{" "}
           {WRITE_PROMPT_EVERY} questions, a note suggests writing a question of your own.{" "}
-          <MilestonePreview kind="write">See that note</MilestonePreview>.
+          <MilestonePreview kind="write">See that note</MilestonePreview>. You can turn that one off on your{" "}
+          <Link href="/account">Account</Link> page.
         </li>
         <li>
           Right and wrong are always shown with words and symbols, not colour alone, and the site&apos;s pages are

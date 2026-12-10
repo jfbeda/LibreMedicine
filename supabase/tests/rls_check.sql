@@ -27,6 +27,8 @@
 --   0026_drop_tag_follows.sql: the tag_follows table is gone
 --   0027_unique_usernames.sql: usernames are unique, ignoring capitals; sign-up skips a taken one
 --   0028_answered_question_count.sql: counts the caller's own different questions answered
+--   0029_question_comments.sql: comments only through their functions; writers and moderators delete
+--   0030_write_prompt_setting.sql: people change only their own setting
 -- Run it after every migration has been run.
 --
 -- How to run: paste the whole file into the Supabase SQL Editor and click Run.
@@ -2400,6 +2402,28 @@ begin
   end;
   if not refused then
     raise exception 'FAIL: a logged-out visitor can read comments';
+  end if;
+end $$;
+
+reset role;
+
+-- The "write a question" setting (0030_write_prompt_setting.sql): people change their own, not anyone else's.
+set local role authenticated;
+
+do $$
+declare
+  changed integer;
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+  update public.profiles set write_prompts = false where id = '22222222-2222-2222-2222-222222222222';
+  if (select write_prompts from public.profiles where id = '22222222-2222-2222-2222-222222222222') then
+    raise exception 'FAIL: a person cannot turn off their own write prompts';
+  end if;
+  update public.profiles set write_prompts = false where id = '33333333-3333-3333-3333-333333333333';
+  get diagnostics changed = row_count;
+  if changed <> 0 then
+    raise exception 'FAIL: a person changed someone else''s write prompt setting';
   end if;
 end $$;
 
