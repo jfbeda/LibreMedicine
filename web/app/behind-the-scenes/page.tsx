@@ -66,6 +66,11 @@ export default function BehindTheScenesPage() {
         </li>
       </ul>
       <p>That last point is why we don&apos;t simply use &ldquo;the percentage who got it right&rdquo;: who answered matters.</p>
+      <p>
+        Unlike chess, a multiple choice question can be got right by luck. With five options, anyone has at least a one
+        in five chance, so the prediction never drops below that. A lucky guess on a hard question therefore moves the
+        ratings less than it would in chess, and missing an easy question moves them more.
+      </p>
       <p>The details:</p>
       <ul>
         <li>
@@ -92,6 +97,16 @@ export default function BehindTheScenesPage() {
           than on every answer.
         </li>
       </ul>
+
+      <h3>What we might use instead</h3>
+      <p>
+        Elo is simple and works from the first answer, but it has limits. It depends a little on the order answers come
+        in, and it treats ability as one number, so someone strong in cardiology but new to obstetrics gets averaged
+        out. Exam boards usually use <strong>item response theory</strong> (IRT), which fits every question and every
+        person to all the answers at once, so order doesn&apos;t matter. Its fuller versions also measure how well a
+        question separates strong from weak students, and how much guessing plays a part. IRT needs a lot more
+        answers per question than we have yet, so we plan to switch once the bank is used widely enough.
+      </p>
 
       <h2>How the best questions rise</h2>
       <p>

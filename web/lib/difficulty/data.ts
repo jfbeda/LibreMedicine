@@ -1,8 +1,8 @@
 import { getAllQuestions } from "@/lib/questions/data";
-import { estimateOf } from "@/lib/questions/types";
+import { estimateOf, optionEntries } from "@/lib/questions/types";
 import { fetchAllPages } from "@/lib/supabase/paging";
 import { createClient } from "@/lib/supabase/server";
-import { replayElo, type FirstAttempt, type QuestionDifficulty } from "./elo";
+import { guessChance, replayElo, type FirstAttempt, type QuestionDifficulty } from "./elo";
 import { sharedFor } from "./shared";
 
 export type DifficultyData = {
@@ -35,13 +35,14 @@ async function loadDifficulty(): Promise<{ value: DifficultyData; keep: boolean 
     ]);
 
     const priors = new Map(questions.map((q) => [q.id, estimateOf(q)]));
+    const guesses = new Map(questions.map((q) => [q.id, guessChance(optionEntries(q).length)]));
     if (attemptsRes.error || !attemptsRes.data) return { value: empty, keep: false };
 
     const attempts: FirstAttempt[] = (
       attemptsRes.data as { user_key: number; question_id: string; correct: boolean; created_at: string }[]
     ).map((a) => ({ userKey: a.user_key, questionId: a.question_id, correct: a.correct, createdAt: a.created_at }));
 
-    return { value: { measured: replayElo(attempts, priors) }, keep: true };
+    return { value: { measured: replayElo(attempts, priors, guesses) }, keep: true };
   } catch {
     return { value: empty, keep: false };
   }

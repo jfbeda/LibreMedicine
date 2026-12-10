@@ -872,6 +872,10 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   On /questions, add a "Sort by" choice: rating (high to low, low to high), date added (newest, oldest), difficulty (hardest first, easiest first), number of answers (most, fewest), and recently edited. Keep the current order as the default. Questions without enough ratings or answers for a measure go after the rest, whichever way the list is sorted. The choice goes in the address (e.g. `?sort=rating-desc`), so a sorted list can be shared or bookmarked. Also "Not answered by you first".
   Done when: each sort orders the list as described, the default is unchanged, and the checks pass.
 
+- [x] **38.1 Allow for guessing in the difficulty ratings**
+  The predicted chance of a right answer never drops below the chance of guessing (1 in the number of options), so a lucky guess moves the ratings less. Explained on Behind the scenes, with a short note on item response theory (IRT) as the likely replacement once there are enough answers (not built).
+  Done when: the replay uses each question's guessing chance, Behind the scenes explains it and IRT, and the checks pass.
+
 ## Parked (not active: do not start these)
 
 When you are ready for the next stage, change a bullet to `- [ ]`.
@@ -885,13 +889,14 @@ When you are ready for the next stage, change a bullet to `- [ ]`.
 
 Owner's ideas, 10 Dec 2026 (waiting for the go-ahead; thoughts on each were given in chat):
 
-- Sign up without an email: username and password required, email optional. Without an email, a tick box saying a forgotten password can't be reset and the account and its progress would be lost. Accounts without an email get a reminder to add one every 40 different questions (except where the donation note shows). Needs Supabase's service role key on Vercel (no-email accounts are created on the server with a made-up address that never receives mail), and sign-in by username.
-- Exam mode on Practise: a timer counting up in the top right, no answers shown until the whole set is submitted, then results with a curve of the scores LibreMedicine's users would be expected to get on the same questions (from the question and user Elo ratings), marking where yours falls.
-- Incognito mode on Practise: nothing from the session is saved (answers don't count as done and don't change any Elo ratings); comments and ratings still work. Note: "Good for letting a friend use your account without changing your scores."
-- Count all answers as well as different questions, and say both at the 100, 200... note (e.g. "100 different questions, 344 answers in total").
+- Sign up without an email: username and password required, email optional. Without an email, a tick box saying a forgotten password can't be reset and the account and its progress would be lost. Accounts without an email get a reminder to add one every 40 different questions (except where the donation note shows). Needs Supabase's service role key on Vercel: no-email accounts are created on the server, already marked confirmed (so no email is sent), with a random address on a reserved `.invalid` domain that can never receive mail, never the username. Sign-in by username or email; "Forgot your password?" must skip such addresses; and a sign-up limit per hour, since accounts cost nothing to make.
+- Exam mode on Practise: a timer counting up in the top right, no answers shown until the whole set is submitted, then results with a curve of the scores LibreMedicine's users would be expected to get on the same questions (from the question and user Elo ratings), marking where yours falls. Show the curve from the start, with a note under it that there aren't yet enough users for it to mean much, until there are (owner, 10 Dec 2026).
+- Incognito mode on Practise: nothing from the session is saved (answers don't count as done and don't change any Elo ratings); comments and ratings still work. Note: "Good for letting a friend use your account without changing your scores." A question first seen in incognito still counts as a first answer later; the owner is happy to leave that as it is (10 Dec 2026).
+- Count all answers as well as different questions, and say both at the 100, 200... note, worded "You've now tried 100 different questions (344 answers in total, counting repeats)" (owner's choice, 10 Dec 2026).
 - Questions page: replace "Not answered by you first" with a filter (all / only ones I've answered / only ones I haven't), alongside the sorts.
 - Account page: a setting to turn off the "write a question" notes (every 20). The donation note (every 100) stays.
-- Account page: a chart of your Elo rating against the number of different questions answered; hovering a point shows which question moved it, and by how much.
+- (Sort button kept as it is, rather than sorting as soon as the choice changes: owner, 10 Dec 2026.)
+- Account page (not soon, owner 10 Dec 2026): a chart of your Elo rating against the number of different questions answered; hovering a point shows which question moved it, and by how much.
 
 Added in 15.2 (17 Nov 2026), from re-reading PLAN.md:
 

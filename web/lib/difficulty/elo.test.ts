@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   difficultyDisplay,
   expectedCorrect,
+  guessChance,
   levelToRating,
   MIN_PEOPLE_FOR_MEASURED,
   questionK,
@@ -27,6 +28,18 @@ describe("expectedCorrect", () => {
   it("is 50% for equal ratings and higher when the user is stronger", () => {
     expect(expectedCorrect(1500, 1500)).toBeCloseTo(0.5);
     expect(expectedCorrect(1700, 1500)).toBeGreaterThan(0.5);
+  });
+
+  it("never falls below the chance of guessing (38.1)", () => {
+    expect(expectedCorrect(1500, 1500, 0.2)).toBeCloseTo(0.6);
+    expect(expectedCorrect(0, 5000, 0.2)).toBeCloseTo(0.2);
+    expect(expectedCorrect(5000, 0, 0.2)).toBeCloseTo(1);
+  });
+
+  it("gives one in the number of options as the guess", () => {
+    expect(guessChance(5)).toBeCloseTo(0.2);
+    expect(guessChance(4)).toBeCloseTo(0.25);
+    expect(guessChance(0)).toBe(0);
   });
 });
 
@@ -74,6 +87,16 @@ describe("replayElo", () => {
     const afterStrong = replayElo(strong, priors).get("target")!.rating;
     const afterWeak = replayElo(weak, priors).get("target")!.rating;
     expect(afterStrong).toBeGreaterThan(afterWeak);
+  });
+
+  it("counts a right answer for less when it could have been a guess (38.1)", () => {
+    const attempts: FirstAttempt[] = [{ userKey: 1, questionId: "q", correct: true, createdAt: t(1) }];
+    const priors = new Map([["q", 3]]);
+    const noGuess = replayElo(attempts, priors).get("q")!.rating;
+    const withGuess = replayElo(attempts, priors, new Map([["q", 0.2]])).get("q")!.rating;
+    // Both fall (it was answered), but less when a guess could explain it.
+    expect(withGuess).toBeLessThan(levelToRating(3));
+    expect(withGuess).toBeGreaterThan(noGuess);
   });
 
   it("starts each question from its prior level", () => {

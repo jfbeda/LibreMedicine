@@ -3,8 +3,10 @@
  *
  * Every question and every user has a rating. When a user answers a question,
  * the expected chance of a correct answer is
- *     E = 1 / (1 + 10^((questionRating - userRating) / 400))
- * and both ratings move by K * (result - E): a right answer moves the user up
+ *     E = g + (1 - g) / (1 + 10^((questionRating - userRating) / 400))
+ * where g is the chance of guessing it (1 in the number of options, 38.1), so a
+ * lucky guess counts for less than a real "knew it", and a miss of an easy question
+ * for more. Both ratings move by K * (result - E): a right answer moves the user up
  * and the question down, a wrong answer the reverse. A question that strong
  * users get wrong therefore rises in difficulty; one everyone gets right falls.
  *
@@ -33,9 +35,18 @@ export function ratingToLevel(rating: number): number {
   return Math.round(Math.min(5, Math.max(1, level)) * 10) / 10;
 }
 
-/** Chance that a user with `userRating` answers a question with `questionRating` correctly. */
-export function expectedCorrect(userRating: number, questionRating: number): number {
-  return 1 / (1 + 10 ** ((questionRating - userRating) / 400));
+/**
+ * Chance that a user with `userRating` answers a question with `questionRating` correctly.
+ * `guess` is the floor from guessing (0.2 for five options): even the weakest user
+ * gets that much (38.1).
+ */
+export function expectedCorrect(userRating: number, questionRating: number, guess = 0): number {
+  return guess + (1 - guess) / (1 + 10 ** ((questionRating - userRating) / 400));
+}
+
+/** The chance of guessing a question with `optionCount` options (0 if there are none). */
+export function guessChance(optionCount: number): number {
+  return optionCount > 0 ? 1 / optionCount : 0;
 }
 
 /** Question K-factor: moves fast at first, then settles as evidence builds. */
@@ -50,9 +61,14 @@ export type QuestionDifficulty = { rating: number; people: number };
 /**
  * Replays first attempts in time order and returns each question's rating and
  * how many people answered it. `priors` gives each question's starting level.
- * Questions without a prior start at level 3.
+ * Questions without a prior start at level 3. `guesses` gives each question's chance
+ * of a lucky guess (see expectedCorrect); missing ones count as 0.
  */
-export function replayElo(attempts: FirstAttempt[], priors: Map<string, number>): Map<string, QuestionDifficulty> {
+export function replayElo(
+  attempts: FirstAttempt[],
+  priors: Map<string, number>,
+  guesses: ReadonlyMap<string, number> = new Map(),
+): Map<string, QuestionDifficulty> {
   const questions = new Map<string, QuestionDifficulty>();
   const users = new Map<number, number>();
   for (const [id, level] of priors) questions.set(id, { rating: levelToRating(level), people: 0 });
@@ -61,7 +77,7 @@ export function replayElo(attempts: FirstAttempt[], priors: Map<string, number>)
   for (const a of ordered) {
     const q = questions.get(a.questionId) ?? { rating: levelToRating(3), people: 0 };
     const userRating = users.get(a.userKey) ?? USER_START;
-    const surprise = (a.correct ? 1 : 0) - expectedCorrect(userRating, q.rating);
+    const surprise = (a.correct ? 1 : 0) - expectedCorrect(userRating, q.rating, guesses.get(a.questionId) ?? 0);
     users.set(a.userKey, userRating + USER_K * surprise);
     questions.set(a.questionId, { rating: q.rating - questionK(q.people) * surprise, people: q.people + 1 });
   }
