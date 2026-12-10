@@ -2132,3 +2132,26 @@ label.option:hover {
   color: var(--bad);
   margin: 0;
 }
+
+/* Flag for review in exam mode (40.2): shape and text, not colour alone. */
+.exam-question-top {
+  justify-content: space-between;
+  align-items: center;
+}
+
+.exam-question-top h2 {
+  margin: 0;
+}
+
+.exam-flag-on {
+  background: var(--surface);
+  border-style: dashed;
+}
+
+.exam-flagged-label {
+  font-weight: 400;
+}
+
+.exam-grid-flagged {
+  border-style: dashed;
+}

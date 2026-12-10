@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { ImageCredit } from "@/components/ImageCredit";
 import { Paragraphs } from "@/components/Paragraphs";
 import type { LegacyQuestionImage, QuestionImage } from "@/lib/images/credit";
@@ -11,11 +11,21 @@ import {
   NOT_ENOUGH_PEOPLE_NOTE,
   clockText,
   formatDuration,
+  isFlagShortcut,
   parseExamChoices,
+  parseExamFlags,
   parseExamResult,
   type ExamResult,
 } from "@/lib/practice/exam";
-import { examEntry, readExamRaw, saveExamChoices, saveExamResult, subscribeExam } from "@/lib/practice/exam-store";
+import {
+  examEntry,
+  readExamRaw,
+  saveExamChoices,
+  saveExamFlags,
+  saveExamResult,
+  subscribeExam,
+} from "@/lib/practice/exam-store";
+import { useShortcutsEnabled } from "@/lib/questions/shortcut-setting";
 import type { OptionLetter } from "@/lib/questions/types";
 import { restartPractice } from "../actions";
 import { submitExam } from "./actions";
@@ -92,12 +102,58 @@ export function ExamRunner({
     if (moved.current) headingRef.current?.focus();
   }, [index, checking]);
 
+  // Questions flagged to come back to before submitting (40.2), kept like the choices.
+  const storedFlags = useMemo(() => parseExamFlags(entry.flags, ids), [entry.flags, ids]);
+  const [flagChanges, setFlagChanges] = useState<string[] | null>(null);
+  const flagged = useMemo(() => new Set(flagChanges ?? storedFlags), [flagChanges, storedFlags]);
+  const [flagNews, setFlagNews] = useState("");
+  const [shortcutsOn] = useShortcutsEnabled();
+
+  const toggleFlag = useCallback(
+    (id: string, number: number) => {
+      const on = !flagged.has(id);
+      const next = ids.filter((x) => (x === id ? on : flagged.has(x)));
+      setFlagChanges(next);
+      saveExamFlags(startedAt, next);
+      setFlagNews(on ? `Question ${number} flagged for review.` : `Flag removed from question ${number}.`);
+    },
+    [flagged, ids, startedAt],
+  );
+
+  // F flags or unflags the question on screen (40.2), unless shortcuts are turned off (WCAG 2.1.4).
+  const currentId = questions[index]?.id;
+  const showingQuestion = !result && !checking;
+  useEffect(() => {
+    if (!shortcutsOn || !showingQuestion || !currentId) return;
+    function onKey(e: KeyboardEvent) {
+      const t = e.target instanceof HTMLElement ? e.target : null;
+      const input = {
+        key: e.key,
+        ctrlKey: e.ctrlKey,
+        metaKey: e.metaKey,
+        altKey: e.altKey,
+        target: {
+          tag: t?.tagName ?? "",
+          type: t instanceof HTMLInputElement ? t.type : undefined,
+          isContentEditable: t?.isContentEditable,
+        },
+      };
+      if (!isFlagShortcut(input)) return;
+      e.preventDefault();
+      toggleFlag(currentId!, index + 1);
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [shortcutsOn, showingQuestion, currentId, index, toggleFlag]);
+
   if (result) return <ExamResults result={result} questions={questions} incognito={incognito} />;
 
   const total = questions.length;
   const q = questions[index];
   const answered = ids.filter((id) => choices[id]).length;
   const unanswered = ids.map((id, i) => (choices[id] ? null : i + 1)).filter((n): n is number => n !== null);
+  const flaggedNumbers = ids.map((id, i) => (flagged.has(id) ? i + 1 : null)).filter((n): n is number => n !== null);
+  const isFlagged = flagged.has(q.id);
 
   function go(to: number) {
     moved.current = true;
@@ -152,6 +208,21 @@ export function ExamRunner({
           ) : (
             <p>You&apos;ve answered every question. Once submitted, you&apos;ll see your score and the answers.</p>
           )}
+          {flaggedNumbers.length > 0 && (
+            <div className="notice stack">
+              <p>
+                <span aria-hidden="true">⚑ </span>
+                You flagged {flaggedNumbers.length === 1 ? "this question" : "these questions"} for review:
+              </p>
+              <div className="row">
+                {flaggedNumbers.map((n) => (
+                  <button key={n} type="button" className="button button-secondary" onClick={() => go(n - 1)}>
+                    Question {n}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           {error && (
             <p role="alert" className="notice notice-error">
               <strong>Error: </strong>
@@ -169,9 +240,21 @@ export function ExamRunner({
         </section>
       ) : (
         <section className="stack" aria-labelledby="exam-question">
-          <h2 id="exam-question" ref={headingRef} tabIndex={-1} className="exam-question-heading">
-            Question {index + 1} of {total}
-          </h2>
+          <div className="row exam-question-top">
+            <h2 id="exam-question" ref={headingRef} tabIndex={-1} className="exam-question-heading">
+              Question {index + 1} of {total}
+              {isFlagged && <span className="exam-flagged-label"> · ⚑ Flagged</span>}
+            </h2>
+            <button
+              type="button"
+              className={`button button-secondary exam-flag${isFlagged ? " exam-flag-on" : ""}`}
+              aria-pressed={isFlagged}
+              aria-keyshortcuts={shortcutsOn ? "F" : undefined}
+              onClick={() => toggleFlag(q.id, index + 1)}
+            >
+              <span aria-hidden="true">⚑ </span>Flag for review
+            </button>
+          </div>
           <div className="prose stem reading">
             <Paragraphs text={q.stem} />
             {q.image && (
@@ -222,18 +305,27 @@ export function ExamRunner({
         </section>
       )}
 
+      <p role="status" className="visually-hidden">
+        {flagNews}
+      </p>
       <nav aria-label="Exam questions" className="exam-grid reading">
         <ol>
           {questions.map((question, i) => (
             <li key={question.id}>
               <button
                 type="button"
-                className={`exam-grid-button${choices[question.id] ? " exam-grid-answered" : ""}`}
+                className={`exam-grid-button${choices[question.id] ? " exam-grid-answered" : ""}${
+                  flagged.has(question.id) ? " exam-grid-flagged" : ""
+                }`}
                 aria-current={!checking && i === index ? "step" : undefined}
                 onClick={() => go(i)}
               >
                 {i + 1}
-                <span className="visually-hidden">{choices[question.id] ? " (answered)" : " (not answered)"}</span>
+                {flagged.has(question.id) && <span aria-hidden="true"> ⚑</span>}
+                <span className="visually-hidden">
+                  {choices[question.id] ? " (answered" : " (not answered"}
+                  {flagged.has(question.id) ? ", flagged)" : ")"}
+                </span>
               </button>
             </li>
           ))}
@@ -249,6 +341,11 @@ export function ExamRunner({
           >
             Submit the exam now
           </button>
+        )}
+        {!checking && shortcutsOn && (
+          <p className="small muted shortcut-hint">
+            Tip: press F to flag a question for review. <Link href="/account#keyboard-shortcuts">Turn off</Link>
+          </p>
         )}
       </nav>
     </div>

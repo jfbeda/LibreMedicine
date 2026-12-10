@@ -10,7 +10,7 @@ export const EXAM_KEY = "lm-exams";
 const KEEP = 5;
 const CHANGE_EVENT = "lm-exam-change";
 
-type Stored = Record<string, { choices?: Record<string, OptionLetter>; result?: ExamResult }>;
+type Stored = Record<string, { choices?: Record<string, OptionLetter>; flags?: string[]; result?: ExamResult }>;
 
 function parseAll(raw: string | null): Stored {
   if (!raw) return {};
@@ -23,7 +23,10 @@ function parseAll(raw: string | null): Stored {
 }
 
 /** One session's stored entry, from the stored text (empty if none). */
-export function examEntry(raw: string | null, startedAt: number): { choices?: unknown; result?: unknown } {
+export function examEntry(
+  raw: string | null,
+  startedAt: number,
+): { choices?: unknown; flags?: unknown; result?: unknown } {
   return parseAll(raw)[String(startedAt)] ?? {};
 }
 
@@ -46,6 +49,11 @@ function update(startedAt: number, change: (entry: Stored[string]) => Stored[str
 
 export function saveExamChoices(startedAt: number, choices: Record<string, OptionLetter>): void {
   update(startedAt, (entry) => ({ ...entry, choices }));
+}
+
+/** Questions flagged to come back to before submitting (40.2). */
+export function saveExamFlags(startedAt: number, flags: string[]): void {
+  update(startedAt, (entry) => ({ ...entry, flags }));
 }
 
 export function saveExamResult(startedAt: number, result: ExamResult): void {

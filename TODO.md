@@ -940,7 +940,7 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   Ask for username first, then password, then confirm password, then email (optional), then the tick box.
   Done when: the form is in that order, the two passwords must match (checked in the browser and on the server), and the checks pass.
 
-- [ ] **40.2 Flag a question for review in exam mode**
+- [x] **40.2 Flag a question for review in exam mode**
   Before submitting, a question can be flagged to come back to, with the keyboard shortcut F. Flagged questions are marked in the question grid and listed when finishing.
   Done when: flags can be set and cleared with a button or F, survive a refresh, show in the grid and the finish screen, and the checks pass.
 

@@ -13,6 +13,7 @@
  * Pure, so it's tested without a browser or database.
  */
 import { USER_START, expectedCorrect, type UserRating } from "@/lib/difficulty/elo";
+import type { KeyInput } from "@/lib/questions/shortcuts";
 import type { OptionLetter } from "@/lib/questions/types";
 
 /** First answers a person needs before their rating counts towards the curve. */
@@ -142,4 +143,28 @@ export function parseExamResult(raw: unknown): ExamResult | null {
     return null;
   }
   return r as ExamResult;
+}
+
+const TYPING_INPUTS = new Set(["text", "search", "email", "url", "tel", "password", "number", "date", ""]);
+
+/**
+ * True when a key press should flag or unflag the question for review (40.2): F (or f)
+ * with no modifier, unless the person is typing in a box. Buttons and the answer
+ * options are fine, as F does nothing else there.
+ */
+export function isFlagShortcut(input: KeyInput): boolean {
+  if (input.ctrlKey || input.metaKey || input.altKey) return false;
+  if (input.key !== "f" && input.key !== "F") return false;
+  const t = input.target;
+  const tag = t.tag.toLowerCase();
+  if (t.isContentEditable || tag === "textarea" || tag === "select") return false;
+  if (tag === "input" && TYPING_INPUTS.has((t.type ?? "").toLowerCase())) return false;
+  return true;
+}
+
+/** The ids kept as flagged for a session: only ids in it, in session order. */
+export function parseExamFlags(raw: unknown, ids: string[]): string[] {
+  if (!Array.isArray(raw)) return [];
+  const flagged = new Set(raw.filter((x): x is string => typeof x === "string"));
+  return ids.filter((id) => flagged.has(id));
 }

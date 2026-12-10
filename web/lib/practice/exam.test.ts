@@ -6,6 +6,8 @@ import {
   expectedMean,
   expectedScoreCurve,
   formatDuration,
+  isFlagShortcut,
+  parseExamFlags,
   parseExamChoices,
   parseExamResult,
   percentileOf,
@@ -82,5 +84,24 @@ describe("stored data", () => {
     expect(parseExamResult({ questions: [], curve: ["x"], score: 0, total: 0, people: 0 })).toBeNull();
     const ok = { questions: [], curve: [1], score: 0, total: 0, people: 0, seconds: null, saved: true };
     expect(parseExamResult(ok)).toEqual(ok);
+  });
+});
+
+describe("flags for review (40.2)", () => {
+  const key = (k: string, target: { tag: string; type?: string }, extra = {}) => ({ key: k, target, ...extra });
+
+  it("flags with F, but not while typing or with a modifier", () => {
+    expect(isFlagShortcut(key("f", { tag: "body" }))).toBe(true);
+    expect(isFlagShortcut(key("F", { tag: "input", type: "radio" }))).toBe(true);
+    expect(isFlagShortcut(key("f", { tag: "button" }))).toBe(true);
+    expect(isFlagShortcut(key("f", { tag: "input", type: "text" }))).toBe(false);
+    expect(isFlagShortcut(key("f", { tag: "textarea" }))).toBe(false);
+    expect(isFlagShortcut(key("f", { tag: "body" }, { metaKey: true }))).toBe(false);
+    expect(isFlagShortcut(key("g", { tag: "body" }))).toBe(false);
+  });
+
+  it("keeps only flags for questions in the session, in order", () => {
+    expect(parseExamFlags(["c", "a", "zz", 3], ["a", "b", "c"])).toEqual(["a", "c"]);
+    expect(parseExamFlags("a", ["a"])).toEqual([]);
   });
 });
