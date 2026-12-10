@@ -5,7 +5,7 @@ import { getCurrentUser } from "@/lib/auth/user";
 import { getDifficultyData } from "@/lib/difficulty/data";
 import { difficultyDisplay } from "@/lib/difficulty/elo";
 import { matchesTags, normalizeOptions, selectQuestions } from "@/lib/practice/select";
-import { decodeSession, sessionQuery } from "@/lib/practice/session";
+import { decodeSession, parseMode, sessionQuery } from "@/lib/practice/session";
 import { getMyAttempts } from "@/lib/progress/data";
 import { latestAttempts } from "@/lib/progress/summary";
 import { getRatingStats } from "@/lib/quality/data";
@@ -81,7 +81,9 @@ export async function startPractice(_prev: PracticeFormState, formData: FormData
     return { error: `No questions match those choices.${hint} Try widening them.` };
   }
 
-  redirect(`/questions/${ids[0]}?${sessionQuery(ids, Date.now())}`);
+  // Incognito (39.4): carried in the address, so every question in the session knows.
+  const mode = formData.get("incognito") === "on" ? "incognito" : "normal";
+  redirect(`/questions/${ids[0]}?${sessionQuery(ids, Date.now(), mode)}`);
 }
 
 /** Starts a new session from a list of question ids (e.g. "retry the ones I got wrong"). */
@@ -89,5 +91,5 @@ export async function restartPractice(formData: FormData): Promise<void> {
   const known = new Set((await getAllQuestions()).map((q) => q.id));
   const ids = decodeSession(String(formData.get("session") ?? ""), known);
   if (ids.length === 0) redirect("/practice");
-  redirect(`/questions/${ids[0]}?${sessionQuery(ids, Date.now())}`);
+  redirect(`/questions/${ids[0]}?${sessionQuery(ids, Date.now(), parseMode(String(formData.get("mode") ?? "")))}`);
 }

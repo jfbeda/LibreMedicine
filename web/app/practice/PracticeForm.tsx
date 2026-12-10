@@ -279,6 +279,15 @@ export function PracticeForm({
             </select>
           </label>
         </div>
+        <label className="row">
+          <input type="checkbox" name="incognito" aria-describedby="incognito-note" />
+          <span>Incognito mode</span>
+        </label>
+        <p id="incognito-note" className="muted small">
+          Nothing from the session is saved: questions still count as not done, and your answers don&apos;t change any
+          scores. Comments and ratings still work. Good for letting a friend use your account without changing your
+          scores.
+        </p>
       </fieldset>
 
       {state.error && (

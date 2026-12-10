@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { sessionFromUrl } from "@/lib/practice/saved-session";
 import { clearSavedSession, saveSession } from "@/lib/practice/saved-session-store";
-import { decodeSession, sessionPosition } from "@/lib/practice/session";
+import { decodeSession, parseMode, sessionPosition } from "@/lib/practice/session";
 import { chooseBack } from "@/lib/questions/back";
 
 /** A tag the reader can follow from this question. */
@@ -16,9 +16,11 @@ function useSession(questionId: string) {
   const params = useSearchParams();
   const session = params.get("session");
   const t = params.get("t") ?? "";
+  const mode = parseMode(params.get("mode"));
   const ids = decodeSession(session);
   const position = sessionPosition(ids, questionId);
-  return position ? { ...position, query: `session=${session}&t=${encodeURIComponent(t)}` } : null;
+  const modePart = mode === "normal" ? "" : `&mode=${mode}`;
+  return position ? { ...position, mode, query: `session=${session}&t=${encodeURIComponent(t)}${modePart}` } : null;
 }
 
 /**
@@ -30,10 +32,11 @@ export function SessionProgress({ questionId }: { questionId: string }) {
   const params = useSearchParams();
   const sessionParam = params.get("session");
   const startedParam = params.get("t");
+  const modeParam = params.get("mode");
   useEffect(() => {
-    const saved = sessionFromUrl(questionId, sessionParam, startedParam, Date.now());
+    const saved = sessionFromUrl(questionId, sessionParam, startedParam, Date.now(), modeParam);
     if (saved) saveSession(saved);
-  }, [questionId, sessionParam, startedParam]);
+  }, [questionId, sessionParam, startedParam, modeParam]);
   if (!s) return null;
   return (
     <p className="row spread small">
@@ -41,6 +44,8 @@ export function SessionProgress({ questionId }: { questionId: string }) {
         <strong>
           Question {s.index + 1} of {s.total}
         </strong>
+        {/* Always visible, so nobody forgets their answers aren't being saved (39.4). */}
+        {s.mode === "incognito" && <span className="incognito-badge">Incognito: nothing is saved</span>}
       </span>
       <Link href="/practice" onClick={clearSavedSession}>
         End session

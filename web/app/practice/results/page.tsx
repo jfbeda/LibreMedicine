@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { decodeSession, encodeSession, parseStartedAt } from "@/lib/practice/session";
+import { decodeSession, parseMode, parseStartedAt } from "@/lib/practice/session";
 import { getMyAttempts } from "@/lib/progress/data";
 import { latestAttempts } from "@/lib/progress/summary";
 import { getAllQuestions } from "@/lib/questions/data";
-import { restartPractice } from "../actions";
 import { ClearSavedSession } from "./ClearSavedSession";
+import { IncognitoResults } from "./IncognitoResults";
+import { ResultsView, type ResultRow } from "./ResultsView";
 
 export const metadata: Metadata = { title: "Results · LibreMedicine" };
 
@@ -34,6 +35,16 @@ async function Results({ searchParams }: { searchParams: SearchParams }) {
     );
   }
 
+  // Incognito (39.4): nothing was saved, so the answers come from this browser.
+  if (parseMode(first(params.mode)) === "incognito") {
+    return (
+      <IncognitoResults
+        questions={ids.map((id) => ({ id, preview: preview(byId.get(id)!.stem) }))}
+        startedAt={startedAt}
+      />
+    );
+  }
+
   const mine = await getMyAttempts();
   if (!mine.ok) {
     return <p className="notice">Your answers can&apos;t be loaded right now, so the results aren&apos;t available.</p>;
@@ -41,53 +52,12 @@ async function Results({ searchParams }: { searchParams: SearchParams }) {
 
   // Latest answer to each question given since the session started.
   const latest = latestAttempts(mine.attempts.filter((a) => Date.parse(a.created_at) >= startedAt - 1000));
-  const rows = ids.map((id) => ({ question: byId.get(id)!, attempt: latest.get(id) }));
-  const answered = rows.filter((r) => r.attempt);
-  const right = answered.filter((r) => r.attempt!.correct);
-  const wrongIds = answered.filter((r) => !r.attempt!.correct).map((r) => r.question.id);
-
-  return (
-    <div className="stack">
-      <p className="stat">
-        {right.length} of {ids.length} correct
-        {answered.length < ids.length && (
-          <span className="muted small"> ({ids.length - answered.length} not answered)</span>
-        )}
-      </p>
-
-      {/* One line per question: the text is cut with … and the coloured label has its own column (33.10). */}
-      <ol className="result-list">
-        {rows.map(({ question, attempt }) => {
-          const status = !attempt ? "skipped" : attempt.correct ? "correct" : "wrong";
-          return (
-            <li key={question.id}>
-              <Link href={`/questions/${question.id}`} className="result-question">
-                {preview(question.stem)}
-              </Link>
-              <span className={`result-status result-status-${status} small`}>
-                {status === "correct" ? "Correct" : status === "wrong" ? "Incorrect" : "Not answered"}
-              </span>
-            </li>
-          );
-        })}
-      </ol>
-
-      <div className="row">
-        {wrongIds.length > 0 && (
-          <form action={restartPractice}>
-            <input type="hidden" name="session" value={encodeSession(wrongIds)} />
-            <button type="submit" className="button">
-              Retry the {wrongIds.length} I got wrong
-            </button>
-          </form>
-        )}
-        <Link href="/practice" className="button button-secondary">
-          New session
-        </Link>
-        <Link href="/progress">My progress</Link>
-      </div>
-    </div>
-  );
+  const rows: ResultRow[] = ids.map((id) => ({
+    id,
+    preview: preview(byId.get(id)!.stem),
+    correct: latest.get(id)?.correct,
+  }));
+  return <ResultsView rows={rows} mode="normal" />;
 }
 
 export default function ResultsPage({ searchParams }: { searchParams: SearchParams }) {

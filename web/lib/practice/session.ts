@@ -23,9 +23,21 @@ export function decodeSession(value: string | null | undefined, knownIds?: Set<s
   });
 }
 
+/**
+ * How a session runs (39.4): "normal", or "incognito", where nothing is saved and the
+ * answers are kept only in this browser for the results page. Carried as &mode= in the URL.
+ */
+export type SessionMode = "normal" | "incognito";
+
+export function parseMode(value: string | null | undefined): SessionMode {
+  return value === "incognito" ? "incognito" : "normal";
+}
+
 /** The query string for a session (without the leading "?"). */
-export function sessionQuery(ids: string[], startedAt: number): string {
-  return new URLSearchParams({ session: encodeSession(ids), t: String(startedAt) }).toString();
+export function sessionQuery(ids: string[], startedAt: number, mode: SessionMode = "normal"): string {
+  const params = new URLSearchParams({ session: encodeSession(ids), t: String(startedAt) });
+  if (mode !== "normal") params.set("mode", mode);
+  return params.toString();
 }
 
 /** Where this question sits in the session, and what comes next. Null if it isn't in the session. */

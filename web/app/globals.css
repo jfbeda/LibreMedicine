@@ -1205,6 +1205,14 @@ label.option:hover {
   }
 }
 
+/* Incognito practice (39.4): always visible beside "Question 3 of 10". */
+.incognito-badge {
+  margin-left: 0.75rem;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
 /* The comments board under an answered question (37.3). */
 .comments h2 {
   margin: 0;

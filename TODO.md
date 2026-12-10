@@ -890,7 +890,7 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   A setting on the Account page that stops the note every 20 different questions asking people to write one. The donation note every 100 can't be turned off. The setting follows the account across devices.
   Done when: with it off, the write-a-question note never shows and the donation note still does; with it on, nothing changes; and the checks pass.
 
-- [ ] **39.4 Incognito mode on Practise**
+- [x] **39.4 Incognito mode on Practise**
   A tick box on the Practise screen. In incognito, nothing from the session is saved: answers don't count as done, don't appear in progress, don't move any Elo rating and don't bring up milestone notes. Comments and ratings still work as usual. Under the box: "Good for letting a friend use your account without changing your scores." A question first seen in incognito still counts as a first answer later; the owner is happy with that (10 Dec 2026).
   Done when: an incognito session saves no attempts (checked), it's clear on screen that incognito is on, comments and ratings still work, and the checks pass.
 

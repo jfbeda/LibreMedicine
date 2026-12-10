@@ -34,7 +34,7 @@ export type SubmitAnswerResult =
  * is saved for someone who isn't signed in). The extras (answer bars, measured
  * difficulty, rating and difficulty prompts) load afterwards with getAnswerExtras.
  */
-export async function submitAnswer(questionId: string, chosen: string): Promise<SubmitAnswerResult> {
+export async function submitAnswer(questionId: string, chosen: string, incognito = false): Promise<SubmitAnswerResult> {
   const time = stepTimer("submitAnswer");
   const question = await getQuestion(questionId);
   time("question");
@@ -44,7 +44,8 @@ export async function submitAnswer(questionId: string, chosen: string): Promise<
   if (!reveal) return { ok: false, error: "Please choose one of the options." };
 
   // Always verify the user inside the action, not only in the proxy.
-  const [user, saved] = await Promise.all([getCurrentUser(), saveAttempt(question, reveal)]);
+  // Incognito (39.4): marked, but not saved, so it changes no progress or rating.
+  const [user, saved] = await Promise.all([getCurrentUser(), incognito ? true : saveAttempt(question, reveal)]);
   time("user and insert");
   if (!user) return { ok: false, error: "Please log in again to answer questions." };
   return { ok: true, reveal, saved };
@@ -98,7 +99,7 @@ export type AnswerExtras = {
  * result is on screen. The queries run together, and the Elo replay is reused for a
  * few minutes rather than redone on every answer (getDifficultyData).
  */
-export async function getAnswerExtras(questionId: string): Promise<AnswerExtras> {
+export async function getAnswerExtras(questionId: string, incognito = false): Promise<AnswerExtras> {
   const none: AnswerExtras = { askRating: false };
   const time = stepTimer("getAnswerExtras");
   const question = await getQuestion(questionId);
@@ -148,15 +149,16 @@ export async function getAnswerExtras(questionId: string): Promise<AnswerExtras>
     );
     // The "write a question" note can be turned off on the Account page (39.3). Read only
     // on those milestones (every 20), and shown if the setting can't be read.
-    let shownCount = answerCount;
-    if (answerCount !== undefined && isMilestone(answerCount) && milestoneKind(answerCount) === "write") {
+    // No milestone notes in incognito (39.4): nothing was counted.
+    let shownCount = incognito ? undefined : answerCount;
+    if (shownCount !== undefined && isMilestone(shownCount) && milestoneKind(shownCount) === "write") {
       const setting = await supabase.from("profiles").select("write_prompts").eq("id", user.id).maybeSingle();
       if (!setting.error && setting.data?.write_prompts === false) shownCount = undefined;
     }
 
     // Only on a thank-you milestone (rare), so ordinary answers don't pay for the count.
     let answerTotal: number | undefined;
-    if (answerCount !== undefined && isMilestone(answerCount) && milestoneKind(answerCount) === "donate") {
+    if (shownCount !== undefined && isMilestone(shownCount) && milestoneKind(shownCount) === "donate") {
       // A count only; RLS counts just this person's own answers.
       const total = await supabase.from("attempts").select("question_id", { count: "exact", head: true });
       if (!total.error && total.count !== null) answerTotal = total.count;

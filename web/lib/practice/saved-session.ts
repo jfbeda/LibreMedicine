@@ -1,4 +1,4 @@
-import { decodeSession, encodeSession, parseStartedAt, sessionQuery } from "./session";
+import { decodeSession, encodeSession, parseMode, parseStartedAt, sessionQuery, type SessionMode } from "./session";
 
 /**
  * Keeping your place in a practice session (26.4). The session itself still lives in
@@ -16,6 +16,8 @@ export type SavedSession = {
   current: string;
   /** When you were last on it (ms); the session is forgotten after SAVED_SESSION_TTL_MS. */
   savedAt: number;
+  /** Incognito sessions resume as incognito (39.4). */
+  mode?: SessionMode;
 };
 
 /** Forget a session 24 hours after you last moved in it. */
@@ -27,14 +29,23 @@ export function sessionFromUrl(
   sessionParam: string | null,
   startedAtParam: string | null,
   now: number,
+  modeParam: string | null = null,
 ): SavedSession | null {
   const ids = decodeSession(sessionParam);
   if (!ids.includes(questionId)) return null;
-  return { ids, startedAt: parseStartedAt(startedAtParam), current: questionId, savedAt: now };
+  const saved: SavedSession = { ids, startedAt: parseStartedAt(startedAtParam), current: questionId, savedAt: now };
+  const mode = parseMode(modeParam);
+  return mode === "normal" ? saved : { ...saved, mode };
 }
 
 export function serializeSavedSession(s: SavedSession): string {
-  return JSON.stringify({ ids: encodeSession(s.ids), startedAt: s.startedAt, current: s.current, savedAt: s.savedAt });
+  return JSON.stringify({
+    ids: encodeSession(s.ids),
+    startedAt: s.startedAt,
+    current: s.current,
+    savedAt: s.savedAt,
+    ...(s.mode && s.mode !== "normal" ? { mode: s.mode } : {}),
+  });
 }
 
 /** Reads what was stored; null if missing, damaged, expired or from the future. */
@@ -53,12 +64,14 @@ export function parseSavedSession(raw: string | null, now: number): SavedSession
   const ids = decodeSession(v.ids);
   if (!ids.includes(v.current)) return null;
   if (!Number.isFinite(v.savedAt) || v.savedAt > now + 60_000 || now - v.savedAt > SAVED_SESSION_TTL_MS) return null;
-  return { ids, startedAt: parseStartedAt(String(v.startedAt)), current: v.current, savedAt: v.savedAt };
+  const saved: SavedSession = { ids, startedAt: parseStartedAt(String(v.startedAt)), current: v.current, savedAt: v.savedAt };
+  const mode = parseMode(typeof v.mode === "string" ? v.mode : null);
+  return mode === "normal" ? saved : { ...saved, mode };
 }
 
 /** Where "Resume" goes: the question you were on, in the same session. */
 export function resumeHref(s: SavedSession): string {
-  return `/questions/${s.current}?${sessionQuery(s.ids, s.startedAt)}`;
+  return `/questions/${s.current}?${sessionQuery(s.ids, s.startedAt, s.mode)}`;
 }
 
 /** "question 3 of 10" numbers. */

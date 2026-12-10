@@ -8,6 +8,8 @@ import { MilestoneDialog } from "@/components/MilestoneDialog";
 import { milestoneKind, shouldShowMilestone } from "@/lib/donate/milestone";
 import { readShownMilestones, rememberShownMilestone } from "@/lib/donate/milestone-store";
 import { revealFromKey, type AnswerKey, type AnswerReveal } from "@/lib/questions/answer";
+import { rememberIncognitoAnswer } from "@/lib/practice/incognito-store";
+import { parseMode, parseStartedAt } from "@/lib/practice/session";
 import { useShortcutsEnabled } from "@/lib/questions/shortcut-setting";
 import { letterRange, shortcutFor } from "@/lib/questions/shortcuts";
 import type { OptionLetter } from "@/lib/questions/types";
@@ -117,27 +119,43 @@ export function QuestionPlayer({
     return () => document.removeEventListener("keydown", onKey);
   });
 
+  /**
+   * Incognito practice (39.4) comes from the address (&mode=incognito). Read when
+   * answering, not while rendering, so the player needs no Suspense boundary of its own.
+   */
+  function incognitoSession(): { startedAt: number } | null {
+    if (trial) return null;
+    const params = new URLSearchParams(window.location.search);
+    if (parseMode(params.get("mode")) !== "incognito") return null;
+    return { startedAt: parseStartedAt(params.get("t")) };
+  }
+
   function submit() {
     if (!selected) return;
     setError(null);
     const key = keyRef.current;
+    const incognito = incognitoSession();
     if (key && letters.includes(selected)) {
       // Instant: show the result from the key, then save in the background.
       const instant = revealFromKey(key, selected);
       setReveal(instant);
       onAnswered?.(instant.correct);
-      if (!trial) void saveInBackground(selected, instant);
+      if (incognito) rememberIncognitoAnswer(incognito.startedAt, questionId, instant.correct);
+      if (!trial) void saveInBackground(selected, instant, incognito !== null);
       return;
     }
     startTransition(async () => {
       try {
-        const result = trial ? await checkTryAnswer(questionId, selected) : await submitAnswer(questionId, selected);
+        const result = trial
+          ? await checkTryAnswer(questionId, selected)
+          : await submitAnswer(questionId, selected, incognito !== null);
         if (result.ok) {
           setReveal(result.reveal);
           onAnswered?.(result.reveal.correct);
+          if (incognito) rememberIncognitoAnswer(incognito.startedAt, questionId, result.reveal.correct);
           if (trial) return; // nothing saved, and no extras for logged-out visitors
           setSaved(result.saved);
-          void loadExtras();
+          void loadExtras(incognito !== null);
         } else {
           setError(result.error);
         }
@@ -149,9 +167,9 @@ export function QuestionPlayer({
 
   // The server marks and saves the answer shown instantly; its verdict wins if the
   // question changed in between. Then the extras load, as they include this answer.
-  async function saveInBackground(chosen: OptionLetter, instant: AnswerReveal) {
+  async function saveInBackground(chosen: OptionLetter, instant: AnswerReveal, incognito: boolean) {
     try {
-      const result = await submitAnswer(questionId, chosen);
+      const result = await submitAnswer(questionId, chosen, incognito);
       if (!result.ok) {
         setSaved(false);
         setSaveError(result.error);
@@ -161,7 +179,7 @@ export function QuestionPlayer({
       if (result.reveal.correct !== instant.correct || result.reveal.answer !== instant.answer) {
         setReveal(result.reveal);
       }
-      void loadExtras();
+      void loadExtras(incognito);
     } catch {
       setSaved(false);
     }
@@ -169,9 +187,9 @@ export function QuestionPlayer({
 
   // Right or wrong shows straight away; the answer bars, measured difficulty and the
   // occasional prompts follow when they arrive (task 23.1). If they fail, they're left out.
-  async function loadExtras() {
+  async function loadExtras(incognito: boolean) {
     try {
-      const extras = await getAnswerExtras(questionId);
+      const extras = await getAnswerExtras(questionId, incognito);
       setReveal((r) => (r ? { ...r, distribution: extras.distribution, difficulty: extras.difficulty ?? r.difficulty } : r));
       setAskRating(extras.askRating);
       // The thank-you every 100 questions (27.1), or the nudge to write one every 20 (36.2),
