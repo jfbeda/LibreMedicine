@@ -883,6 +883,16 @@ When you are ready for the next stage, change a bullet to `- [ ]`.
 - Move the difficulty (Elo) replay to a scheduled job that stores ratings, once the number of attempts makes replaying on every answer slow (found in 10.5)
 - Item response theory (IRT) difficulty model to replace Elo once there are enough answers (PLAN.md, Difficulty)
 
+Owner's ideas, 10 Dec 2026 (waiting for the go-ahead; thoughts on each were given in chat):
+
+- Sign up without an email: username and password required, email optional. Without an email, a tick box saying a forgotten password can't be reset and the account and its progress would be lost. Accounts without an email get a reminder to add one every 40 different questions (except where the donation note shows). Needs Supabase's service role key on Vercel (no-email accounts are created on the server with a made-up address that never receives mail), and sign-in by username.
+- Exam mode on Practise: a timer counting up in the top right, no answers shown until the whole set is submitted, then results with a curve of the scores LibreMedicine's users would be expected to get on the same questions (from the question and user Elo ratings), marking where yours falls.
+- Incognito mode on Practise: nothing from the session is saved (answers don't count as done and don't change any Elo ratings); comments and ratings still work. Note: "Good for letting a friend use your account without changing your scores."
+- Count all answers as well as different questions, and say both at the 100, 200... note (e.g. "100 different questions, 344 answers in total").
+- Questions page: replace "Not answered by you first" with a filter (all / only ones I've answered / only ones I haven't), alongside the sorts.
+- Account page: a setting to turn off the "write a question" notes (every 20). The donation note (every 100) stays.
+- Account page: a chart of your Elo rating against the number of different questions answered; hovering a point shows which question moved it, and by how much.
+
 Added in 15.2 (17 Nov 2026), from re-reading PLAN.md:
 
 - Adaptive practice: choose questions near the user's own Elo rating ("later power adaptive practice", PLAN.md, Difficulty)
