@@ -127,14 +127,14 @@ export function LoginForm({
               required={!accountsWithoutEmail}
               value={signUpEmail}
               onChange={(e) => setSignUpEmail(e.target.value)}
-              aria-describedby={accountsWithoutEmail ? "email-note" : undefined}
+              aria-describedby="email-note"
             />
           </label>
-          {accountsWithoutEmail && (
-            <p id="email-note" className="muted small">
-              An email lets you reset a forgotten password. It&apos;s never shown publicly.
-            </p>
-          )}
+          <p id="email-note" className="muted small">
+            {accountsWithoutEmail
+              ? "Lets you reset your password if you forget it. Never shown publicly."
+              : "Never shown publicly."}
+          </p>
           {withoutEmail && (
             <label className="row">
               <input type="checkbox" name="no_email_ok" required />

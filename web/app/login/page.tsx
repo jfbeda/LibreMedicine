@@ -41,7 +41,9 @@ export default function LoginPage({ searchParams }: { searchParams: SearchParams
     <main className="container narrow">
       <h1>Log in or create an account</h1>
       <p className="muted">
-        {withoutEmail ? "Use your username or email and a password" : "Use your email and a password"}
+        {withoutEmail
+          ? "Sign in with your username or email, or create an account with just a username and a password"
+          : "Use your email and a password"}
         {google ? ", or your Google account" : ""}. See what we store in our{" "}
         <Link href="/privacy">privacy notice</Link>.
       </p>
