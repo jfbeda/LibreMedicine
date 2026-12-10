@@ -14,7 +14,7 @@ import {
   makeNoEmailAddress,
   tidyUsername,
 } from "@/lib/auth/no-email";
-import { RESET_EMAIL_SENT_MESSAGE, RESET_PASSWORD_PATH } from "@/lib/auth/password";
+import { PASSWORDS_DIFFER, RESET_EMAIL_SENT_MESSAGE, RESET_PASSWORD_PATH } from "@/lib/auth/password";
 import { safeNextPath } from "@/lib/auth/redirect";
 import { USERNAME_TAKEN_MESSAGE, parseUsername } from "@/lib/auth/username";
 import { isUsernameTaken } from "@/lib/auth/user";
@@ -90,6 +90,10 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
   if (!email && !noEmailAllowed) return { error: "Enter an email and a password." };
   if (!password) return { error: email ? "Enter a password." : "Enter a password (an email is optional)." };
   if (password.length < 8) return { error: "Use a password of at least 8 characters." };
+  // Typed twice (40.1); an older form without the second box still works.
+  if (formData.has("password_confirm") && String(formData.get("password_confirm")) !== password) {
+    return { error: PASSWORDS_DIFFER };
+  }
   if (email && isNoEmailAddress(email)) return { error: "Please enter a real email address, or leave it empty." };
   // The same rules as the Account page (26.1), and nobody else may have it (33.6).
   const parsed = parseUsername(String(formData.get("username") ?? ""));

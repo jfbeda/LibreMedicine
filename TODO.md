@@ -934,6 +934,20 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   A tick box on the Practise screen. A timer counting up in the top right; no answers, reasons or answer bars until the whole set is submitted; then results, with a curve of the scores LibreMedicine's users would be expected to get on the same questions (from the question and user Elo ratings) marking where yours falls. Show the curve from the start, with a note under it that there aren't yet enough users for it to mean much, until there are (owner, 10 Dec 2026).
   Done when: an exam can be taken and submitted, nothing is revealed early, the results show your score, time and the curve with its note, the answers are saved as usual (unless incognito is also on), and the checks pass.
 
+## Phase 40: Sign-up order and exam tweaks (owner, 10 Dec 2026)
+
+- [x] **40.1 Sign-up form order**
+  Ask for username first, then password, then confirm password, then email (optional), then the tick box.
+  Done when: the form is in that order, the two passwords must match (checked in the browser and on the server), and the checks pass.
+
+- [ ] **40.2 Flag a question for review in exam mode**
+  Before submitting, a question can be flagged to come back to, with the keyboard shortcut F. Flagged questions are marked in the question grid and listed when finishing.
+  Done when: flags can be set and cleared with a button or F, survive a refresh, show in the grid and the finish screen, and the checks pass.
+
+- [ ] **40.3 No table under the exam results curve**
+  Remove "Show as a table" from the results after an exam.
+  Done when: it's gone, the curve still has its text summary for screen readers, and the checks pass.
+
 ## Parked (not active: do not start these)
 
 When you are ready for the next stage, change a bullet to `- [ ]`.

@@ -2126,3 +2126,9 @@ label.option:hover {
 .score-curve-table tr[aria-current] td {
   font-weight: 600;
 }
+
+/* A short error under a form field, such as passwords that don't match (40.1). */
+.field-error {
+  color: var(--bad);
+  margin: 0;
+}

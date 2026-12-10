@@ -1,11 +1,14 @@
 /** Rules for choosing a password (37.1): the same minimum as sign-up. */
 export const MIN_PASSWORD_LENGTH = 8;
 
+/** Shown when a new password and its repeat differ (reset form, and sign-up since 40.1). */
+export const PASSWORDS_DIFFER = "The two passwords don't match.";
+
 /** Returns an error message, or null when the new password and its repeat are fine. */
 export function newPasswordError(password: string, repeat: string): string | null {
   if (!password) return "Enter a new password.";
   if (password.length < MIN_PASSWORD_LENGTH) return `Use a password of at least ${MIN_PASSWORD_LENGTH} characters.`;
-  if (password !== repeat) return "The two passwords don't match.";
+  if (password !== repeat) return PASSWORDS_DIFFER;
   return null;
 }
 

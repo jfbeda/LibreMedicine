@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import { useAppPlatform } from "@/lib/app/native-client";
 import { type LoginMode, loginModeHref } from "@/lib/auth/login-mode";
 import { NO_EMAIL_CONSENT } from "@/lib/auth/no-email";
+import { PASSWORDS_DIFFER } from "@/lib/auth/password";
 import { USERNAME_PRIVACY_NOTE } from "@/lib/auth/username";
 import { type AuthFormState, signIn, signInWithGoogle, signUp } from "./actions";
 
@@ -32,6 +33,10 @@ export function LoginForm({
   // The "no email" tick box shows while the email box is empty (39.13).
   const [signUpEmail, setSignUpEmail] = useState("");
   const withoutEmail = accountsWithoutEmail && signUpEmail.trim() === "";
+  // Typed twice at sign-up (40.1); the note shows once the second box has something in it.
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const mismatch = confirm !== "" && confirm !== password;
   const signingUpMode = mode === "signup";
   // Not inside the phone app (28.1): Google refuses sign-in from app web views, and
   // Apple would then require Sign in with Apple too (docs/MOBILE-PLAN.md).
@@ -59,6 +64,61 @@ export function LoginForm({
           <h2>Create an account</h2>
           <input type="hidden" name="next" value={next} />
           <label className="field">
+            <span>Username</span>
+            <input
+              name="username"
+              autoComplete="username"
+              minLength={2}
+              maxLength={40}
+              required
+              aria-describedby="username-note"
+            />
+          </label>
+          <p id="username-note" className="muted small">
+            {USERNAME_PRIVACY_NOTE}
+          </p>
+          <label className="field">
+            <span>Password</span>
+            <input
+              name="password"
+              type="password"
+              autoComplete="new-password"
+              minLength={8}
+              required
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                const repeat = e.target.form?.elements.namedItem("password_confirm");
+                if (repeat instanceof HTMLInputElement && repeat.value) {
+                  repeat.setCustomValidity(repeat.value === e.target.value ? "" : PASSWORDS_DIFFER);
+                }
+              }}
+            />
+          </label>
+          <label className="field">
+            <span>Confirm password</span>
+            <input
+              name="password_confirm"
+              type="password"
+              autoComplete="new-password"
+              minLength={8}
+              required
+              value={confirm}
+              onChange={(e) => {
+                setConfirm(e.target.value);
+                // The browser refuses to submit until they match, and says why (40.1).
+                e.target.setCustomValidity(e.target.value === password ? "" : PASSWORDS_DIFFER);
+              }}
+              aria-describedby={mismatch ? "password-mismatch" : undefined}
+              aria-invalid={mismatch || undefined}
+            />
+          </label>
+          {mismatch && (
+            <p id="password-mismatch" className="small field-error">
+              {PASSWORDS_DIFFER}
+            </p>
+          )}
+          <label className="field">
             <span>{accountsWithoutEmail ? "Email (optional)" : "Email"}</span>
             <input
               name="email"
@@ -81,24 +141,6 @@ export function LoginForm({
               <span>{NO_EMAIL_CONSENT}</span>
             </label>
           )}
-          <label className="field">
-            <span>Password</span>
-            <input name="password" type="password" autoComplete="new-password" minLength={8} required />
-          </label>
-          <label className="field">
-            <span>Username</span>
-            <input
-              name="username"
-              autoComplete="username"
-              minLength={2}
-              maxLength={40}
-              required
-              aria-describedby="username-note"
-            />
-          </label>
-          <p id="username-note" className="muted small">
-            {USERNAME_PRIVACY_NOTE}
-          </p>
           <p className="muted small">
             By creating an account you agree to the <Link href="/terms">terms of use</Link>.
           </p>
