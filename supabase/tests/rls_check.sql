@@ -29,6 +29,7 @@
 --   0028_answered_question_count.sql: counts the caller's own different questions answered
 --   0029_question_comments.sql: comments only through their functions; writers and moderators delete
 --   0030_write_prompt_setting.sql: people change only their own setting
+--   0031_edit_flags.sql: anyone flags an edit once; only admins see and clear flags
 -- Run it after every migration has been run.
 --
 -- How to run: paste the whole file into the Supabase SQL Editor and click Run.
@@ -2424,6 +2425,61 @@ begin
   get diagnostics changed = row_count;
   if changed <> 0 then
     raise exception 'FAIL: a person changed someone else''s write prompt setting';
+  end if;
+end $$;
+
+reset role;
+
+-- Vandalism flags (0031_edit_flags.sql). B is a plain user, A an admin.
+set local role authenticated;
+
+do $$
+declare
+  refused boolean;
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+  perform public.flag_edit('rls-check-bank-001', 1);
+  perform public.flag_edit('rls-check-bank-001', 1); -- again: no error, still one flag
+  if (select count(*) from public.my_edit_flags('rls-check-bank-001')) <> 1 then
+    raise exception 'FAIL: my_edit_flags does not show the one flag';
+  end if;
+  refused := false;
+  begin
+    perform count(*) from public.edit_flags;
+  exception when insufficient_privilege then
+    refused := true;
+  end;
+  if not refused then
+    raise exception 'FAIL: the edit_flags table can be read directly';
+  end if;
+  refused := false;
+  begin
+    perform * from public.flagged_edits();
+  exception when others then
+    refused := sqlerrm like 'Only admins%';
+  end;
+  if not refused then
+    raise exception 'FAIL: a plain user can list flagged edits';
+  end if;
+  refused := false;
+  begin
+    perform public.flag_edit('rls-check-bank-001', 999);
+  exception when others then
+    refused := true;
+  end;
+  if not refused then
+    raise exception 'FAIL: a version that does not exist was flagged';
+  end if;
+
+  perform set_config('request.jwt.claims',
+    '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+  if not exists (select 1 from public.flagged_edits() where question_id = 'rls-check-bank-001' and version = 1 and flags = 1) then
+    raise exception 'FAIL: an admin does not see the flagged edit, counted once';
+  end if;
+  perform public.clear_edit_flags('rls-check-bank-001', 1);
+  if exists (select 1 from public.flagged_edits() where question_id = 'rls-check-bank-001') then
+    raise exception 'FAIL: clear_edit_flags did not clear the flags';
   end if;
 end $$;
 

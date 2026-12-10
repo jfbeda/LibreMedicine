@@ -34,7 +34,7 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>What you contribute:</strong> questions you write, edits you make, images you upload, comments you
-          post on questions, and error reports you send. Before an image is uploaded, your browser removes its hidden data, such as where and when a
+          post on questions, error reports you send, and edits you flag as vandalism. Before an image is uploaded, your browser removes its hidden data, such as where and when a
           photo was taken and on what device. When an image is replaced or removed, its file is deleted.
         </li>
         <li>
@@ -71,8 +71,9 @@ export default function PrivacyPage() {
           &ldquo;A user&rdquo;) and when you posted them.
         </li>
         <li>
-          <strong>Never public:</strong> your email address, your individual answers, ratings and votes, the tags you
-          follow, and the error reports and feedback you send (only site admins see those).
+          <strong>Never public:</strong> your email address, your individual answers, ratings and votes, and the error
+          reports, vandalism flags and feedback you send (only site admins see those; for a flag, only how many people
+          flagged the edit, not who).
         </li>
       </ul>
 
@@ -106,7 +107,7 @@ export default function PrivacyPage() {
         <li>
           You can delete your account yourself, straight away, from the <Link href="/account">Account</Link> page
           (or ask us to, by contacting <ContactLink subject="Data request" />). Deleting your account removes your
-          email, username, answers, ratings, votes, comments, error reports and feedback. Questions and edits
+          email, username, answers, ratings, votes, comments, error reports, vandalism flags and feedback. Questions and edits
           you made stay in the bank but are no longer linked to your account, and where a question you wrote credits
           you by name, the credit becomes &ldquo;Anonymous&rdquo;.
         </li>

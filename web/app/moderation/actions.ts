@@ -154,6 +154,18 @@ export async function setQuestionHidden(questionId: string, hide: boolean): Prom
   return { ok: true, message: hide ? "Hidden. You can show it again on the Moderation page." : "Shown again." };
 }
 
+/** Admins clear the vandalism flags on a version (39.9): dealt with, or the edit was fine. */
+export async function clearEditFlags(questionId: string, version: number): Promise<ModerationResult> {
+  const me = await getCurrentUser();
+  if (!me || (await getMyRole()) !== "admin") return { ok: false, error: "Only admins can do this." };
+  if (!QUESTION_ID.test(questionId) || !Number.isInteger(version)) return { ok: false, error: "That edit wasn't found." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("clear_edit_flags", { p_question_id: questionId, p_version: version });
+  if (error) return { ok: false, error: "The flags couldn't be cleared." };
+  revalidatePath("/moderation");
+  return { ok: true, message: "Flags cleared." };
+}
+
 /** Admins stop (or allow again) low ratings from hiding a question. */
 export async function setKeepVisible(questionId: string, keep: boolean): Promise<ModerationResult> {
   const me = await getCurrentUser();

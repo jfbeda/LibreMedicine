@@ -417,6 +417,26 @@ export type Database = {
       set_question_hidden: { Args: { p_id: string; p_hidden: boolean }; Returns: undefined };
       /** 0021: admins only. Deleting twice is harmless. */
       delete_question: { Args: { p_id: string; p_reason?: string | null }; Returns: undefined };
+      /** 0031: flag a version as vandalism (once per person; 10 an hour). */
+      flag_edit: { Args: { p_question_id: string; p_version: number }; Returns: undefined };
+      /** 0031: the versions of one question the caller has flagged. */
+      my_edit_flags: { Args: { p_question_id: string }; Returns: number[] };
+      /** 0031: admins only, most flagged first. */
+      flagged_edits: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          question_id: string;
+          version: number;
+          flags: number;
+          last_flagged_at: string;
+          editor_name: string;
+          summary: string | null;
+          edited_at: string;
+          current_version: number;
+        }[];
+      };
+      /** 0031: admins only. */
+      clear_edit_flags: { Args: { p_question_id: string; p_version: number }; Returns: undefined };
       /** 0029: a question's comments, oldest first, with usernames (never ids). Signed-in only. */
       question_comments_for: {
         Args: { p_question_id: string };

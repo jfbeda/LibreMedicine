@@ -165,3 +165,28 @@ export async function removeQuestionImage(questionId: string): Promise<RemoveIma
   await deleteUnusedImage(supabase, question.image.url);
   return { ok: true };
 }
+
+export type FlagResult = { ok: true } | { ok: false; error: string };
+
+const FLAG_MESSAGES = [
+  "Please log in again.",
+  "That version doesn't exist.",
+  "You've flagged a lot of edits in the last hour. Please wait a little and try again.",
+];
+
+/** Flags a version as vandalism (39.9), so admins see it on the Moderation page. */
+export async function flagEdit(questionId: string, version: number): Promise<FlagResult> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: "Please log in again." };
+  if (!Number.isInteger(version) || version < 1) return { ok: false, error: "That version doesn't exist." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("flag_edit", { p_question_id: questionId, p_version: version });
+  if (error) {
+    console.error("Could not flag the edit:", error.message);
+    if (isSuspendedError(error)) return { ok: false, error: SUSPENDED_MESSAGE };
+    if (error.code === "PGRST202") return { ok: false, error: "Flagging needs migration 0031 to be run first." };
+    return { ok: false, error: FLAG_MESSAGES.includes(error.message) ? error.message : "The edit couldn't be flagged." };
+  }
+  return { ok: true };
+}
+

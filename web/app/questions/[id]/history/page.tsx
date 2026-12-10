@@ -10,6 +10,7 @@ import type { Question } from "@/lib/questions/types";
 import { createClient } from "@/lib/supabase/server";
 import { RemoveImageButton } from "./RemoveImageButton";
 import { RevertButton } from "./RevertButton";
+import { FlagEditButton } from "./FlagEditButton";
 import { VersionChanges } from "./VersionChanges";
 
 export const metadata: Metadata = { title: "Question history · LibreMedicine" };
@@ -34,12 +35,15 @@ async function History({ params }: { params: Params }) {
   const { id } = await params;
   const question = await getQuestion(id);
   const supabase = await createClient();
-  const [{ data, error }, role, user, forAll] = await Promise.all([
+  const [{ data, error }, role, user, forAll, myFlags] = await Promise.all([
     supabase.rpc("question_history", { p_id: id }),
     getMyRole(),
     getCurrentUser(),
     restoreForAll(supabase),
+    // Versions this person has flagged (39.9); null before migration 0031, so no flag buttons.
+    supabase.rpc("my_edit_flags", { p_question_id: id }),
   ]);
+  const flaggedByMe = myFlags.error ? null : new Set(myFlags.data ?? []);
   // Anyone signed in can restore once migration 0015 has run; before that, admins only (21.5).
   const mayRestore = canRestore({ signedIn: Boolean(user), admin: role === "admin" }, forAll);
 
@@ -106,6 +110,10 @@ async function History({ params }: { params: Params }) {
                     </p>
                   )}
                 </details>
+                {/* Any edit can be flagged; the first version is the question as written, so it isn't an edit. */}
+                {user && flaggedByMe && data[i + 1] && (
+                  <FlagEditButton questionId={id} version={v.version} flagged={flaggedByMe.has(v.version)} />
+                )}
                 {mayRestore && i > 0 && (
                   <RevertButton
                     questionId={id}

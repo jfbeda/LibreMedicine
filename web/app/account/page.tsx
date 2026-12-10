@@ -60,7 +60,7 @@ async function Account() {
         <ul>
           <li>
             <strong>Removed:</strong> your login, email, username, answers, ratings, &ldquo;how hard&rdquo; votes,
-            comments, error reports and feedback you sent.
+            comments, error reports, vandalism flags and feedback you sent.
           </li>
           <li>
             <strong>Kept:</strong> questions you wrote and edits you made, because others build on them (they&apos;re

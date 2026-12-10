@@ -11,6 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 import { DeleteQuestionButton, UndeleteButton } from "./DeleteQuestionButton";
 import { isAutoTag, tagCounts } from "@/lib/questions/tags";
 import { REPORT_REASONS } from "@/lib/reports/report";
+import { ClearFlagsButton } from "./ClearFlagsButton";
 import { HideQuestionButton } from "./HideQuestionButton";
 import { KeepVisibleButton } from "./KeepVisibleButton";
 import { MergeTagsForm } from "./MergeTagsForm";
@@ -25,6 +26,13 @@ function preview(stem: string, max = 90): string {
   return flat.length <= max ? flat : `${flat.slice(0, max).replace(/\s+\S*$/, "")}…`;
 }
 
+/** Versions flagged as vandalism (39.9). Empty before migration 0031. */
+async function getFlaggedEdits() {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("flagged_edits");
+  return error || !data ? [] : data;
+}
+
 /** Deleted questions with who deleted them and why (24.8). Empty before migration 0021. */
 async function getDeletedList() {
   const supabase = await createClient();
@@ -35,13 +43,14 @@ async function getDeletedList() {
 async function Moderation() {
   if ((await getMyRole()) !== "admin") return <p className="notice">This page is for admins.</p>;
 
-  const [reports, bank, community, synonyms, deletedList, files] = await Promise.all([
+  const [reports, bank, community, synonyms, deletedList, files, flaggedEdits] = await Promise.all([
     getOpenReports(),
     getBank(),
     getCommunityQuality(),
     getTagSynonyms(),
     getDeletedList(),
     getFileQuestions(),
+    getFlaggedEdits(),
   ]);
   // Hidden by an admin (39.7): their text is only known if they're also files.
   const fileById = new Map(files.map((q) => [q.id, q]));
@@ -199,6 +208,36 @@ async function Moderation() {
               <li key={q.id} className="row spread">
                 <Link href={`/questions/${q.id}`}>{preview(q.stem, 60)}</Link>
                 <DeleteQuestionButton questionId={q.id} label="Delete" />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {flaggedEdits.length > 0 && (
+        <section aria-labelledby="flagged-edits">
+          <h2 id="flagged-edits">Edits flagged as vandalism ({flaggedEdits.length})</h2>
+          <p className="muted small reading">
+            Check the change in the question&apos;s history (&ldquo;What changed&rdquo;), restore the version before it if
+            it&apos;s vandalism, then clear the flags.
+          </p>
+          <ul className="history">
+            {flaggedEdits.map((f) => (
+              <li key={`${f.question_id}-${f.version}`} className="stack">
+                <span className="row spread">
+                  <span>
+                    <Link href={`/questions/${f.question_id}/history`}>
+                      {byId.get(f.question_id) ? preview(byId.get(f.question_id)!.stem, 60) : f.question_id}
+                    </Link>{" "}
+                    <span className="muted small">· version {f.version}{f.version === f.current_version && " (current)"}</span>
+                  </span>
+                  <ClearFlagsButton questionId={f.question_id} version={f.version} />
+                </span>
+                <span className="muted small">
+                  Flagged by {f.flags} {Number(f.flags) === 1 ? "person" : "people"} · edit by {f.editor_name},{" "}
+                  {dateFormat.format(new Date(f.edited_at))}
+                  {f.summary && <> · &ldquo;{f.summary}&rdquo;</>}
+                </span>
               </li>
             ))}
           </ul>

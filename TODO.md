@@ -910,7 +910,7 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   On a question's history page, show what changed between a version and the one before it (a simple word or line diff).
   Done when: each version can show its changes against the previous one, readably and accessibly (not by colour alone), and the checks pass.
 
-- [ ] **39.9 Flag an edit as vandalism**
+- [x] **39.9 Flag an edit as vandalism**
   Let people flag an edit in a question's history as vandalism, so admins can find bad edits quickly (for example a list on the Moderation page with a link to restore the version before).
   Done when: a signed-in person can flag an edit once, admins see flagged edits, flags are rate-limited and refused for suspended accounts, and the checks pass.
 
