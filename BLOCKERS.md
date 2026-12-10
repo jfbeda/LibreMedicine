@@ -6,7 +6,6 @@ Purpose: things that can't be finished without the owner (accounts, keys, decisi
 
 The steps before a beta, in order, are in `docs/BETA-CHECKLIST.md`.
 
-- **Run migration 0035** (removing the sign-up limit from 39.13, at the owner's request). Needs: the owner to run `supabase/migrations/0035_drop_no_email_signup_limit.sql` in the Supabase SQL Editor, then `supabase/tests/rls_check.sql`. Until then the unused, empty table and function from 0034 stay; nothing uses them.
 - **Service role key for accounts without an email** (task 39.13). Signing up without an email, signing in by username and adding an email later need Supabase's service role key on the server, which only the owner can copy and set. Needs: the owner to follow step 9 of `docs/SETUP-supabase.md` (`SUPABASE_SERVICE_ROLE_KEY` on Vercel and in `web/.env.local`, redeploy, and one test sign-up without an email). Also add a line `SUPABASE_SERVICE_ROLE_KEY=` (empty) to `web/.env.example`, which Claude isn't allowed to edit. Until then the site works as before (email required, sign-in by email). If Supabase refuses the `@no-email.invalid` placeholder address in the test, tell Claude: the domain is one setting (`NO_EMAIL_DOMAIN` in `web/lib/auth/no-email.ts`).
 - **Build and try the Android app** (task 30.2). This Mac has Java 16 and no Android SDK, and installing the SDK means accepting Google's SDK licence, so the app hasn't been built here. Needs: the owner to install Android Studio (it includes Java 21 and asks for the licence), then follow "Building the Android app" in `mobile/README.md` (`npm run build:android`) and try the listed things on a phone or emulator. Note: `cap add android` already downloaded Gradle 9.8.2 (about 570 MB) into `~/.gradle`.
 - **Make the Android upload key** (task 30.3). Release builds are signed with an upload key that only the owner should hold. Needs: the owner to create it with `keytool` and fill in `mobile/android/keystore.properties` (from the `.example` next to it), as in "Releasing on Google Play" in `mobile/README.md`. Keep the key outside the project folder and backed up.
@@ -19,6 +18,7 @@ The steps before a beta, in order, are in `docs/BETA-CHECKLIST.md`.
 
 ## Resolved
 
+- **Run migration 0035** (removing the no-email sign-up limit). Resolved 10 Dec 2026: the owner ran it, then `supabase/tests/rls_check.sql`.
 - **Run migrations 0030 to 0034** (tasks 39.3 to 39.13). Resolved 10 Dec 2026: the owner ran them.
 - **Run migration 0029** (task 37.3). Resolved 10 Dec 2026: the owner ran it, then `supabase/tests/rls_check.sql`.
 - **Password reset email template** (task 37.1). Resolved 10 Dec 2026: the owner chose to keep Supabase's default template, so a reset link works only in the browser where the reset was asked for. The change in step 3, item 5 of `docs/SETUP-supabase.md` stays available if that becomes a problem.
