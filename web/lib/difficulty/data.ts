@@ -2,11 +2,13 @@ import { getAllQuestions } from "@/lib/questions/data";
 import { estimateOf, optionEntries } from "@/lib/questions/types";
 import { fetchAllPages } from "@/lib/supabase/paging";
 import { createClient } from "@/lib/supabase/server";
-import { guessChance, replayElo, type FirstAttempt, type QuestionDifficulty } from "./elo";
+import { guessChance, replayEloWithUsers, type FirstAttempt, type QuestionDifficulty, type UserRating } from "./elo";
 import { sharedFor } from "./shared";
 
 export type DifficultyData = {
   measured: Map<string, QuestionDifficulty>;
+  /** Everyone's rating after the replay, with no way back to who they are, for exam mode's curve (39.14). */
+  users: UserRating[];
 };
 
 /** How long one replay is reused on a server instance (task 23.1). */
@@ -17,7 +19,7 @@ export const DIFFICULTY_REUSE_MS = 5 * 60 * 1000;
  * question in the bank. `keep` is false if any of it couldn't be loaded.
  */
 async function loadDifficulty(): Promise<{ value: DifficultyData; keep: boolean }> {
-  const empty: DifficultyData = { measured: new Map() };
+  const empty: DifficultyData = { measured: new Map(), users: [] };
   try {
     const supabase = await createClient();
     const [questions, attemptsRes] = await Promise.all([
@@ -42,7 +44,8 @@ async function loadDifficulty(): Promise<{ value: DifficultyData; keep: boolean 
       attemptsRes.data as { user_key: number; question_id: string; correct: boolean; created_at: string }[]
     ).map((a) => ({ userKey: a.user_key, questionId: a.question_id, correct: a.correct, createdAt: a.created_at }));
 
-    return { value: { measured: replayElo(attempts, priors, guesses) }, keep: true };
+    const { questions: measured, users } = replayEloWithUsers(attempts, priors, guesses);
+    return { value: { measured, users: [...users.values()] }, keep: true };
   } catch {
     return { value: empty, keep: false };
   }

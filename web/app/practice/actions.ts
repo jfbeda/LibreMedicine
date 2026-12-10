@@ -83,6 +83,8 @@ export async function startPractice(_prev: PracticeFormState, formData: FormData
 
   // Incognito (39.4): carried in the address, so every question in the session knows.
   const mode = formData.get("incognito") === "on" ? "incognito" : "normal";
+  // Exam mode (39.14): the whole set on one page, marked only when submitted.
+  if (formData.get("exam") === "on") redirect(`/practice/exam?${sessionQuery(ids, Date.now(), mode)}`);
   redirect(`/questions/${ids[0]}?${sessionQuery(ids, Date.now(), mode)}`);
 }
 

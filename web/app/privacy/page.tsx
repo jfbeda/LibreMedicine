@@ -53,7 +53,7 @@ export default function PrivacyPage() {
       <p>
         We don&apos;t use advertising, analytics or tracking tools. The only cookies are the ones needed to keep you
         logged in. Your browser also keeps a few small settings on your own device, which are never sent to us: a
-        practice session in progress (and, in incognito mode, its answers, so the results can be shown), whether keyboard shortcuts are on, which &ldquo;thank you&rdquo; messages
+        practice session in progress (and, in incognito mode, its answers, so the results can be shown), an exam in progress and its results (so a refresh doesn&apos;t lose them), whether keyboard shortcuts are on, which &ldquo;thank you&rdquo; messages
         you&apos;ve already seen, and, in the phone app, your daily reminder time and a set of questions saved for offline practice. Answers you give
         offline wait on your phone until the app is next online, then are saved to your account like any other answer.
       </p>

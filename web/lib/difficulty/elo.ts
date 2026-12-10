@@ -69,19 +69,31 @@ export function replayElo(
   priors: Map<string, number>,
   guesses: ReadonlyMap<string, number> = new Map(),
 ): Map<string, QuestionDifficulty> {
+  return replayEloWithUsers(attempts, priors, guesses).questions;
+}
+
+/** A person's rating after the replay, and how many first answers it rests on (39.14). */
+export type UserRating = { rating: number; answers: number };
+
+/** The same replay, also giving each (pseudonymous) person's rating, for exam mode's curve (39.14). */
+export function replayEloWithUsers(
+  attempts: FirstAttempt[],
+  priors: Map<string, number>,
+  guesses: ReadonlyMap<string, number> = new Map(),
+): { questions: Map<string, QuestionDifficulty>; users: Map<number, UserRating> } {
   const questions = new Map<string, QuestionDifficulty>();
-  const users = new Map<number, number>();
+  const users = new Map<number, UserRating>();
   for (const [id, level] of priors) questions.set(id, { rating: levelToRating(level), people: 0 });
 
   const ordered = [...attempts].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   for (const a of ordered) {
     const q = questions.get(a.questionId) ?? { rating: levelToRating(3), people: 0 };
-    const userRating = users.get(a.userKey) ?? USER_START;
-    const surprise = (a.correct ? 1 : 0) - expectedCorrect(userRating, q.rating, guesses.get(a.questionId) ?? 0);
-    users.set(a.userKey, userRating + USER_K * surprise);
+    const user = users.get(a.userKey) ?? { rating: USER_START, answers: 0 };
+    const surprise = (a.correct ? 1 : 0) - expectedCorrect(user.rating, q.rating, guesses.get(a.questionId) ?? 0);
+    users.set(a.userKey, { rating: user.rating + USER_K * surprise, answers: user.answers + 1 });
     questions.set(a.questionId, { rating: q.rating - questionK(q.people) * surprise, people: q.people + 1 });
   }
-  return questions;
+  return { questions, users };
 }
 
 export type DifficultyDisplay =

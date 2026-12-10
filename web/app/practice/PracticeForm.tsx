@@ -288,6 +288,15 @@ export function PracticeForm({
           scores. Comments and ratings still work. Good for letting a friend use your account without changing your
           scores.
         </p>
+        <label className="row">
+          <input type="checkbox" name="exam" aria-describedby="exam-note" />
+          <span>Exam mode</span>
+        </label>
+        <p id="exam-note" className="muted small">
+          A timer counts up, and no answers or explanations are shown until you submit the whole set. Then you see your
+          score, your time and how others would be expected to do. Your answers are saved as usual (unless incognito is
+          ticked too).
+        </p>
       </fieldset>
 
       {state.error && (
