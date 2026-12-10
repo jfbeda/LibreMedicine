@@ -142,7 +142,8 @@ export function LoginForm({
             </label>
           )}
           <p className="muted small">
-            By creating an account you agree to the <Link href="/terms">terms of use</Link>.
+            By creating an account you agree to the <Link href="/terms">terms of use</Link>. See what we store in our{" "}
+            <Link href="/privacy">privacy notice</Link>.
           </p>
           <p>
             <button type="submit" className="button" disabled={busy}>
