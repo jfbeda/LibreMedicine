@@ -6,11 +6,12 @@ import { WITHDRAW_AT_REPORTERS } from "@/lib/moderation/flags";
 import { questionsNeedingImageCredit } from "@/lib/images/credit";
 import { getOpenReports } from "@/lib/moderation/reports";
 import { getCommunityQuality } from "@/lib/quality/community";
-import { getBank, getTagSynonyms } from "@/lib/questions/data";
+import { getBank, getFileQuestions, getTagSynonyms } from "@/lib/questions/data";
 import { createClient } from "@/lib/supabase/server";
 import { DeleteQuestionButton, UndeleteButton } from "./DeleteQuestionButton";
 import { isAutoTag, tagCounts } from "@/lib/questions/tags";
 import { REPORT_REASONS } from "@/lib/reports/report";
+import { HideQuestionButton } from "./HideQuestionButton";
 import { KeepVisibleButton } from "./KeepVisibleButton";
 import { MergeTagsForm } from "./MergeTagsForm";
 import { ReportResolver } from "./ReportResolver";
@@ -34,13 +35,17 @@ async function getDeletedList() {
 async function Moderation() {
   if ((await getMyRole()) !== "admin") return <p className="notice">This page is for admins.</p>;
 
-  const [reports, bank, community, synonyms, deletedList] = await Promise.all([
+  const [reports, bank, community, synonyms, deletedList, files] = await Promise.all([
     getOpenReports(),
     getBank(),
     getCommunityQuality(),
     getTagSynonyms(),
     getDeletedList(),
+    getFileQuestions(),
   ]);
+  // Hidden by an admin (39.7): their text is only known if they're also files.
+  const fileById = new Map(files.map((q) => [q.id, q]));
+  const hiddenIds = [...bank.hidden].sort();
   const questions = bank.questions;
   const flaggedForDeletion = questions.filter((q) => q.tags.includes("flag-for-deletion"));
   const deletedById = new Map(bank.deleted.map((q) => [q.id, q]));
@@ -194,6 +199,26 @@ async function Moderation() {
               <li key={q.id} className="row spread">
                 <Link href={`/questions/${q.id}`}>{preview(q.stem, 60)}</Link>
                 <DeleteQuestionButton questionId={q.id} label="Delete" />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {hiddenIds.length > 0 && (
+        <section aria-labelledby="hidden-title" id="hidden">
+          <h2 id="hidden-title">Hidden ({hiddenIds.length})</h2>
+          <p className="muted small reading">
+            Hidden by an admin: out of practice, lists and their own page, with their history, answers and ratings kept.
+          </p>
+          <ul className="history">
+            {hiddenIds.map((id) => (
+              <li key={id} className="row spread">
+                <span>
+                  {fileById.get(id) ? preview(fileById.get(id)!.stem, 60) : id}{" "}
+                  <span className="muted small">· {id}</span>
+                </span>
+                <HideQuestionButton questionId={id} hide={false} />
               </li>
             ))}
           </ul>

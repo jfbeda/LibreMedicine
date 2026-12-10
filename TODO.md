@@ -902,7 +902,7 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   Show the "how others answered" bars when someone revisits a question they've already answered. Today they appear only straight after answering.
   Done when: the bars appear on a revisit (after answering again, or straight away; log which), they never give the answer away before it's been answered at least once, and the checks pass.
 
-- [ ] **39.7 Admin "Hide question" button**
+- [x] **39.7 Admin "Hide question" button**
   An admin "Hide question" (and "Show again") button on the question page or the Moderation page. Today admins can only restore versions or keep a question visible; hiding by hand needs SQL.
   Done when: an admin can hide and unhide a question from the site, nobody else can (checked in the database), hidden questions leave practice and lists as before, and the checks pass.
 

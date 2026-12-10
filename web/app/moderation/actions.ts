@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { BANK_TAG, getBank, getFileQuestions } from "@/lib/questions/data";
 import { isAutoTag, MAX_TAG_LENGTH, normaliseTag, replaceTag } from "@/lib/questions/tags";
 import { MAX_DELETE_REASON } from "@/lib/moderation/delete";
+import { saveCalls, trySaveCalls } from "@/lib/questions/conflict";
 
 export type ModerationResult = { ok: true; message: string } | { ok: false; error: string };
 
@@ -114,6 +115,43 @@ export async function undeleteQuestion(questionId: string): Promise<ModerationRe
   updateTag(BANK_TAG);
   revalidatePath("/moderation");
   return { ok: true, message: "Brought back." };
+}
+
+/**
+ * Admins hide a question, or show it again (39.7), through set_question_hidden (0009).
+ * A hidden question leaves practice, lists and its own page, but keeps its history,
+ * answers and ratings. A question that only exists as a file has no database row to
+ * hide, so it's first copied in as a new version (saved by this admin).
+ */
+export async function setQuestionHidden(questionId: string, hide: boolean): Promise<ModerationResult> {
+  const me = await getCurrentUser();
+  if (!me || (await getMyRole()) !== "admin") return { ok: false, error: "Only admins can do this." };
+  if (!QUESTION_ID.test(questionId)) return { ok: false, error: "That isn't a valid question id." };
+
+  const supabase = await createClient();
+  if (hide) {
+    const bank = await getBank();
+    if (!bank.versions.has(questionId)) {
+      const question = bank.questions.find((q) => q.id === questionId);
+      if (!question) return { ok: false, error: "That question couldn't be found." };
+      const copied = await trySaveCalls(
+        saveCalls({ p_id: questionId, p_content: question, p_summary: "Copied in so it could be hidden", p_source: "file" }),
+        (args) => supabase.rpc("save_question", args),
+      );
+      if (copied.error) {
+        console.error("Could not copy the question in before hiding:", copied.error.message);
+        return { ok: false, error: "The question couldn't be hidden." };
+      }
+    }
+  }
+  const { error } = await supabase.rpc("set_question_hidden", { p_id: questionId, p_hidden: hide });
+  if (error) {
+    console.error("Could not change whether the question is hidden:", error.message);
+    return { ok: false, error: hide ? "The question couldn't be hidden." : "The question couldn't be shown again." };
+  }
+  updateTag(BANK_TAG);
+  revalidatePath("/moderation");
+  return { ok: true, message: hide ? "Hidden. You can show it again on the Moderation page." : "Shown again." };
 }
 
 /** Admins stop (or allow again) low ratings from hiding a question. */
