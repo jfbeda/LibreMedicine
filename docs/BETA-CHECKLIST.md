@@ -36,32 +36,17 @@ Open the question, click **History**, and use **Restore this version** on the la
 
 ### Suspend someone abusive
 
-Once migration 0025 has run, open **People** (admin menu) and click **Suspend** next to the person. They can still sign in and practise, but can't write, edit, restore, rate, report, upload images, change their username or send feedback, and their Account page says so (with the contact address). Undo their changes as above. **Unsuspend** reverses it. Admins can't be suspended (change their role first), and you can't suspend yourself. To remove someone completely, delete them in Supabase (**Authentication**, **Users**) after anonymising as below.
+Once migration 0025 has run, open **People** (admin menu) and click **Suspend** next to the person. They can still sign in and practise, but can't write, edit, restore, rate, report, upload images, change their username or send feedback, and their Account page says so (with the contact address). Undo their changes as above. **Unsuspend** reverses it. Admins can't be suspended (change their role first), and you can't suspend yourself. To remove someone completely, delete them in Supabase (**Authentication**, **Users**); their credits become "Anonymous" automatically (migration 0032).
 
 ### Handle a deletion request
 
-Once migration 0024 has run, people delete their own account from the **Account** page ("Delete my account", typing DELETE to confirm), and their question credits change to "Anonymous" automatically. If someone emails instead, first suggest the Account page; if they can't log in, do it for them with the steps below.
+Once migration 0024 has run, people delete their own account from the **Account** page ("Delete my account", typing DELETE to confirm), and their question credits change to "Anonymous" automatically. If someone emails instead, first suggest the Account page; if they can't log in, do it for them in one step, below.
 
 Reply within one month. Check the request comes from the account's own email address.
 
-1. In Supabase, open **Authentication**, then **Users**, find the person, and copy their **User UID** and username.
-2. **First**, change the credit on their questions to "Anonymous" (this has to happen before step 3). In the **SQL Editor**, replace the two values and run:
-
-   ```sql
-   -- Their questions on the site, and the stored versions of them
-   update public.bank_questions
-   set content = jsonb_set(content, '{author}', '"Anonymous"')
-   where created_by = 'USER-UID-HERE' and content->>'author' = 'THEIR-USERNAME';
-
-   update public.question_versions
-   set content = jsonb_set(content, '{author}', '"Anonymous"')
-   where content->>'author' = 'THEIR-USERNAME'
-     and question_id in (select id from public.bank_questions where created_by = 'USER-UID-HERE');
-   ```
-
-3. Back in **Authentication**, **Users**, delete the user. Their profile, answers, ratings, votes and reports are removed automatically, and their edits show as "A user".
-4. If you've already exported their questions into `questions/` (below), change `author:` to `Anonymous` in those files and commit.
-5. Reply to say it's done.
+1. In Supabase, open **Authentication**, then **Users**, find the person and delete them. Once migration 0032 has run, their question credits change to "Anonymous" automatically (in every stored version too), their profile, answers, ratings, votes, comments and reports are removed, and their edits show as "A user". (Before 0032, the credits had to be changed by hand first: see this file's history.)
+2. If you've already exported their questions into `questions/` (below), change `author:` to `Anonymous` in those files and commit.
+3. Reply to say it's done.
 
 ### Copy site questions into the repository
 

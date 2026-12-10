@@ -914,7 +914,7 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   Let people flag an edit in a question's history as vandalism, so admins can find bad edits quickly (for example a list on the Moderation page with a link to restore the version before).
   Done when: a signed-in person can flag an edit once, admins see flagged edits, flags are rate-limited and refused for suspended accounts, and the checks pass.
 
-- [ ] **39.10 Credits become "Anonymous" whenever an account is deleted**
+- [x] **39.10 Credits become "Anonymous" whenever an account is deleted**
   Self-service deletion already does this (28.4). Make it happen however an account is deleted, including from the Supabase dashboard, with a database trigger, so an emailed deletion request is one step instead of three.
   Done when: deleting a user directly in the database changes their named credits to "Anonymous", self-service deletion still works, the steps in the docs are updated, and the checks pass.
 

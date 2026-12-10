@@ -30,6 +30,7 @@
 --   0029_question_comments.sql: comments only through their functions; writers and moderators delete
 --   0030_write_prompt_setting.sql: people change only their own setting
 --   0031_edit_flags.sql: anyone flags an edit once; only admins see and clear flags
+--   0032_anonymise_on_delete.sql: credits become "Anonymous" however an account is deleted
 -- Run it after every migration has been run.
 --
 -- How to run: paste the whole file into the Supabase SQL Editor and click Run.
@@ -2484,6 +2485,41 @@ begin
 end $$;
 
 reset role;
+
+-- Deleting an account directly, as from the Supabase dashboard (0032_anonymise_on_delete.sql).
+-- M writes a question credited by name; the account is deleted without delete_my_account.
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('dddddddd-dddd-dddd-dddd-dddddddddddd', 'rls-check-m@example.invalid', '{"username":"Writer M"}');
+
+set local role authenticated;
+
+do $$
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"dddddddd-dddd-dddd-dddd-dddddddddddd","role":"authenticated"}', true);
+  perform public.save_question('rls-check-delete-003',
+    '{"id": "rls-check-delete-003", "stem": "m", "author": "Writer M",
+      "image": {"path": "m.png", "alt": "m", "author": "Writer M", "licence": "CC BY-SA 4.0"}}', 'Written');
+end $$;
+
+reset role;
+
+delete from auth.users where id = 'dddddddd-dddd-dddd-dddd-dddddddddddd';
+
+do $$
+begin
+  if (select content->>'author' from public.bank_questions where id = 'rls-check-delete-003') <> 'Anonymous'
+     or (select content#>>'{image,author}' from public.bank_questions where id = 'rls-check-delete-003') <> 'Anonymous' then
+    raise exception 'FAIL: deleting an account directly left its name on its question';
+  end if;
+  if exists (select 1 from public.question_versions
+             where question_id = 'rls-check-delete-003' and content->>'author' <> 'Anonymous') then
+    raise exception 'FAIL: deleting an account directly left its name on a stored version';
+  end if;
+  if (select content->>'author' from public.bank_questions where id = 'rls-check-delete-002') <> 'Writer I' then
+    raise exception 'FAIL: deleting an account directly changed someone else''s question';
+  end if;
+end $$;
 
 -- Only reached if every check above passed.
 select 'ALL CHECKS PASSED' as result;
