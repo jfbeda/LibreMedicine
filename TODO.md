@@ -898,7 +898,7 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   When a question is saved, put its options in alphabetical order (as they're shown to students), with the correct answer, each option's reason and any `\answerX` placeholders following their option, so the editor later shows them in the same order.
   Done when: a question saved with options out of order comes back from the editor in alphabetical order, the answer and reasons still match their options, the answer bars still count correctly, and the checks pass.
 
-- [ ] **39.6 Show the answer bars when revisiting an answered question**
+- [x] **39.6 Show the answer bars when revisiting an answered question**
   Show the "how others answered" bars when someone revisits a question they've already answered. Today they appear only straight after answering.
   Done when: the bars appear on a revisit (after answering again, or straight away; log which), they never give the answer away before it's been answered at least once, and the checks pass.
 

@@ -1,5 +1,6 @@
 import { answeredIds, previousAttemptNote } from "@/lib/progress/answered";
 import { getMyAttempts } from "@/lib/progress/data";
+import { RevisitBars } from "@/app/questions/[id]/RevisitBars";
 
 /** The quiet "✓ Answered" cue in a question list (25.3); the tick is decorative, the word carries it. */
 export function AnsweredBadge() {
@@ -21,10 +22,19 @@ export async function AnsweredCue({ questionId }: { questionId: string }) {
   return <AnsweredBadge />;
 }
 
-/** On the question page, before answering: "You answered this before, on 3 Dec 2026." Inside Suspense. */
+/**
+ * On the question page, before answering: "You answered this before, on 3 Dec 2026.",
+ * with a way to see how others answered without answering again (39.6). Inside Suspense.
+ */
 export async function PreviousAttempt({ questionId }: { questionId: string }) {
   const mine = await getMyAttempts();
   if (!mine.ok) return null;
   const note = previousAttemptNote(mine.attempts, questionId);
-  return note ? <p className="small muted">{note}</p> : null;
+  if (!note) return null;
+  return (
+    <div className="stack previous-attempt">
+      <p className="small muted">{note}</p>
+      <RevisitBars questionId={questionId} />
+    </div>
+  );
 }

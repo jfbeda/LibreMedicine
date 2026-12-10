@@ -11,7 +11,7 @@ import {
   parseRenames,
   type AnswerDistribution,
 } from "@/lib/questions/distribution";
-import { estimateOf, optionEntries, type Question } from "@/lib/questions/types";
+import { estimateOf, optionEntries, type OptionLetter, type Question } from "@/lib/questions/types";
 import { getQuestion } from "@/lib/questions/data";
 import { difficultyDisplay, type DifficultyDisplay } from "@/lib/difficulty/elo";
 import { getDifficultyData } from "@/lib/difficulty/data";
@@ -80,6 +80,53 @@ async function saveAttempt(question: Question, reveal: AnswerReveal): Promise<bo
   }
 }
 
+/**
+ * How everyone answered, by option text, carried through minor edits (0013). Falls back
+ * to plain text counts (0012), and to none before that.
+ */
+async function loadDistribution(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  question: Question,
+): Promise<AnswerDistribution | undefined> {
+  const options = optionEntries(question);
+  const [versioned, renames] = await Promise.all([
+    supabase.rpc("answer_choice_counts_by_version", { p_question_id: question.id }),
+    supabase.rpc("question_option_renames", { p_question_id: question.id }),
+  ]);
+  if (!versioned.error && !renames.error && versioned.data && renames.data) {
+    const edits = renames.data.map((r) => ({ version: r.version, renames: parseRenames(r.renames) }));
+    const followed = followRenames(versioned.data, edits, options.map(([, text]) => text));
+    return answerDistribution(options, followed);
+  }
+  const counts = await supabase.rpc("answer_choice_counts", { p_question_id: question.id });
+  return !counts.error && counts.data ? answerDistribution(options, counts.data) : undefined;
+}
+
+/**
+ * The answer bars for someone revisiting a question they've already answered (39.6),
+ * without answering again. Null unless they have an answer to it saved, so the bars
+ * (which can hint at the answer) never show before a first try.
+ */
+export type RevisitBars = { options: [OptionLetter, string][]; distribution: AnswerDistribution };
+
+export async function getRevisitDistribution(questionId: string): Promise<RevisitBars | null> {
+  const question = await getQuestion(questionId);
+  if (!question) return null;
+  try {
+    const supabase = await createClient();
+    const [user, mine] = await Promise.all([
+      getCurrentUser(),
+      // A count only; RLS counts just this person's answers.
+      supabase.from("attempts").select("question_id", { count: "exact", head: true }).eq("question_id", question.id),
+    ]);
+    if (!user || mine.error || !mine.count) return null;
+    const distribution = await loadDistribution(supabase, question);
+    return distribution ? { options: optionEntries(question), distribution } : null;
+  } catch {
+    return null;
+  }
+}
+
 export type AnswerExtras = {
   distribution?: AnswerDistribution;
   difficulty?: DifficultyDisplay;
@@ -107,14 +154,12 @@ export async function getAnswerExtras(questionId: string, incognito = false): Pr
 
   try {
     const supabase = await createClient();
-    const options = optionEntries(question);
     // The sign-in check runs alongside: every query here is limited by the database's
     // own rules (signed-in only, and your own ratings), and nothing is
     // returned unless the check passes.
-    const [user, versioned, renames, rated, difficulty, questionsAnswered, tries] = await Promise.all([
+    const [user, distribution, rated, difficulty, questionsAnswered, tries] = await Promise.all([
       getCurrentUser(),
-      supabase.rpc("answer_choice_counts_by_version", { p_question_id: question.id }),
-      supabase.rpc("question_option_renames", { p_question_id: question.id }),
+      loadDistribution(supabase, question),
       supabase.from("ratings").select("question_id").eq("question_id", question.id).limit(1),
       getDifficultyData(),
       // Different questions this person has answered, this one included (migration 0028).
@@ -124,18 +169,6 @@ export async function getAnswerExtras(questionId: string, incognito = false): Pr
     ]);
     time("queries together");
     if (!user) return none;
-
-    // How everyone answered, by option text, carried through minor edits (0013).
-    // Falls back to plain text counts (0012), and to none before that.
-    let distribution: AnswerDistribution | undefined;
-    if (!versioned.error && !renames.error && versioned.data && renames.data) {
-      const edits = renames.data.map((r) => ({ version: r.version, renames: parseRenames(r.renames) }));
-      const followed = followRenames(versioned.data, edits, options.map(([, text]) => text));
-      distribution = answerDistribution(options, followed);
-    } else {
-      const counts = await supabase.rpc("answer_choice_counts", { p_question_id: question.id });
-      if (!counts.error && counts.data) distribution = answerDistribution(options, counts.data);
-    }
 
     // Sometimes ask for a rating, but never for a question this user has already rated.
     const askRating = !rated.error && shouldAskForRating((rated.data ?? []).length > 0, Math.random());
