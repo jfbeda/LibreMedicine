@@ -437,6 +437,8 @@ export type Database = {
       };
       /** 0031: admins only. */
       clear_edit_flags: { Args: { p_question_id: string; p_version: number }; Returns: undefined };
+      /** 0033: everything stored about the caller, for "Download my data". */
+      my_data: { Args: Record<PropertyKey, never>; Returns: Json };
       /** 0029: a question's comments, oldest first, with usernames (never ids). Signed-in only. */
       question_comments_for: {
         Args: { p_question_id: string };

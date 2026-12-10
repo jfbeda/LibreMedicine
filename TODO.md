@@ -918,7 +918,7 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   Self-service deletion already does this (28.4). Make it happen however an account is deleted, including from the Supabase dashboard, with a database trigger, so an emailed deletion request is one step instead of three.
   Done when: deleting a user directly in the database changes their named credits to "Anonymous", self-service deletion still works, the steps in the docs are updated, and the checks pass.
 
-- [ ] **39.11 Download your own data**
+- [x] **39.11 Download your own data**
   A button on the Account page that downloads a copy of the person's own data (account details, answers, ratings, comments, reports, feedback, questions and edits) as a file.
   Done when: the download includes everything the privacy notice lists, only the person's own data, the privacy notice mentions it, and the checks pass.
 

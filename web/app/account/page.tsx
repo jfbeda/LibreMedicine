@@ -54,6 +54,21 @@ async function Account() {
       <ReminderSetting />
       <KeyboardShortcuts />
 
+      <section aria-labelledby="my-data" className="stack">
+        <h2 id="my-data">Your data</h2>
+        <p>
+          Download a copy of everything we store about your account: your details, answers, ratings, comments, error
+          reports, vandalism flags, feedback, and the questions and edits you made. It&apos;s a JSON file, which any
+          text editor can open.
+        </p>
+        <p>
+          {/* A plain link, not <Link>: it's a file download, not a page. */}
+          <a className="button button-secondary" href="/account/my-data" download>
+            Download my data
+          </a>
+        </p>
+      </section>
+
       <section aria-labelledby="delete-account" className="stack">
         <h2 id="delete-account">Delete my account</h2>
         <p>This deletes your account straight away. It can&apos;t be undone.</p>

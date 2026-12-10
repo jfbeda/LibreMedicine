@@ -31,6 +31,7 @@
 --   0030_write_prompt_setting.sql: people change only their own setting
 --   0031_edit_flags.sql: anyone flags an edit once; only admins see and clear flags
 --   0032_anonymise_on_delete.sql: credits become "Anonymous" however an account is deleted
+--   0033_my_data.sql: "Download my data" returns only the caller's own data
 -- Run it after every migration has been run.
 --
 -- How to run: paste the whole file into the Supabase SQL Editor and click Run.
@@ -2520,6 +2521,49 @@ begin
     raise exception 'FAIL: deleting an account directly changed someone else''s question';
   end if;
 end $$;
+
+-- Download my data (0033_my_data.sql): only the caller's own data; logged-out visitors refused.
+set local role authenticated;
+
+do $$
+declare
+  d jsonb;
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+  d := public.my_data();
+  if d #>> '{account,id}' <> '22222222-2222-2222-2222-222222222222' then
+    raise exception 'FAIL: my_data returned someone else''s account';
+  end if;
+  if jsonb_array_length(d -> 'answers')
+     <> (select count(*) from public.attempts where user_id = '22222222-2222-2222-2222-222222222222') then
+    raise exception 'FAIL: my_data answers are not exactly the caller''s own';
+  end if;
+  if not (d ? 'comments' and d ? 'feedback' and d ? 'vandalism_flags' and d ? 'question_edits'
+          and d ? 'questions_written' and d ? 'error_reports' and d ? 'ratings' and d ? 'uploaded_images') then
+    raise exception 'FAIL: my_data is missing a section';
+  end if;
+end $$;
+
+reset role;
+set local role anon;
+
+do $$
+declare
+  refused boolean := false;
+begin
+  perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+  begin
+    perform public.my_data();
+  exception when insufficient_privilege then
+    refused := true;
+  end;
+  if not refused then
+    raise exception 'FAIL: a logged-out visitor can call my_data';
+  end if;
+end $$;
+
+reset role;
 
 -- Only reached if every check above passed.
 select 'ALL CHECKS PASSED' as result;

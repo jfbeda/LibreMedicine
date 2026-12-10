@@ -14,7 +14,7 @@ export default function PrivacyPage() {
   return (
     <main className="container prose">
       <h1>Privacy</h1>
-      <p className="muted">Last updated: 9 December 2026. LibreMedicine is in an early beta.</p>
+      <p className="muted">Last updated: 10 December 2026. LibreMedicine is in an early beta.</p>
 
       <p>
         This page explains, in plain English, what LibreMedicine stores about you, why, and what you can ask us to do
@@ -112,7 +112,8 @@ export default function PrivacyPage() {
           you by name, the credit becomes &ldquo;Anonymous&rdquo;.
         </li>
         <li>
-          You can ask for a copy of your data by contacting <ContactLink subject="Data request" />.
+          You can download a copy of your data yourself from the <Link href="/account">Account</Link> page
+          (&ldquo;Download my data&rdquo;), or ask us for one by contacting <ContactLink subject="Data request" />.
         </li>
         <li>We&apos;ll reply within one month.</li>
       </ul>
