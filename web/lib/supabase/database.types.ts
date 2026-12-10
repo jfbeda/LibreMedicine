@@ -439,8 +439,6 @@ export type Database = {
       clear_edit_flags: { Args: { p_question_id: string; p_version: number }; Returns: undefined };
       /** 0033: everything stored about the caller, for "Download my data". */
       my_data: { Args: Record<PropertyKey, never>; Returns: Json };
-      /** 0034: service role only. True (and counted) if another sign-up without an email is allowed this hour. */
-      claim_no_email_signup: { Args: { p_ip_hash: string }; Returns: boolean };
       /** 0029: a question's comments, oldest first, with usernames (never ids). Signed-in only. */
       question_comments_for: {
         Args: { p_question_id: string };

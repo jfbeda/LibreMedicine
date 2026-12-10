@@ -1,4 +1,3 @@
-import { createHmac } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "./database.types";
 import { getSupabaseEnv, isSupabaseConfigured } from "./env";
@@ -28,12 +27,3 @@ export function createAdminClient() {
   return createClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
-/**
- * A network address, hashed with a secret (the service role key) so the stored value
- * can't be turned back into the address, for the sign-up limit. Null without the key.
- */
-export function hashNetworkAddress(address: string): string | null {
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!key) return null;
-  return createHmac("sha256", key).update(`signup:${address}`).digest("hex");
-}

@@ -31,11 +31,6 @@ export default function PrivacyPage() {
           sign in with its username; you can add a real email later on the Account page.
         </li>
         <li>
-          <strong>If you sign up without an email:</strong> a scrambled form of your network (IP) address, which
-          can&apos;t be turned back into the address, kept for one day to limit how many such accounts can be made
-          each hour.
-        </li>
-        <li>
           <strong>How you practise:</strong> the answers you give, the ratings you choose to give, and when (and any
           &ldquo;how hard was this?&rdquo; votes given before December 2026, when we stopped asking).
         </li>

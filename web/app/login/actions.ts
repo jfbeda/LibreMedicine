@@ -18,7 +18,7 @@ import { RESET_EMAIL_SENT_MESSAGE, RESET_PASSWORD_PATH } from "@/lib/auth/passwo
 import { safeNextPath } from "@/lib/auth/redirect";
 import { USERNAME_TAKEN_MESSAGE, parseUsername } from "@/lib/auth/username";
 import { isUsernameTaken } from "@/lib/auth/user";
-import { createAdminClient, hashNetworkAddress } from "@/lib/supabase/admin";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
@@ -39,12 +39,6 @@ function readCredentials(formData: FormData) {
   const password = String(formData.get("password") ?? "");
   const next = safeNextPath(String(formData.get("next") ?? "/"));
   return { email, password, next };
-}
-
-/** The client's network address as the host reports it (Vercel sets x-forwarded-for). */
-async function networkAddress(): Promise<string> {
-  const h = await headers();
-  return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
 }
 
 /**
@@ -127,8 +121,8 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
 /**
  * An account without an email (39.13): made on the server with the service role key,
  * already confirmed (so no email is sent), with a random address on the reserved
- * ".invalid" domain, then signed in straight away. Limited per network and site-wide
- * each hour (migration 0034).
+ * ".invalid" domain, then signed in straight away. No hourly limit: the owner chose to
+ * deal with any misuse afterwards (suspending accounts) rather than slow sign-ups.
  */
 async function signUpWithoutEmail(
   username: string,
@@ -138,17 +132,7 @@ async function signUpWithoutEmail(
 ): Promise<AuthFormState> {
   if (!understood) return { error: NO_EMAIL_CONSENT_NEEDED };
   const admin = createAdminClient();
-  const ipHash = hashNetworkAddress(await networkAddress());
-  if (!admin || !ipHash) return { error: "Enter an email and a password." };
-
-  const claim = await admin.rpc("claim_no_email_signup", { p_ip_hash: ipHash });
-  if (claim.error) {
-    console.error("No-email sign-up limit unavailable:", claim.error.message);
-    return { error: "Signing up without an email isn't available just now. Please use an email, or try again later." };
-  }
-  if (claim.data !== true) {
-    return { error: "Too many accounts have been made without an email just now. Please use an email, or try again in an hour." };
-  }
+  if (!admin) return { error: "Enter an email and a password." };
 
   const placeholder = makeNoEmailAddress(randomBytes(12).toString("hex"));
   // The sign-up trigger copies the username from the metadata (migration 0022).

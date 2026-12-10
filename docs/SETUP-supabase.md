@@ -165,12 +165,11 @@ To make someone a reviewer later, run the same query with `role = 'reviewer'` an
 
 Signing up with only a username and password, signing in by username, and adding an email later (task 39.13) need Supabase's **service role key** on the server. Without it, the site works as before: email required, sign-in by email.
 
-1. Run migration `0034_no_email_signups.sql` (the hourly sign-up limit) in the **SQL Editor**, as in step 6.
-2. In Supabase, open **Project Settings**, **API Keys**, and copy the **service_role** key (on newer projects, a **secret** key, `sb_secret_…`). It bypasses every database rule: never share it, commit it or paste it anywhere public.
-3. On Vercel, open the project, **Settings**, **Environment Variables**, and add `SUPABASE_SERVICE_ROLE_KEY` with that value (Production, and Preview if you use it). The name must **not** start with `NEXT_PUBLIC_`, so it's never sent to browsers.
-4. For local development, add the same line to `web/.env.local`.
-5. Redeploy (or restart `npm run dev`). The sign-up form then marks the email as optional, with a tick box when it's left empty, and the sign-in box reads "Username or email".
-6. Test once: create an account with no email, sign out, sign back in with the username, then add an email on the Account page.
+1. In Supabase, open **Project Settings**, **API Keys**, and copy the **service_role** key (on newer projects, a **secret** key, `sb_secret_…`). It bypasses every database rule: never share it, commit it or paste it anywhere public.
+2. On Vercel, open the project, **Settings**, **Environment Variables**, and add `SUPABASE_SERVICE_ROLE_KEY` with that value (Production, and Preview if you use it). The name must **not** start with `NEXT_PUBLIC_`, so it's never sent to browsers.
+3. For local development, add the same line to `web/.env.local`.
+4. Redeploy (or restart `npm run dev`). The sign-up form then marks the email as optional, with a tick box when it's left empty, and the sign-in box reads "Username or email".
+5. Test once: create an account with no email, sign out, sign back in with the username, then add an email on the Account page.
 
 Accounts without an email are given a random address ending in `@no-email.invalid`, which can never receive mail; "Forgot your password?" skips them, and they show as "(no email)" on the People page. To find one in **Authentication**, **Users**, search for its username in the `profiles` table first, then its id.
 
