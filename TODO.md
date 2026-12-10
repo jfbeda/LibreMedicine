@@ -906,7 +906,7 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   An admin "Hide question" (and "Show again") button on the question page or the Moderation page. Today admins can only restore versions or keep a question visible; hiding by hand needs SQL.
   Done when: an admin can hide and unhide a question from the site, nobody else can (checked in the database), hidden questions leave practice and lists as before, and the checks pass.
 
-- [ ] **39.8 Show what changed between two versions**
+- [x] **39.8 Show what changed between two versions**
   On a question's history page, show what changed between a version and the one before it (a simple word or line diff).
   Done when: each version can show its changes against the previous one, readably and accessibly (not by colour alone), and the checks pass.
 

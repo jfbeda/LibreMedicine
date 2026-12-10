@@ -3,12 +3,14 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getCurrentUser, getMyRole } from "@/lib/auth/user";
 import { getQuestion } from "@/lib/questions/data";
+import { versionChanges } from "@/lib/questions/diff";
 import { canRestore, restoreSummary } from "@/lib/questions/restore";
 import { restoreForAll } from "@/lib/questions/restore-db";
 import type { Question } from "@/lib/questions/types";
 import { createClient } from "@/lib/supabase/server";
 import { RemoveImageButton } from "./RemoveImageButton";
 import { RevertButton } from "./RevertButton";
+import { VersionChanges } from "./VersionChanges";
 
 export const metadata: Metadata = { title: "Question history · LibreMedicine" };
 
@@ -79,6 +81,18 @@ async function History({ params }: { params: Params }) {
                   </span>
                 </div>
                 {v.summary && <p className="submission-stem">{v.summary}</p>}
+                {/* What changed since the version before (39.8); the oldest has nothing to compare with. */}
+                {data[i + 1] && (
+                  <details>
+                    <summary className="small">What changed</summary>
+                    <VersionChanges
+                      changes={versionChanges(
+                        data[i + 1].content as unknown as Partial<Question>,
+                        content as Partial<Question>,
+                      )}
+                    />
+                  </details>
+                )}
                 <details>
                   <summary className="small">Show this version</summary>
                   <p className="small">{preview(content.stem ?? "")}</p>

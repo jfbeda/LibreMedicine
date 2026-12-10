@@ -1213,6 +1213,33 @@ label.option:hover {
   border-radius: 999px;
 }
 
+/* What changed between versions (39.8): struck through and underlined, not colour alone. */
+.version-changes {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0.5rem 0 0;
+}
+
+.version-changes dt {
+  font-weight: 600;
+}
+
+.version-changes dd {
+  margin: 0.25rem 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.version-changes del {
+  text-decoration: line-through;
+  background: color-mix(in srgb, var(--bad) 15%, transparent);
+}
+
+.version-changes ins {
+  text-decoration: underline;
+  background: color-mix(in srgb, var(--good) 15%, transparent);
+}
+
 /* The comments board under an answered question (37.3). */
 .comments h2 {
   margin: 0;
