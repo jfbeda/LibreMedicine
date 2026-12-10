@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Role } from "@/lib/trust/rules";
 import { RoleSelect } from "./RoleSelect";
 import { SuspendButton } from "./SuspendButton";
+import { visibleEmail } from "@/lib/auth/no-email";
 
 export const metadata: Metadata = { title: "People · LibreMedicine" };
 
@@ -54,12 +55,14 @@ async function People() {
           </thead>
           <tbody>
             {data.map((r) => {
-              const label = r.display_name || r.email;
+              // An account made without an email (39.13) has a placeholder address: not shown.
+              const email = visibleEmail(r.email) ?? "(no email)";
+              const label = r.display_name || email;
               return (
                 <tr key={r.user_id}>
                   <td>
                     <div>{label}</div>
-                    {r.display_name && <div className="muted small">{r.email}</div>}
+                    {r.display_name && <div className="muted small">{email}</div>}
                   </td>
                   <td className="small">{dateFormat.format(new Date(r.joined))}</td>
                   <td>

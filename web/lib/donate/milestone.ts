@@ -14,7 +14,8 @@ export const MILESTONE_EVERY = 100;
 export const WRITE_PROMPT_EVERY = 20;
 export const DONATE_URL = "https://buymeacoffee.com/jack_beda";
 
-export type MilestoneKind = "donate" | "write";
+/** "add-email" replaces "write" for accounts without an email, every 40 (39.13). */
+export type MilestoneKind = "donate" | "write" | "add-email";
 
 /** Any count that brings up a note: every 20 (100, 200, … are the thank-you instead). */
 export function isMilestone(count: number): boolean {

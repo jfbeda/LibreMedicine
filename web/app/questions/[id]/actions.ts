@@ -15,7 +15,8 @@ import { estimateOf, optionEntries, type OptionLetter, type Question } from "@/l
 import { getQuestion } from "@/lib/questions/data";
 import { difficultyDisplay, type DifficultyDisplay } from "@/lib/difficulty/elo";
 import { getDifficultyData } from "@/lib/difficulty/data";
-import { isMilestone, milestoneCount, milestoneKind } from "@/lib/donate/milestone";
+import { MILESTONE_EVERY, isMilestone, milestoneCount, milestoneKind } from "@/lib/donate/milestone";
+import { addEmailReminderDue, isNoEmailAddress } from "@/lib/auth/no-email";
 import { parseRating, shouldAskForRating } from "@/lib/quality/prompt";
 import { parseReport, type ReportInput } from "@/lib/reports/report";
 import { createClient } from "@/lib/supabase/server";
@@ -138,6 +139,8 @@ export type AnswerExtras = {
   answerCount?: number;
   /** Every answer this person has given, repeats included: only counted for the thank-you note (39.1). */
   answerTotal?: number;
+  /** At answerCount, remind an account without an email to add one (39.13), instead of the write note. */
+  addEmailReminder?: true;
 };
 
 /**
@@ -184,7 +187,15 @@ export async function getAnswerExtras(questionId: string, incognito = false): Pr
     // on those milestones (every 20), and shown if the setting can't be read.
     // No milestone notes in incognito (39.4): nothing was counted.
     let shownCount = incognito ? undefined : answerCount;
-    if (shownCount !== undefined && isMilestone(shownCount) && milestoneKind(shownCount) === "write") {
+    // An account without an email is reminded to add one every 40, in place of the
+    // "write a question" note (39.13), whatever that note's setting.
+    const addEmailReminder = isNoEmailAddress(user.email) && addEmailReminderDue(shownCount, MILESTONE_EVERY);
+    if (
+      !addEmailReminder &&
+      shownCount !== undefined &&
+      isMilestone(shownCount) &&
+      milestoneKind(shownCount) === "write"
+    ) {
       const setting = await supabase.from("profiles").select("write_prompts").eq("id", user.id).maybeSingle();
       if (!setting.error && setting.data?.write_prompts === false) shownCount = undefined;
     }
@@ -196,7 +207,14 @@ export async function getAnswerExtras(questionId: string, incognito = false): Pr
       const total = await supabase.from("attempts").select("question_id", { count: "exact", head: true });
       if (!total.error && total.count !== null) answerTotal = total.count;
     }
-    return { distribution, difficulty: shown, askRating, answerCount: shownCount, answerTotal };
+    return {
+      distribution,
+      difficulty: shown,
+      askRating,
+      answerCount: shownCount,
+      answerTotal,
+      ...(addEmailReminder && { addEmailReminder: true }),
+    };
   } catch (error) {
     console.error("Could not load answer extras:", error);
     return none;

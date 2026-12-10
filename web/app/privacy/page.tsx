@@ -26,7 +26,14 @@ export default function PrivacyPage() {
         <li>
           <strong>Your account:</strong> your email address
           {google && <> (and, if you use &ldquo;Continue with Google&rdquo;, the name Google shares)</>}, a username if
-          you set one, your role on the site, and whether an admin has suspended the account.
+          you set one, your role on the site, and whether an admin has suspended the account. An email is optional:
+          an account made without one is given a random placeholder address that can&apos;t receive mail, so it can
+          sign in with its username; you can add a real email later on the Account page.
+        </li>
+        <li>
+          <strong>If you sign up without an email:</strong> a scrambled form of your network (IP) address, which
+          can&apos;t be turned back into the address, kept for one day to limit how many such accounts can be made
+          each hour.
         </li>
         <li>
           <strong>How you practise:</strong> the answers you give, the ratings you choose to give, and when (and any

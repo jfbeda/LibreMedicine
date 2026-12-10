@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { useAppPlatform } from "@/lib/app/native-client";
 import { type LoginMode, loginModeHref } from "@/lib/auth/login-mode";
+import { NO_EMAIL_CONSENT } from "@/lib/auth/no-email";
 import { USERNAME_PRIVACY_NOTE } from "@/lib/auth/username";
 import { type AuthFormState, signIn, signInWithGoogle, signUp } from "./actions";
 
@@ -14,6 +15,7 @@ export function LoginForm({
   initialError,
   google = false,
   mode = "signin",
+  accountsWithoutEmail = false,
 }: {
   next: string;
   initialError?: string;
@@ -21,10 +23,15 @@ export function LoginForm({
   google?: boolean;
   /** "signup" shows the Create account form, with a username (26.1). */
   mode?: LoginMode;
+  /** Email optional at sign-up, and sign-in by username (39.13; needs the service role key). */
+  accountsWithoutEmail?: boolean;
 }) {
   const [signInState, signInAction, signingIn] = useActionState(signIn, initialState);
   const [signUpState, signUpAction, signingUp] = useActionState(signUp, initialState);
   const busy = signingIn || signingUp;
+  // The "no email" tick box shows while the email box is empty (39.13).
+  const [signUpEmail, setSignUpEmail] = useState("");
+  const withoutEmail = accountsWithoutEmail && signUpEmail.trim() === "";
   const signingUpMode = mode === "signup";
   // Not inside the phone app (28.1): Google refuses sign-in from app web views, and
   // Apple would then require Sign in with Apple too (docs/MOBILE-PLAN.md).
@@ -52,9 +59,28 @@ export function LoginForm({
           <h2>Create an account</h2>
           <input type="hidden" name="next" value={next} />
           <label className="field">
-            <span>Email</span>
-            <input name="email" type="email" autoComplete="email" required />
+            <span>{accountsWithoutEmail ? "Email (optional)" : "Email"}</span>
+            <input
+              name="email"
+              type="email"
+              autoComplete="email"
+              required={!accountsWithoutEmail}
+              value={signUpEmail}
+              onChange={(e) => setSignUpEmail(e.target.value)}
+              aria-describedby={accountsWithoutEmail ? "email-note" : undefined}
+            />
           </label>
+          {accountsWithoutEmail && (
+            <p id="email-note" className="muted small">
+              An email lets you reset a forgotten password. It&apos;s never shown publicly.
+            </p>
+          )}
+          {withoutEmail && (
+            <label className="row">
+              <input type="checkbox" name="no_email_ok" required />
+              <span>{NO_EMAIL_CONSENT}</span>
+            </label>
+          )}
           <label className="field">
             <span>Password</span>
             <input name="password" type="password" autoComplete="new-password" minLength={8} required />
@@ -89,10 +115,17 @@ export function LoginForm({
         <form className="stack" action={signInAction}>
           <h2>Sign in</h2>
           <input type="hidden" name="next" value={next} />
-          <label className="field">
-            <span>Email</span>
-            <input name="email" type="email" autoComplete="email" required />
-          </label>
+          {accountsWithoutEmail ? (
+            <label className="field">
+              <span>Username or email</span>
+              <input name="login" autoComplete="username" autoCapitalize="none" spellCheck={false} required />
+            </label>
+          ) : (
+            <label className="field">
+              <span>Email</span>
+              <input name="email" type="email" autoComplete="email" required />
+            </label>
+          )}
           <label className="field">
             <span>Password</span>
             <input name="password" type="password" autoComplete="current-password" minLength={8} required />

@@ -14,6 +14,7 @@ import {
   NEW_MIN_RATINGS,
 } from "@/lib/quality/ranking";
 import { MIN_RESPONSES } from "@/lib/questions/distribution";
+import { ADD_EMAIL_EVERY } from "@/lib/auth/no-email";
 import { MilestonePreview } from "./MilestonePreview";
 
 export const metadata: Metadata = {
@@ -210,7 +211,9 @@ export default function BehindTheScenesPage() {
           <MilestonePreview kind="donate">See the thank-you note</MilestonePreview>. In between, every{" "}
           {WRITE_PROMPT_EVERY} questions, a note suggests writing a question of your own.{" "}
           <MilestonePreview kind="write">See that note</MilestonePreview>. You can turn that one off on your{" "}
-          <Link href="/account">Account</Link> page.
+          <Link href="/account">Account</Link> page. An account made without an email gets a reminder to add one
+          instead, every {ADD_EMAIL_EVERY} questions (except where the thank-you shows), since without one a forgotten
+          password can&apos;t be reset. <MilestonePreview kind="add-email">See the reminder</MilestonePreview>.
         </li>
         <li>
           Right and wrong are always shown with words and symbols, not colour alone, and the site&apos;s pages are

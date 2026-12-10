@@ -49,6 +49,7 @@ export function QuestionPlayer({
   const keyRef = useRef<AnswerKey | null>(null);
   const [askRating, setAskRating] = useState(false);
   const [milestone, setMilestone] = useState<number | null>(null);
+  const [addEmailReminder, setAddEmailReminder] = useState(false);
   const [answerTotal, setAnswerTotal] = useState<number | undefined>(undefined);
   // No donation prompt inside the phone app (28.1): app store rules on payment links.
   // (The write-a-question nudge is fine there.)
@@ -197,6 +198,7 @@ export function QuestionPlayer({
       if (extras.answerCount !== undefined && shouldShowMilestone(extras.answerCount, readShownMilestones())) {
         rememberShownMilestone(extras.answerCount);
         setAnswerTotal(extras.answerTotal);
+        setAddEmailReminder(extras.addEmailReminder === true);
         setMilestone(extras.answerCount);
       }
     } catch {
@@ -291,7 +293,7 @@ export function QuestionPlayer({
             <MilestoneDialog
               count={milestone}
               totalAnswers={answerTotal}
-              kind={milestoneKind(milestone)}
+              kind={addEmailReminder ? "add-email" : milestoneKind(milestone)}
               onClose={() => setMilestone(null)}
             />
           )}

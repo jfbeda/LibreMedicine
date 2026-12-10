@@ -3,7 +3,10 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ContactLink } from "@/components/ContactLink";
 import { UsernamePrompt } from "@/components/UsernamePrompt";
+import { isNoEmailAddress, visibleEmail } from "@/lib/auth/no-email";
 import { getAmISuspended, getCurrentUser, getMyDisplayName, getMyWritePrompts } from "@/lib/auth/user";
+import { isAdminConfigured } from "@/lib/supabase/admin";
+import { AddEmailForm } from "./AddEmailForm";
 import { KeyboardShortcuts } from "./KeyboardShortcuts";
 import { DeleteAccountForm } from "./DeleteAccountForm";
 import { ReminderSetting } from "./ReminderSetting";
@@ -20,12 +23,32 @@ async function Account() {
     getAmISuspended(),
     getMyWritePrompts(),
   ]);
+  const email = visibleEmail(user.email);
+  const noEmail = isNoEmailAddress(user.email);
   return (
     <div className="stack">
-      {user.email && (
+      {email && (
         <p className="muted">
-          Signed in as {user.email} (never shown publicly). See our <Link href="/privacy">privacy notice</Link>.
+          Signed in as {email} (never shown publicly). See our <Link href="/privacy">privacy notice</Link>.
         </p>
+      )}
+      {noEmail && (
+        <section aria-labelledby="add-email" className="stack">
+          <h2 id="add-email">Add an email</h2>
+          <p>
+            Your account has no email address{username ? <>, so you sign in with your username, {username}</> : null}.
+            Without an email, a forgotten password can&apos;t be reset, and your account and progress would be lost.
+            Your email is never shown publicly.
+          </p>
+          {isAdminConfigured() ? (
+            <AddEmailForm />
+          ) : (
+            <p className="notice">
+              Adding an email isn&apos;t available just now. Contact{" "}
+              <ContactLink subject="Add an email to my LibreMedicine account" /> and we&apos;ll help.
+            </p>
+          )}
+        </section>
       )}
       {suspended && (
         <div className="notice" role="note">

@@ -6,7 +6,8 @@ export function isSupabaseConfigured(): boolean {
 /**
  * Reads the public Supabase settings from the environment.
  * Values come from web/.env.local (see web/.env.example and docs/SETUP-supabase.md).
- * Only the public URL and anon key are used here; never put a service-role key in the app.
+ * Only the public URL and anon key are used here. The service role key is read only by
+ * lib/supabase/admin.ts, on the server, and must never be given a NEXT_PUBLIC_ name.
  */
 export function getSupabaseEnv(): { url: string; anonKey: string } {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

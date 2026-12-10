@@ -11,6 +11,9 @@ export default function ForgotPasswordPage() {
         Enter the email you signed up with and we&apos;ll send you a link to choose a new password.
       </p>
       <ForgotPasswordForm />
+      <p className="muted small">
+        An account made without an email can&apos;t be reset this way, as there&apos;s nowhere to send the link.
+      </p>
     </main>
   );
 }

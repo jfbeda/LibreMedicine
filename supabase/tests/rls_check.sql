@@ -32,6 +32,7 @@
 --   0031_edit_flags.sql: anyone flags an edit once; only admins see and clear flags
 --   0032_anonymise_on_delete.sql: credits become "Anonymous" however an account is deleted
 --   0033_my_data.sql: "Download my data" returns only the caller's own data
+--   0034_no_email_signups.sql: only the server claims no-email sign-ups, 3 an hour per address
 -- Run it after every migration has been run.
 --
 -- How to run: paste the whole file into the Supabase SQL Editor and click Run.
@@ -2560,6 +2561,56 @@ begin
   end;
   if not refused then
     raise exception 'FAIL: a logged-out visitor can call my_data';
+  end if;
+end $$;
+
+reset role;
+
+-- Sign-ups without an email (0034_no_email_signups.sql): only the service role claims a
+-- place, 3 an hour per hashed address; nobody else can call it or read the table.
+set local role authenticated;
+
+do $$
+declare
+  refused boolean;
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+  refused := false;
+  begin
+    perform public.claim_no_email_signup(repeat('a', 64));
+  exception when insufficient_privilege then
+    refused := true;
+  end;
+  if not refused then
+    raise exception 'FAIL: a signed-in user can claim a no-email sign-up';
+  end if;
+  refused := false;
+  begin
+    perform count(*) from public.no_email_signups;
+  exception when insufficient_privilege then
+    refused := true;
+  end;
+  if not refused then
+    raise exception 'FAIL: the no_email_signups table can be read by a signed-in user';
+  end if;
+end $$;
+
+reset role;
+set local role service_role;
+
+do $$
+begin
+  if not public.claim_no_email_signup(repeat('b', 64))
+     or not public.claim_no_email_signup(repeat('b', 64))
+     or not public.claim_no_email_signup(repeat('b', 64)) then
+    raise exception 'FAIL: the first three no-email sign-ups from one address were refused';
+  end if;
+  if public.claim_no_email_signup(repeat('b', 64)) then
+    raise exception 'FAIL: a fourth no-email sign-up in an hour from one address was allowed';
+  end if;
+  if not public.claim_no_email_signup(repeat('c', 64)) then
+    raise exception 'FAIL: another address was refused a no-email sign-up';
   end if;
 end $$;
 

@@ -926,7 +926,7 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   When running `npm run export-questions`, copy the images questions use into the repository, and clean up images no longer used by any question.
   Done when: an export leaves the repository with every used image and no unused ones, question files point at their copies, and the checks pass.
 
-- [ ] **39.13 Sign up without an email**
+- [x] **39.13 Sign up without an email**
   Username and password required, email optional. Without an email, a tick box saying a forgotten password can't be reset and the account and its progress would be lost. Accounts without an email get a reminder to add one every 40 different questions (except where the donation note shows). Needs Supabase's service role key on Vercel: no-email accounts are created on the server, already marked confirmed (so no email is sent), with a random address on a reserved `.invalid` domain that can never receive mail, never the username. Sign-in by username or email; "Forgot your password?" must skip such addresses; a way to add an email later on the Account page; and a sign-up limit per hour, since accounts cost nothing to make.
   Done when: both kinds of sign-up work, sign-in works by username or email, the reminder appears at the right counts, the privacy notice is updated, and the checks pass. Setting the key on Vercel is the owner's step (BLOCKERS.md).
 

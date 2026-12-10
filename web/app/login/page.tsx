@@ -6,6 +6,7 @@ import { googleLoginEnabled } from "@/lib/auth/google";
 import { parseLoginMode } from "@/lib/auth/login-mode";
 import { safeNextPath } from "@/lib/auth/redirect";
 import { START_PATH } from "@/lib/auth/routes";
+import { isAdminConfigured } from "@/lib/supabase/admin";
 import { LoginForm } from "./LoginForm";
 
 export const metadata: Metadata = { title: "Log in · LibreMedicine" };
@@ -27,20 +28,24 @@ async function LoginFormWithParams({ searchParams }: { searchParams: SearchParam
       initialError={loginErrorMessage(first(params.error))}
       google={googleLoginEnabled()}
       mode={parseLoginMode(first(params.mode))}
+      accountsWithoutEmail={isAdminConfigured()}
     />
   );
 }
 
 export default function LoginPage({ searchParams }: { searchParams: SearchParams }) {
   const google = googleLoginEnabled();
+  // Sign-up without an email and sign-in by username need the service role key (39.13).
+  const withoutEmail = isAdminConfigured();
   return (
     <main className="container narrow">
       <h1>Log in or create an account</h1>
       <p className="muted">
-        Use your email and a password{google ? ", or your Google account" : ""}. See what we store in our{" "}
+        {withoutEmail ? "Use your username or email and a password" : "Use your email and a password"}
+        {google ? ", or your Google account" : ""}. See what we store in our{" "}
         <Link href="/privacy">privacy notice</Link>.
       </p>
-      <Suspense fallback={<LoginForm next={START_PATH} google={google} />}>
+      <Suspense fallback={<LoginForm next={START_PATH} google={google} accountsWithoutEmail={withoutEmail} />}>
         <LoginFormWithParams searchParams={searchParams} />
       </Suspense>
     </main>

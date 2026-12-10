@@ -7,6 +7,7 @@ import { SignOutButton } from "@/components/SignOutButton";
 import { getFeedbackNotDone } from "@/lib/feedback/data";
 import { feedbackLinkLabel } from "@/lib/feedback/feedback";
 import { MAIN_NAV } from "@/lib/nav";
+import { visibleEmail } from "@/lib/auth/no-email";
 
 function LoginLink() {
   return (
@@ -77,7 +78,7 @@ async function HeaderNav() {
             ))}
           </ul>
           <Link href="/account">Account</Link>
-          {user.email && <p className="muted small nav-email">Signed in as {user.email}</p>}
+          {visibleEmail(user.email) && <p className="muted small nav-email">Signed in as {visibleEmail(user.email)}</p>}
           <SignOutButton />
         </nav>
       </details>

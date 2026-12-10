@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth/user";
 import { ResetPasswordForm } from "./ResetPasswordForm";
+import { visibleEmail } from "@/lib/auth/no-email";
 
 export const metadata: Metadata = { title: "Choose a new password · LibreMedicine" };
 
@@ -17,7 +18,7 @@ async function ResetPassword() {
   }
   return (
     <div className="stack">
-      {user.email && <p className="muted">For {user.email}.</p>}
+      {visibleEmail(user.email) && <p className="muted">For {visibleEmail(user.email)}.</p>}
       <ResetPasswordForm />
     </div>
   );
