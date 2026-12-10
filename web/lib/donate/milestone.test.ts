@@ -3,6 +3,7 @@ import {
   milestoneCount,
   isMilestone,
   milestoneHeading,
+  milestoneTotalLine,
   milestoneKind,
   milestoneMessage,
   parseShownMilestones,
@@ -68,6 +69,22 @@ describe("milestoneHeading", () => {
   it("names the count, with a thousands separator", () => {
     expect(milestoneHeading(100)).toBe("You've done 100 questions so far!");
     expect(milestoneHeading(1200)).toBe("You've done 1,200 questions so far!");
+  });
+});
+
+describe("milestoneTotalLine (39.1)", () => {
+  it("names different questions and every answer, in the owner's wording", () => {
+    expect(milestoneTotalLine(100, 344)).toBe(
+      "You've now tried 100 different questions (344 answers in total, counting repeats).",
+    );
+    expect(milestoneTotalLine(1000, 1234)).toBe(
+      "You've now tried 1,000 different questions (1,234 answers in total, counting repeats).",
+    );
+  });
+
+  it("is left out when the total is missing or can't be right", () => {
+    expect(milestoneTotalLine(100, undefined)).toBeNull();
+    expect(milestoneTotalLine(100, 99)).toBeNull();
   });
 });
 

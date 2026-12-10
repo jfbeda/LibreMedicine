@@ -15,7 +15,7 @@ import { estimateOf, optionEntries, type Question } from "@/lib/questions/types"
 import { getQuestion } from "@/lib/questions/data";
 import { difficultyDisplay, type DifficultyDisplay } from "@/lib/difficulty/elo";
 import { getDifficultyData } from "@/lib/difficulty/data";
-import { milestoneCount } from "@/lib/donate/milestone";
+import { isMilestone, milestoneCount, milestoneKind } from "@/lib/donate/milestone";
 import { parseRating, shouldAskForRating } from "@/lib/quality/prompt";
 import { parseReport, type ReportInput } from "@/lib/reports/report";
 import { createClient } from "@/lib/supabase/server";
@@ -88,6 +88,8 @@ export type AnswerExtras = {
    * (27.1, 35.1); only set when this was their first answer to this question.
    */
   answerCount?: number;
+  /** Every answer this person has given, repeats included: only counted for the thank-you note (39.1). */
+  answerTotal?: number;
 };
 
 /**
@@ -144,7 +146,14 @@ export async function getAnswerExtras(questionId: string): Promise<AnswerExtras>
       questionsAnswered.error || typeof questionsAnswered.data !== "number" ? undefined : questionsAnswered.data,
       tries.error || tries.count === null ? undefined : tries.count,
     );
-    return { distribution, difficulty: shown, askRating, answerCount };
+    // Only on a thank-you milestone (rare), so ordinary answers don't pay for the count.
+    let answerTotal: number | undefined;
+    if (answerCount !== undefined && isMilestone(answerCount) && milestoneKind(answerCount) === "donate") {
+      // A count only; RLS counts just this person's own answers.
+      const total = await supabase.from("attempts").select("question_id", { count: "exact", head: true });
+      if (!total.error && total.count !== null) answerTotal = total.count;
+    }
+    return { distribution, difficulty: shown, askRating, answerCount, answerTotal };
   } catch (error) {
     console.error("Could not load answer extras:", error);
     return none;

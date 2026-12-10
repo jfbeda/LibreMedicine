@@ -47,6 +47,7 @@ export function QuestionPlayer({
   const keyRef = useRef<AnswerKey | null>(null);
   const [askRating, setAskRating] = useState(false);
   const [milestone, setMilestone] = useState<number | null>(null);
+  const [answerTotal, setAnswerTotal] = useState<number | undefined>(undefined);
   // No donation prompt inside the phone app (28.1): app store rules on payment links.
   // (The write-a-question nudge is fine there.)
   const inApp = useAppPlatform() !== null;
@@ -177,6 +178,7 @@ export function QuestionPlayer({
       // once per milestone on this device.
       if (extras.answerCount !== undefined && shouldShowMilestone(extras.answerCount, readShownMilestones())) {
         rememberShownMilestone(extras.answerCount);
+        setAnswerTotal(extras.answerTotal);
         setMilestone(extras.answerCount);
       }
     } catch {
@@ -268,7 +270,12 @@ export function QuestionPlayer({
           {askRating && <RatingPrompt questionId={questionId} />}
 
           {milestone !== null && !(inApp && milestoneKind(milestone) === "donate") && (
-            <MilestoneDialog count={milestone} kind={milestoneKind(milestone)} onClose={() => setMilestone(null)} />
+            <MilestoneDialog
+              count={milestone}
+              totalAnswers={answerTotal}
+              kind={milestoneKind(milestone)}
+              onClose={() => setMilestone(null)}
+            />
           )}
 
           {!saved && (

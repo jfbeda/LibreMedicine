@@ -878,7 +878,7 @@ The owner wants to focus on the website for now; the apps wait until there is a 
 
 ## Phase 39: the owner's ideas (10 Dec 2026)
 
-- [ ] **39.1 Count all answers too, and say both at the 100, 200... note**
+- [x] **39.1 Count all answers too, and say both at the 100, 200... note**
   Count every answer the person has given (repeats included) as well as different questions. The thank-you note at 100, 200... then says "You've now tried 100 different questions (344 answers in total, counting repeats)" (owner's wording), keeping the rest of the note.
   Done when: the note shows both numbers, it still appears at the same moments, and the checks pass.
 

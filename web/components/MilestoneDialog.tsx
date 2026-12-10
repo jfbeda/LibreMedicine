@@ -7,6 +7,7 @@ import {
   WRITE_PROMPT_MESSAGE,
   milestoneHeading,
   milestoneMessage,
+  milestoneTotalLine,
   type MilestoneKind,
 } from "@/lib/donate/milestone";
 
@@ -21,10 +22,13 @@ import {
  */
 export function MilestoneDialog({
   count,
+  totalAnswers,
   kind,
   onClose,
 }: {
   count: number;
+  /** Every answer, repeats included, for the thank-you's first line (39.1). */
+  totalAnswers?: number;
   kind: MilestoneKind;
   onClose: () => void;
 }) {
@@ -48,7 +52,10 @@ export function MilestoneDialog({
           <span aria-hidden="true">{kind === "donate" ? "🎉 " : "✍️ "}</span>
           {milestoneHeading(count)}
         </h2>
-        <p id="milestone-message">{kind === "donate" ? milestoneMessage(count) : WRITE_PROMPT_MESSAGE}</p>
+        <div id="milestone-message" className="stack">
+          {kind === "donate" && milestoneTotalLine(count, totalAnswers) && <p>{milestoneTotalLine(count, totalAnswers)}</p>}
+          <p>{kind === "donate" ? milestoneMessage(count) : WRITE_PROMPT_MESSAGE}</p>
+        </div>
         <div className="row">
           {kind === "donate" ? (
             <a className="button" href={DONATE_URL} target="_blank" rel="noopener noreferrer">

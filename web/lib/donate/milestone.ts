@@ -64,6 +64,18 @@ export const WRITE_PROMPT_MESSAGE =
   "Every question here was written by someone using the site, just like you. If there's a topic you know well, or one " +
   "you wish had more questions, why not write one? Others will get to practise with it, and anyone can improve it later.";
 
+/**
+ * The thank-you's first line (39.1, the owner's wording): different questions and every
+ * answer, repeats included. Null when the total couldn't be counted.
+ */
+export function milestoneTotalLine(count: number, totalAnswers: number | undefined): string | null {
+  if (totalAnswers === undefined || totalAnswers < count) return null;
+  return (
+    `You've now tried ${count.toLocaleString("en-GB")} different questions ` +
+    `(${totalAnswers.toLocaleString("en-GB")} answers in total, counting repeats).`
+  );
+}
+
 /** The thank-you's text, naming the running total (the owner's choice): "the last 200 questions" at 200. */
 export function milestoneMessage(count: number): string {
   return (
