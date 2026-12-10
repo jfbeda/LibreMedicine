@@ -876,6 +876,64 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   The predicted chance of a right answer never drops below the chance of guessing (1 in the number of options), so a lucky guess moves the ratings less. Explained on Behind the scenes, with a short note on item response theory (IRT) as the likely replacement once there are enough answers (not built).
   Done when: the replay uses each question's guessing chance, Behind the scenes explains it and IRT, and the checks pass.
 
+## Phase 39: the owner's ideas (10 Dec 2026)
+
+- [ ] **39.1 Count all answers too, and say both at the 100, 200... note**
+  Count every answer the person has given (repeats included) as well as different questions. The thank-you note at 100, 200... then says "You've now tried 100 different questions (344 answers in total, counting repeats)" (owner's wording), keeping the rest of the note.
+  Done when: the note shows both numbers, it still appears at the same moments, and the checks pass.
+
+- [ ] **39.2 Questions page: filter by answered, instead of "Not answered by you first"**
+  Remove the "Not answered by you first" sort. Add a choice next to the sorts: All questions / Only ones I've answered / Only ones I haven't. It goes in the address with the sort (e.g. `?sort=rating-desc&show=unanswered`) and works without JavaScript.
+  Done when: each choice lists the right questions, it combines with every sort, the count above the list matches, and the checks pass.
+
+- [ ] **39.3 Account page: turn off the "write a question" notes**
+  A setting on the Account page that stops the note every 20 different questions asking people to write one. The donation note every 100 can't be turned off. The setting follows the account across devices.
+  Done when: with it off, the write-a-question note never shows and the donation note still does; with it on, nothing changes; and the checks pass.
+
+- [ ] **39.4 Incognito mode on Practise**
+  A tick box on the Practise screen. In incognito, nothing from the session is saved: answers don't count as done, don't appear in progress, don't move any Elo rating and don't bring up milestone notes. Comments and ratings still work as usual. Under the box: "Good for letting a friend use your account without changing your scores." A question first seen in incognito still counts as a first answer later; the owner is happy with that (10 Dec 2026).
+  Done when: an incognito session saves no attempts (checked), it's clear on screen that incognito is on, comments and ratings still work, and the checks pass.
+
+- [ ] **39.5 Save options in alphabetical order**
+  When a question is saved, put its options in alphabetical order (as they're shown to students), with the correct answer, each option's reason and any `\answerX` placeholders following their option, so the editor later shows them in the same order.
+  Done when: a question saved with options out of order comes back from the editor in alphabetical order, the answer and reasons still match their options, the answer bars still count correctly, and the checks pass.
+
+- [ ] **39.6 Show the answer bars when revisiting an answered question**
+  Show the "how others answered" bars when someone revisits a question they've already answered. Today they appear only straight after answering.
+  Done when: the bars appear on a revisit (after answering again, or straight away; log which), they never give the answer away before it's been answered at least once, and the checks pass.
+
+- [ ] **39.7 Admin "Hide question" button**
+  An admin "Hide question" (and "Show again") button on the question page or the Moderation page. Today admins can only restore versions or keep a question visible; hiding by hand needs SQL.
+  Done when: an admin can hide and unhide a question from the site, nobody else can (checked in the database), hidden questions leave practice and lists as before, and the checks pass.
+
+- [ ] **39.8 Show what changed between two versions**
+  On a question's history page, show what changed between a version and the one before it (a simple word or line diff).
+  Done when: each version can show its changes against the previous one, readably and accessibly (not by colour alone), and the checks pass.
+
+- [ ] **39.9 Flag an edit as vandalism**
+  Let people flag an edit in a question's history as vandalism, so admins can find bad edits quickly (for example a list on the Moderation page with a link to restore the version before).
+  Done when: a signed-in person can flag an edit once, admins see flagged edits, flags are rate-limited and refused for suspended accounts, and the checks pass.
+
+- [ ] **39.10 Credits become "Anonymous" whenever an account is deleted**
+  Self-service deletion already does this (28.4). Make it happen however an account is deleted, including from the Supabase dashboard, with a database trigger, so an emailed deletion request is one step instead of three.
+  Done when: deleting a user directly in the database changes their named credits to "Anonymous", self-service deletion still works, the steps in the docs are updated, and the checks pass.
+
+- [ ] **39.11 Download your own data**
+  A button on the Account page that downloads a copy of the person's own data (account details, answers, ratings, comments, reports, feedback, questions and edits) as a file.
+  Done when: the download includes everything the privacy notice lists, only the person's own data, the privacy notice mentions it, and the checks pass.
+
+- [ ] **39.12 Copy uploaded images into the repository on export**
+  When running `npm run export-questions`, copy the images questions use into the repository, and clean up images no longer used by any question.
+  Done when: an export leaves the repository with every used image and no unused ones, question files point at their copies, and the checks pass.
+
+- [ ] **39.13 Sign up without an email**
+  Username and password required, email optional. Without an email, a tick box saying a forgotten password can't be reset and the account and its progress would be lost. Accounts without an email get a reminder to add one every 40 different questions (except where the donation note shows). Needs Supabase's service role key on Vercel: no-email accounts are created on the server, already marked confirmed (so no email is sent), with a random address on a reserved `.invalid` domain that can never receive mail, never the username. Sign-in by username or email; "Forgot your password?" must skip such addresses; a way to add an email later on the Account page; and a sign-up limit per hour, since accounts cost nothing to make.
+  Done when: both kinds of sign-up work, sign-in works by username or email, the reminder appears at the right counts, the privacy notice is updated, and the checks pass. Setting the key on Vercel is the owner's step (BLOCKERS.md).
+
+- [ ] **39.14 Exam mode on Practise**
+  A tick box on the Practise screen. A timer counting up in the top right; no answers, reasons or answer bars until the whole set is submitted; then results, with a curve of the scores LibreMedicine's users would be expected to get on the same questions (from the question and user Elo ratings) marking where yours falls. Show the curve from the start, with a note under it that there aren't yet enough users for it to mean much, until there are (owner, 10 Dec 2026).
+  Done when: an exam can be taken and submitted, nothing is revealed early, the results show your score, time and the curve with its note, the answers are saved as usual (unless incognito is also on), and the checks pass.
+
 ## Parked (not active: do not start these)
 
 When you are ready for the next stage, change a bullet to `- [ ]`.
@@ -887,16 +945,10 @@ When you are ready for the next stage, change a bullet to `- [ ]`.
 - Move the difficulty (Elo) replay to a scheduled job that stores ratings, once the number of attempts makes replaying on every answer slow (found in 10.5)
 - Item response theory (IRT) difficulty model to replace Elo once there are enough answers (PLAN.md, Difficulty)
 
-Owner's ideas, 10 Dec 2026 (waiting for the go-ahead; thoughts on each were given in chat):
+Owner's ideas, 10 Dec 2026, not soon:
 
-- Sign up without an email: username and password required, email optional. Without an email, a tick box saying a forgotten password can't be reset and the account and its progress would be lost. Accounts without an email get a reminder to add one every 40 different questions (except where the donation note shows). Needs Supabase's service role key on Vercel: no-email accounts are created on the server, already marked confirmed (so no email is sent), with a random address on a reserved `.invalid` domain that can never receive mail, never the username. Sign-in by username or email; "Forgot your password?" must skip such addresses; and a sign-up limit per hour, since accounts cost nothing to make.
-- Exam mode on Practise: a timer counting up in the top right, no answers shown until the whole set is submitted, then results with a curve of the scores LibreMedicine's users would be expected to get on the same questions (from the question and user Elo ratings), marking where yours falls. Show the curve from the start, with a note under it that there aren't yet enough users for it to mean much, until there are (owner, 10 Dec 2026).
-- Incognito mode on Practise: nothing from the session is saved (answers don't count as done and don't change any Elo ratings); comments and ratings still work. Note: "Good for letting a friend use your account without changing your scores." A question first seen in incognito still counts as a first answer later; the owner is happy to leave that as it is (10 Dec 2026).
-- Count all answers as well as different questions, and say both at the 100, 200... note, worded "You've now tried 100 different questions (344 answers in total, counting repeats)" (owner's choice, 10 Dec 2026).
-- Questions page: replace "Not answered by you first" with a filter (all / only ones I've answered / only ones I haven't), alongside the sorts.
-- Account page: a setting to turn off the "write a question" notes (every 20). The donation note (every 100) stays.
+- Account page: a chart of your Elo rating against the number of different questions answered; hovering a point shows which question moved it, and by how much. (The server would need a small function to know which anonymous replay number is the caller.)
 - (Sort button kept as it is, rather than sorting as soon as the choice changes: owner, 10 Dec 2026.)
-- Account page (not soon, owner 10 Dec 2026): a chart of your Elo rating against the number of different questions answered; hovering a point shows which question moved it, and by how much.
 
 Added in 15.2 (17 Nov 2026), from re-reading PLAN.md:
 
@@ -916,16 +968,10 @@ Found while building (17 Nov 2026):
 
 Found during Phase 16 (17 Nov 2026):
 
-- Show what changed between two versions in a question's history (a simple diff)
-- Copy uploaded images into the repository when running `npm run export-questions`, and clean up images no longer used by any question
 - Tidy leftovers from the review model: the `submissions` table, the `contributor`/`reviewer` role values, the `credit_contributor` trigger and the `user_trust_stats` name (a clean-up migration)
-- Let people report or flag an edit as vandalism, so admins can find bad edits quickly
 
 Found during Phase 17 (17 Nov 2026):
 
-- An admin "Hide question" button on the question or Moderation page (today admins can only restore versions or keep a question visible; hiding by hand needs SQL)
-- Change username credits to "Anonymous" automatically when an account is deleted (a database trigger), so deletion requests need one step instead of three
-- Let people download a copy of their own data from the Account page
 - A short "what's new" or changelog page so beta testers can see what changed
 
 Found during Phase 18 (18 Nov 2026):
@@ -933,7 +979,6 @@ Found during Phase 18 (18 Nov 2026):
 - Warn on the Write a question form when the explanation calls the correct answer wrong (e.g. "\answerB is wrong" when B is marked correct), which can happen if the writer changes the answer after starting the template
 - Small "insert placeholder" buttons beside the explanation box (\correct, \answerA…), so writers don't have to type backslashes on a phone
 - Fill in `chosen_text` for attempts saved before migration 0012, using the question version that was live when each attempt was made, so early answers count in the bars
-- Show the "how others answered" bars when someone revisits a question they've already answered (today they appear only straight after answering)
 
 Found during Phase 19 (28 Nov 2026):
 
