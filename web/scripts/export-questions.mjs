@@ -14,6 +14,9 @@
  * - Questions an admin deleted (task 24.8) are not written, and their files are removed.
  * - Questions that would fail the validator (for example an image saved before image
  *   credits, task 21.3) are skipped and named, with what's missing (task 21.7).
+ * - Each question's uploaded image is copied into ../questions/images/ and the file
+ *   points at the copy with image.file; copies no question uses any more are removed
+ *   (task 39.12). Only images in this project's storage are downloaded.
  * Needs Node 22.6+ (it loads the TypeScript file writer directly).
  */
 import { existsSync } from "node:fs";
@@ -58,17 +61,29 @@ async function main() {
   const deletedIds = new Set(delRes.ok ? (await delRes.json()).map((r) => r.question_id) : []);
   if (!delRes.ok) console.log("Deleted questions couldn't be read (migration 0021 may not have run); none removed.");
 
-  const { written, unchanged, skipped, hidden, removed } = await exportRows(rows, {
+  const storage = `${url.replace(/\/+$/, "")}/storage/v1/object/public/question-images/`;
+  async function downloadImage(imageUrl) {
+    if (!imageUrl.startsWith(storage)) throw new Error("not in this project's storage");
+    const imgRes = await fetch(imageUrl);
+    if (!imgRes.ok) throw new Error(`download failed (${imgRes.status})`);
+    return Buffer.from(await imgRes.arrayBuffer());
+  }
+
+  const { written, unchanged, skipped, hidden, removed, imagesCopied, imagesRemoved } = await exportRows(rows, {
     questionsDir: QUESTIONS,
     validate,
     questionToFile,
     deletedIds,
+    downloadImage,
   });
 
   console.log(`\n${written} written, ${unchanged} unchanged, ${skipped.length} skipped, ${removed.length} removed.`);
+  if (imagesCopied.length || imagesRemoved.length)
+    console.log(`Images: ${imagesCopied.length} copied, ${imagesRemoved.length} removed (questions/images/).`);
   if (skipped.length) console.log("Skipped questions stay as they are in the database; fix them on the site and export again.");
   if (hidden.length) console.log(`Hidden on the site (not exported; remove by hand if you want): ${hidden.join(", ")}`);
-  if (written || removed.length) console.log("Next: run the validator, then review and commit the changes in questions/.");
+  if (written || removed.length || imagesCopied.length || imagesRemoved.length)
+    console.log("Next: run the validator, then review and commit the changes in questions/ (images included).");
 }
 
 main().catch((e) => {

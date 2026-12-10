@@ -50,7 +50,7 @@ Reply within one month. Check the request comes from the account's own email add
 
 ### Copy site questions into the repository
 
-Every so often, from `web/`: `npm run export-questions`, then run the validator and commit the changes in `questions/`. This keeps the repository a complete, forkable copy of the bank.
+Every so often, from `web/`: `npm run export-questions`, then run the validator and commit the changes in `questions/` (including `questions/images/`). This keeps the repository a complete, forkable copy of the bank: each question's image is copied into `questions/images/` and the file points at it (`image.file`), and copies no question uses any more are removed.
 
 ## Later (before sharing widely)
 

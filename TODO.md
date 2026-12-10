@@ -922,7 +922,7 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   A button on the Account page that downloads a copy of the person's own data (account details, answers, ratings, comments, reports, feedback, questions and edits) as a file.
   Done when: the download includes everything the privacy notice lists, only the person's own data, the privacy notice mentions it, and the checks pass.
 
-- [ ] **39.12 Copy uploaded images into the repository on export**
+- [x] **39.12 Copy uploaded images into the repository on export**
   When running `npm run export-questions`, copy the images questions use into the repository, and clean up images no longer used by any question.
   Done when: an export leaves the repository with every used image and no unused ones, question files point at their copies, and the checks pass.
 

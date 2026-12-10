@@ -50,6 +50,12 @@ export type QuestionImage = {
   title?: string;
   changes?: string;
   privacy_confirmed: true;
+  /**
+   * In question files only: the repository's copy of the image, relative to questions/
+   * (e.g. "images/abc-123-xyz.jpg"), written by `npm run export-questions` (task 39.12).
+   * The site always shows `url`.
+   */
+  file?: string;
 };
 
 /**

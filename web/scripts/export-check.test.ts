@@ -1,10 +1,10 @@
-import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { questionToFile } from "@/lib/github/question-file";
 import { loadQuestionsFromDir, SCHEMA_PATH } from "@/lib/questions/load";
-import { exportProblems, exportRows, loadValidator } from "./export-check.mjs";
+import { exportProblems, exportRows, imageCopyName, loadValidator } from "./export-check.mjs";
 
 const dirs: string[] = [];
 afterEach(async () => {
@@ -70,5 +70,86 @@ describe("export-questions (21.7)", () => {
     const noAnswer = exportProblems({ id: "a-001", content: { ...base, id: "a-001", answer: "E", options: { A: "1", B: "2", C: "3", D: "4" } } }, validate);
     expect(noAnswer).toContain('answer "E" is not one of the options');
     expect(exportProblems({ id: "a-001", content: { ...base, id: "a-001" } }, validate)).toEqual([]);
+  });
+
+  describe("image copies (39.12)", () => {
+    const UID = "ef8a69b7-4a4a-44dd-8461-e3ea2bc38e83";
+    const upload = (file: string) => `https://abc.supabase.co/storage/v1/object/public/question-images/${UID}/${file}`;
+    const image = (file: string) =>
+      ({
+        url: upload(file),
+        source: "own-work",
+        author: "Anonymous",
+        licence: "CC-BY-SA-4.0",
+        privacy_confirmed: true,
+      }) as const;
+
+    it("names a copy after the question and the stored file, only for uploads", () => {
+      expect(imageCopyName("cardio-001", upload("abcdefghijklmnop.jpg"))).toBe("cardio-001-abcdefghijklmnop.jpg");
+      expect(imageCopyName("cardio-001", "https://example.org/x.jpg")).toBeNull();
+      expect(imageCopyName("../x", upload("abcdefghijklmnop.jpg"))).toBeNull();
+    });
+
+    it("copies each image, points the file at it, and removes copies nothing uses", async () => {
+      const [first] = await loadQuestionsFromDir();
+      const base = { ...first, image: undefined };
+      const validate = await loadValidator(SCHEMA_PATH);
+      const dir = await mkdtemp(path.join(tmpdir(), "export-"));
+      dirs.push(dir);
+      await mkdir(path.join(dir, "images"));
+      // An old copy from a replaced image, and a stray file the cleanup must not touch.
+      await writeFile(path.join(dir, "images", "q-001-oldoldoldoldoldo.png"), "old");
+      await writeFile(path.join(dir, "images", "README.txt"), "keep");
+      // A hidden question's file keeps its copy.
+      await writeFile(path.join(dir, "images", "q-hidden-aaaaaaaaaaaaaaaa.png"), "hidden");
+      await writeFile(
+        path.join(dir, "q-hidden.md"),
+        questionToFile({ ...base, id: "q-hidden", image: { ...image("aaaaaaaaaaaaaaaa.png"), file: "images/q-hidden-aaaaaaaaaaaaaaaa.png" } }),
+      );
+
+      const rows = [
+        { id: "q-001", content: { ...base, id: "q-001", image: image("abcdefghijklmnop.jpg") }, hidden: false, version: 2 },
+        { id: "q-002", content: { ...base, id: "q-002" }, hidden: false, version: 1 },
+        { id: "q-hidden", content: { ...base, id: "q-hidden" }, hidden: true, version: 1 },
+      ];
+      const fetched: string[] = [];
+      const downloadImage = async (url: string) => {
+        fetched.push(url);
+        return Buffer.from("jpeg bytes");
+      };
+      const result = await exportRows(rows, { questionsDir: dir, validate, questionToFile, downloadImage, log: () => {} });
+
+      expect(result.imagesCopied).toEqual(["q-001-abcdefghijklmnop.jpg"]);
+      expect(result.imagesRemoved).toEqual(["q-001-oldoldoldoldoldo.png"]);
+      expect((await readdir(path.join(dir, "images"))).sort()).toEqual([
+        "README.txt",
+        "q-001-abcdefghijklmnop.jpg",
+        "q-hidden-aaaaaaaaaaaaaaaa.png",
+      ]);
+      expect(await readFile(path.join(dir, "images", "q-001-abcdefghijklmnop.jpg"), "utf8")).toBe("jpeg bytes");
+      expect(await readFile(path.join(dir, "q-001.md"), "utf8")).toContain("file: images/q-001-abcdefghijklmnop.jpg");
+      await expect(loadQuestionsFromDir(dir)).resolves.toHaveLength(3);
+
+      // A second export downloads nothing and changes nothing.
+      const again = await exportRows(rows, { questionsDir: dir, validate, questionToFile, downloadImage, log: () => {} });
+      expect(fetched).toHaveLength(1);
+      expect(again).toMatchObject({ written: 0, unchanged: 2, imagesCopied: [], imagesRemoved: [] });
+    });
+
+    it("writes the question without image.file if the download fails", async () => {
+      const [base] = await loadQuestionsFromDir();
+      const validate = await loadValidator(SCHEMA_PATH);
+      const dir = await mkdtemp(path.join(tmpdir(), "export-"));
+      dirs.push(dir);
+      const rows = [{ id: "q-001", content: { ...base, id: "q-001", image: image("abcdefghijklmnop.jpg") }, hidden: false, version: 1 }];
+      const lines: string[] = [];
+      const downloadImage = async () => {
+        throw new Error("offline");
+      };
+      const result = await exportRows(rows, { questionsDir: dir, validate, questionToFile, downloadImage, log: (l: string) => lines.push(l) });
+      expect(result).toMatchObject({ written: 1, imagesCopied: [] });
+      expect(await readFile(path.join(dir, "q-001.md"), "utf8")).not.toContain("file:");
+      expect(lines.some((l) => l.includes("Couldn't copy the image of q-001 (offline)"))).toBe(true);
+    });
   });
 });

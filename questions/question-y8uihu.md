@@ -27,5 +27,6 @@ image:
   licence: CC-BY-SA-4.0
   source_url: https://commons.wikimedia.org/wiki/File:Asymmetrical_tonic_neck_reflex_(ATNR)_in_a_two-week-old_female.jpg
   privacy_confirmed: true
+  file: images/question-y8uihu-vnt970rqlt8uy4ty.jpg
 original_work: true
 ---

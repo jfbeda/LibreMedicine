@@ -147,6 +147,22 @@ def test_image_without_full_credit_fails(tmp_path, image_yaml, expected):
     assert any(expected in e for e in errs), errs
 
 
+def test_image_copy_in_the_repository_must_exist(tmp_path):
+    """export-questions writes image.file (task 39.12); the file has to be there."""
+    with_copy = OWN_IMAGE + "  file: images/test-valid-001-abcdefghijklmnop.png\n"
+    errs = _with_image(tmp_path, with_copy)
+    assert any("no such file" in e for e in errs), errs
+    images = tmp_path / "q" / "images"
+    images.mkdir()
+    (images / "test-valid-001-abcdefghijklmnop.png").write_bytes(b"png")
+    assert errors_for(tmp_path / "q") == []
+
+
+def test_image_copy_outside_images_folder_fails(tmp_path):
+    errs = _with_image(tmp_path, OWN_IMAGE + "  file: ../secret.png\n")
+    assert any("schema: image.file" in e for e in errs), errs
+
+
 @pytest.mark.parametrize(
     "fixture, expected",
     [

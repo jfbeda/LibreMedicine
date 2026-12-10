@@ -8,12 +8,17 @@
  * The writing loop lives here too, so it can be tested with fake rows.
  */
 import { existsSync } from "node:fs";
-import { readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
+import { parse as parseYaml } from "yaml";
 
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+/** An image uploaded to this project's storage (see lib/images/image.ts). */
+const UPLOADED = /\/storage\/v1\/object\/public\/question-images\/[0-9a-f-]{36}\/([a-z0-9]{16}\.(?:jpg|png|webp))$/;
+/** The name of an image copy in questions/images/, as the schema allows for image.file. */
+const COPY_NAME = /^[a-z0-9]+(-[a-z0-9]+)*\.(jpg|png|webp)$/;
 
 /** A validator for schema/question.schema.json, built as compileQuestionSchema() does. */
 export async function loadValidator(schemaPath) {
@@ -55,6 +60,40 @@ export function skippedLine(id, problems) {
   return `Skipped ${id}: ${problems.join("; ")}${credit}`;
 }
 
+/**
+ * The name of the repository's copy of a question's uploaded image (task 39.12):
+ * "<question id>-<file name in storage>", so a new upload gets a new name and the
+ * old copy is cleaned up. null for an address that isn't an upload to this project.
+ */
+export function imageCopyName(id, url) {
+  if (!ID.test(id) || typeof url !== "string") return null;
+  const m = UPLOADED.exec(url);
+  return m ? `${id}-${m[1]}` : null;
+}
+
+/**
+ * The image copies (file names in questions/images/) that question files point at,
+ * or null if any question file can't be read, so nothing is deleted on a guess.
+ */
+export async function usedImageCopies(questionsDir) {
+  const used = new Set();
+  for (const name of await readdir(questionsDir)) {
+    if (!name.endsWith(".md") || name.startsWith("_")) continue;
+    const text = await readFile(path.join(questionsDir, name), "utf8");
+    const m = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
+    if (!m) continue; // README.md, LICENSE.md: not questions
+    let data;
+    try {
+      data = parseYaml(m[1]);
+    } catch {
+      return null;
+    }
+    const file = data?.image?.file;
+    if (typeof file === "string" && file.startsWith("images/")) used.add(file.slice("images/".length));
+  }
+  return used;
+}
+
 /** The notes after a file's front matter ("" if none). */
 export function notesOf(text) {
   const m = /^---\r?\n[\s\S]*?\r?\n---[ \t]*\r?\n?([\s\S]*)$/.exec(text);
@@ -66,12 +105,35 @@ export function notesOf(text) {
  * notes), skips and names rows that would fail the validator, and lists hidden rows.
  * Questions an admin deleted (24.8, `deletedIds`) are never written, and their files
  * are removed, whether they were site questions or only ever files.
+ *
+ * With `downloadImage` (url => bytes), each uploaded image is also copied into
+ * questionsDir/images/ and the file points at it with image.file (task 39.12); then
+ * copies no question file points at any more are removed.
+ *
+ * @param {any[]} rows
+ * @param {{
+ *   questionsDir: string,
+ *   validate: any,
+ *   questionToFile: any,
+ *   deletedIds?: Set<string>,
+ *   downloadImage?: (url: string) => Promise<Uint8Array>,
+ *   log?: (line: string) => void,
+ * }} options
  */
 export async function exportRows(
   rows,
-  { questionsDir, validate, questionToFile, deletedIds = new Set(), log = console.log },
+  { questionsDir, validate, questionToFile, deletedIds = new Set(), downloadImage, log = console.log },
 ) {
-  const result = { written: 0, unchanged: 0, skipped: [], hidden: [], removed: [] };
+  const result = {
+    written: 0,
+    unchanged: 0,
+    skipped: [],
+    hidden: [],
+    removed: [],
+    imagesCopied: [],
+    imagesRemoved: [],
+  };
+  const imagesDir = path.join(questionsDir, "images");
   for (const row of rows) {
     if (deletedIds.has(row.id)) continue;
     if (row.hidden) {
@@ -84,9 +146,10 @@ export async function exportRows(
       result.skipped.push(row.id);
       continue;
     }
+    const content = downloadImage ? await withImageCopy(row, imagesDir, downloadImage, result, log) : row.content;
     const file = path.join(questionsDir, `${row.id}.md`);
     const existing = existsSync(file) ? await readFile(file, "utf8") : null;
-    const text = questionToFile(row.content, existing ? notesOf(existing) : "");
+    const text = questionToFile(content, existing ? notesOf(existing) : "");
     if (existing === text) {
       result.unchanged++;
       continue;
@@ -103,5 +166,39 @@ export async function exportRows(
     log(`Removed questions/${id}.md (deleted by an admin)`);
     result.removed.push(id);
   }
+  if (downloadImage && existsSync(imagesDir)) {
+    const used = await usedImageCopies(questionsDir);
+    if (!used) {
+      log("A question file couldn't be read, so no unused images were removed.");
+    } else {
+      for (const name of (await readdir(imagesDir)).sort()) {
+        if (!COPY_NAME.test(name) || used.has(name)) continue;
+        await rm(path.join(imagesDir, name));
+        log(`Removed questions/images/${name} (no question uses it)`);
+        result.imagesRemoved.push(name);
+      }
+    }
+  }
   return result;
+}
+
+/** The row's content with image.file pointing at its copy, downloading the copy if it's new. */
+async function withImageCopy(row, imagesDir, downloadImage, result, log) {
+  const image = row.content.image;
+  const name = imageCopyName(row.id, image?.url);
+  if (!name) return row.content;
+  const target = path.join(imagesDir, name);
+  if (!existsSync(target)) {
+    try {
+      const bytes = await downloadImage(image.url);
+      await mkdir(imagesDir, { recursive: true });
+      await writeFile(target, bytes);
+    } catch (e) {
+      log(`Couldn't copy the image of ${row.id} (${e?.message ?? e}); written without image.file, try again later.`);
+      return row.content;
+    }
+    log(`Copied questions/images/${name}`);
+    result.imagesCopied.push(name);
+  }
+  return { ...row.content, image: { ...image, file: `images/${name}` } };
 }

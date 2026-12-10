@@ -34,5 +34,6 @@ image:
   licence: public-domain
   source_url: https://commons.wikimedia.org/wiki/File:12_lead_sinus_tachycardia_young.JPG
   privacy_confirmed: true
+  file: images/cardiovascular-n9s0xo-l9phx1cwupkxivyi.jpg
 original_work: true
 ---

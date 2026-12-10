@@ -34,5 +34,6 @@ image:
   licence: CC-BY-SA-3.0
   source_url: https://commons.wikimedia.org/wiki/File:Spontanpneumothorax.jpg
   privacy_confirmed: true
+  file: images/respiratory-lw3l8z-jsxvbvqn3trbusv9.jpg
 original_work: true
 ---

@@ -142,7 +142,12 @@
         "source_url": { "type": "string", "pattern": "^https://\\S+$" },
         "title": { "type": "string", "minLength": 1, "maxLength": 300, "pattern": "\\S" },
         "changes": { "type": "string", "minLength": 1, "maxLength": 300, "pattern": "\\S" },
-        "privacy_confirmed": { "const": true }
+        "privacy_confirmed": { "const": true },
+        "file": {
+          "$comment": "The repository's copy of the image, relative to questions/ (task 39.12). Written by npm run export-questions; the site always shows url.",
+          "type": "string",
+          "pattern": "^images/[a-z0-9]+(-[a-z0-9]+)*\\.(jpg|png|webp)$"
+        }
       },
       "allOf": [
         {

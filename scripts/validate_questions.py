@@ -13,6 +13,7 @@ schema/question.schema.json plus extra rules the schema cannot express:
   - each reference has a title or a url (publisher and year are optional)
   - an image has its credit: source, author, licence (CC-BY-SA-4.0 for own work),
     a source_url for someone else's image, and the patient-privacy confirmation
+  - an image's repository copy (image.file, written by export-questions) exists
   - explanation is not empty, unless every wrong option has a reason in
     option_explanations (task 36.8)
   - a reviewed question has a last_reviewed date
@@ -198,6 +199,10 @@ def check_question(path: Path, data: dict, validator: Draft202012Validator) -> l
         for field in ("source", "author", "licence"):
             if not image.get(field):
                 errors.append(f"image needs {field} (who made it and under what licence)")
+        # The repository's copy of the image (task 39.12), written by export-questions.
+        copy = image.get("file")
+        if isinstance(copy, str) and copy.startswith("images/") and not (path.parent / copy).is_file():
+            errors.append(f"image.file is {copy}, but there is no such file in questions/images/")
 
     explanation = data.get("explanation")
     reasons = data.get("option_explanations")

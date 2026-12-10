@@ -27,5 +27,6 @@ image:
   licence: CC-BY-4.0
   source_url: https://commons.wikimedia.org/wiki/File:ECG_Atrial_Flutter_294_bpm.jpg
   privacy_confirmed: true
+  file: images/cardiovascular-1l97mn-fzsn7u8k4puuswjx.jpg
 original_work: true
 ---
