@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { loginModeHref } from "@/lib/auth/login-mode";
 import { getCurrentUser, START_PATH } from "@/lib/auth/user";
+import { isAdminConfigured } from "@/lib/supabase/admin";
 
 const steps = [
   { title: "Write", text: "Add a question on a topic you know well." },
@@ -93,6 +94,8 @@ export default function Home() {
             </div>
             <ul className="hero-facts">
               <li>Free, no subscription</li>
+              {/* 39.13: only true when the service role key is set. */}
+              {isAdminConfigured() && <li>No email needed to sign up</li>}
               <li>
                 <Link href="/licences">Creative Commons questions, open source code</Link>
               </li>

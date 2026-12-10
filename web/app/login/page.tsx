@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { loginErrorMessage } from "@/lib/auth/errors";
 import { googleLoginEnabled } from "@/lib/auth/google";
@@ -40,13 +39,6 @@ export default function LoginPage({ searchParams }: { searchParams: SearchParams
   return (
     <main className="container narrow">
       <h1>Log in or create an account</h1>
-      <p className="muted">
-        {withoutEmail
-          ? "Sign in with your username or email, or create an account with just a username and a password"
-          : "Use your email and a password"}
-        {google ? ", or your Google account" : ""}. See what we store in our{" "}
-        <Link href="/privacy">privacy notice</Link>.
-      </p>
       <Suspense fallback={<LoginForm next={START_PATH} google={google} accountsWithoutEmail={withoutEmail} />}>
         <LoginFormWithParams searchParams={searchParams} />
       </Suspense>
