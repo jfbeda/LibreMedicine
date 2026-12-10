@@ -944,7 +944,7 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   Before submitting, a question can be flagged to come back to, with the keyboard shortcut F. Flagged questions are marked in the question grid and listed when finishing.
   Done when: flags can be set and cleared with a button or F, survive a refresh, show in the grid and the finish screen, and the checks pass.
 
-- [ ] **40.3 No table under the exam results curve**
+- [x] **40.3 No table under the exam results curve**
   Remove "Show as a table" from the results after an exam.
   Done when: it's gone, the curve still has its text summary for screen readers, and the checks pass.
 

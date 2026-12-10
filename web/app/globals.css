@@ -2111,22 +2111,6 @@ label.option:hover {
   font-weight: 600;
 }
 
-.score-curve-table {
-  border-collapse: collapse;
-  margin-top: 0.5rem;
-}
-
-.score-curve-table th,
-.score-curve-table td {
-  padding: 0.2rem 0.75rem;
-  border-bottom: 1px solid var(--border);
-  text-align: left;
-}
-
-.score-curve-table tr[aria-current] td {
-  font-weight: 600;
-}
-
 /* A short error under a form field, such as passwords that don't match (40.1). */
 .field-error {
   color: var(--bad);

@@ -12,8 +12,8 @@ function pct(p: number): string {
 /**
  * The chance of each score for a LibreMedicine user picked at random (39.14), as bars,
  * with the person's own score in the text colour and labelled "You", so it never relies
- * on colour. Each column has a hover title; the same numbers are in a table below, and
- * the summary sentence says where the score falls.
+ * on colour. Each column has a hover title, and the summary sentence above it says
+ * where the score falls (the owner asked for no table under it, 40.3).
  */
 export function ScoreCurve({ curve, score }: { curve: number[]; score: number }) {
   const n = curve.length;
@@ -68,28 +68,6 @@ export function ScoreCurve({ curve, score }: { curve: number[]; score: number })
           );
         })}
       </svg>
-      <details className="small">
-        <summary>Show as a table</summary>
-        <table className="score-curve-table">
-          <thead>
-            <tr>
-              <th scope="col">Score</th>
-              <th scope="col">Expected share of people</th>
-            </tr>
-          </thead>
-          <tbody>
-            {curve.map((p, k) => (
-              <tr key={k} aria-current={k === score ? "true" : undefined}>
-                <td>
-                  {k}
-                  {k === score ? " (you)" : ""}
-                </td>
-                <td>{pct(p)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </details>
     </figure>
   );
 }
