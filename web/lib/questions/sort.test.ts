@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import type { AnsweredRow } from "./most-answered";
-import { DEFAULT_SORT, SORTS, needsDifficulty, parseSort, sortQuestions, type SortData } from "./sort";
+import {
+  DEFAULT_SORT,
+  SHOW_FILTERS,
+  SORTS,
+  filterByAnswered,
+  needsDifficulty,
+  parseShow,
+  parseSort,
+  sortQuestions,
+  type SortData,
+} from "./sort";
 
 const row = (id: string, people: number | null, answered = false): AnsweredRow => ({
   id,
@@ -68,10 +78,6 @@ describe("sortQuestions (37.4)", () => {
     expect(ids("edited")).toEqual(["c", "a", "b", "d"]);
   });
 
-  it("puts the questions you haven't answered first", () => {
-    expect(ids("not-answered")).toEqual(["a", "c", "b", "d"]);
-  });
-
   it("copes with missing data", () => {
     const none: SortData = { ratings: new Map(), difficulty: null, dates: null };
     expect(ids("rating-desc", none)).toEqual(["a", "b", "c", "d"]);
@@ -82,5 +88,24 @@ describe("sortQuestions (37.4)", () => {
   it("only needs the difficulty replay for difficulty sorts", () => {
     expect(needsDifficulty("difficulty-asc")).toBe(true);
     expect(needsDifficulty("rating-desc")).toBe(false);
+  });
+});
+
+describe("filterByAnswered (39.2)", () => {
+  it("reads ?show= and falls back to all", () => {
+    for (const f of SHOW_FILTERS) expect(parseShow(f.value)).toBe(f.value);
+    expect(parseShow(undefined)).toBe("all");
+    expect(parseShow("nonsense")).toBe("all");
+  });
+
+  it("keeps all, only answered or only unanswered, in order", () => {
+    expect(filterByAnswered(rows, "all").map((r) => r.id)).toEqual(["a", "b", "c", "d"]);
+    expect(filterByAnswered(rows, "answered").map((r) => r.id)).toEqual(["b", "d"]);
+    expect(filterByAnswered(rows, "unanswered").map((r) => r.id)).toEqual(["a", "c"]);
+  });
+
+  it("combines with a sort", () => {
+    const sorted = sortQuestions(rows, "answers-asc", data);
+    expect(filterByAnswered(sorted, "unanswered").map((r) => r.id)).toEqual(["c", "a"]);
   });
 });

@@ -7,7 +7,17 @@ import { getMyAttempts } from "@/lib/progress/data";
 import { getAnswerStatsOrNull } from "@/lib/quality/data";
 import { getListedQuestions, getQuestionDates } from "@/lib/questions/data";
 import { mostAnswered } from "@/lib/questions/most-answered";
-import { SORTS, needsDifficulty, parseSort, sortLabel, sortQuestions, type SortKey } from "@/lib/questions/sort";
+import {
+  SHOW_FILTERS,
+  SORTS,
+  filterByAnswered,
+  needsDifficulty,
+  parseShow,
+  parseSort,
+  sortLabel,
+  sortQuestions,
+  type SortKey,
+} from "@/lib/questions/sort";
 import { estimateOf } from "@/lib/questions/types";
 import { MostAnsweredList } from "./MostAnsweredList";
 
@@ -40,11 +50,13 @@ function orderNote(sort: SortKey, haveStats: boolean): string {
 
 /**
  * Every listed question, most answered first (24.10), or in the order chosen with
- * ?sort= (37.4). Hidden, out-of-rotation and deleted questions are left out
+ * ?sort= (37.4), optionally only ones you have or haven't answered with ?show= (39.2). Hidden, out-of-rotation and deleted questions are left out
  * (getListedQuestions). The totals read the session, so this renders inside Suspense.
  */
 async function Questions({ searchParams }: { searchParams: SearchParams }) {
-  const sort = parseSort(first((await searchParams).sort));
+  const params = await searchParams;
+  const sort = parseSort(first(params.sort));
+  const show = parseShow(first(params.show));
   const [{ questions, community }, stats, mine, dates, difficulty] = await Promise.all([
     getListedQuestions(),
     getAnswerStatsOrNull(),
@@ -57,7 +69,9 @@ async function Questions({ searchParams }: { searchParams: SearchParams }) {
   const levels = difficulty
     ? new Map(questions.map((q) => [q.id, difficultyDisplay(estimateOf(q), difficulty.measured.get(q.id)).level]))
     : null;
-  const rows = sortQuestions(base, sort, { ratings: community.ratings, difficulty: levels, dates });
+  const sorted = sortQuestions(base, sort, { ratings: community.ratings, difficulty: levels, dates });
+  // Only ones you have or haven't answered (39.2).
+  const rows = filterByAnswered(sorted, show);
 
   return (
     <>
@@ -72,15 +86,30 @@ async function Questions({ searchParams }: { searchParams: SearchParams }) {
             </option>
           ))}
         </select>
+        <label htmlFor="show">Show</label>
+        <select id="show" name="show" defaultValue={show}>
+          {SHOW_FILTERS.map((f) => (
+            <option key={f.value} value={f.value}>
+              {f.label}
+            </option>
+          ))}
+        </select>
         <button type="submit" className="button button-secondary">
-          Sort
+          Apply
         </button>
       </form>
       <p className="muted">
-        {rows.length} {rows.length === 1 ? "question" : "questions"}
+        {show === "all" ? rows.length : `${rows.length} of ${sorted.length}`}{" "}
+        {(show === "all" ? rows.length : sorted.length) === 1 ? "question" : "questions"}
+        {show === "answered" && " (ones you've answered)"}
+        {show === "unanswered" && " (ones you haven't answered yet)"}
         {orderNote(sort, stats !== null)}
       </p>
-      <MostAnsweredList key={sort} rows={rows} sort={sort} />
+      {rows.length === 0 ? (
+        <p>{show === "answered" ? "You haven't answered any of these yet." : "You've answered every question here."}</p>
+      ) : (
+        <MostAnsweredList key={`${sort}-${show}`} rows={rows} sort={sort} />
+      )}
     </>
   );
 }

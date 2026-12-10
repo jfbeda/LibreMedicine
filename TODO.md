@@ -882,7 +882,7 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   Count every answer the person has given (repeats included) as well as different questions. The thank-you note at 100, 200... then says "You've now tried 100 different questions (344 answers in total, counting repeats)" (owner's wording), keeping the rest of the note.
   Done when: the note shows both numbers, it still appears at the same moments, and the checks pass.
 
-- [ ] **39.2 Questions page: filter by answered, instead of "Not answered by you first"**
+- [x] **39.2 Questions page: filter by answered, instead of "Not answered by you first"**
   Remove the "Not answered by you first" sort. Add a choice next to the sorts: All questions / Only ones I've answered / Only ones I haven't. It goes in the address with the sort (e.g. `?sort=rating-desc&show=unanswered`) and works without JavaScript.
   Done when: each choice lists the right questions, it combines with every sort, the count above the list matches, and the checks pass.
 

@@ -17,7 +17,6 @@ export const SORTS = [
   { value: "newest", label: "Date added (newest first)" },
   { value: "oldest", label: "Date added (oldest first)" },
   { value: "edited", label: "Recently edited" },
-  { value: "not-answered", label: "Not answered by you first" },
 ] as const;
 
 export type SortKey = (typeof SORTS)[number]["value"];
@@ -31,6 +30,26 @@ export function parseSort(value: string | undefined): SortKey {
 
 export function sortLabel(sort: SortKey): string {
   return SORTS.find((s) => s.value === sort)!.label;
+}
+
+/** Which questions to list by whether you've answered them (39.2). */
+export const SHOW_FILTERS = [
+  { value: "all", label: "All questions" },
+  { value: "answered", label: "Only ones I've answered" },
+  { value: "unanswered", label: "Only ones I haven't answered" },
+] as const;
+
+export type ShowFilter = (typeof SHOW_FILTERS)[number]["value"];
+
+/** The filter named in ?show=, or "all" for anything else. */
+export function parseShow(value: string | undefined): ShowFilter {
+  return SHOW_FILTERS.some((f) => f.value === value) ? (value as ShowFilter) : "all";
+}
+
+/** The rows the filter keeps, in the same order. */
+export function filterByAnswered<T extends { answered: boolean }>(rows: T[], show: ShowFilter): T[] {
+  if (show === "all") return rows;
+  return rows.filter((r) => r.answered === (show === "answered"));
 }
 
 /** Whether a sort needs the difficulty replay (which reads every first answer), so it's only loaded then. */
@@ -101,8 +120,6 @@ export function sortQuestions(rows: AnsweredRow[], sort: SortKey, data: SortData
         return (a, b) => compareMissingLast(a.createdAt, b.createdAt, byText(1));
       case "edited":
         return (a, b) => compareMissingLast(a.updatedAt, b.updatedAt, byText(-1));
-      case "not-answered":
-        return (a, b) => Number(a.answered) - Number(b.answered);
     }
   })();
 
