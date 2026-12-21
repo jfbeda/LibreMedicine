@@ -4,7 +4,7 @@ A free, open question bank for medical students, written and checked by its user
 
 Created by [Jack Beda](https://www.beda.ca/jack/).
 
-> **Status: early, not yet launched.** The web app covers the whole loop (write, answer, rate, improve), but it isn't online yet. Questions are community-written and may contain errors: they're a study aid, not clinical advice. See [docs/STATUS.md](docs/STATUS.md).
+> **Status: early, but online.** Try it at [libremedicine.vercel.app](https://libremedicine.vercel.app). Questions are community-written and may contain errors: they're a study aid, not clinical advice. See [docs/STATUS.md](docs/STATUS.md).
 
 ## What it is and why
 
