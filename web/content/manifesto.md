@@ -1,6 +1,6 @@
 # What is LibreMedicine?
 
-Hey there! My name is Jack Beda. I started this project after yet another one of my lecturers at medical school — a place I pay to be — suggested to our class that it might be worth our money to subscribe to one of the many medical exam question banks. This seems to me like an absurd situation to find ourselves in: around the UK there are medical students all trying to learn nearly identical content, and yet, access to question banks for this content is almost always sat behind a paywall. 
+Hey there! My name is [Jack Beda](https://www.beda.ca/jack/). I started this project after yet another one of my lecturers at medical school — a place I pay to be — suggested to our class that it might be worth our money to subscribe to one of the many medical exam question banks. This seems to me like an absurd situation to find ourselves in: around the UK there are medical students all trying to learn nearly identical content, and yet, access to question banks for this content is almost always sat behind a paywall. 
 
 I believe there is a better system: a question bank that is freely available, written by the people that use it. 
 
