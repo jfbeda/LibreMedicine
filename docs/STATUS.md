@@ -2,7 +2,7 @@
 
 _Last updated: 23 December 2026 (after Phase 43: our own ABG, APGAR and Bishop's score practice tools on the Resources page, and clearer edit history highlights; Phase 42 added exam choice and a default exam on the Practise page, a faster start and exam mode keyboard shortcuts; Phase 41 added support and resources pages, citation and reference improvements and drafts; the apps are paused until the site has users)_
 
-LibreMedicine is an **open question bank**: questions go straight into the bank, anyone signed in can improve any question, and poor questions sink through ratings and error reports. There's no review step. The web app covers the whole loop (**write, answer, rate, improve**). It is **live on Vercel** (since 8 Dec 2026), with server functions in Frankfurt next to the Supabase project. Migrations 0001 to 0035 have been run on the live database; **0036 (drafts) is new and still to run**, followed by `rls_check.sql` (see [BLOCKERS.md](../BLOCKERS.md)).
+LibreMedicine is an **open question bank**: questions go straight into the bank, anyone signed in can improve any question, and poor questions sink through ratings and error reports. There's no review step. The web app covers the whole loop (**write, answer, rate, improve**). It is **live on Vercel** (since 8 Dec 2026), with server functions in Frankfurt next to the Supabase project. Migrations 0001 to 0037 have been run on the live database, and `rls_check.sql` passes (23 Dec 2026).
 
 ## What is done
 
@@ -35,7 +35,7 @@ See the Parked list and Follow-ups in [TODO.md](../TODO.md). The main items:
 - Exams other than the UKMLA
 - Building, testing and publishing the phone apps (needs the owner's tools and store accounts)
 
-Signed-in pages are checked by build, unit tests and prerendered pages only (the a11y check can't sign in), so signed-in features still need a click-through on the live site: most recently drafts (once 0036 has run), the sentence being cited, BibTeX paste, "[citation needed]" and the editor's separate preview scrolling.
+Signed-in pages are checked by build, unit tests and prerendered pages only (the a11y check can't sign in), so signed-in features still need a click-through on the live site: most recently drafts, the default exam on the Account page, the sentence being cited, BibTeX paste, "[citation needed]" and the editor's separate preview scrolling.
 
 ## What needs the owner
 
