@@ -1656,9 +1656,21 @@ label.option:hover {
     align-items: start;
   }
 
+  /* 41.3: the preview stays in view under the header and scrolls on its own, so a long
+     form doesn't mean scrolling the whole page to move the preview. */
   .submit-preview {
     position: sticky;
-    top: 1rem;
+    top: calc(var(--header-h) + 1rem);
+    max-height: calc(100vh - var(--header-h) - 2rem);
+    max-height: calc(100dvh - var(--header-h) - 2rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 0.5rem;
+  }
+
+  .submit-preview:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 }
 

@@ -582,7 +582,8 @@ export function SubmitForm({
         </button>
       </form>
 
-      <aside className="submit-preview" aria-labelledby="preview-heading">
+      {/* 41.3: focusable so keyboard users can scroll it, now that it scrolls on its own on wide screens. */}
+      <aside className="submit-preview" aria-labelledby="preview-heading" tabIndex={0}>
         <h2 id="preview-heading">Preview</h2>
         <div className="card stack">
           {input.stem.trim() ? (

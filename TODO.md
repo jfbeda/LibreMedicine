@@ -960,7 +960,7 @@ Order: two small pages first, then the editor changes (scrolling, then citations
   A "Resources" page listing outside practice websites: an ABG (arterial blood gas) practice site, an APGAR score practice site and a Bishop's score practice site. Only link sites that are confirmed to exist and be free; if no suitable site can be confirmed, leave it out and ask the owner in BLOCKERS.md.
   Done when: the page exists and is linked, every link works, and the checks pass.
 
-- [ ] **41.3 Two scrollers in the question editor**
+- [x] **41.3 Two scrollers in the question editor**
   On wide screens the form and the preview each scroll on their own, so a long explanation doesn't mean scrolling far to move the preview. On phones (one column) the page scrolls as now.
   Done when: each side scrolls separately on wide screens, keyboard and screen reader use still work, phones are unchanged, and the checks pass.
 
