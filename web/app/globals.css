@@ -2199,7 +2199,7 @@ label.option:hover {
   margin-inline-start: 0.3em;
 }
 
-/* ---------- ABG tool (43.1) ---------- */
+/* ---------- Practice tools: ABG, APGAR, Bishop's (43.1 to 43.3) ---------- */
 .abg-fields {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
@@ -2207,23 +2207,31 @@ label.option:hover {
   margin-top: 0.75rem;
 }
 
-.abg-table {
+.tool-table {
   border-collapse: collapse;
   min-width: 14rem;
 }
 
-.abg-table th,
-.abg-table td {
+.tool-table th,
+.tool-table td {
   text-align: left;
   padding: 0.35rem 1.5rem 0.35rem 0;
   border-bottom: 1px solid var(--border);
   font-variant-numeric: tabular-nums;
 }
 
-.abg-steps li + li {
+.tool-steps li + li {
   margin-top: 0.5rem;
 }
 
-.abg-choices {
+.tool-choices {
   gap: 0.5rem;
+}
+
+.tool-number-choices {
+  gap: 0.5rem 1.25rem;
+}
+
+.tool-table th[scope="row"] {
+  font-weight: 600;
 }

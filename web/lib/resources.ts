@@ -20,6 +20,11 @@ export const RESOURCES: Resource[] = [
     description:
       "Practise reading made-up gases, or type one in and have it worked through step by step: pH, the primary problem, compensation, the anion gap and oxygen.",
   },
+  {
+    slug: "apgar",
+    title: "APGAR score",
+    description: "Practise scoring newborns from a short description, or score one sign by sign.",
+  },
 ];
 
 /** True when the page has something to show (and the footer links to it). */

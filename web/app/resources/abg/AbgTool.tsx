@@ -17,13 +17,13 @@ import {
   type AbgLabel,
   type PressureUnit,
 } from "@/lib/tools/abg";
-
-type Mode = "practise" | "interpret";
+import { newSeed } from "@/lib/tools/random";
+import { ToolModes } from "../ToolModes";
 
 /** The worked steps, as a numbered list. */
 function Steps({ result }: { result: AbgInterpretation }) {
   return (
-    <ol className="abg-steps">
+    <ol className="tool-steps">
       {result.steps.map((s, i) => (
         <li key={i}>
           <strong>{s.title}.</strong> {s.text}
@@ -58,7 +58,7 @@ function GasTable({ input, unit }: { input: AbgInput; unit: PressureUnit }) {
   if (input.na !== undefined) rows.push(["Na", `${input.na} mmol/L`]);
   if (input.cl !== undefined) rows.push(["Cl", `${input.cl} mmol/L`]);
   return (
-    <table className="abg-table">
+    <table className="tool-table">
       <tbody>
         {rows.map(([name, value]) => (
           <tr key={name}>
@@ -81,7 +81,7 @@ function Practise({ unit }: { unit: PressureUnit }) {
   const id = useId();
 
   function next() {
-    setCurrent(makeAbgCase(Math.floor(Math.random() * 2 ** 31), unit));
+    setCurrent(makeAbgCase(newSeed(), unit));
     setChosen(null);
     setChecked(false);
     requestAnimationFrame(() => heading.current?.focus());
@@ -120,7 +120,7 @@ function Practise({ unit }: { unit: PressureUnit }) {
       <GasTable input={current.input} unit={unit} />
       <fieldset disabled={checked}>
         <legend>What does this gas show?</legend>
-        <div className="stack abg-choices">
+        <div className="stack tool-choices">
           {PRACTICE_LABELS.map((label) => (
             <label key={label} className="row">
               <input
@@ -292,36 +292,14 @@ function Interpret({ unit }: { unit: PressureUnit }) {
 
 /** The ABG tool (43.1): practise on made-up gases, or have one you type in worked through. */
 export function AbgTool() {
-  const [mode, setMode] = useState<Mode>("practise");
   const [unit, setUnit] = useState<PressureUnit>("kPa");
   return (
-    <div className="stack">
-      <div className="row abg-modes" role="group" aria-label="What to do">
-        {(
-          [
-            ["practise", "Practise"],
-            ["interpret", "Interpret a gas"],
-          ] as const
-        ).map(([m, label]) => (
-          <button
-            key={m}
-            type="button"
-            className={`button${mode === m ? "" : " button-secondary"}`}
-            aria-pressed={mode === m}
-            onClick={() => setMode(m)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      <UnitChoice unit={unit} onChange={setUnit} />
-      {/* Both stay mounted, so switching keeps the score and what was typed. */}
-      <section aria-label="Practise" hidden={mode !== "practise"}>
-        <Practise unit={unit} />
-      </section>
-      <section aria-label="Interpret a gas" hidden={mode !== "interpret"}>
-        <Interpret unit={unit} />
-      </section>
-    </div>
+    <ToolModes
+      shared={<UnitChoice unit={unit} onChange={setUnit} />}
+      modes={[
+        { label: "Practise", content: <Practise unit={unit} /> },
+        { label: "Interpret a gas", content: <Interpret unit={unit} /> },
+      ]}
+    />
   );
 }

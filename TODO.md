@@ -1031,7 +1031,7 @@ The owner clarified 41.2: the Resources page should hold LibreMedicine's own sma
   An arterial blood gas tool at /resources/abg, in place of the outside link: practise on made-up gases (scenario, values, choose what it shows, then a step-by-step explanation) and interpret a gas you type in (pH, primary problem, compensation, anion gap and delta ratio, oxygen). kPa or mmHg. Marked as a draft awaiting clinical review.
   Done when: both parts work, every practice case's answer matches its worked explanation (tested), it's public and in the sitemap and accessibility check, and the checks pass.
 
-- [ ] **43.2 APGAR score tool**
+- [x] **43.2 APGAR score tool**
   A tool at /resources/apgar: practise scoring a newborn from a short description (the five signs, 0 to 2 each), and a scorer that adds up the five signs and says what the total means. Same layout as the ABG tool; draft awaiting clinical review.
   Done when: both parts work, practice answers match the scoring (tested), it's listed on Resources, and the checks pass.
 

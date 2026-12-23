@@ -10,6 +10,8 @@
  * written in; kPa (used in the UK) is converted on the way in and out.
  */
 
+import { between, pick, seededRandom } from "./random";
+
 export const ABG_STATUS = "draft-needs-clinical-review";
 
 export const KPA_TO_MMHG = 7.50062;
@@ -400,18 +402,6 @@ function addOxygen(result: AbgInterpretation, input: AbgInput, unit: PressureUni
 
 // ---------- Practice cases ----------
 
-/** A small seeded random number generator (mulberry32), so cases can be tested and replayed. */
-export function seededRandom(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 export type AbgCase = { input: AbgInput; answer: AbgLabel; scenario: string };
 
 /** The kinds of case practice makes, each with how to make its numbers (mmHg, mmol/L). */
@@ -507,12 +497,6 @@ const SCENARIOS: Partial<Record<AbgLabel, string[]>> = {
   "mixed-metabolic-alkalosis-respiratory-alkalosis": ["A 50-year-old with liver cirrhosis who has been vomiting."],
 };
 
-function between(r: () => number, lo: number, hi: number) {
-  return lo + (hi - lo) * r();
-}
-function pick<T>(r: () => number, list: T[]): T {
-  return list[Math.floor(r() * list.length)];
-}
 
 /**
  * Make a practice case. The numbers are rounded as a lab would print them (in the chosen
