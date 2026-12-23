@@ -528,3 +528,25 @@ describe("the sentence being cited (41.5)", () => {
     );
   });
 });
+
+describe("no practical limit on references (41.8)", () => {
+  const ref = (n: number) => ({ title: `Guideline ${n}`, publisher: "", year: "", url: "" });
+  let validate: ValidateFunction;
+  beforeAll(async () => {
+    validate = await loadQuestionValidator();
+  });
+
+  it("accepts more than 5 references, cited past 9, and the schema agrees", () => {
+    const references = Array.from({ length: 12 }, (_, i) => ref(i + 1));
+    const input = valid({ references, explanation: "See \\cite{12} and \\cite{6, 11}." });
+    expect(submissionProblems(input)).toEqual([]);
+    const q = buildQuestion(input, "respiratory-abc123");
+    expect(q.references).toHaveLength(12);
+    expect(schemaProblems(q, validate)).toEqual([]);
+  });
+
+  it("stops at the ceiling", () => {
+    const references = Array.from({ length: 51 }, (_, i) => ref(i + 1));
+    expect(submissionProblems(valid({ references }))).toContain("A question can have up to 50 references.");
+  });
+});

@@ -14,6 +14,7 @@ import {
   buildReferences,
   citationsAsSaved,
   MAX_QUOTE_LENGTH,
+  MAX_REFERENCES,
   submissionProblems,
   type SubmissionInput,
 } from "@/lib/submissions/build";
@@ -38,7 +39,6 @@ const EDIT_CONFIRMATION =
 const CONFIRMATION =
   "This question is my own original work. It is not copied or reworded from any question bank, textbook or past paper. I release it under the Creative Commons Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0).";
 
-const MAX_REFERENCES = 5;
 
 const emptyReference = { title: "", publisher: "", year: "", url: "", quote: "" };
 

@@ -6,7 +6,7 @@
  */
 import { newImageInput, type ImageInput } from "@/lib/images/credit";
 import { OPTION_LETTERS, type OptionLetter } from "@/lib/questions/types";
-import type { SubmissionInput } from "./build";
+import { MAX_REFERENCES, type SubmissionInput } from "./build";
 
 /** The most drafts one person can keep (the database enforces the same number, 0036). */
 export const MAX_DRAFTS = 50;
@@ -50,7 +50,7 @@ export function draftContent(input: SubmissionInput): SubmissionInput {
 /** A stored draft as editor input (bad or missing parts become empty). */
 export function parseDraft(raw: unknown): SubmissionInput {
   const d = isObject(raw) ? raw : {};
-  const refs = Array.isArray(d.references) ? d.references.slice(0, 5) : [];
+  const refs = Array.isArray(d.references) ? d.references.slice(0, MAX_REFERENCES) : [];
   const references = refs.filter(isObject).map((r) => ({
     title: str(r.title, 1000),
     publisher: str(r.publisher, 500),

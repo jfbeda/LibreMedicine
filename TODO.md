@@ -980,7 +980,7 @@ Order: two small pages first, then the editor changes (scrolling, then citations
   A "Save draft" button on the Write a question page. A draft is saved to the writer's account, isn't in the bank or visible to anyone else, and can be opened later from the writer's questions to finish and submit (only then it joins the bank).
   Done when: a draft can be saved, reopened, changed and submitted, nobody else can read it (checked in the database), it's included in "Download my data" and deleted with the account, and the checks pass.
 
-- [ ] **41.8 No limit on the number of references**
+- [x] **41.8 No limit on the number of references**
   Remove the cap of 5 references per question (owner, 23 Dec 2026). Keep a generous technical ceiling so the form and database can't be abused.
   Done when: a question can have more than 5 references in the editor, BibTeX paste and drafts, citations number correctly past 5, and the checks pass.
 

@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { parseBibtex, type BibReference } from "@/lib/questions/bibtex";
+import { MAX_REFERENCES } from "@/lib/submissions/build";
 
 /**
  * "Advanced: paste BibTeX" under the references (41.6). Reads the pasted entries and hands
@@ -22,7 +23,7 @@ export function BibtexPaste({
     const { added, leftOver } = references.length > 0 ? onImport(references) : { added: 0, leftOver: 0 };
     const notes = [
       ...(added > 0 ? [`Added ${added} reference${added === 1 ? "" : "s"}. Check them in the boxes above.`] : []),
-      ...(leftOver > 0 ? [`${leftOver} more didn't fit: a question can have up to 5 references.`] : []),
+      ...(leftOver > 0 ? [`${leftOver} more didn't fit: a question can have up to ${MAX_REFERENCES} references.`] : []),
       ...problems,
     ];
     setMessages(notes);

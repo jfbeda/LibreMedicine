@@ -102,6 +102,7 @@ export function submissionProblems(input: SubmissionInput): string[] {
     (r) => r.title.trim() || r.publisher.trim() || r.year.trim() || r.url.trim() || (r.quote ?? "").trim(),
   );
   if (refs.some((r) => !r.title.trim() && !r.url.trim())) problems.push("Each reference needs a title or a link.");
+  if (refs.length > MAX_REFERENCES) problems.push(`A question can have up to ${MAX_REFERENCES} references.`);
   if (refs.some((r) => r.url.trim() && !/^https:\/\/\S+$/.test(r.url.trim())))
     problems.push("Reference links must start with https://.");
   if (refs.some((r) => r.year.trim() && !/^(19|20|21)\d\d$/.test(r.year.trim())))
@@ -123,6 +124,12 @@ export function submissionProblems(input: SubmissionInput): string[] {
   if (!input.originalWork) problems.push("Confirm that this question is your own original work.");
   return problems;
 }
+
+/**
+ * The most references a question can have. There's no limit in practice (41.8, the owner's
+ * request); this ceiling only stops the form or the database being abused. Matches the schema.
+ */
+export const MAX_REFERENCES = 50;
 
 /** The longest sentence being cited (41.5): a sentence or two, not a passage. */
 export const MAX_QUOTE_LENGTH = 1000;
