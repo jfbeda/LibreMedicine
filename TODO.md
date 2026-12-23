@@ -1050,6 +1050,23 @@ The owner clarified 41.2: the Resources page should hold LibreMedicine's own sma
 - [x] **43.6 Check everything and add follow-ups**
   Run every check (validator, pytest, lint, type-check, tests, build, a11y), update docs/STATUS.md, remind the owner about migrations to run, and add any follow-ups as new `- [ ]` tasks. Then tick this task.
 
+## Phase 44: Practice tool tweaks (owner, 23 Dec 2026)
+
+- [ ] **44.1 Type the APGAR and Bishop's score instead of choosing it**
+  In the practice part of the APGAR and Bishop's tools, the answer is a number box (APGAR 0 to 10, Bishop's 0 to 13) instead of a row of options. Out-of-range or non-number entries get a clear message, not an error.
+  Done when: both tools take a typed answer, mark it right or wrong as before, the tests and accessibility check (answered screen) pass.
+
+- [ ] **44.2 ABG practice: values only, with reference ranges**
+  Drop the short patient story (e.g. "A 50-year-old with liver cirrhosis who has been vomiting.") from ABG practice cases and show just the generated values. Show the reference range in brackets beside every value in the table, in the chosen unit.
+  Done when: practice cases show no story, every value has its range beside it (kPa and mmHg), answers still match the explanations (tested), and the checks pass.
+
+- [ ] **44.3 "(Beta)" on the tools instead of the draft notice**
+  On the Resources page and on each tool's own page, add "(Beta)" to the tool's title, and remove the "Draft, awaiting clinical review" notice (owner's decision). Keep the clinical review item in BLOCKERS.md.
+  Done when: all three tools say "(Beta)" in both places, the draft notice is gone, and the checks pass.
+
+- [ ] **44.4 Check everything and add follow-ups**
+  Run every check (validator, pytest, lint, type-check, tests, build, a11y), update docs/STATUS.md, and add any follow-ups as new `- [ ]` tasks. Then tick this task.
+
 ## Parked (not active: do not start these)
 
 When you are ready for the next stage, change a bullet to `- [ ]`.
