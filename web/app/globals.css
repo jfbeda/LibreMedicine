@@ -1264,14 +1264,39 @@ label.option:hover {
   overflow-wrap: anywhere;
 }
 
+/* Removed and added words (39.8). 43.4: strong enough tints to see at a glance, stronger
+   still in dark mode, where a pale tint on the dark background almost vanished; the
+   strike-through and underline are thicker and coloured, so colour isn't the only cue. */
+.version-changes del,
+.version-changes ins {
+  border-radius: 3px;
+  padding: 0 0.1em;
+  text-decoration-thickness: 2px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
 .version-changes del {
-  text-decoration: line-through;
-  background: color-mix(in srgb, var(--bad) 15%, transparent);
+  text-decoration-line: line-through;
+  text-decoration-color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 30%, var(--background));
 }
 
 .version-changes ins {
-  text-decoration: underline;
-  background: color-mix(in srgb, var(--good) 15%, transparent);
+  text-decoration-line: underline;
+  text-decoration-color: var(--good);
+  text-underline-offset: 0.15em;
+  background: color-mix(in srgb, var(--good) 30%, var(--background));
+}
+
+@media (prefers-color-scheme: dark) {
+  .version-changes del {
+    background: color-mix(in srgb, var(--bad) 38%, var(--background));
+  }
+
+  .version-changes ins {
+    background: color-mix(in srgb, var(--good) 34%, var(--background));
+  }
 }
 
 /* The comments board under an answered question (37.3). */

@@ -1039,7 +1039,7 @@ The owner clarified 41.2: the Resources page should hold LibreMedicine's own sma
   A tool at /resources/bishop: practise scoring a cervix from a description (dilatation, length or effacement, station, consistency, position), and a scorer that totals them and says what the score means for induction. Same layout as the ABG tool; draft awaiting clinical review.
   Done when: both parts work, practice answers match the scoring (tested), it's listed on Resources, and the checks pass.
 
-- [ ] **43.4 Brighter added and removed text in edit history**
+- [x] **43.4 Brighter added and removed text in edit history**
   In "What changed" on a question's edit history, the red and green highlights for removed and added text are too faint to see well, at least in dark mode (owner, 23 Dec 2026). Make them clearly visible in light and dark, keeping text contrast high enough and not relying on colour alone.
   Done when: the highlights are easy to see in both themes, text contrast passes, and the checks pass.
 
