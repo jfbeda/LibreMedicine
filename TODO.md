@@ -980,7 +980,15 @@ Order: two small pages first, then the editor changes (scrolling, then citations
   A "Save draft" button on the Write a question page. A draft is saved to the writer's account, isn't in the bank or visible to anyone else, and can be opened later from the writer's questions to finish and submit (only then it joins the bank).
   Done when: a draft can be saved, reopened, changed and submitted, nobody else can read it (checked in the database), it's included in "Download my data" and deleted with the account, and the checks pass.
 
-- [ ] **41.8 Check everything and add follow-ups**
+- [ ] **41.8 No limit on the number of references**
+  Remove the cap of 5 references per question (owner, 23 Dec 2026). Keep a generous technical ceiling so the form and database can't be abused.
+  Done when: a question can have more than 5 references in the editor, BibTeX paste and drafts, citations number correctly past 5, and the checks pass.
+
+- [ ] **41.9 `\cite{1, 3}` with a space, as in LaTeX**
+  Citing several references as `\cite{1, 3}` (with spaces after commas, as LaTeX allows) works everywhere and the help text shows it (owner, 23 Dec 2026).
+  Done when: `\cite{1, 3}` is accepted by the editor, the validator and the question page, the help text shows that form, and the checks pass.
+
+- [ ] **41.10 Check everything and add follow-ups**
   Run every check (validator, pytest, lint, type-check, tests, build), update docs/STATUS.md, remind the owner about migrations to run, and add any follow-ups as new `- [ ]` tasks. Then tick this task.
 
 ## Parked (not active: do not start these)
