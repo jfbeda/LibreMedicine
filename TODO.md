@@ -1008,7 +1008,7 @@ Order: the two quick fixes first, then the exam choice (needs a database change 
   An exam choice on the Practise page, UKMLA by default, with an "Include general questions" tick box, ticked by default, that adds questions not tied to one exam. People can save their default exam on the Account page (it follows the account).
   Done when: practising with an exam picks only that exam's questions (plus general ones when ticked), the defaults are UKMLA and ticked, the Account page setting changes the default, and the checks pass.
 
-- [ ] **42.4 Start practising faster**
+- [x] **42.4 Start practising faster**
   After "Start questions", "Choosing questions" takes a while. Choose and show the first question quickly, and choose the rest in the background while the person reads it.
   Done when: the first question appears noticeably sooner (measured before and after), the session still has the right questions in the right order, and the checks pass.
 

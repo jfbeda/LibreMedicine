@@ -8,19 +8,27 @@ import { matchesTags, normalizeOptions, selectQuestions } from "@/lib/practice/s
 import { decodeSession, parseMode, sessionQuery } from "@/lib/practice/session";
 import { getMyAttempts } from "@/lib/progress/data";
 import { latestAttempts } from "@/lib/progress/summary";
-import { getRatingStats } from "@/lib/quality/data";
 import { getCommunityQuality, isOutOfBank } from "@/lib/quality/community";
 import { practiceWeight } from "@/lib/quality/ranking";
 import { getAllQuestions, getTagCounts } from "@/lib/questions/data";
 import { estimateOf } from "@/lib/questions/types";
+import { stepTimer } from "@/lib/timing";
+import type { DifficultyData } from "@/lib/difficulty/data";
 import { ANY_EXAM, matchesExam } from "@/lib/questions/details";
 
 export type PracticeFormState = { error?: string };
 
-/** Chooses questions from the form's options and opens the first one. */
+/**
+ * Chooses questions from the form's options and opens the first one. Only what the chosen
+ * options need is loaded (42.4): with the usual choices (any difficulty, any question) that's
+ * the bank and its community quality (ratings included), both cached, so starting doesn't
+ * wait for the difficulty replay or the answer history.
+ */
 export async function startPractice(_prev: PracticeFormState, formData: FormData): Promise<PracticeFormState> {
-  const user = await getCurrentUser();
+  const time = stepTimer("startPractice");
+  const [user, tagCounts] = await Promise.all([getCurrentUser(), getTagCounts()]);
   if (!user) return { error: "Please log in again to practise." };
+  time("user and tags");
 
   const options = normalizeOptions(
     {
@@ -35,18 +43,22 @@ export async function startPractice(_prev: PracticeFormState, formData: FormData
       includeGeneral: formData.get("includeGeneral"),
     },
     // Any tag in the bank can be practised (tasks 20.3 and 23.2).
-    (await getTagCounts()).map((t) => t.tag),
+    tagCounts.map((t) => t.tag),
   );
 
-  // Questions hidden by low ratings or out of rotation after error reports are never practised.
-  const community = await getCommunityQuality();
-  const questions = (await getAllQuestions()).filter((q) => !isOutOfBank(q, community));
   const needsAttempts = options.filter === "unanswered" || options.filter === "wrong";
-  const [mine, ratingStats, difficulty] = await Promise.all([
+  // The measured levels only matter when the difficulty range is narrowed.
+  const needsLevels = options.minLevel > 1 || options.maxLevel < 5;
+  const [community, all, mine, difficulty] = await Promise.all([
+    getCommunityQuality(),
+    getAllQuestions(),
     needsAttempts ? getMyAttempts() : Promise.resolve(null),
-    getRatingStats(),
-    getDifficultyData(),
+    needsLevels ? getDifficultyData() : Promise.resolve<DifficultyData | null>(null),
   ]);
+  time(`data (answer history ${needsAttempts}, difficulty replay ${needsLevels})`);
+  const ratingStats = community.ratings;
+  // Questions hidden by low ratings or out of rotation after error reports are never practised.
+  const questions = all.filter((q) => !isOutOfBank(q, community));
 
   if (needsAttempts && (!mine || !mine.ok)) {
     return {
@@ -58,10 +70,9 @@ export async function startPractice(_prev: PracticeFormState, formData: FormData
   if (mine?.ok) for (const [id, a] of latestAttempts(mine.attempts)) latestCorrect.set(id, a.correct);
 
   const level = new Map(
-    questions.map((q) => [
-      q.id,
-      difficultyDisplay(estimateOf(q), difficulty.measured.get(q.id)).level,
-    ]),
+    difficulty
+      ? questions.map((q) => [q.id, difficultyDisplay(estimateOf(q), difficulty.measured.get(q.id)).level])
+      : [],
   );
 
   const ids = selectQuestions(questions, options, {
@@ -70,6 +81,7 @@ export async function startPractice(_prev: PracticeFormState, formData: FormData
     level,
     weight: (id) => practiceWeight(community.visibility(id)),
   });
+  time("choose");
   if (ids.length === 0) {
     const examChosen = options.exam && options.exam !== ANY_EXAM;
     const hint =
