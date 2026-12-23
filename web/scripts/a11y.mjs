@@ -27,7 +27,7 @@ const SERVE_PORT = Number(process.env.A11Y_SERVE_PORT ?? 3198);
 const ONLY = process.env.A11Y_ONLY;
 const PHONE_WIDTH = Number(process.env.A11Y_PHONE_WIDTH ?? 390);
 
-const PUBLIC_PAGES = ["/", "/manifesto", "/licences", "/privacy", "/terms", "/login", "/login?mode=signup", "/try", "/feedback", "/goodbye", "/behind-the-scenes", "/support", "/resources", "/resources/abg", "/resources/apgar"];
+const PUBLIC_PAGES = ["/", "/manifesto", "/licences", "/privacy", "/terms", "/login", "/login?mode=signup", "/try", "/feedback", "/goodbye", "/behind-the-scenes", "/support", "/resources", "/resources/abg", "/resources/apgar", "/resources/bishop"];
 // Files a phone fetches without being signed in (28.2): they must not redirect to /login.
 const PUBLIC_FILES = ["/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png"];
 const PRERENDERED_PAGES = {
@@ -76,6 +76,7 @@ async function waitFor(url) {
 const probe = () => `
 <script>
   addEventListener("load", () => setTimeout(async () => {
+    await window.__drive;
     const phone = new URLSearchParams(location.search).has("phone");
     const r = await axe.run(document, {
       resultTypes: ["violations"],
@@ -157,6 +158,46 @@ addEventListener("load", () => setTimeout(() => {
   return html.replace('<script src="site.js">', `${stub}<script src="site.js">`).replace("</body>", `${drive}</body>`);
 }
 
+/** The practice tools (43.5), checked again after a case is started, answered and checked. */
+const TOOL_PAGES = ["/resources/abg", "/resources/apgar", "/resources/bishop"];
+
+/**
+ * A tool page driven to its explanation screen: start practising, choose the first answer,
+ * check it, and wait for "Next case". axe waits for this (window.__drive). If a step can't
+ * be done, an image with no text is added, which axe reports, so the run fails.
+ */
+function withAnsweredTool(html) {
+  const drive = `<script>
+window.__drive = new Promise((resolve) => {
+  const button = (t) => [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === t && !b.disabled);
+  const steps = [
+    () => button("Start practising"),
+    () => document.querySelector("section:not([hidden]) fieldset input[type=radio]"),
+    () => button("Check my answer"),
+    () => button("Next case"),
+  ];
+  let step = 0, tries = 0;
+  const tick = () => {
+    const el = steps[step]();
+    if (el) {
+      if (step === steps.length - 1) return resolve();
+      el.click();
+      step++;
+    } else if (++tries > 100) {
+      const img = document.createElement("img");
+      img.id = "tool-practice-did-not-finish-step-" + step;
+      img.src = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
+      document.body.appendChild(img);
+      return resolve();
+    }
+    setTimeout(tick, 100);
+  };
+  addEventListener("load", () => setTimeout(tick, 100));
+});
+</script>`;
+  return html.replace("</head>", `${drive}</head>`);
+}
+
 async function main() {
   await stat(path.join(WEB, ".next", "BUILD_ID")).catch(() => {
     throw new Error("Run `npm run build` first.");
@@ -181,6 +222,7 @@ async function main() {
   } finally {
     app.kill();
   }
+  for (const route of TOOL_PAGES) pages[`${route} (answered)`] = withAnsweredTool(pages[route]);
   const prerendered = {
     ...PRERENDERED_PAGES,
     ...(await builtPages("topics", ["respiratory", "asthma"], 2)),

@@ -91,9 +91,9 @@ function Practise() {
       <p className="small muted" aria-live="polite">
         {score.done > 0 ? `${score.right} of ${score.done} right so far` : ""}
       </p>
-      <h3 ref={heading} tabIndex={-1}>
+      <h2 ref={heading} tabIndex={-1}>
         Case
-      </h3>
+      </h2>
       <p>{current.text}</p>
       <fieldset disabled={checked}>
         <legend>What is the APGAR score?</legend>

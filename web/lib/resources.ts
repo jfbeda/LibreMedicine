@@ -25,6 +25,12 @@ export const RESOURCES: Resource[] = [
     title: "APGAR score",
     description: "Practise scoring newborns from a short description, or score one sign by sign.",
   },
+  {
+    slug: "bishop",
+    title: "Bishop's score",
+    description:
+      "Practise scoring the cervix before induction of labour from examination findings, or score one finding by finding.",
+  },
 ];
 
 /** True when the page has something to show (and the footer links to it). */

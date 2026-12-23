@@ -113,9 +113,9 @@ function Practise({ unit }: { unit: PressureUnit }) {
       <p className="small muted" aria-live="polite">
         {score.done > 0 ? `${score.right} of ${score.done} right so far` : ""}
       </p>
-      <h3 ref={heading} tabIndex={-1}>
+      <h2 ref={heading} tabIndex={-1}>
         Case
-      </h3>
+      </h2>
       <p>{current.scenario}</p>
       <GasTable input={current.input} unit={unit} />
       <fieldset disabled={checked}>
