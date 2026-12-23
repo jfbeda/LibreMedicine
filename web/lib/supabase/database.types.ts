@@ -78,6 +78,31 @@ export type Database = {
         };
         Relationships: [];
       };
+      /** 0036: unfinished questions, private to their writer (RLS). `content` is the editor's form. */
+      question_drafts: {
+        Row: {
+          id: string;
+          user_id: string;
+          content: Json;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          content: Json;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          content?: Json;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       ratings: {
         Row: {
           user_id: string;

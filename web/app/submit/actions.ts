@@ -21,13 +21,17 @@ import { imageProblems } from "@/lib/images/image";
 import { isLegacyImage } from "@/lib/images/credit";
 import { deleteUnusedImage } from "@/lib/images/storage";
 import { createClient } from "@/lib/supabase/server";
+import { parseDraftId } from "@/lib/submissions/drafts";
 
 export type SubmitResult =
   | { ok: true; questionId: string }
   | { ok: false; problems: string[]; /** Someone else saved first (22.1). */ conflict?: boolean };
 
-/** Checks a written question (plain rules + the shared JSON Schema) and puts it straight into the bank. */
-export async function submitQuestion(sent: SubmissionInput): Promise<SubmitResult> {
+/**
+ * Checks a written question (plain rules + the shared JSON Schema) and puts it straight into the bank.
+ * When it was written from a draft (41.7), the draft is deleted once the question is saved.
+ */
+export async function submitQuestion(sent: SubmissionInput, draftId: string | null = null): Promise<SubmitResult> {
   const user = await getCurrentUser();
   if (!user) return { ok: false, problems: ["Please log in again to submit a question."] };
   // Merged tags are saved as their main tag (20.6).
@@ -70,6 +74,12 @@ export async function submitQuestion(sent: SubmissionInput): Promise<SubmitResul
     });
     if (!error) {
       updateTag(BANK_TAG);
+      const draft = parseDraftId(draftId);
+      if (draft) {
+        // Best effort: the question is saved either way, and a leftover draft can be deleted by hand.
+        const { error: draftError } = await supabase.from("question_drafts").delete().eq("id", draft);
+        if (draftError) console.error("Could not delete the submitted draft:", draftError.message);
+      }
       return { ok: true, questionId: id };
     }
     if (error.code === "23505") continue; // id already taken

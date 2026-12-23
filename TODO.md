@@ -976,7 +976,7 @@ Order: two small pages first, then the editor changes (scrolling, then citations
   An advanced option in the editor's references section: paste one or more BibTeX entries and they fill in the reference fields.
   Done when: pasting common BibTeX (article, book, website) fills the fields, anything it can't read is reported rather than lost, and the checks pass.
 
-- [ ] **41.7 Save a question as a draft**
+- [x] **41.7 Save a question as a draft**
   A "Save draft" button on the Write a question page. A draft is saved to the writer's account, isn't in the bank or visible to anyone else, and can be opened later from the writer's questions to finish and submit (only then it joins the bank).
   Done when: a draft can be saved, reopened, changed and submitted, nobody else can read it (checked in the database), it's included in "Download my data" and deleted with the account, and the checks pass.
 

@@ -29,6 +29,7 @@ import { TagInput } from "./TagInput";
 import { editQuestion, submitQuestion } from "./actions";
 import { EditConflictNotice } from "./EditConflictNotice";
 import { BibtexPaste } from "./BibtexPaste";
+import { saveDraft } from "./draft-actions";
 import { addToRows } from "@/lib/questions/bibtex";
 
 const EDIT_CONFIRMATION =
@@ -41,6 +42,8 @@ const MAX_REFERENCES = 5;
 
 const emptyReference = { title: "", publisher: "", year: "", url: "", quote: "" };
 
+const savedTime = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
+
 export function SubmitForm({
   tagCounts,
   tagSynonyms = [],
@@ -50,6 +53,8 @@ export function SubmitForm({
   baseVersion,
   username,
   detailChoices = { locations: DEFAULT_LOCATIONS, exams: DEFAULT_EXAMS },
+  draftId = null,
+  draftMissing = false,
 }: {
   /** Tags already in the bank with their counts, most used first (for suggestions). */
   tagCounts: TagCount[];
@@ -67,6 +72,10 @@ export function SubmitForm({
   username?: string | null;
   /** Locations and exams to offer: the standard ones and any already in the bank (33.12). */
   detailChoices?: DetailChoices;
+  /** The draft this form was opened from (41.7), if any; `initial` holds its contents. */
+  draftId?: string | null;
+  /** The address named a draft that isn't there (submitted or deleted). */
+  draftMissing?: boolean;
 }) {
   const editing = Boolean(editQuestionId);
 
@@ -106,6 +115,26 @@ export function SubmitForm({
   const [submittedId, setSubmittedId] = useState<string | null>(null);
   const [triedSubmit, setTriedSubmit] = useState(false);
   const [pending, startTransition] = useTransition();
+  // Drafts (41.7): which draft this form saves over, and the last save's message.
+  const [draft, setDraft] = useState<string | null>(draftId);
+  const [draftNote, setDraftNote] = useState<{ text: string; error?: boolean } | null>(
+    draftMissing ? { text: "That draft couldn't be found: it may have been submitted or deleted.", error: true } : null,
+  );
+  const [savingDraft, startDraftSave] = useTransition();
+  const onSaveDraft = () =>
+    startDraftSave(async () => {
+      const result = await saveDraft(input, draft);
+      if (!result.ok) {
+        setDraftNote({ text: result.problem, error: true });
+        return;
+      }
+      setDraft(result.draftId);
+      // Keep the draft in the address, so a refresh or a bookmark reopens it.
+      window.history.replaceState(null, "", `/submit?draft=${result.draftId}`);
+      setDraftNote({
+        text: `Draft saved at ${savedTime.format(new Date(result.savedAt))}. Only you can see it; find it under My questions.`,
+      });
+    });
 
   // Nothing typed since the form started (or was refreshed): newer props from the server
   // (a later version) can replace it without losing anything.
@@ -280,9 +309,11 @@ export function SubmitForm({
           startTransition(async () => {
             const result = editQuestionId
               ? await editQuestion(editQuestionId, input, summary, minor, base.version)
-              : await submitQuestion(input);
+              : await submitQuestion(input, draft);
             if (result.ok) {
               savedRef.current = true;
+              // The draft was deleted with the submission: "Write another question" starts afresh.
+              if (draft) window.history.replaceState(null, "", "/submit");
               setSubmittedId(result.questionId);
             }
             else if (result.conflict) setConflict(true);
@@ -604,9 +635,27 @@ export function SubmitForm({
 
         {conflict && editQuestionId && <EditConflictNotice questionId={editQuestionId} input={input} />}
 
-        <button type="submit" className="button button-large" disabled={pending}>
-          {pending ? "Saving…" : editing ? "Save changes" : "Add to the bank"}
-        </button>
+        <div className="row">
+          <button type="submit" className="button button-large" disabled={pending}>
+            {pending ? "Saving…" : editing ? "Save changes" : "Add to the bank"}
+          </button>
+          {/* 41.7: new questions only; an edit to a live question is saved as a version or not at all. */}
+          {!editing && (
+            <button
+              type="button"
+              className="button button-large button-secondary"
+              onClick={onSaveDraft}
+              disabled={savingDraft || pending}
+            >
+              {savingDraft ? "Saving draft…" : "Save draft"}
+            </button>
+          )}
+        </div>
+        {!editing && (
+          <p role="status" className={`small ${draftNote?.error ? "field-error" : "muted"}`}>
+            {draftNote ? draftNote.text : "Not finished? Save a draft to come back to it later. Drafts aren't in the bank."}
+          </p>
+        )}
       </form>
 
       {/* 41.3: focusable so keyboard users can scroll it, now that it scrolls on its own on wide screens. */}

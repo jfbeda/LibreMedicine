@@ -11,6 +11,8 @@ import { tagLabel } from "@/lib/questions/tags";
 import { firstTagOf } from "@/lib/questions/topics";
 import type { Question } from "@/lib/questions/types";
 import { createClient } from "@/lib/supabase/server";
+import { draftTitle } from "@/lib/submissions/drafts";
+import { DeleteDraftButton } from "./DeleteDraftButton";
 
 export const metadata: Metadata = { title: "My questions · LibreMedicine" };
 
@@ -24,6 +26,48 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
 function preview(stem: string, max = 120): string {
   const flat = stem.replace(/\s+/g, " ").trim();
   return flat.length <= max ? flat : `${flat.slice(0, max).replace(/\s+\S*$/, "")}…`;
+}
+
+/**
+ * The caller's unfinished questions (41.7), most recently saved first, each with a link to
+ * carry on writing and a delete button. Nothing shows when there are none, or before 0036 runs.
+ */
+async function MyDrafts() {
+  if (!(await getCurrentUser())) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("question_drafts")
+    .select("id, content, updated_at")
+    .order("updated_at", { ascending: false });
+  if (error || !data || data.length === 0) return null;
+  return (
+    <>
+      <section aria-labelledby="my-drafts" className="stack">
+        <h2 id="my-drafts">Drafts</h2>
+        <p className="small muted">Only you can see these. They join the bank when you submit them.</p>
+        <ul className="question-list">
+          {data.map((d) => {
+            const title = draftTitle(d.content);
+            return (
+              <li key={d.id} className="card stack submission">
+                <p className="small muted">Last saved {dateFormat.format(new Date(d.updated_at))}</p>
+                <p className="submission-stem">{title}</p>
+                <p className="small row">
+                  <Link href={`/submit?draft=${d.id}`}>
+                    Continue writing
+                    <span className="visually-hidden">: {title}</span>
+                  </Link>
+                  <DeleteDraftButton draftId={d.id} title={title} />
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+      {/* Only with drafts above, so the two lists are told apart. */}
+      <h2>Your questions</h2>
+    </>
+  );
 }
 
 async function MyQuestions() {
@@ -121,6 +165,9 @@ export default function MyQuestionsPage() {
   return (
     <main className="container">
       <h1>My questions</h1>
+      <Suspense fallback={null}>
+        <MyDrafts />
+      </Suspense>
       <Suspense fallback={<p className="muted">Loading your questions…</p>}>
         <MyQuestions />
       </Suspense>

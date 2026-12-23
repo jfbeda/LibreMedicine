@@ -14,7 +14,7 @@ export default function PrivacyPage() {
   return (
     <main className="container prose">
       <h1>Privacy</h1>
-      <p className="muted">Last updated: 10 December 2026. LibreMedicine is in an early beta.</p>
+      <p className="muted">Last updated: 23 December 2026. LibreMedicine is in an early beta.</p>
 
       <p>
         This page explains, in plain English, what LibreMedicine stores about you, why, and what you can ask us to do
@@ -35,7 +35,7 @@ export default function PrivacyPage() {
           &ldquo;how hard was this?&rdquo; votes given before December 2026, when we stopped asking).
         </li>
         <li>
-          <strong>What you contribute:</strong> questions you write, edits you make, images you upload, comments you
+          <strong>What you contribute:</strong> questions you write, drafts you save (seen only by you), edits you make, images you upload, comments you
           post on questions, error reports you send, and edits you flag as vandalism. Before an image is uploaded, your browser removes its hidden data, such as where and when a
           photo was taken and on what device. When an image is replaced or removed, its file is deleted.
         </li>
@@ -109,7 +109,7 @@ export default function PrivacyPage() {
         <li>
           You can delete your account yourself, straight away, from the <Link href="/account">Account</Link> page
           (or ask us to, by contacting <ContactLink subject="Data request" />). Deleting your account removes your
-          email, username, answers, ratings, votes, comments, error reports, vandalism flags and feedback. Questions and edits
+          email, username, answers, ratings, votes, drafts, comments, error reports, vandalism flags and feedback. Questions and edits
           you made stay in the bank but are no longer linked to your account, and where a question you wrote credits
           you by name, the credit becomes &ldquo;Anonymous&rdquo;.
         </li>

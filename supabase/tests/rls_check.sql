@@ -33,6 +33,7 @@
 --   0032_anonymise_on_delete.sql: credits become "Anonymous" however an account is deleted
 --   0033_my_data.sql: "Download my data" returns only the caller's own data
 --   0034_no_email_signups.sql: removed again by 0035_drop_no_email_signup_limit.sql
+--   0036_question_drafts.sql: drafts are private to their writer, capped at 50, in "Download my data"
 -- Run it after every migration has been run.
 --
 -- How to run: paste the whole file into the Supabase SQL Editor and click Run.
@@ -2573,6 +2574,97 @@ begin
     raise exception 'FAIL: the no_email_signups table still exists (run 0035_drop_no_email_signup_limit.sql)';
   end if;
 end $$;
+
+-- Drafts (0036_question_drafts.sql): private to their writer, capped at 50, in my_data.
+set local role authenticated;
+
+do $$
+declare
+  mine uuid;
+  n int;
+  refused boolean := false;
+  d jsonb;
+begin
+  -- The writer (user 2) saves a draft.
+  perform set_config('request.jwt.claims',
+    '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+  insert into public.question_drafts (content) values ('{"stem":"RLS check draft"}') returning id into mine;
+  if (select user_id from public.question_drafts where id = mine) <> '22222222-2222-2222-2222-222222222222' then
+    raise exception 'FAIL: a draft was not saved as its writer''s';
+  end if;
+  -- Changing the owner on update is ignored.
+  update public.question_drafts set user_id = '11111111-1111-1111-1111-111111111111' where id = mine;
+  if (select user_id from public.question_drafts where id = mine) <> '22222222-2222-2222-2222-222222222222' then
+    raise exception 'FAIL: a draft could be handed to someone else';
+  end if;
+  d := public.my_data();
+  if not (d ? 'question_drafts') or jsonb_array_length(d -> 'question_drafts') <> 1 then
+    raise exception 'FAIL: my_data does not list the caller''s drafts';
+  end if;
+
+  -- Someone else (user 1) can't see, change or delete it, or save a draft as user 2.
+  perform set_config('request.jwt.claims',
+    '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+  if exists (select 1 from public.question_drafts where id = mine) then
+    raise exception 'FAIL: someone else can read a draft';
+  end if;
+  update public.question_drafts set content = '{"stem":"changed"}' where id = mine;
+  delete from public.question_drafts where id = mine;
+  begin
+    insert into public.question_drafts (user_id, content)
+      values ('22222222-2222-2222-2222-222222222222', '{"stem":"forged"}');
+  exception when insufficient_privilege then
+    refused := true;
+  end;
+  if not refused then
+    raise exception 'FAIL: someone can save a draft as another person';
+  end if;
+  if jsonb_array_length(public.my_data() -> 'question_drafts') <> 0 then
+    raise exception 'FAIL: my_data lists someone else''s drafts';
+  end if;
+
+  -- Back as the writer: the draft is untouched, and the 51st draft is refused.
+  perform set_config('request.jwt.claims',
+    '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+  if (select content->>'stem' from public.question_drafts where id = mine) <> 'RLS check draft' then
+    raise exception 'FAIL: someone else changed or deleted a draft';
+  end if;
+  insert into public.question_drafts (content)
+    select '{"stem":"filler"}'::jsonb from generate_series(1, 49);
+  refused := false;
+  begin
+    insert into public.question_drafts (content) values ('{"stem":"one too many"}');
+  exception when others then
+    refused := sqlerrm like '%up to 50 drafts%';
+  end;
+  if not refused then
+    raise exception 'FAIL: more than 50 drafts can be saved';
+  end if;
+  select count(*) into n from public.question_drafts;
+  if n <> 50 then
+    raise exception 'FAIL: expected 50 drafts, found %', n;
+  end if;
+end $$;
+
+reset role;
+set local role anon;
+
+do $$
+declare
+  refused boolean := false;
+begin
+  perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+  begin
+    perform 1 from public.question_drafts limit 1;
+  exception when insufficient_privilege then
+    refused := true;
+  end;
+  if not refused then
+    raise exception 'FAIL: a logged-out visitor can read drafts';
+  end if;
+end $$;
+
+reset role;
 
 -- Only reached if every check above passed.
 select 'ALL CHECKS PASSED' as result;
