@@ -952,7 +952,7 @@ The owner wants to focus on the website for now; the apps wait until there is a 
 
 Order: two small pages first, then the editor changes (scrolling, then citations from smallest to largest), then saving drafts, the only one that needs a database change.
 
-- [ ] **41.1 Support page**
+- [x] **41.1 Support page**
   A "Support" page, linked at the bottom of every page (the footer), that links to the owner's Buy Me a Coffee page (the same address as the donation note). Hidden inside the phone apps, like the donation note (store rules on payment links).
   Done when: the page exists, the footer links to it, it isn't shown in the apps, and the checks pass.
 
