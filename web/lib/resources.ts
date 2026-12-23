@@ -1,28 +1,24 @@
 /**
- * Outside practice websites listed on /resources (41.2). Add one entry per site the owner
- * has chosen; the page and its footer link stay hidden while the list is empty.
- * Only list sites that are free to use; say in `note` if one needs an account.
+ * LibreMedicine's own practice tools, listed on /resources (41.2, 43.1). The owner wants
+ * tools built into the site rather than links to other websites. Each tool lives at
+ * /resources/<slug>; add an entry here (and its path in lib/auth/public-paths.ts) when
+ * one is ready. The page and its footer link stay hidden while the list is empty.
  */
 export type Resource = {
-  /** What it practises, e.g. "Arterial blood gases (ABG)". Used as the heading. */
-  topic: string;
-  /** The site's own name, used as the link text. */
-  name: string;
-  /** Full address, https only. */
-  url: string;
+  /** The address under /resources, e.g. "abg". */
+  slug: string;
+  /** Used as the link text and heading. */
+  title: string;
   /** One sentence on what it offers. */
   description: string;
-  /** Optional, e.g. "Needs a free account." */
-  note?: string;
 };
 
 export const RESOURCES: Resource[] = [
   {
-    topic: "Arterial blood gases (ABG)",
-    name: "Loyola University Chicago: ABG interpretation",
-    url: "https://www.stritch.luc.edu/lumen/meded/medicine/skills/abg/intro.htm",
+    slug: "abg",
+    title: "Arterial blood gases (ABG)",
     description:
-      "A free step-by-step lesson on reading an arterial blood gas (ventilation, oxygenation and oxygen transport), with worked cases.",
+      "Practise reading made-up gases, or type one in and have it worked through step by step: pH, the primary problem, compensation, the anion gap and oxygen.",
   },
 ];
 
@@ -31,11 +27,5 @@ export function hasResources(list: Resource[] = RESOURCES): boolean {
   return list.length > 0;
 }
 
-/** Only https addresses are allowed, so a typo can't turn into a javascript: or http link. */
-export function isSafeResourceUrl(url: string): boolean {
-  try {
-    return new URL(url).protocol === "https:";
-  } catch {
-    return false;
-  }
-}
+/** The tool's address. */
+export const resourceHref = (r: Resource) => `/resources/${r.slug}`;

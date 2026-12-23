@@ -1023,6 +1023,33 @@ Order: the two quick fixes first, then the exam choice (needs a database change 
 - [x] **42.7 Check everything and add follow-ups**
   Run every check (validator, pytest, lint, type-check, tests, build, a11y), update docs/STATUS.md, remind the owner about migrations to run, and add any follow-ups as new `- [ ]` tasks. Then tick this task.
 
+## Phase 43: Our own practice tools, and edit history colours (owner, 23 Dec 2026)
+
+The owner clarified 41.2: the Resources page should hold LibreMedicine's own small practice tools (applets) for ABG, APGAR and Bishop's score, not links to other websites. ABG first.
+
+- [x] **43.1 ABG tool**
+  An arterial blood gas tool at /resources/abg, in place of the outside link: practise on made-up gases (scenario, values, choose what it shows, then a step-by-step explanation) and interpret a gas you type in (pH, primary problem, compensation, anion gap and delta ratio, oxygen). kPa or mmHg. Marked as a draft awaiting clinical review.
+  Done when: both parts work, every practice case's answer matches its worked explanation (tested), it's public and in the sitemap and accessibility check, and the checks pass.
+
+- [ ] **43.2 APGAR score tool**
+  A tool at /resources/apgar: practise scoring a newborn from a short description (the five signs, 0 to 2 each), and a scorer that adds up the five signs and says what the total means. Same layout as the ABG tool; draft awaiting clinical review.
+  Done when: both parts work, practice answers match the scoring (tested), it's listed on Resources, and the checks pass.
+
+- [ ] **43.3 Bishop's score tool**
+  A tool at /resources/bishop: practise scoring a cervix from a description (dilatation, length or effacement, station, consistency, position), and a scorer that totals them and says what the score means for induction. Same layout as the ABG tool; draft awaiting clinical review.
+  Done when: both parts work, practice answers match the scoring (tested), it's listed on Resources, and the checks pass.
+
+- [ ] **43.4 Brighter added and removed text in edit history**
+  In "What changed" on a question's edit history, the red and green highlights for removed and added text are too faint to see well, at least in dark mode (owner, 23 Dec 2026). Make them clearly visible in light and dark, keeping text contrast high enough and not relying on colour alone.
+  Done when: the highlights are easy to see in both themes, text contrast passes, and the checks pass.
+
+- [ ] **43.5 Accessibility check of the tools after answering**
+  The accessibility check only looks at each tool's first screen. Add a step that starts a practice case, answers it and checks the explanation screen too (ABG, then APGAR and Bishop's once they exist).
+  Done when: the check covers the answered screen of each tool and finds no serious issues.
+
+- [ ] **43.6 Check everything and add follow-ups**
+  Run every check (validator, pytest, lint, type-check, tests, build, a11y), update docs/STATUS.md, remind the owner about migrations to run, and add any follow-ups as new `- [ ]` tasks. Then tick this task.
+
 ## Parked (not active: do not start these)
 
 When you are ready for the next stage, change a bullet to `- [ ]`.
