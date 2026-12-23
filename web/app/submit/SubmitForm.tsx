@@ -13,6 +13,7 @@ import {
   ANONYMOUS,
   buildReferences,
   citationsAsSaved,
+  MAX_QUOTE_LENGTH,
   submissionProblems,
   type SubmissionInput,
 } from "@/lib/submissions/build";
@@ -36,7 +37,7 @@ const CONFIRMATION =
 
 const MAX_REFERENCES = 5;
 
-const emptyReference = { title: "", publisher: "", year: "", url: "" };
+const emptyReference = { title: "", publisher: "", year: "", url: "", quote: "" };
 
 export function SubmitForm({
   tagCounts,
@@ -426,6 +427,22 @@ export function SubmitForm({
                     Link <span className="muted small">(optional, https://)</span>
                   </span>
                   <input type="url" value={r.url} onChange={(e) => setReference(i, "url", e.target.value)} />
+                </label>
+                {/* 41.5: the exact words from the source, so readers can check the claim. */}
+                <label className="field reference-quote-input">
+                  <span>
+                    Sentence being cited <span className="muted small">(optional)</span>
+                  </span>
+                  <textarea
+                    rows={2}
+                    maxLength={MAX_QUOTE_LENGTH}
+                    value={r.quote ?? ""}
+                    onChange={(e) => setReference(i, "quote", e.target.value)}
+                    aria-describedby={`reference-quote-help-${i + 1}`}
+                  />
+                  <span className="muted small" id={`reference-quote-help-${i + 1}`}>
+                    Paste the exact words from the source that back up the claim. Readers see them under the reference.
+                  </span>
                 </label>
                 {input.references.length > 1 && (
                   <button

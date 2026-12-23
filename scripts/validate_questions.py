@@ -10,7 +10,7 @@ schema/question.schema.json plus extra rules the schema cannot express:
   - answer is one of the option letters
   - original_work is true
   - an empty references list requires the needs-reference tag
-  - each reference has a title or a url (publisher and year are optional)
+  - each reference has a title or a url (publisher, year and quote are optional)
   - an image has its credit: source, author, licence (CC-BY-SA-4.0 for own work),
     a source_url for someone else's image, and the patient-privacy confirmation
   - an image's repository copy (image.file, written by export-questions) exists

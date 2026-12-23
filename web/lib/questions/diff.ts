@@ -103,7 +103,8 @@ function tidy(segments: DiffSegment[]): DiffSegment[] {
 }
 
 function referenceText(r: Question["references"][number]): string {
-  return [r.title, r.publisher, r.year === undefined ? undefined : String(r.year), r.url].filter(Boolean).join(", ");
+  const parts = [r.title, r.publisher, r.year === undefined ? undefined : String(r.year), r.url].filter(Boolean).join(", ");
+  return r.quote ? `${parts}, quoting “${r.quote}”` : parts;
 }
 
 /** The parts of a question compared, as labelled plain text. Empty parts are left out. */

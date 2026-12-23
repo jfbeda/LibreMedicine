@@ -6,12 +6,16 @@ export type OptionLetter = "A" | "B" | "C" | "D" | "E";
 
 export type QuestionStatus = "draft-needs-clinical-review" | "reviewed";
 
-/** A reference needs a title or a url; publisher and year are optional (task 19.3). */
+/**
+ * A reference needs a title or a url; publisher and year are optional (task 19.3).
+ * `quote` is the exact sentence from the source that supports the claim (41.5), optional.
+ */
 export type Reference = {
   title?: string;
   publisher?: string;
   year?: number;
   url?: string;
+  quote?: string;
 };
 
 export type Question = {

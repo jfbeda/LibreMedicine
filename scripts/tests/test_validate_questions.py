@@ -82,6 +82,15 @@ def _with_references(tmp_path: Path, refs_yaml: str) -> list[str]:
     return errors_for(qdir)
 
 
+def test_reference_quote_is_optional_and_checked(tmp_path):
+    """The sentence being cited is optional and must not be blank (task 41.5)."""
+    assert _with_references(tmp_path, "  - title: Example guideline\n    quote: Give it first.") == []
+    blank = tmp_path / "blank"
+    blank.mkdir()
+    assert _with_references(blank, "  - title: Example guideline\n    quote: \"  \"") != []
+
+
+
 def test_reference_with_only_a_title_or_only_a_link_is_valid(tmp_path):
     """Title and publisher are optional (task 19.3); a title or a url is enough."""
     assert _with_references(tmp_path, "  - title: Example guideline\n  - url: https://example.org/guide") == []

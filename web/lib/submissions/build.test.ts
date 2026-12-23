@@ -126,7 +126,7 @@ describe("optional reference title and publisher (19.3)", () => {
   it("round-trips a link-only reference through the edit form", () => {
     const q = buildQuestion(valid({ references: [ref({ url: "https://example.org/guide" })] }), "respiratory-abc123");
     const back = questionToInput(q);
-    expect(back.references).toEqual([ref({ url: "https://example.org/guide" })]);
+    expect(back.references).toEqual([ref({ url: "https://example.org/guide", quote: "" })]);
     expect(buildQuestion({ ...back, originalWork: true }, q.id)).toEqual(q);
   });
 });
@@ -493,5 +493,38 @@ describe("citations (26.6)", () => {
   it("round-trips through the edit form unchanged", () => {
     const q = buildQuestion(valid({ explanation: "X \\cite{1}.", references: [ref("One")] }), "x-1");
     expect(buildQuestion(questionToInput(q), "x-1")).toEqual(q);
+  });
+});
+
+describe("the sentence being cited (41.5)", () => {
+  const ref = (r: Partial<SubmissionInput["references"][number]>) => ({ title: "", publisher: "", year: "", url: "", ...r });
+  let validate: ValidateFunction;
+  beforeAll(async () => {
+    validate = await loadQuestionValidator();
+  });
+
+  it("is stored tidied (one line, trimmed), passes the schema and comes back in the editor", () => {
+    const input = valid({
+      references: [ref({ title: "Some guideline", quote: "  Give adrenaline\nfirst.  " })],
+    });
+    expect(submissionProblems(input)).toEqual([]);
+    const q = buildQuestion(input, "respiratory-abc123");
+    expect(q.references).toEqual([{ title: "Some guideline", quote: "Give adrenaline first." }]);
+    expect(schemaProblems(q, validate)).toEqual([]);
+    expect(questionToInput(q).references[0].quote).toBe("Give adrenaline first.");
+  });
+
+  it("is left out when empty", () => {
+    const q = buildQuestion(valid({ references: [ref({ title: "T", quote: "   " })] }), "respiratory-abc123");
+    expect(q.references).toEqual([{ title: "T" }]);
+  });
+
+  it("still needs a title or a link, and isn't too long", () => {
+    expect(submissionProblems(valid({ references: [ref({ quote: "A sentence." })] }))).toContain(
+      "Each reference needs a title or a link.",
+    );
+    expect(submissionProblems(valid({ references: [ref({ title: "T", quote: "x".repeat(1001) })] })).join(" ")).toMatch(
+      /up to 1000 characters/,
+    );
   });
 });

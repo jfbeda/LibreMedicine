@@ -28,7 +28,8 @@ export type SubmissionInput = {
    * carried through when editing a question that already has one, so its value is kept.
    */
   difficulty?: string;
-  references: { title: string; publisher: string; year: string; url: string }[];
+  /** `quote`: the sentence being cited (41.5), optional so older callers needn't send it. */
+  references: { title: string; publisher: string; year: string; url: string; quote?: string }[];
   needsReference: boolean;
   /** Optional image (uploaded to storage first) with its description, credit and confirmations (21.3). */
   image?: ImageInput | null;
@@ -98,13 +99,15 @@ export function submissionProblems(input: SubmissionInput): string[] {
 
   // A completely empty row is ignored. Anything else needs a title or a link (task 19.3).
   const refs = input.references.filter(
-    (r) => r.title.trim() || r.publisher.trim() || r.year.trim() || r.url.trim(),
+    (r) => r.title.trim() || r.publisher.trim() || r.year.trim() || r.url.trim() || (r.quote ?? "").trim(),
   );
   if (refs.some((r) => !r.title.trim() && !r.url.trim())) problems.push("Each reference needs a title or a link.");
   if (refs.some((r) => r.url.trim() && !/^https:\/\/\S+$/.test(r.url.trim())))
     problems.push("Reference links must start with https://.");
   if (refs.some((r) => r.year.trim() && !/^(19|20|21)\d\d$/.test(r.year.trim())))
     problems.push("Reference years must be four digits.");
+  if (refs.some((r) => (r.quote ?? "").trim().length > MAX_QUOTE_LENGTH))
+    problems.push(`A sentence being cited can be up to ${MAX_QUOTE_LENGTH} characters: quote just the part that supports the claim.`);
   if (refs.length === 0 && !input.needsReference) {
     problems.push("Add at least one reference, or tick “I can't add a reference yet”.");
   }
@@ -119,6 +122,14 @@ export function submissionProblems(input: SubmissionInput): string[] {
   }
   if (!input.originalWork) problems.push("Confirm that this question is your own original work.");
   return problems;
+}
+
+/** The longest sentence being cited (41.5): a sentence or two, not a passage. */
+export const MAX_QUOTE_LENGTH = 1000;
+
+/** A pasted quote, trimmed, with line breaks and runs of spaces made single spaces (PDFs break lines mid-sentence). */
+function quoteText(quote: string | undefined): string {
+  return (quote ?? "").replace(/\s+/g, " ").trim();
 }
 
 /** A reference row counts once it has a title or a link (the same rule as buildReferences). */
@@ -189,6 +200,7 @@ export function buildReferences(rows: SubmissionInput["references"]): Reference[
       ...(r.publisher.trim() ? { publisher: r.publisher.trim() } : {}),
       ...(r.year.trim() ? { year: Number(r.year.trim()) } : {}),
       ...(r.url.trim() ? { url: r.url.trim() } : {}),
+      ...(quoteText(r.quote) ? { quote: quoteText(r.quote) } : {}),
     }));
 }
 
@@ -265,8 +277,9 @@ export function questionToInput(stored: Question): SubmissionInput {
             publisher: r.publisher ?? "",
             year: r.year ? String(r.year) : "",
             url: r.url ?? "",
+            quote: r.quote ?? "",
           }))
-        : [{ title: "", publisher: "", year: "", url: "" }],
+        : [{ title: "", publisher: "", year: "", url: "", quote: "" }],
     needsReference: q.references.length === 0,
     image: q.image ? imageToInput(q.image) : null,
     credit: q.author === ANONYMOUS ? "anonymous" : "username",

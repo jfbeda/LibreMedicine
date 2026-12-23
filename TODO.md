@@ -968,7 +968,7 @@ Order: two small pages first, then the editor changes (scrolling, then citations
   Writing `\cite{?}` in a question shows a "[citation needed]" mark in the text, as on Wikipedia, so a writer can flag a claim that still needs a source.
   Done when: `\cite{?}` shows "[citation needed]" in the preview and on the question page, the validator and the form accept it, and the checks pass.
 
-- [ ] **41.5 The sentence being cited**
+- [x] **41.5 The sentence being cited**
   A citation can carry the exact sentence from the source that supports the claim, so readers can check it.
   Done when: a writer can add the sentence to a citation in the editor, readers can see it, it's saved and exported with the question, and the checks pass.
 
