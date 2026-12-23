@@ -36,7 +36,20 @@ export const NORMAL = {
   pao2Low: 75,
   /** Respiratory failure: PaO2 under 8 kPa. */
   pao2Failure: 60,
+  /** Sodium and chloride, shown beside practice values (44.2). Labs differ a little. */
+  na: [135, 145],
+  cl: [95, 108],
 } as const;
+
+/** The reference range shown in brackets beside a value (44.2), in the chosen unit. */
+export function referenceRange(value: "pH" | "paco2" | "hco3" | "na" | "cl", unit: PressureUnit): string {
+  if (value === "paco2") {
+    const [low, high] = NORMAL.paco2.map((v) => formatPressure(v, unit).split(" ")[0]);
+    return `${low}–${high}`;
+  }
+  const [low, high] = NORMAL[value];
+  return value === "pH" ? `${low.toFixed(2)}–${high.toFixed(2)}` : `${low}–${high}`;
+}
 
 /** How far a measured value may sit from the expected compensation and still count as "as expected". */
 export const COMPENSATION_MARGIN = 2;
@@ -402,7 +415,7 @@ function addOxygen(result: AbgInterpretation, input: AbgInput, unit: PressureUni
 
 // ---------- Practice cases ----------
 
-export type AbgCase = { input: AbgInput; answer: AbgLabel; scenario: string };
+export type AbgCase = { input: AbgInput; answer: AbgLabel };
 
 /** The kinds of case practice makes, each with how to make its numbers (mmHg, mmol/L). */
 const MAKERS: { label: AbgLabel; make: (r: () => number) => { paco2: number; hco3: number } }[] = [
@@ -479,23 +492,6 @@ const MAKERS: { label: AbgLabel; make: (r: () => number) => { paco2: number; hco
   },
 ];
 
-const SCENARIOS: Partial<Record<AbgLabel, string[]>> = {
-  normal: ["A healthy volunteer having a routine sample taken for teaching."],
-  "metabolic-acidosis": [
-    "A 19-year-old with type 1 diabetes, vomiting and breathing deeply.",
-    "A 70-year-old with severe diarrhoea for five days.",
-    "A 55-year-old in septic shock.",
-  ],
-  "metabolic-alkalosis": ["A 30-year-old who has been vomiting for several days.", "A 75-year-old recently started on a loop diuretic."],
-  "respiratory-acidosis-acute": ["A 22-year-old found drowsy after an opioid overdose.", "A 60-year-old just after a long anaesthetic, slow to wake."],
-  "respiratory-acidosis-chronic": ["A 68-year-old with long-standing severe COPD, seen in clinic and well."],
-  "respiratory-alkalosis-acute": ["A 25-year-old having a panic attack.", "A 40-year-old with sudden chest pain and breathlessness."],
-  "respiratory-alkalosis-chronic": ["A 35-year-old who has lived at high altitude for several months."],
-  "mixed-metabolic-acidosis-respiratory-acidosis": ["A 65-year-old brought in after a cardiac arrest."],
-  "mixed-metabolic-acidosis-respiratory-alkalosis": ["A 45-year-old who took a large overdose of aspirin some hours ago."],
-  "mixed-metabolic-alkalosis-respiratory-acidosis": ["A 72-year-old with COPD, now on high-dose diuretics for heart failure."],
-  "mixed-metabolic-alkalosis-respiratory-alkalosis": ["A 50-year-old with liver cirrhosis who has been vomiting."],
-};
 
 
 /**
@@ -511,16 +507,18 @@ export function makeAbgCase(seed: number, unit: PressureUnit = "kPa", only?: Abg
     const paco2 = unit === "kPa" ? toMmHg(Math.round(fromMmHg(raw.paco2, "kPa") * 10) / 10, "kPa") : Math.round(raw.paco2);
     const hco3 = Math.round(raw.hco3 * 10) / 10;
     const pH = Math.round(hendersonPH(hco3, paco2) * 100) / 100;
-    const na = Math.round(between(r, 134, 145));
+    const na = Math.round(between(r, 135, 145));
     const isMetAcid = maker.label === "metabolic-acidosis" || maker.label.startsWith("mixed-metabolic-acidosis");
     const gap = isMetAcid && r() < 0.6 ? Math.round(between(r, 18, 30)) : Math.round(between(r, 8, 12));
     const input: AbgInput = { pH, paco2, hco3, na, cl: Math.round(na - hco3 - gap) };
-    if (interpretAbg(input, unit).label === maker.label) {
-      return { input, answer: maker.label, scenario: pick(r, SCENARIOS[maker.label] ?? [""]) };
+    // A normal gas also has its sodium and chloride inside their ranges (44.2).
+    const tidy = maker.label !== "normal" || (input.cl! >= NORMAL.cl[0] && input.cl! <= NORMAL.cl[1]);
+    if (tidy && interpretAbg(input, unit).label === maker.label) {
+      return { input, answer: maker.label };
     }
   }
   // Practically unreachable (the tests check every kind); fall back to a plain normal gas.
-  return { input: { pH: 7.4, paco2: 40, hco3: 24, na: 140, cl: 106 }, answer: "normal", scenario: SCENARIOS.normal![0] };
+  return { input: { pH: 7.4, paco2: 40, hco3: 24, na: 140, cl: 104 }, answer: "normal" };
 }
 
 /** A number typed into a box, or undefined if the box was left empty. NaN means unreadable. */

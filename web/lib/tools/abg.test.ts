@@ -8,7 +8,9 @@ import {
   hendersonPH,
   interpretAbg,
   makeAbgCase,
+  NORMAL,
   parseNumberField,
+  referenceRange,
   toMmHg,
   type AbgInput,
 } from "./abg";
@@ -102,9 +104,27 @@ describe("ABG practice cases (43.1)", () => {
         const c = makeAbgCase(seed * 7919, unit, label);
         expect(c.answer).toBe(label);
         expect(interpretAbg(c.input, unit).label).toBe(label);
-        expect(c.scenario).not.toBe("");
       }
     }
+  });
+
+  it("keeps a normal gas's sodium and chloride inside their ranges (44.2)", () => {
+    for (let seed = 1; seed <= 100; seed++) {
+      const { input } = makeAbgCase(seed * 31, "kPa", "normal");
+      expect(input.na).toBeGreaterThanOrEqual(NORMAL.na[0]);
+      expect(input.na).toBeLessThanOrEqual(NORMAL.na[1]);
+      expect(input.cl).toBeGreaterThanOrEqual(NORMAL.cl[0]);
+      expect(input.cl).toBeLessThanOrEqual(NORMAL.cl[1]);
+    }
+  });
+
+  it("gives reference ranges in the chosen unit (44.2)", () => {
+    expect(referenceRange("pH", "kPa")).toBe("7.35–7.45");
+    expect(referenceRange("paco2", "kPa")).toBe("4.7–6.0");
+    expect(referenceRange("paco2", "mmHg")).toBe("35–45");
+    expect(referenceRange("hco3", "mmHg")).toBe("22–26");
+    expect(referenceRange("na", "kPa")).toBe("135–145");
+    expect(referenceRange("cl", "kPa")).toBe("95–108");
   });
 
   it("is the same case for the same seed, and varies between seeds", () => {

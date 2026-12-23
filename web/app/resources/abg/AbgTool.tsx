@@ -10,6 +10,7 @@ import {
   interpretAbg,
   makeAbgCase,
   parseNumberField,
+  referenceRange,
   toMmHg,
   type AbgCase,
   type AbgInput,
@@ -49,21 +50,25 @@ function UnitChoice({ unit, onChange }: { unit: PressureUnit; onChange: (u: Pres
   );
 }
 
+/** The gas, each value with its reference range in brackets (44.2). */
 function GasTable({ input, unit }: { input: AbgInput; unit: PressureUnit }) {
-  const rows: [string, string][] = [
-    ["pH", input.pH.toFixed(2)],
-    ["PaCO2", formatPressure(input.paco2, unit)],
-    ["HCO3", `${input.hco3.toFixed(1)} mmol/L`],
+  const rows: [string, string, string][] = [
+    ["pH", input.pH.toFixed(2), referenceRange("pH", unit)],
+    ["PaCO2", formatPressure(input.paco2, unit), referenceRange("paco2", unit)],
+    ["HCO3", `${input.hco3.toFixed(1)} mmol/L`, referenceRange("hco3", unit)],
   ];
-  if (input.na !== undefined) rows.push(["Na", `${input.na} mmol/L`]);
-  if (input.cl !== undefined) rows.push(["Cl", `${input.cl} mmol/L`]);
+  if (input.na !== undefined) rows.push(["Na", `${input.na} mmol/L`, referenceRange("na", unit)]);
+  if (input.cl !== undefined) rows.push(["Cl", `${input.cl} mmol/L`, referenceRange("cl", unit)]);
   return (
     <table className="tool-table">
+      <caption className="visually-hidden">Gas values, with reference ranges in brackets</caption>
       <tbody>
-        {rows.map(([name, value]) => (
+        {rows.map(([name, value, range]) => (
           <tr key={name}>
             <th scope="row">{name}</th>
-            <td>{value}</td>
+            <td>
+              {value} <span className="muted">({range})</span>
+            </td>
           </tr>
         ))}
       </tbody>
@@ -97,7 +102,7 @@ function Practise({ unit }: { unit: PressureUnit }) {
   if (!current) {
     return (
       <div className="stack">
-        <p>You&apos;ll see a short scenario and a gas. Choose what it shows, then see it worked through step by step.</p>
+        <p>You&apos;ll see a made-up gas, with reference ranges in brackets. Choose what it shows, then see it worked through step by step.</p>
         <p>
           <button type="button" className="button button-large" onClick={next}>
             Start practising
@@ -116,7 +121,6 @@ function Practise({ unit }: { unit: PressureUnit }) {
       <h2 ref={heading} tabIndex={-1}>
         Case
       </h2>
-      <p>{current.scenario}</p>
       <GasTable input={current.input} unit={unit} />
       <fieldset disabled={checked}>
         <legend>What does this gas show?</legend>

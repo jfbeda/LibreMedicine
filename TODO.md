@@ -1056,7 +1056,7 @@ The owner clarified 41.2: the Resources page should hold LibreMedicine's own sma
   In the practice part of the APGAR and Bishop's tools, the answer is a number box (APGAR 0 to 10, Bishop's 0 to 13) instead of a row of options. Out-of-range or non-number entries get a clear message, not an error.
   Done when: both tools take a typed answer, mark it right or wrong as before, the tests and accessibility check (answered screen) pass.
 
-- [ ] **44.2 ABG practice: values only, with reference ranges**
+- [x] **44.2 ABG practice: values only, with reference ranges**
   Drop the short patient story (e.g. "A 50-year-old with liver cirrhosis who has been vomiting.") from ABG practice cases and show just the generated values. Show the reference range in brackets beside every value in the table, in the chosen unit.
   Done when: practice cases show no story, every value has its range beside it (kPa and mmHg), answers still match the explanations (tested), and the checks pass.
 
