@@ -1,6 +1,6 @@
 /**
  * Citations in explanation text (26.6): `\cite{1}` points at reference 1 in the
- * question's numbered reference list, `\cite{1,3}` at references 1 and 3. On screen
+ * question's numbered reference list, `\cite{1, 3}` (or `\cite{1,3}`) at references 1 and 3. On screen
  * they read "[1]" and "[1, 3]", each number a link to its reference. As in LaTeX, an
  * optional note such as a page goes in square brackets: `\cite[p. 3]{1}` reads "[1, p. 3]"
  * (37.2). Works alongside the \correct / \answerX placeholders (placeholders.ts), which
@@ -82,7 +82,7 @@ export function citationProblems(text: string, referenceCount: number, where = "
     if (new RegExp(`^${NEEDED.source}$`).test(token)) continue;
     if (!new RegExp(`^${CITE.source}$`).test(token)) {
       problems.add(
-        `${where} has “${token}”, which isn't a citation. Write \\cite{1}, \\cite{1,3} for several, \\cite[p. 3]{1} to add a page, or \\cite{?} for “citation needed”.`,
+        `${where} has “${token}”, which isn't a citation. Write \\cite{1}, \\cite{1, 3} for several, \\cite[p. 3]{1} to add a page, or \\cite{?} for “citation needed”.`,
       );
       continue;
     }
@@ -112,7 +112,9 @@ export function renumberCitations(text: string, mapping: Map<number, number | nu
       const to = mapping.has(n) ? mapping.get(n) : n;
       return to == null ? [] : [to];
     });
-    return kept.length ? `\\cite${note === undefined ? "" : `[${note}]`}{${kept.join(",")}}` : CITATION_NEEDED;
+    // Keep the writer's spacing: \cite{1, 3} stays spaced, as LaTeX allows either (41.9).
+    const separator = /,\s/.test(list) ? ", " : ",";
+    return kept.length ? `\\cite${note === undefined ? "" : `[${note}]`}{${kept.join(separator)}}` : CITATION_NEEDED;
   });
 }
 

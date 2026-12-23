@@ -157,3 +157,15 @@ describe("citation needed, \\cite{?} (41.4)", () => {
     expect(renumberCitations("\\cite{?} \\cite{3}", removalMapping(1, 3))).toBe("\\cite{?} \\cite{2}");
   });
 });
+
+describe("\\cite{1, 3} with a space, as in LaTeX (41.9)", () => {
+  it("is read, checked and labelled like \\cite{1,3}", () => {
+    expect(splitCitations("x \\cite{1, 3}")[1]).toEqual({ kind: "cite", numbers: [1, 3] });
+    expect(citationProblems("x \\cite{1, 3} and \\cite[p. 2]{2, 3}", 3)).toEqual([]);
+    expect(citationLabel({ numbers: [1, 3] })).toBe("[1, 3]");
+  });
+
+  it("keeps the writer's spacing when renumbering", () => {
+    expect(renumberCitations("\\cite{1, 3} \\cite{1,3}", removalMapping(2, 3))).toBe("\\cite{1, 2} \\cite{1,2}");
+  });
+});

@@ -984,7 +984,7 @@ Order: two small pages first, then the editor changes (scrolling, then citations
   Remove the cap of 5 references per question (owner, 23 Dec 2026). Keep a generous technical ceiling so the form and database can't be abused.
   Done when: a question can have more than 5 references in the editor, BibTeX paste and drafts, citations number correctly past 5, and the checks pass.
 
-- [ ] **41.9 `\cite{1, 3}` with a space, as in LaTeX**
+- [x] **41.9 `\cite{1, 3}` with a space, as in LaTeX**
   Citing several references as `\cite{1, 3}` (with spaces after commas, as LaTeX allows) works everywhere and the help text shows it (owner, 23 Dec 2026).
   Done when: `\cite{1, 3}` is accepted by the editor, the validator and the question page, the help text shows that form, and the checks pass.
 

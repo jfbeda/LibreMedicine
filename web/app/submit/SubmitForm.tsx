@@ -392,7 +392,7 @@ export function SubmitForm({
             The key point students should take away. You can leave it empty if you&apos;ve said why each wrong option
             is wrong in the boxes above. Because letters can change, write <code>\correct</code> for the correct answer and <code>\answer1</code> to{" "}
             <code>\answer5</code> for an option, using the box numbers above, here and in the option boxes. Students see
-            the right letter. Cite a reference with <code>{"\\cite{1}"}</code>, or <code>{"\\cite{1,3}"}</code> for several, using
+            the right letter. Cite a reference with <code>{"\\cite{1}"}</code>, or <code>{"\\cite{1, 3}"}</code> for several, using
             the reference numbers below; students see a linked [1]. Add a page with <code>{"\\cite[p. 3]{1}"}</code>,
             which shows as [1, p. 3]. Write <code>{"\\cite{?}"}</code> after a claim that still needs a source: it
             shows as [citation needed].

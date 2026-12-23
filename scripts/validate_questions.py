@@ -22,7 +22,7 @@ schema/question.schema.json plus extra rules the schema cannot express:
     point to options that exist
   - option_explanations (optional, one reason per option) only use letters that
     are options, and their placeholders are valid too
-  - citations (\cite{1}, \cite{1,3}, \cite[p. 3]{1}, and \cite{?} for "citation needed") in explanation and option_explanations are
+  - citations (\cite{1}, \cite{1, 3}, \cite[p. 3]{1}, and \cite{?} for "citation needed") in explanation and option_explanations are
     well-formed and point to references that exist
 
 Usage:
@@ -90,7 +90,7 @@ def citation_errors(text: str, reference_count: int, field: str = "explanation")
         if not match:
             errors.append(
                 f"{field} has '{token}', which is not a citation "
-                "(use \\cite{1}, \\cite{1,3}, \\cite[p. 3]{1} or \\cite{?} for citation needed)"
+                "(use \\cite{1}, \\cite{1, 3}, \\cite[p. 3]{1} or \\cite{?} for citation needed)"
             )
             continue
         for n in (int(x) for x in match.group(2).split(",")):
