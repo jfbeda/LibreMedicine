@@ -1000,7 +1000,7 @@ Order: the two quick fixes first, then the exam choice (needs a database change 
   Remove the "Show how others answered (may hint at the answer)" link that 39.6 added above a question already answered before. The owner doesn't want it while answering. The bars still show after answering, as before.
   Done when: the link is gone, the bars still appear after each answer, and the checks pass.
 
-- [ ] **42.2 More space between "Incognito mode" and the question count**
+- [x] **42.2 More space between "Incognito mode" and the question count**
   On the Practise page, the "Incognito mode" tick box sits too close to the "number of questions" dropdown.
   Done when: there's clear space between them on phone and desktop, and the checks pass.
 

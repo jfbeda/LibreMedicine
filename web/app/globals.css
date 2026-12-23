@@ -1456,6 +1456,11 @@ label.option:hover {
   margin: 0 0 0.5rem;
 }
 
+/* 42.2: the Incognito and Exam mode tick boxes, set apart from the dropdowns above them. */
+.practice-form .session-toggle {
+  margin-top: 1.25rem;
+}
+
 .checkbox-grid {
   display: grid;
   gap: 0.5rem 1rem;

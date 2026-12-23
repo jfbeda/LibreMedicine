@@ -279,7 +279,7 @@ export function PracticeForm({
             </select>
           </label>
         </div>
-        <label className="row">
+        <label className="row session-toggle">
           <input type="checkbox" name="incognito" aria-describedby="incognito-note" />
           <span>Incognito mode</span>
         </label>
@@ -288,7 +288,7 @@ export function PracticeForm({
           scores. Comments and ratings still work. Good for letting a friend use your account without changing your
           scores.
         </p>
-        <label className="row">
+        <label className="row session-toggle">
           <input type="checkbox" name="exam" aria-describedby="exam-note" />
           <span>Exam mode</span>
         </label>
