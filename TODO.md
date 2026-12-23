@@ -1012,7 +1012,7 @@ Order: the two quick fixes first, then the exam choice (needs a database change 
   After "Start questions", "Choosing questions" takes a while. Choose and show the first question quickly, and choose the rest in the background while the person reads it.
   Done when: the first question appears noticeably sooner (measured before and after), the session still has the right questions in the right order, and the checks pass.
 
-- [ ] **42.5 Keyboard shortcuts in exam mode**
+- [x] **42.5 Keyboard shortcuts in exam mode**
   A to E (choose an option) and Enter don't work in exam mode (owner, 23 Dec 2026). Make them work there as on question pages, following the same keyboard shortcut setting; Enter goes to the next question, since nothing is marked until the end.
   Done when: A to E choose and Enter moves on in exam mode, they don't fire while typing in a box or when the setting is off, F still flags, and the checks pass.
 

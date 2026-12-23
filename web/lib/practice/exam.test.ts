@@ -6,6 +6,7 @@ import {
   expectedMean,
   expectedScoreCurve,
   formatDuration,
+  examShortcutFor,
   isFlagShortcut,
   parseExamFlags,
   parseExamChoices,
@@ -98,6 +99,25 @@ describe("flags for review (40.2)", () => {
     expect(isFlagShortcut(key("f", { tag: "textarea" }))).toBe(false);
     expect(isFlagShortcut(key("f", { tag: "body" }, { metaKey: true }))).toBe(false);
     expect(isFlagShortcut(key("g", { tag: "body" }))).toBe(false);
+  });
+
+  it("chooses with A to E and moves on with Enter (42.5)", () => {
+    const letters = ["A", "B", "C", "D"] as const;
+    const run = (k: string, target: { tag: string; type?: string }, extra = {}) =>
+      examShortcutFor(key(k, target, extra), [...letters]);
+    expect(run("b", { tag: "body" })).toEqual({ type: "select", letter: "B" });
+    expect(run("D", { tag: "input", type: "radio" })).toEqual({ type: "select", letter: "D" });
+    expect(run("e", { tag: "body" })).toBeNull();
+    expect(run("Enter", { tag: "body" })).toEqual({ type: "next" });
+    expect(run("Enter", { tag: "input", type: "radio" })).toEqual({ type: "next" });
+    expect(run("Enter", { tag: "button" })).toBeNull();
+    expect(run("Enter", { tag: "A" })).toBeNull();
+    expect(run("f", { tag: "body" })).toEqual({ type: "flag" });
+    expect(run("a", { tag: "input", type: "text" })).toBeNull();
+    expect(run("Enter", { tag: "textarea" })).toBeNull();
+    expect(run("a", { tag: "body" }, { ctrlKey: true })).toBeNull();
+    expect(run("Enter", { tag: "body" }, { altKey: true })).toBeNull();
+    expect(examShortcutFor({ key: "a", target: { tag: "div", isContentEditable: true } }, [...letters])).toBeNull();
   });
 
   it("keeps only flags for questions in the session, in order", () => {

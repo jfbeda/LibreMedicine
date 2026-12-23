@@ -11,7 +11,7 @@ import {
   NOT_ENOUGH_PEOPLE_NOTE,
   clockText,
   formatDuration,
-  isFlagShortcut,
+  examShortcutFor,
   parseExamChoices,
   parseExamFlags,
   parseExamResult,
@@ -26,6 +26,7 @@ import {
   subscribeExam,
 } from "@/lib/practice/exam-store";
 import { useShortcutsEnabled } from "@/lib/questions/shortcut-setting";
+import { letterRange } from "@/lib/questions/shortcuts";
 import type { OptionLetter } from "@/lib/questions/types";
 import { restartPractice } from "../actions";
 import { submitExam } from "./actions";
@@ -120,31 +121,45 @@ export function ExamRunner({
     [flagged, ids, startedAt],
   );
 
-  // F flags or unflags the question on screen (40.2), unless shortcuts are turned off (WCAG 2.1.4).
-  const currentId = questions[index]?.id;
+  // Keyboard shortcuts on the question on screen, unless turned off (WCAG 2.1.4): F flags or
+  // unflags it (40.2), A to E choose an option and Enter moves on (42.5). Re-attached on every
+  // render, like the question page's, so it always sees the current question and choices.
   const showingQuestion = !result && !checking;
   useEffect(() => {
-    if (!shortcutsOn || !showingQuestion || !currentId) return;
+    const current = questions[index];
+    if (!shortcutsOn || !showingQuestion || !current) return;
     function onKey(e: KeyboardEvent) {
       const t = e.target instanceof HTMLElement ? e.target : null;
-      const input = {
-        key: e.key,
-        ctrlKey: e.ctrlKey,
-        metaKey: e.metaKey,
-        altKey: e.altKey,
-        target: {
-          tag: t?.tagName ?? "",
-          type: t instanceof HTMLInputElement ? t.type : undefined,
-          isContentEditable: t?.isContentEditable,
+      const action = examShortcutFor(
+        {
+          key: e.key,
+          ctrlKey: e.ctrlKey,
+          metaKey: e.metaKey,
+          altKey: e.altKey,
+          target: {
+            tag: t?.tagName ?? "",
+            type: t instanceof HTMLInputElement ? t.type : undefined,
+            isContentEditable: t?.isContentEditable,
+          },
         },
-      };
-      if (!isFlagShortcut(input)) return;
+        current.options.map(([l]) => l),
+      );
+      if (!action) return;
       e.preventDefault();
-      toggleFlag(currentId!, index + 1);
+      if (action.type === "flag") toggleFlag(current.id, index + 1);
+      else if (action.type === "select") {
+        choose(action.letter);
+        // Focus the option too, so screen readers announce the choice.
+        document.querySelector<HTMLInputElement>(`input[name="exam-${current.id}"][value="${action.letter}"]`)?.focus();
+      } else if (index < questions.length - 1) go(index + 1);
+      else {
+        moved.current = true;
+        setChecking(true);
+      }
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [shortcutsOn, showingQuestion, currentId, index, toggleFlag]);
+  });
 
   if (result) return <ExamResults result={result} questions={questions} incognito={incognito} />;
 
@@ -344,7 +359,8 @@ export function ExamRunner({
         )}
         {!checking && shortcutsOn && (
           <p className="small muted shortcut-hint">
-            Tip: press F to flag a question for review. <Link href="/account#keyboard-shortcuts">Turn off</Link>
+            Tip: press {letterRange(q.options.map(([l]) => l))} to choose, Enter for the next question and F to flag
+            a question for review. <Link href="/account#keyboard-shortcuts">Turn off</Link>
           </p>
         )}
       </nav>

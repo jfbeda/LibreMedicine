@@ -162,6 +162,29 @@ export function isFlagShortcut(input: KeyInput): boolean {
   return true;
 }
 
+export type ExamShortcut = { type: "select"; letter: OptionLetter } | { type: "next" } | { type: "flag" };
+
+/**
+ * Exam mode's keyboard shortcuts (40.2, 42.5): A to E choose an option on screen, Enter
+ * moves to the next question (or the "Submit your exam?" screen after the last; nothing
+ * is marked until then), F flags. Nothing while typing in a box, and Enter is left to
+ * buttons and links, which already act on it.
+ */
+export function examShortcutFor(input: KeyInput, letters: OptionLetter[]): ExamShortcut | null {
+  if (isFlagShortcut(input)) return { type: "flag" };
+  if (input.ctrlKey || input.metaKey || input.altKey) return null;
+  const t = input.target;
+  const tag = t.tag.toLowerCase();
+  if (t.isContentEditable || tag === "textarea" || tag === "select") return null;
+  if (tag === "input" && TYPING_INPUTS.has((t.type ?? "").toLowerCase())) return null;
+  if (input.key === "Enter") return tag === "button" || tag === "a" || tag === "summary" ? null : { type: "next" };
+  if (input.key.length === 1) {
+    const letter = input.key.toUpperCase() as OptionLetter;
+    if (letters.includes(letter)) return { type: "select", letter };
+  }
+  return null;
+}
+
 /** The ids kept as flagged for a session: only ids in it, in session order. */
 export function parseExamFlags(raw: unknown, ids: string[]): string[] {
   if (!Array.isArray(raw)) return [];
