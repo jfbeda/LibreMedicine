@@ -1020,7 +1020,7 @@ Order: the two quick fixes first, then the exam choice (needs a database change 
   In exam mode the ⚑ sits too close to "Flag" (owner, 23 Dec 2026).
   Done when: there's a clear space between them wherever the flag shows, and the checks pass.
 
-- [ ] **42.7 Check everything and add follow-ups**
+- [x] **42.7 Check everything and add follow-ups**
   Run every check (validator, pytest, lint, type-check, tests, build, a11y), update docs/STATUS.md, remind the owner about migrations to run, and add any follow-ups as new `- [ ]` tasks. Then tick this task.
 
 ## Parked (not active: do not start these)
