@@ -28,6 +28,8 @@ import { QUESTION_IMAGE_ALT } from "@/lib/images/image";
 import { TagInput } from "./TagInput";
 import { editQuestion, submitQuestion } from "./actions";
 import { EditConflictNotice } from "./EditConflictNotice";
+import { BibtexPaste } from "./BibtexPaste";
+import { addToRows } from "@/lib/questions/bibtex";
 
 const EDIT_CONFIRMATION =
   "My changes are my own work, not copied or reworded from any question bank, textbook or past paper. I release them under the Creative Commons Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0).";
@@ -474,6 +476,13 @@ export function SubmitForm({
                 </button>
               </p>
             )}
+            <BibtexPaste
+              onImport={(found) => {
+                const result = addToRows(input.references, found, MAX_REFERENCES);
+                setInput((prev) => ({ ...prev, references: result.rows }));
+                return result;
+              }}
+            />
             <label className="row">
               <input
                 type="checkbox"

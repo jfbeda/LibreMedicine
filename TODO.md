@@ -972,7 +972,7 @@ Order: two small pages first, then the editor changes (scrolling, then citations
   A citation can carry the exact sentence from the source that supports the claim, so readers can check it.
   Done when: a writer can add the sentence to a citation in the editor, readers can see it, it's saved and exported with the question, and the checks pass.
 
-- [ ] **41.6 Paste BibTeX in the references section**
+- [x] **41.6 Paste BibTeX in the references section**
   An advanced option in the editor's references section: paste one or more BibTeX entries and they fill in the reference fields.
   Done when: pasting common BibTeX (article, book, website) fills the fields, anything it can't read is reported rather than lost, and the checks pass.
 

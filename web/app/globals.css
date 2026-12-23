@@ -814,6 +814,22 @@ ol.reference-list {
   flex: 1 1 100%;
 }
 
+/* "Advanced: paste BibTeX" under the references (41.6). */
+.bibtex-paste summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.bibtex-paste[open] summary {
+  margin-bottom: 0.5rem;
+}
+
+.bibtex-paste textarea {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9rem;
+}
+
 .reference-number {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
