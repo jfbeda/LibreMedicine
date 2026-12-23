@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { splitCitations } from "@/lib/questions/citations";
+import { CITATION_NEEDED_LABEL, splitCitations } from "@/lib/questions/citations";
 
 /**
  * Renders plain text from a question file: blank lines separate paragraphs.
@@ -7,7 +7,7 @@ import { splitCitations } from "@/lib/questions/citations";
  * also starts a new paragraph, so each option's explanation shows on its own.
  * With `referenceCount` (explanations only, 26.6), \cite{1} and \cite{1,3} show as
  * "[1]" and "[1, 3]", each number linking to that reference in the list below, and
- * \cite[p. 3]{1} as "[1, p. 3]".
+ * \cite[p. 3]{1} as "[1, p. 3]", and \cite{?} as "[citation needed]" (41.4).
  */
 export function Paragraphs({
   text,
@@ -39,6 +39,10 @@ function CitedText({ text, referenceCount }: { text: string; referenceCount: num
       {splitCitations(text).map((part, i) =>
         part.kind === "text" ? (
           <Fragment key={i}>{part.text}</Fragment>
+        ) : part.kind === "needed" ? (
+          <span key={i} className="cite cite-needed">
+            {CITATION_NEEDED_LABEL}
+          </span>
         ) : (
           <span key={i} className="cite">
             [

@@ -154,7 +154,7 @@ export function SubmitForm({
     setInput((prev) => ({ ...prev, options: { ...prev.options, [letter]: value } }));
   const setAnswer = (letter: OptionLetter) => setInput((prev) => ({ ...prev, answer: letter }));
   // Removing a reference renumbers later citations; citations of the removed one become
-  // \cite{?}, which is flagged until fixed, so nothing silently points at another source (26.6).
+  // \cite{?}, "[citation needed]" (41.4), so nothing silently points at another source (26.6).
   const [removedNote, setRemovedNote] = useState("");
   const removeReference = (i: number) => {
     const mapping = removalMapping(i + 1, input.references.length);
@@ -162,7 +162,7 @@ export function SubmitForm({
     const wasCited = texts.some((t) => citedNumbers(t ?? "").includes(i + 1));
     setRemovedNote(
       wasCited
-        ? `Reference ${i + 1} was cited, so those citations now read \\cite{?}. Change them to the right number or delete them.`
+        ? `Reference ${i + 1} was cited, so those citations now read \\cite{?} and show as [citation needed]. Change them to another reference's number if one supports the claim.`
         : `Reference ${i + 1} removed.${i + 1 < input.references.length ? " Citations of later references were renumbered." : ""}`,
     );
     setInput({
@@ -360,7 +360,8 @@ export function SubmitForm({
             <code>\answer5</code> for an option, using the box numbers above, here and in the option boxes. Students see
             the right letter. Cite a reference with <code>{"\\cite{1}"}</code>, or <code>{"\\cite{1,3}"}</code> for several, using
             the reference numbers below; students see a linked [1]. Add a page with <code>{"\\cite[p. 3]{1}"}</code>,
-            which shows as [1, p. 3].
+            which shows as [1, p. 3]. Write <code>{"\\cite{?}"}</code> after a claim that still needs a source: it
+            shows as [citation needed].
             {/* Only while there's a blank left (24.6): an existing explanation usually has none. */}
             {hasBlanks(input.explanation) && " Replace each ______ with your reasoning."}
           </p>

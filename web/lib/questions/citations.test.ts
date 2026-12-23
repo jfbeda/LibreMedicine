@@ -6,7 +6,7 @@ import {
   hasCitations,
   removalMapping,
   renumberCitations,
-  REMOVED_CITE,
+  CITATION_NEEDED,
   splitCitations,
 } from "./citations";
 import { fillPlaceholders } from "./placeholders";
@@ -53,10 +53,8 @@ describe("citationProblems", () => {
     expect(citationProblems(text, 3)[0]).toMatch(/isn't a citation/);
   });
 
-  it("names the box and flags removed references", () => {
-    expect(citationProblems(`See ${REMOVED_CITE}.`, 2, "Option 2's reason")[0]).toMatch(
-      /^Option 2's reason cites a reference you removed/,
-    );
+  it("names the box", () => {
+    expect(citationProblems("See \\cite{3}.", 2, "Option 2's reason")[0]).toMatch(/^Option 2's reason cites reference 3/);
   });
 
   it("doesn't mistake other commands for citations", () => {
@@ -67,7 +65,7 @@ describe("citationProblems", () => {
 describe("renumberCitations", () => {
   it("renumbers after removing a reference, without pointing anywhere new", () => {
     const text = "A \\cite{1}. B \\cite{2}. C \\cite{3}. D \\cite{2,3}.";
-    expect(renumberCitations(text, removalMapping(2, 3))).toBe(`A \\cite{1}. B ${REMOVED_CITE}. C \\cite{2}. D \\cite{2}.`);
+    expect(renumberCitations(text, removalMapping(2, 3))).toBe(`A \\cite{1}. B ${CITATION_NEEDED}. C \\cite{2}. D \\cite{2}.`);
   });
 
   it("maps editor rows to saved references", () => {
@@ -116,7 +114,7 @@ describe("citations with a note, as in LaTeX (37.2)", () => {
 
   it("keeps the note when renumbering", () => {
     expect(renumberCitations("\\cite[p. 3]{3} \\cite[p. 1]{2}", removalMapping(2, 3))).toBe(
-      `\\cite[p. 3]{2} ${REMOVED_CITE}`,
+      `\\cite[p. 3]{2} ${CITATION_NEEDED}`,
     );
   });
 });
@@ -124,5 +122,38 @@ describe("citations with a note, as in LaTeX (37.2)", () => {
 describe("citedNumbers", () => {
   it("lists each cited number once", () => {
     expect(citedNumbers("\\cite{2} \\cite{1,2} \\cite{x}")).toEqual([2, 1]);
+  });
+});
+
+describe("citation needed, \\cite{?} (41.4)", () => {
+  it("splits out as its own part", () => {
+    expect(splitCitations("Steroids help \\cite{?}, and adrenaline \\cite{1}.")).toEqual([
+      { kind: "text", text: "Steroids help " },
+      { kind: "needed" },
+      { kind: "text", text: ", and adrenaline " },
+      { kind: "cite", numbers: [1] },
+      { kind: "text", text: "." },
+    ]);
+    expect(splitCitations("\\cite{ ? }")).toEqual([{ kind: "needed" }]);
+  });
+
+  it("reads [citation needed]", () => {
+    expect(citationLabel({ kind: "needed" })).toBe("[citation needed]");
+    expect(CITATION_NEEDED).toBe("\\cite{?}");
+  });
+
+  it("is allowed with or without references, and isn't a cited reference", () => {
+    expect(citationProblems("A claim \\cite{?}.", 0)).toEqual([]);
+    expect(hasCitations("A claim \\cite{?}.")).toBe(false);
+    expect(citedNumbers("\\cite{?} \\cite{2}")).toEqual([2]);
+  });
+
+  it("can't carry a note or be mixed with numbers", () => {
+    expect(citationProblems("\\cite[p. 3]{?}", 2)).toHaveLength(1);
+    expect(citationProblems("\\cite{1,?}", 2)).toHaveLength(1);
+  });
+
+  it("is left alone when renumbering", () => {
+    expect(renumberCitations("\\cite{?} \\cite{3}", removalMapping(1, 3))).toBe("\\cite{?} \\cite{2}");
   });
 });

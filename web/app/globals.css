@@ -812,6 +812,12 @@ ol.reference-list {
   white-space: nowrap;
 }
 
+/* "[citation needed]" (41.4): set apart from the sentence, as on Wikipedia, without relying on colour. */
+.cite-needed {
+  font-style: italic;
+  color: var(--muted);
+}
+
 /* ---------- Long-form text ---------- */
 .prose {
   max-width: var(--page);

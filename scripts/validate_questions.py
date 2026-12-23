@@ -22,7 +22,7 @@ schema/question.schema.json plus extra rules the schema cannot express:
     point to options that exist
   - option_explanations (optional, one reason per option) only use letters that
     are options, and their placeholders are valid too
-  - citations (\cite{1}, \cite{1,3}, \cite[p. 3]{1}) in explanation and option_explanations are
+  - citations (\cite{1}, \cite{1,3}, \cite[p. 3]{1}, and \cite{?} for "citation needed") in explanation and option_explanations are
     well-formed and point to references that exist
 
 Usage:
@@ -68,6 +68,8 @@ def placeholder_errors(explanation: str, letters: set[str], field: str = "explan
 # An optional note in square brackets, such as a page, as in LaTeX: \cite[p. 3]{1} (task 37.2).
 CITE = re.compile(r"\\cite(?:\[([^\]\n]*)\])?\{\s*(\d+(?:\s*,\s*\d+)*)\s*\}")
 LOOKS_LIKE_CITE = re.compile(r"\\cite(?![A-Za-z])(?:\[[^\]\n]*\]?)?(?:\{[^}\n]*\}?)?")
+# \cite{?} reads "[citation needed]": a claim that still needs a source (task 41.4).
+CITATION_NEEDED = re.compile(r"\\cite\{\s*\?\s*\}")
 
 
 def every_wrong_option_explained(options, answer, reasons) -> bool:
@@ -82,9 +84,14 @@ def citation_errors(text: str, reference_count: int, field: str = "explanation")
     """Errors for citations that are misspelt or point to a reference that doesn't exist."""
     errors: list[str] = []
     for token in dict.fromkeys(m.group(0) for m in LOOKS_LIKE_CITE.finditer(text)):
+        if CITATION_NEEDED.fullmatch(token):
+            continue
         match = CITE.fullmatch(token)
         if not match:
-            errors.append(f"{field} has '{token}', which is not a citation (use \\cite{{1}}, \\cite{{1,3}} or \\cite[p. 3]{{1}})")
+            errors.append(
+                f"{field} has '{token}', which is not a citation "
+                "(use \\cite{1}, \\cite{1,3}, \\cite[p. 3]{1} or \\cite{?} for citation needed)"
+            )
             continue
         for n in (int(x) for x in match.group(2).split(",")):
             if n < 1 or n > reference_count:

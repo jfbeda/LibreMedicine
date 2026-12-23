@@ -964,7 +964,7 @@ Order: two small pages first, then the editor changes (scrolling, then citations
   On wide screens the form and the preview each scroll on their own, so a long explanation doesn't mean scrolling far to move the preview. On phones (one column) the page scrolls as now.
   Done when: each side scrolls separately on wide screens, keyboard and screen reader use still work, phones are unchanged, and the checks pass.
 
-- [ ] **41.4 `\cite{?}` shows "[citation needed]"**
+- [x] **41.4 `\cite{?}` shows "[citation needed]"**
   Writing `\cite{?}` in a question shows a "[citation needed]" mark in the text, as on Wikipedia, so a writer can flag a claim that still needs a source.
   Done when: `\cite{?}` shows "[citation needed]" in the preview and on the question page, the validator and the form accept it, and the checks pass.
 
