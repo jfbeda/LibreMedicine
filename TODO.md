@@ -956,7 +956,7 @@ Order: two small pages first, then the editor changes (scrolling, then citations
   A "Support" page, linked at the bottom of every page (the footer), that links to the owner's Buy Me a Coffee page (the same address as the donation note). Hidden inside the phone apps, like the donation note (store rules on payment links).
   Done when: the page exists, the footer links to it, it isn't shown in the apps, and the checks pass.
 
-- [ ] **41.2 Resources page**
+- [x] **41.2 Resources page**
   A "Resources" page listing outside practice websites: an ABG (arterial blood gas) practice site, an APGAR score practice site and a Bishop's score practice site. Only link sites that are confirmed to exist and be free; if no suitable site can be confirmed, leave it out and ask the owner in BLOCKERS.md.
   Done when: the page exists and is linked, every link works, and the checks pass.
 

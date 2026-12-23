@@ -16,7 +16,15 @@ export type Resource = {
   note?: string;
 };
 
-export const RESOURCES: Resource[] = [];
+export const RESOURCES: Resource[] = [
+  {
+    topic: "Arterial blood gases (ABG)",
+    name: "Loyola University Chicago: ABG interpretation",
+    url: "https://www.stritch.luc.edu/lumen/meded/medicine/skills/abg/intro.htm",
+    description:
+      "A free step-by-step lesson on reading an arterial blood gas (ventilation, oxygenation and oxygen transport), with worked cases.",
+  },
+];
 
 /** True when the page has something to show (and the footer links to it). */
 export function hasResources(list: Resource[] = RESOURCES): boolean {
