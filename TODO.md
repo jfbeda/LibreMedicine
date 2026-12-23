@@ -1012,7 +1012,15 @@ Order: the two quick fixes first, then the exam choice (needs a database change 
   After "Start questions", "Choosing questions" takes a while. Choose and show the first question quickly, and choose the rest in the background while the person reads it.
   Done when: the first question appears noticeably sooner (measured before and after), the session still has the right questions in the right order, and the checks pass.
 
-- [ ] **42.5 Check everything and add follow-ups**
+- [ ] **42.5 Keyboard shortcuts in exam mode**
+  A to E (choose an option) and Enter don't work in exam mode (owner, 23 Dec 2026). Make them work there as on question pages, following the same keyboard shortcut setting; Enter goes to the next question, since nothing is marked until the end.
+  Done when: A to E choose and Enter moves on in exam mode, they don't fire while typing in a box or when the setting is off, F still flags, and the checks pass.
+
+- [ ] **42.6 Space after the ⚑ in "Flag for review"**
+  In exam mode the ⚑ sits too close to "Flag" (owner, 23 Dec 2026).
+  Done when: there's a clear space between them wherever the flag shows, and the checks pass.
+
+- [ ] **42.7 Check everything and add follow-ups**
   Run every check (validator, pytest, lint, type-check, tests, build, a11y), update docs/STATUS.md, remind the owner about migrations to run, and add any follow-ups as new `- [ ]` tasks. Then tick this task.
 
 ## Parked (not active: do not start these)
