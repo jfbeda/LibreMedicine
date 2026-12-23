@@ -948,6 +948,41 @@ The owner wants to focus on the website for now; the apps wait until there is a 
   Remove "Show as a table" from the results after an exam.
   Done when: it's gone, the curve still has its text summary for screen readers, and the checks pass.
 
+## Phase 41: Owner requests (23 Dec 2026)
+
+Order: two small pages first, then the editor changes (scrolling, then citations from smallest to largest), then saving drafts, the only one that needs a database change.
+
+- [ ] **41.1 Support page**
+  A "Support" page, linked at the bottom of every page (the footer), that links to the owner's Buy Me a Coffee page (the same address as the donation note). Hidden inside the phone apps, like the donation note (store rules on payment links).
+  Done when: the page exists, the footer links to it, it isn't shown in the apps, and the checks pass.
+
+- [ ] **41.2 Resources page**
+  A "Resources" page listing outside practice websites: an ABG (arterial blood gas) practice site, an APGAR score practice site and a Bishop's score practice site. Only link sites that are confirmed to exist and be free; if no suitable site can be confirmed, leave it out and ask the owner in BLOCKERS.md.
+  Done when: the page exists and is linked, every link works, and the checks pass.
+
+- [ ] **41.3 Two scrollers in the question editor**
+  On wide screens the form and the preview each scroll on their own, so a long explanation doesn't mean scrolling far to move the preview. On phones (one column) the page scrolls as now.
+  Done when: each side scrolls separately on wide screens, keyboard and screen reader use still work, phones are unchanged, and the checks pass.
+
+- [ ] **41.4 `\cite{?}` shows "[citation needed]"**
+  Writing `\cite{?}` in a question shows a "[citation needed]" mark in the text, as on Wikipedia, so a writer can flag a claim that still needs a source.
+  Done when: `\cite{?}` shows "[citation needed]" in the preview and on the question page, the validator and the form accept it, and the checks pass.
+
+- [ ] **41.5 The sentence being cited**
+  A citation can carry the exact sentence from the source that supports the claim, so readers can check it.
+  Done when: a writer can add the sentence to a citation in the editor, readers can see it, it's saved and exported with the question, and the checks pass.
+
+- [ ] **41.6 Paste BibTeX in the references section**
+  An advanced option in the editor's references section: paste one or more BibTeX entries and they fill in the reference fields.
+  Done when: pasting common BibTeX (article, book, website) fills the fields, anything it can't read is reported rather than lost, and the checks pass.
+
+- [ ] **41.7 Save a question as a draft**
+  A "Save draft" button on the Write a question page. A draft is saved to the writer's account, isn't in the bank or visible to anyone else, and can be opened later from the writer's questions to finish and submit (only then it joins the bank).
+  Done when: a draft can be saved, reopened, changed and submitted, nobody else can read it (checked in the database), it's included in "Download my data" and deleted with the account, and the checks pass.
+
+- [ ] **41.8 Check everything and add follow-ups**
+  Run every check (validator, pytest, lint, type-check, tests, build), update docs/STATUS.md, remind the owner about migrations to run, and add any follow-ups as new `- [ ]` tasks. Then tick this task.
+
 ## Parked (not active: do not start these)
 
 When you are ready for the next stage, change a bullet to `- [ ]`.
