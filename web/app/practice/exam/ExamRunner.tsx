@@ -226,7 +226,9 @@ export function ExamRunner({
           {flaggedNumbers.length > 0 && (
             <div className="notice stack">
               <p>
-                <span aria-hidden="true">⚑ </span>
+                <span className="flag-icon" aria-hidden="true">
+                  ⚑
+                </span>
                 You flagged {flaggedNumbers.length === 1 ? "this question" : "these questions"} for review:
               </p>
               <div className="row">
@@ -258,7 +260,10 @@ export function ExamRunner({
           <div className="row exam-question-top">
             <h2 id="exam-question" ref={headingRef} tabIndex={-1} className="exam-question-heading">
               Question {index + 1} of {total}
-              {isFlagged && <span className="exam-flagged-label"> · ⚑ Flagged</span>}
+              {isFlagged && <span className="exam-flagged-label">
+                  {" "}
+                  · <span className="flag-icon" aria-hidden="true">⚑</span>Flagged
+                </span>}
             </h2>
             <button
               type="button"
@@ -267,7 +272,10 @@ export function ExamRunner({
               aria-keyshortcuts={shortcutsOn ? "F" : undefined}
               onClick={() => toggleFlag(q.id, index + 1)}
             >
-              <span aria-hidden="true">⚑ </span>Flag for review
+              <span className="flag-icon" aria-hidden="true">
+                ⚑
+              </span>
+              Flag for review
             </button>
           </div>
           <div className="prose stem reading">
@@ -336,7 +344,7 @@ export function ExamRunner({
                 onClick={() => go(i)}
               >
                 {i + 1}
-                {flagged.has(question.id) && <span aria-hidden="true"> ⚑</span>}
+                {flagged.has(question.id) && <span className="flag-icon-after" aria-hidden="true">⚑</span>}
                 <span className="visually-hidden">
                   {choices[question.id] ? " (answered" : " (not answered"}
                   {flagged.has(question.id) ? ", flagged)" : ")"}

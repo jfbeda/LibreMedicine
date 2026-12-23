@@ -1016,7 +1016,7 @@ Order: the two quick fixes first, then the exam choice (needs a database change 
   A to E (choose an option) and Enter don't work in exam mode (owner, 23 Dec 2026). Make them work there as on question pages, following the same keyboard shortcut setting; Enter goes to the next question, since nothing is marked until the end.
   Done when: A to E choose and Enter moves on in exam mode, they don't fire while typing in a box or when the setting is off, F still flags, and the checks pass.
 
-- [ ] **42.6 Space after the ⚑ in "Flag for review"**
+- [x] **42.6 Space after the ⚑ in "Flag for review"**
   In exam mode the ⚑ sits too close to "Flag" (owner, 23 Dec 2026).
   Done when: there's a clear space between them wherever the flag shows, and the checks pass.
 

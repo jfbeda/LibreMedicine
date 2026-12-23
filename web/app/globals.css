@@ -2190,3 +2190,11 @@ label.option:hover {
 .exam-grid-flagged {
   border-style: dashed;
 }
+
+/* 42.6: clear space between the flag mark and its words in exam mode. */
+.flag-icon {
+  margin-inline-end: 0.4em;
+}
+.flag-icon-after {
+  margin-inline-start: 0.3em;
+}
