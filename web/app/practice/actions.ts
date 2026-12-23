@@ -13,6 +13,7 @@ import { getCommunityQuality, isOutOfBank } from "@/lib/quality/community";
 import { practiceWeight } from "@/lib/quality/ranking";
 import { getAllQuestions, getTagCounts } from "@/lib/questions/data";
 import { estimateOf } from "@/lib/questions/types";
+import { ANY_EXAM, matchesExam } from "@/lib/questions/details";
 
 export type PracticeFormState = { error?: string };
 
@@ -30,6 +31,8 @@ export async function startPractice(_prev: PracticeFormState, formData: FormData
       maxLevel: formData.get("maxLevel"),
       count: formData.get("count"),
       order: formData.get("order"),
+      exam: formData.get("examChoice"),
+      includeGeneral: formData.get("includeGeneral"),
     },
     // Any tag in the bank can be practised (tasks 20.3 and 23.2).
     (await getTagCounts()).map((t) => t.tag),
@@ -68,8 +71,11 @@ export async function startPractice(_prev: PracticeFormState, formData: FormData
     weight: (id) => practiceWeight(community.visibility(id)),
   });
   if (ids.length === 0) {
+    const examChosen = options.exam && options.exam !== ANY_EXAM;
     const hint =
-      options.match === "all" && options.topics.length > 1 && !questions.some((q) => matchesTags(q.tags, options.topics, "all"))
+      examChosen && !questions.some((q) => matchesExam(q.exam, options.exam!, options.includeGeneral ?? true))
+        ? " No questions are for that exam yet: try “Any exam”."
+        : options.match === "all" && options.topics.length > 1 && !questions.some((q) => matchesTags(q.tags, options.topics, "all"))
         ? " No question has all of the ticked tags: try “Any of these tags”."
         : options.filter === "high-ranking"
         ? " No questions have enough ratings to count as high-ranking yet."

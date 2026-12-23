@@ -1004,7 +1004,7 @@ Order: the two quick fixes first, then the exam choice (needs a database change 
   On the Practise page, the "Incognito mode" tick box sits too close to the "number of questions" dropdown.
   Done when: there's clear space between them on phone and desktop, and the checks pass.
 
-- [ ] **42.3 Choose an exam on the Practise page**
+- [x] **42.3 Choose an exam on the Practise page**
   An exam choice on the Practise page, UKMLA by default, with an "Include general questions" tick box, ticked by default, that adds questions not tied to one exam. People can save their default exam on the Account page (it follows the account).
   Done when: practising with an exam picks only that exam's questions (plus general ones when ticked), the defaults are UKMLA and ticked, the Account page setting changes the default, and the checks pass.
 

@@ -4,7 +4,9 @@ import { Suspense } from "react";
 import { ContactLink } from "@/components/ContactLink";
 import { UsernamePrompt } from "@/components/UsernamePrompt";
 import { isNoEmailAddress, visibleEmail } from "@/lib/auth/no-email";
-import { getAmISuspended, getCurrentUser, getMyDisplayName, getMyWritePrompts } from "@/lib/auth/user";
+import { getAmISuspended, getCurrentUser, getMyDefaultExam, getMyDisplayName, getMyWritePrompts } from "@/lib/auth/user";
+import { getDetailChoices } from "@/lib/questions/data";
+import { DEFAULT_PRACTICE_EXAM, parseExamChoice, practiceExams } from "@/lib/questions/details";
 import { isAdminConfigured } from "@/lib/supabase/admin";
 import { AddEmailForm } from "./AddEmailForm";
 import { KeyboardShortcuts } from "./KeyboardShortcuts";
@@ -12,16 +14,19 @@ import { DeleteAccountForm } from "./DeleteAccountForm";
 import { ReminderSetting } from "./ReminderSetting";
 import { UsernameForm } from "./UsernameForm";
 import { WritePromptSetting } from "./WritePromptSetting";
+import { DefaultExamSetting } from "./DefaultExamSetting";
 
 export const metadata: Metadata = { title: "Account · LibreMedicine" };
 
 async function Account() {
   const user = await getCurrentUser();
   if (!user) return <p className="notice">Please log in to see your account.</p>;
-  const [username, suspended, writePrompts] = await Promise.all([
+  const [username, suspended, writePrompts, defaultExam, details] = await Promise.all([
     getMyDisplayName(),
     getAmISuspended(),
     getMyWritePrompts(),
+    getMyDefaultExam(),
+    getDetailChoices(),
   ]);
   const email = visibleEmail(user.email);
   const noEmail = isNoEmailAddress(user.email);
@@ -74,6 +79,13 @@ async function Account() {
 
       {/* Hidden until migration 0030 adds the setting. */}
       {writePrompts !== null && <WritePromptSetting initial={writePrompts} />}
+      {/* Hidden until migration 0037 adds the setting (42.3). */}
+      {defaultExam !== null && (
+        <DefaultExamSetting
+          initial={defaultExam.exam ? parseExamChoice(defaultExam.exam) : DEFAULT_PRACTICE_EXAM}
+          exams={practiceExams(details)}
+        />
+      )}
       <ReminderSetting />
       <KeyboardShortcuts />
 

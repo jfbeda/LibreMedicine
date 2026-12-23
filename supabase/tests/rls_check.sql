@@ -34,6 +34,7 @@
 --   0033_my_data.sql: "Download my data" returns only the caller's own data
 --   0034_no_email_signups.sql: removed again by 0035_drop_no_email_signup_limit.sql
 --   0036_question_drafts.sql: drafts are private to their writer, capped at 50, in "Download my data"
+--   0037_default_exam.sql: people set only their own default exam, and only to a valid code
 -- Run it after every migration has been run.
 --
 -- How to run: paste the whole file into the Supabase SQL Editor and click Run.
@@ -2661,6 +2662,38 @@ begin
   end;
   if not refused then
     raise exception 'FAIL: a logged-out visitor can read drafts';
+  end if;
+end $$;
+
+reset role;
+
+-- Default exam (0037_default_exam.sql): people set only their own, only to a valid code.
+set local role authenticated;
+
+do $$
+declare
+  refused boolean := false;
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+  update public.profiles set default_exam = 'PLAB' where id = '22222222-2222-2222-2222-222222222222';
+  if (select default_exam from public.profiles where id = '22222222-2222-2222-2222-222222222222') is distinct from 'PLAB' then
+    raise exception 'FAIL: people can''t save their own default exam';
+  end if;
+  if public.my_data() #>> '{account,default_exam}' is distinct from 'PLAB' then
+    raise exception 'FAIL: my_data leaves out the default exam';
+  end if;
+  begin
+    update public.profiles set default_exam = 'not an exam' where id = '22222222-2222-2222-2222-222222222222';
+  exception when check_violation then
+    refused := true;
+  end;
+  if not refused then
+    raise exception 'FAIL: a default exam that isn''t an exam code can be saved';
+  end if;
+  update public.profiles set default_exam = 'any' where id = '11111111-1111-1111-1111-111111111111';
+  if (select default_exam from public.profiles where id = '11111111-1111-1111-1111-111111111111') is not distinct from 'any' then
+    raise exception 'FAIL: someone changed another person''s default exam';
   end if;
 end $$;
 

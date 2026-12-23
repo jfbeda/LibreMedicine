@@ -27,6 +27,8 @@ export type Database = {
           suspended_at: string | null;
           /** 0030: show the "write a question" note (39.3). */
           write_prompts: boolean;
+          /** 0037: the exam the Practise page starts on (42.3); null = the UKMLA. */
+          default_exam: string | null;
         };
         Insert: {
           id: string;
@@ -36,6 +38,7 @@ export type Database = {
           updated_at?: string;
           suspended_at?: string | null;
           write_prompts?: boolean;
+          default_exam?: string | null;
         };
         Update: {
           id?: string;
@@ -45,6 +48,7 @@ export type Database = {
           updated_at?: string;
           suspended_at?: string | null;
           write_prompts?: boolean;
+          default_exam?: string | null;
         };
         Relationships: [];
       };

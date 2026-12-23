@@ -8,6 +8,7 @@ import { getCurrentUser, isUsernameTaken } from "@/lib/auth/user";
 import { USERNAME_TAKEN_MESSAGE, isUsernameTakenError, parseUsername } from "@/lib/auth/username";
 import { addEmailError, isNoEmailAddress } from "@/lib/auth/no-email";
 import { BANK_TAG } from "@/lib/questions/data";
+import { ANY_EXAM, parseExamChoice } from "@/lib/questions/details";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
@@ -82,6 +83,25 @@ export async function saveWritePrompts(on: boolean): Promise<AccountState> {
     return { error: "The setting couldn't be saved. Please try again." };
   }
   return { message: on ? "Saved: the note will show." : "Saved: the note won't show." };
+}
+
+/** Saves the exam the Practise page starts on (42.3): an exam code, or "any". */
+export async function saveDefaultExam(choice: string): Promise<AccountState> {
+  const user = await getCurrentUser();
+  if (!user) return { error: "Please log in again." };
+  const exam = parseExamChoice(choice);
+  const supabase = await createClient();
+  const { error } = await supabase.from("profiles").update({ default_exam: exam }).eq("id", user.id);
+  if (error) {
+    console.error("Could not save the default exam:", error.message);
+    return { error: "The setting couldn't be saved. Please try again." };
+  }
+  return {
+    message:
+      exam === ANY_EXAM
+        ? "Saved: the Practise page will start on any exam."
+        : `Saved: the Practise page will start on ${exam}.`,
+  };
 }
 
 /**

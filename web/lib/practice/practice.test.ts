@@ -236,6 +236,8 @@ describe("normalizeOptions", () => {
       maxLevel: 5,
       count: 10,
       order: "random",
+      exam: "any",
+      includeGeneral: false,
     });
   });
 
@@ -259,6 +261,8 @@ describe("normalizeOptions", () => {
       maxLevel: 5,
       count: 50,
       order: "random",
+      exam: "any",
+      includeGeneral: false,
     });
   });
 });
@@ -291,5 +295,31 @@ describe("session URLs", () => {
     expect(parseStartedAt("1700000000000")).toBe(1700000000000);
     expect(parseStartedAt("nope")).toBe(0);
     expect(parseStartedAt(null)).toBe(0);
+  });
+});
+
+describe("choosing an exam (42.3)", () => {
+  const exams = [
+    { ...q("uk-1", ["a"]), exam: "UKMLA" },
+    { ...q("plab-1", ["a"]), exam: "PLAB" },
+    { ...q("gen-1", ["a"]), exam: "GENERAL" },
+    q("none-1", ["a"]),
+  ] as Question[];
+
+  it("takes that exam's questions, plus general ones when ticked", () => {
+    expect(selectQuestions(exams, options({ exam: "UKMLA", includeGeneral: true }), emptyContext).sort()).toEqual([
+      "gen-1",
+      "none-1",
+      "uk-1",
+    ]);
+    expect(selectQuestions(exams, options({ exam: "UKMLA", includeGeneral: false }), emptyContext)).toEqual(["uk-1"]);
+    expect(selectQuestions(exams, options({ exam: "any" }), emptyContext)).toHaveLength(4);
+  });
+
+  it("reads the form: the exam, the tick box, and old forms without either", () => {
+    expect(normalizeOptions({ exam: "PLAB", includeGeneral: "on" }, [])).toMatchObject({ exam: "PLAB", includeGeneral: true });
+    expect(normalizeOptions({ exam: "PLAB", includeGeneral: null }, [])).toMatchObject({ includeGeneral: false });
+    expect(normalizeOptions({ exam: "bad exam" }, [])).toMatchObject({ exam: "UKMLA" });
+    expect(normalizeOptions({}, [])).toMatchObject({ exam: "any" });
   });
 });

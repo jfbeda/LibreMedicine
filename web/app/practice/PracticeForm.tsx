@@ -11,6 +11,7 @@ import {
   type TagSets,
 } from "@/lib/practice/select";
 import { filterTags } from "@/lib/questions/tags";
+import { ANY_EXAM, DEFAULT_PRACTICE_EXAM } from "@/lib/questions/details";
 import type { TopicSummary } from "@/lib/questions/topics";
 import { startPractice, type PracticeFormState } from "./actions";
 
@@ -111,6 +112,8 @@ export function PracticeForm({
   ticked = [],
   initialMatch = "any",
   tagSets,
+  exams = [DEFAULT_PRACTICE_EXAM],
+  defaultExam = DEFAULT_PRACTICE_EXAM,
 }: {
   /** The most used other tags. */
   topTags: TopicSummary[];
@@ -122,6 +125,10 @@ export function PracticeForm({
   initialMatch?: TagMatch;
   /** Each listed question's tags, to count matches as boxes are ticked (23.3). */
   tagSets?: TagSets;
+  /** Exams to choose from (42.3): every exam in the bank but GENERAL. */
+  exams?: string[];
+  /** The exam chosen when the form loads: the person's saved default, or the UKMLA. */
+  defaultExam?: string;
 }) {
   const [state, action, pending] = useActionState<PracticeFormState, FormData>(startPractice, {});
   const tickedAtStart = new Set(ticked);
@@ -214,6 +221,32 @@ export function PracticeForm({
           </p>
           <p className="small">
             <Link href="/tags">Browse all tags</Link>
+          </p>
+        </div>
+      </fieldset>
+
+      {/* 42.3: one exam's questions, plus general ones (no exam, or GENERAL) unless unticked. */}
+      <fieldset>
+        <legend>Exam</legend>
+        <div className="stack">
+          <label className="field">
+            <span>Questions for</span>
+            <select name="examChoice" defaultValue={exams.includes(defaultExam) || defaultExam === ANY_EXAM ? defaultExam : exams[0]}>
+              {exams.map((e) => (
+                <option key={e} value={e}>
+                  {e}
+                </option>
+              ))}
+              <option value={ANY_EXAM}>Any exam</option>
+            </select>
+          </label>
+          <label className="row">
+            <input type="checkbox" name="includeGeneral" defaultChecked aria-describedby="include-general-note" />
+            <span>Include general questions</span>
+          </label>
+          <p id="include-general-note" className="muted small">
+            General questions aren&apos;t tied to one exam. You can change the exam this page starts on from your{" "}
+            <Link href="/account#practice-exam">Account</Link> page.
           </p>
         </div>
       </fieldset>

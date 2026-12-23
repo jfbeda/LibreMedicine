@@ -66,6 +66,24 @@ export async function getMyWritePrompts(): Promise<boolean | null> {
 }
 
 /**
+ * The exam the signed-in user's Practise page starts on (42.3), as saved on the Account
+ * page: `{ exam: null }` when not set. Null when signed out or before migration 0037 has
+ * run (no setting to show yet).
+ */
+export async function getMyDefaultExam(): Promise<{ exam: string | null } | null> {
+  const user = await getCurrentUser();
+  if (!user) return null;
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.from("profiles").select("default_exam").eq("id", user.id).maybeSingle();
+    if (error || !data) return null;
+    return { exam: data.default_exam };
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Whether the signed-in user's account is suspended (task 32.4). False when signed
  * out, or before migration 0025 has run (the function doesn't exist yet).
  */

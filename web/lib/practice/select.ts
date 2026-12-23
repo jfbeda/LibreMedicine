@@ -1,6 +1,7 @@
 import { rankQuestions, weightedShuffle } from "@/lib/quality/ranking";
 import { qualityScore, type RatingStats } from "@/lib/quality/wilson";
 import { estimateOf, type Question } from "@/lib/questions/types";
+import { ANY_EXAM, matchesExam, parseExamChoice } from "@/lib/questions/details";
 
 export const PRACTICE_FILTERS = ["any", "high-ranking", "unanswered", "wrong"] as const;
 export type PracticeFilter = (typeof PRACTICE_FILTERS)[number];
@@ -28,6 +29,10 @@ export type PracticeOptions = {
   maxLevel: number;
   count: number;
   order: "random" | "bank";
+  /** An exam code, or ANY_EXAM (42.3). Left out: any exam. */
+  exam?: string;
+  /** With an exam chosen, also questions not tied to one exam (no exam, or GENERAL). Default on. */
+  includeGeneral?: boolean;
 };
 
 export type PracticeContext = {
@@ -79,7 +84,10 @@ export function normalizeOptions(
   const count = Math.min(MAX_SESSION, Math.max(1, Math.round(Number(input.count) || 10)));
   const order = input.order === "bank" ? "bank" : "random";
   const match: TagMatch = input.match === "all" ? "all" : "any";
-  return { topics: [...new Set(topics)], match, filter, minLevel, maxLevel, count, order };
+  // A form without the exam choice (an old page) practises every exam, as before 42.3.
+  const exam = input.exam === undefined || input.exam === null ? ANY_EXAM : parseExamChoice(input.exam);
+  const includeGeneral = input.includeGeneral === "on" || input.includeGeneral === true;
+  return { topics: [...new Set(topics)], match, filter, minLevel, maxLevel, count, order, exam, includeGeneral };
 }
 
 /** Chooses the questions for a practice session. Returns ids in the order to ask them. */
@@ -96,6 +104,7 @@ export function selectQuestions(
 
   const pool = questions.filter((q) => {
     if (!matchesTags(q.tags, options.topics, options.match ?? "any")) return false;
+    if (!matchesExam(q.exam, options.exam ?? ANY_EXAM, options.includeGeneral ?? true)) return false;
     const level = context.level.get(q.id) ?? estimateOf(q);
     if (level < options.minLevel - 0.5 || level > options.maxLevel + 0.5) return false;
     switch (options.filter) {
