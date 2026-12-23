@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AbgTool } from "./AbgTool";
 
 export const metadata: Metadata = {
-  title: "Arterial blood gases (ABG) · LibreMedicine",
+  title: "Arterial blood gases (ABG) (Beta) · LibreMedicine",
   description: "Practise interpreting arterial blood gases, or have one worked through step by step.",
 };
 
@@ -14,14 +14,14 @@ export default function AbgPage() {
       <p className="small">
         <Link href="/resources">← Resources</Link>
       </p>
-      <h1>Arterial blood gases (ABG)</h1>
+      <h1>Arterial blood gases (ABG) (Beta)</h1>
       <p>
         Practise on made-up gases, or type in a gas to see it worked through: the pH, the primary problem, whether
         it&apos;s compensated as expected, the anion gap and oxygen.
       </p>
-      <p className="notice small">
-        <strong>Draft, awaiting clinical review.</strong> This uses the usual teaching rules of thumb, and reference
-        ranges differ between labs. A study aid, not for patient care.
+      <p className="small muted">
+        This uses the usual teaching rules of thumb, and reference ranges differ between labs. A study aid, not for
+        patient care.
       </p>
       <AbgTool />
     </main>

@@ -16,18 +16,18 @@ export type Resource = {
 export const RESOURCES: Resource[] = [
   {
     slug: "abg",
-    title: "Arterial blood gases (ABG)",
+    title: "Arterial blood gases (ABG) (Beta)",
     description:
       "Practise reading made-up gases, or type one in and have it worked through step by step: pH, the primary problem, compensation, the anion gap and oxygen.",
   },
   {
     slug: "apgar",
-    title: "APGAR score",
+    title: "APGAR score (Beta)",
     description: "Practise scoring newborns from a short description, or score one sign by sign.",
   },
   {
     slug: "bishop",
-    title: "Bishop's score",
+    title: "Bishop's score (Beta)",
     description:
       "Practise scoring the cervix before induction of labour from examination findings, or score one finding by finding.",
   },

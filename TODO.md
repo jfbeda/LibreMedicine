@@ -1060,7 +1060,7 @@ The owner clarified 41.2: the Resources page should hold LibreMedicine's own sma
   Drop the short patient story (e.g. "A 50-year-old with liver cirrhosis who has been vomiting.") from ABG practice cases and show just the generated values. Show the reference range in brackets beside every value in the table, in the chosen unit.
   Done when: practice cases show no story, every value has its range beside it (kPa and mmHg), answers still match the explanations (tested), and the checks pass.
 
-- [ ] **44.3 "(Beta)" on the tools instead of the draft notice**
+- [x] **44.3 "(Beta)" on the tools instead of the draft notice**
   On the Resources page and on each tool's own page, add "(Beta)" to the tool's title, and remove the "Draft, awaiting clinical review" notice (owner's decision). Keep the clinical review item in BLOCKERS.md.
   Done when: all three tools say "(Beta)" in both places, the draft notice is gone, and the checks pass.
 
