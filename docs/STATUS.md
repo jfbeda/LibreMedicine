@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 23 December 2026 (after Phase 43: our own ABG, APGAR and Bishop's score practice tools on the Resources page, and clearer edit history highlights; Phase 42 added exam choice and a default exam on the Practise page, a faster start and exam mode keyboard shortcuts; Phase 41 added support and resources pages, citation and reference improvements and drafts; the apps are paused until the site has users)_
+_Last updated: 23 December 2026 (after Phase 44: typed answers in APGAR and Bishop's practice, ABG practice with reference ranges and no patient stories, and the tools marked "(Beta)"; Phase 43 added our own ABG, APGAR and Bishop's score practice tools on the Resources page, and clearer edit history highlights; Phase 42 added exam choice and a default exam on the Practise page, a faster start and exam mode keyboard shortcuts; Phase 41 added support and resources pages, citation and reference improvements and drafts; the apps are paused until the site has users)_
 
 LibreMedicine is an **open question bank**: questions go straight into the bank, anyone signed in can improve any question, and poor questions sink through ratings and error reports. There's no review step. The web app covers the whole loop (**write, answer, rate, improve**). It is **live on Vercel** (since 8 Dec 2026), with server functions in Frankfurt next to the Supabase project. Migrations 0001 to 0037 have been run on the live database, and `rls_check.sql` passes (23 Dec 2026).
 
@@ -19,18 +19,18 @@ LibreMedicine is an **open question bank**: questions go straight into the bank,
 | Writing and editing | "Write a question" goes straight into the bank (1 to 5 tags with suggestions, an optional image with credit and licence, credit your username or post anonymously). The editor numbers option boxes 1 to 5, has an optional "Why is this right or wrong?" box under each option, a general explanation, numbered references with `\cite{n}` (filled in by pasting BibTeX if you like, 41.6), and a live preview that scrolls on its own on wide screens (41.3). New questions can be saved as private drafts and finished later from My questions (41.7). Anyone signed in can edit any question; every version is kept and can be restored; minor edits keep the answer percentages; simultaneous edits can't overwrite each other | [web/app/submit/](../web/app/submit/), [web/app/questions/[id]/edit/](../web/app/questions/%5Bid%5D/edit/) |
 | Quality | Star ratings ranked by Wilson lower bound; low-rated questions shown less, then hidden (admins can keep one visible); error reports as flags, 3 people take a question out of rotation; difficulty measured with Elo from signed-in people's first answers (the "how hard was this?" prompt was removed in 33.9) | [web/lib/quality/](../web/lib/quality/), [web/lib/difficulty/](../web/lib/difficulty/) |
 | Moderation and feedback | Admin pages: Moderation (reports, out-of-rotation, hidden and sinking questions, images needing a credit, tag merging, deleting and undeleting questions), People (roles, and suspending abusive users, 32.4) and Feedback (messages from the footer's Feedback page, with a "Done" tick, 26.7) | [web/app/moderation/](../web/app/moderation/), [web/app/admin/](../web/app/admin/), [web/app/feedback/](../web/app/feedback/) |
-| Support and resources | A Support page in the footer linking to Buy Me a Coffee, with other ways to help; not shown inside the apps (41.1). A Resources page for outside practice websites, built but hidden until the owner chooses the sites (41.2) | [web/app/support/](../web/app/support/), [web/lib/resources.ts](../web/lib/resources.ts) |
+| Support and resources | A Support page in the footer linking to Buy Me a Coffee, with other ways to help; not shown inside the apps (41.1). A Resources page with LibreMedicine's own practice tools, marked "(Beta)" until a clinician checks them: ABG (practise on generated gases with reference ranges, or interpret one typed in, kPa or mmHg), APGAR and Bishop's score (practise by typing the score, or score one finding by finding) (41.2, Phases 43 and 44) | [web/app/support/](../web/app/support/), [web/lib/resources.ts](../web/lib/resources.ts) |
 | Milestone notes | After every 100th different question answered (100, 200, 300...), a one-off "You've done 100 questions so far!" dialog with the Buy Me a Coffee link, not shown inside the apps (27.1, 35.1); at the other multiples of 20, a note suggesting writing a question, linking to Write a question (36.2). Each shows once, remembered in the browser; both can be previewed from Behind the scenes | [web/components/MilestoneDialog.tsx](../web/components/MilestoneDialog.tsx), [web/lib/donate/](../web/lib/donate/) |
 | Phone apps | A Capacitor shell for Android and iPhone that loads the live site, with an offline screen and offline practice (32.5), icon and splash, the share sheet, a daily practice reminder, swipe-back on iPhone and the back button on Android; the site has a web manifest, safe-area padding and app detection. Projects are ready; **not built yet** (needs Android Studio and Xcode). Build steps, signing and store listing drafts are written | [mobile/](../mobile/), [mobile/README.md](../mobile/README.md), [docs/store/](store/), [docs/MOBILE-PLAN.md](MOBILE-PLAN.md) |
 | Repository sync | `npm run export-questions` copies site questions into `questions/` (skipping any that would fail the validator, and removing deleted ones), with their images copied into `questions/images/` and unused copies removed (39.12) | [web/scripts/export-questions.mjs](../web/scripts/export-questions.mjs) |
 | Database | 37 migrations with row level security, and one SQL check script that rolls back | [supabase/migrations/](../supabase/migrations/), [supabase/tests/rls_check.sql](../supabase/tests/rls_check.sql) |
-| Quality checks | 768 web unit tests, 40 validator tests, 5 app shell tests, type-checking against the (hand-written) database types, an accessibility check (axe, light, dark and a 390 px phone width, 26 pages, the three practice tools after answering, and the app's offline screens), GitHub Actions on every push | [.github/workflows/ci.yml](../.github/workflows/ci.yml) |
+| Quality checks | 774 web unit tests, 40 validator tests, 5 app shell tests, type-checking against the (hand-written) database types, an accessibility check (axe, light, dark and a 390 px phone width, 26 pages, the three practice tools after answering, and the app's offline screens), GitHub Actions on every push | [.github/workflows/ci.yml](../.github/workflows/ci.yml) |
 
 ## What is not done
 
 See the Parked list and Follow-ups in [TODO.md](../TODO.md). The main items:
 
-- The Resources page's links (waiting for the owner to choose the sites)
+- A clinician's check of the practice tools' rules and reference ranges (they're marked "(Beta)" until then)
 - Running the difficulty replay as a scheduled job, and an IRT model later
 - Exams other than the UKMLA
 - Building, testing and publishing the phone apps (needs the owner's tools and store accounts)
@@ -52,7 +52,7 @@ Everything waiting on you is also tracked in [BLOCKERS.md](../BLOCKERS.md).
 
 ## How to run each check
 
-Last run on 23 December 2026 (after Phase 43); all passed: 22 questions valid, 40 validator tests, lint, type-check, 768 unit tests, build, and axe with no serious issues on 26 pages, 3 answered tool screens and 3 offline app screens, in light, dark and phone width (the app shell's 5 tests weren't rerun: the apps are paused and unchanged). The SQL check script couldn't be run here (no database); the owner runs it.
+Last run on 23 December 2026 (after Phase 44); all passed: 22 questions valid, 40 validator tests, lint, type-check, 774 unit tests, build, and axe with no serious issues on 26 pages, 3 answered tool screens and 3 offline app screens, in light, dark and phone width (the app shell's 5 tests weren't rerun: the apps are paused and unchanged). The SQL check script couldn't be run here (no database); the owner runs it.
 
 ### Questions (Python 3, from the repository root)
 
@@ -69,7 +69,7 @@ python3 -m venv .venv                              # first time only
 cd web
 npm install              # first time only
 npm run lint             # ESLint
-npm test                 # Vitest unit tests (768 passed)
+npm test                 # Vitest unit tests (774 passed)
 npm run build            # production build (also re-checks every question file)
 npm run a11y             # accessibility check with axe (run after build; needs Chrome;
                          # set A11Y_APP_PORT and A11Y_SERVE_PORT if another copy is running it)

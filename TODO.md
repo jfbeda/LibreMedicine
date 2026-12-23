@@ -1064,7 +1064,7 @@ The owner clarified 41.2: the Resources page should hold LibreMedicine's own sma
   On the Resources page and on each tool's own page, add "(Beta)" to the tool's title, and remove the "Draft, awaiting clinical review" notice (owner's decision). Keep the clinical review item in BLOCKERS.md.
   Done when: all three tools say "(Beta)" in both places, the draft notice is gone, and the checks pass.
 
-- [ ] **44.4 Check everything and add follow-ups**
+- [x] **44.4 Check everything and add follow-ups**
   Run every check (validator, pytest, lint, type-check, tests, build, a11y), update docs/STATUS.md, and add any follow-ups as new `- [ ]` tasks. Then tick this task.
 
 ## Parked (not active: do not start these)
