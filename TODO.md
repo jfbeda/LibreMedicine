@@ -996,7 +996,7 @@ Order: two small pages first, then the editor changes (scrolling, then citations
 
 Order: the two quick fixes first, then the exam choice (needs a database change for the account setting), then the faster start, the largest.
 
-- [ ] **42.1 No "Show how others answered" link before answering**
+- [x] **42.1 No "Show how others answered" link before answering**
   Remove the "Show how others answered (may hint at the answer)" link that 39.6 added above a question already answered before. The owner doesn't want it while answering. The bars still show after answering, as before.
   Done when: the link is gone, the bars still appear after each answer, and the checks pass.
 

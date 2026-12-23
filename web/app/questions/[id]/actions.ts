@@ -11,7 +11,7 @@ import {
   parseRenames,
   type AnswerDistribution,
 } from "@/lib/questions/distribution";
-import { estimateOf, optionEntries, type OptionLetter, type Question } from "@/lib/questions/types";
+import { estimateOf, optionEntries, type Question } from "@/lib/questions/types";
 import { getQuestion } from "@/lib/questions/data";
 import { difficultyDisplay, type DifficultyDisplay } from "@/lib/difficulty/elo";
 import { getDifficultyData } from "@/lib/difficulty/data";
@@ -101,31 +101,6 @@ async function loadDistribution(
   }
   const counts = await supabase.rpc("answer_choice_counts", { p_question_id: question.id });
   return !counts.error && counts.data ? answerDistribution(options, counts.data) : undefined;
-}
-
-/**
- * The answer bars for someone revisiting a question they've already answered (39.6),
- * without answering again. Null unless they have an answer to it saved, so the bars
- * (which can hint at the answer) never show before a first try.
- */
-export type RevisitBars = { options: [OptionLetter, string][]; distribution: AnswerDistribution };
-
-export async function getRevisitDistribution(questionId: string): Promise<RevisitBars | null> {
-  const question = await getQuestion(questionId);
-  if (!question) return null;
-  try {
-    const supabase = await createClient();
-    const [user, mine] = await Promise.all([
-      getCurrentUser(),
-      // A count only; RLS counts just this person's answers.
-      supabase.from("attempts").select("question_id", { count: "exact", head: true }).eq("question_id", question.id),
-    ]);
-    if (!user || mine.error || !mine.count) return null;
-    const distribution = await loadDistribution(supabase, question);
-    return distribution ? { options: optionEntries(question), distribution } : null;
-  } catch {
-    return null;
-  }
 }
 
 export type AnswerExtras = {
