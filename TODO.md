@@ -988,8 +988,32 @@ Order: two small pages first, then the editor changes (scrolling, then citations
   Citing several references as `\cite{1, 3}` (with spaces after commas, as LaTeX allows) works everywhere and the help text shows it (owner, 23 Dec 2026).
   Done when: `\cite{1, 3}` is accepted by the editor, the validator and the question page, the help text shows that form, and the checks pass.
 
-- [ ] **41.10 Check everything and add follow-ups**
+- [x] **41.10 Check everything and add follow-ups**
   Run every check (validator, pytest, lint, type-check, tests, build), update docs/STATUS.md, remind the owner about migrations to run, and add any follow-ups as new `- [ ]` tasks. Then tick this task.
+  Done 23 Dec 2026: every check passed (axe too, now including /support); STATUS.md updated; migration 0036 is in BLOCKERS.md. The owner's next requests became Phase 42 (their first item, no cap on references, was already 41.8).
+
+## Phase 42: Practise page and answering (owner, 23 Dec 2026)
+
+Order: the two quick fixes first, then the exam choice (needs a database change for the account setting), then the faster start, the largest.
+
+- [ ] **42.1 No "Show how others answered" link before answering**
+  Remove the "Show how others answered (may hint at the answer)" link that 39.6 added above a question already answered before. The owner doesn't want it while answering. The bars still show after answering, as before.
+  Done when: the link is gone, the bars still appear after each answer, and the checks pass.
+
+- [ ] **42.2 More space between "Incognito mode" and the question count**
+  On the Practise page, the "Incognito mode" tick box sits too close to the "number of questions" dropdown.
+  Done when: there's clear space between them on phone and desktop, and the checks pass.
+
+- [ ] **42.3 Choose an exam on the Practise page**
+  An exam choice on the Practise page, UKMLA by default, with an "Include general questions" tick box, ticked by default, that adds questions not tied to one exam. People can save their default exam on the Account page (it follows the account).
+  Done when: practising with an exam picks only that exam's questions (plus general ones when ticked), the defaults are UKMLA and ticked, the Account page setting changes the default, and the checks pass.
+
+- [ ] **42.4 Start practising faster**
+  After "Start questions", "Choosing questions" takes a while. Choose and show the first question quickly, and choose the rest in the background while the person reads it.
+  Done when: the first question appears noticeably sooner (measured before and after), the session still has the right questions in the right order, and the checks pass.
+
+- [ ] **42.5 Check everything and add follow-ups**
+  Run every check (validator, pytest, lint, type-check, tests, build, a11y), update docs/STATUS.md, remind the owner about migrations to run, and add any follow-ups as new `- [ ]` tasks. Then tick this task.
 
 ## Parked (not active: do not start these)
 
