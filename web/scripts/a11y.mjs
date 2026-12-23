@@ -162,17 +162,24 @@ addEventListener("load", () => setTimeout(() => {
 const TOOL_PAGES = ["/resources/abg", "/resources/apgar", "/resources/bishop"];
 
 /**
- * A tool page driven to its explanation screen: start practising, choose the first answer,
- * check it, and wait for "Next case". axe waits for this (window.__drive). If a step can't
+ * A tool page driven to its explanation screen: start practising, choose the first answer
+ * (or type a score into the number box, 44.1), check it, and wait for "Next case". axe waits for this (window.__drive). If a step can't
  * be done, an image with no text is added, which axe reports, so the run fails.
  */
 function withAnsweredTool(html) {
   const drive = `<script>
 window.__drive = new Promise((resolve) => {
+  const typeScore = () => {
+    const box = document.querySelector("section:not([hidden]) input[inputmode=numeric]");
+    if (!box) return null;
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(box, "5");
+    box.dispatchEvent(new Event("input", { bubbles: true }));
+    return box;
+  };
   const button = (t) => [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === t && !b.disabled);
   const steps = [
     () => button("Start practising"),
-    () => document.querySelector("section:not([hidden]) fieldset input[type=radio]"),
+    () => document.querySelector("section:not([hidden]) fieldset input[type=radio]") || typeScore(),
     () => button("Check my answer"),
     () => button("Next case"),
   ];

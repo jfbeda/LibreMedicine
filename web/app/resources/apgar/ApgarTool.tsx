@@ -12,6 +12,7 @@ import {
   type ApgarSignId,
 } from "@/lib/tools/apgar";
 import { newSeed } from "@/lib/tools/random";
+import { ScoreAnswer } from "../ScoreAnswer";
 import { ToolModes } from "../ToolModes";
 
 /** Each sign, what earned its points, and the total. */
@@ -52,23 +53,25 @@ function Breakdown({ scores }: { scores: ApgarScores }) {
 function Practise() {
   const [current, setCurrent] = useState<ApgarCase | null>(null);
   const [chosen, setChosen] = useState<number | null>(null);
+  const [round, setRound] = useState(0);
   const [checked, setChecked] = useState(false);
   const [score, setScore] = useState({ right: 0, done: 0 });
   const feedback = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const id = useId();
 
   function next() {
     setCurrent(makeApgarCase(newSeed()));
     setChosen(null);
     setChecked(false);
+    setRound((r) => r + 1);
     requestAnimationFrame(() => heading.current?.focus());
   }
 
-  function check() {
-    if (!current || chosen === null) return;
+  function check(value: number) {
+    if (!current) return;
+    setChosen(value);
     setChecked(true);
-    setScore((s) => ({ right: s.right + (chosen === current.total ? 1 : 0), done: s.done + 1 }));
+    setScore((s) => ({ right: s.right + (value === current.total ? 1 : 0), done: s.done + 1 }));
     requestAnimationFrame(() => feedback.current?.focus());
   }
 
@@ -95,24 +98,14 @@ function Practise() {
         Case
       </h2>
       <p>{current.text}</p>
-      <fieldset disabled={checked}>
-        <legend>What is the APGAR score?</legend>
-        <div className="row tool-number-choices">
-          {Array.from({ length: 11 }, (_, n) => (
-            <label key={n} className="row">
-              <input type="radio" name={`${id}-total`} value={n} checked={chosen === n} onChange={() => setChosen(n)} />
-              <span>{n}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      {!checked ? (
-        <p>
-          <button type="button" className="button" onClick={check} disabled={chosen === null}>
-            Check my answer
-          </button>
-        </p>
-      ) : (
+      <ScoreAnswer
+        key={round}
+        label="What is the APGAR score?"
+        max={10}
+        checked={checked}
+        onCheck={check}
+      />
+      {checked && (
         <div className="stack">
           <div ref={feedback} tabIndex={-1} className={`notice ${right ? "notice-correct" : "notice-error"}`}>
             <p>

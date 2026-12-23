@@ -2253,8 +2253,10 @@ label.option:hover {
   gap: 0.5rem;
 }
 
-.tool-number-choices {
-  gap: 0.5rem 1.25rem;
+/* The typed score in APGAR and Bishop's practice (44.1). */
+.field input.tool-score-input {
+  width: 6rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .tool-table th[scope="row"] {

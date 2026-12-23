@@ -1052,7 +1052,7 @@ The owner clarified 41.2: the Resources page should hold LibreMedicine's own sma
 
 ## Phase 44: Practice tool tweaks (owner, 23 Dec 2026)
 
-- [ ] **44.1 Type the APGAR and Bishop's score instead of choosing it**
+- [x] **44.1 Type the APGAR and Bishop's score instead of choosing it**
   In the practice part of the APGAR and Bishop's tools, the answer is a number box (APGAR 0 to 10, Bishop's 0 to 13) instead of a row of options. Out-of-range or non-number entries get a clear message, not an error.
   Done when: both tools take a typed answer, mark it right or wrong as before, the tests and accessibility check (answered screen) pass.
 
