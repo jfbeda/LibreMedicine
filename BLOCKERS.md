@@ -17,6 +17,8 @@ The steps before a beta, in order, are in `docs/BETA-CHECKLIST.md`.
 - **Generated database types and local database tests** (task 14.2). `web/lib/supabase/database.types.ts` is hand-written to match the migrations, and the app is type-checked against it. Generating it for real needs the owner's Supabase login; a local test database needs Docker, which isn't installed here. Needs: the owner (or a developer) to follow `docs/SETUP-local-database.md`.
 - **Optional: measure answer and start speed on the live site** (tasks 23.1 and 42.4). Set `LM_TIMINGS=1` in Vercel's environment variables for a short while, start a practice session with the usual choices and answer a few questions, read the `[timing]` lines in the function logs (`startPractice` shows how long choosing took, and whether the difficulty replay was needed), and remove the setting again.
 
+- **Clinical review of the practice tools** (tasks 43.1 to 43.3). The ABG, APGAR and Bishop's score tools say "Draft, awaiting clinical review", like the questions. Needs: a clinician to check the rules each one uses (listed in DECISIONS.md under 43.1, 43.2 and 43.3, and at the top of `web/lib/tools/abg.ts`, `apgar.ts` and `bishop.ts`) and add references they're sure of; then the draft notice can come off.
+
 ## Resolved
 
 - **Which sites go on the Resources page** (task 41.2). Resolved 23 Dec 2026: the owner wants LibreMedicine's own tools there, not outside links (Phase 43; the ABG tool is done).

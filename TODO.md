@@ -1047,7 +1047,7 @@ The owner clarified 41.2: the Resources page should hold LibreMedicine's own sma
   The accessibility check only looks at each tool's first screen. Add a step that starts a practice case, answers it and checks the explanation screen too (ABG, then APGAR and Bishop's once they exist).
   Done when: the check covers the answered screen of each tool and finds no serious issues.
 
-- [ ] **43.6 Check everything and add follow-ups**
+- [x] **43.6 Check everything and add follow-ups**
   Run every check (validator, pytest, lint, type-check, tests, build, a11y), update docs/STATUS.md, remind the owner about migrations to run, and add any follow-ups as new `- [ ]` tasks. Then tick this task.
 
 ## Parked (not active: do not start these)
