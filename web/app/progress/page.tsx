@@ -114,9 +114,11 @@ async function Progress() {
         <h2 id="history">Recent answers</h2>
         <ul className="history">
           {s.recent.map(({ attempt, question }, i) => (
-            <li key={i} className="row spread">
+            <li key={i} className={`row spread ${attempt.correct ? "history-correct" : "history-wrong"}`}>
               <span>
-                <span aria-hidden="true">{attempt.correct ? "✓ " : "✗ "}</span>
+                <span aria-hidden="true" className="history-mark">
+                  {attempt.correct ? "✓" : "✗"}
+                </span>{" "}
                 <span className="visually-hidden">{attempt.correct ? "Correct: " : "Incorrect: "}</span>
                 {question ? (
                   <Link href={`/questions/${question.id}`}>{preview(question.stem, 60)}</Link>

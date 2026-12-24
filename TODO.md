@@ -1103,7 +1103,7 @@ The owner clarified 41.2: the Resources page should hold LibreMedicine's own sma
 
 ## Phase 49: Colours for right and wrong on My progress (owner, 24 Dec 2026)
 
-- [ ] **49.1 Colour-code "Recent answers" on the progress page**
+- [x] **49.1 Colour-code "Recent answers" on the progress page**
   Each line ("✓ Correct: …", "✗ Incorrect: …") uses the same right and wrong colours as elsewhere on the site (as after answering a question), in light and dark, keeping the tick, cross and words so it never relies on colour alone.
   Done when: both kinds of line are coloured with the site's existing styles, contrast passes in light and dark, and the checks pass.
 

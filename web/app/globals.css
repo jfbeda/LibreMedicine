@@ -1422,6 +1422,36 @@ label.option:hover {
   border-bottom: 1px solid var(--border);
 }
 
+/* Recent answers on My progress (49.1): right and wrong in the same colours as session
+   results, with a coloured edge; the tick or cross and the hidden words still say which. */
+.history li.history-correct,
+.history li.history-wrong {
+  padding-left: 0.6rem;
+  border-left: 4px solid;
+}
+
+.history li.history-correct {
+  border-left-color: var(--good);
+  background: color-mix(in srgb, var(--good) 6%, var(--background));
+}
+
+.history li.history-wrong {
+  border-left-color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 6%, var(--background));
+}
+
+.history-mark {
+  font-weight: 700;
+}
+
+.history-correct .history-mark {
+  color: var(--good);
+}
+
+.history-wrong .history-mark {
+  color: var(--bad);
+}
+
 /* Session results (33.10): question text on one line, cut with …, and the result in its own column. */
 .result-list {
   list-style: none;
