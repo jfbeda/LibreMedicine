@@ -4,7 +4,7 @@
  */
 export const MAIN_NAV: { href: string; label: string }[] = [
   { href: "/practice", label: "Practise" },
-  { href: "/topics", label: "Topics" },
+  { href: "/tags", label: "Tags" },
   { href: "/progress", label: "My progress" },
   { href: "/my-questions", label: "My questions" },
   { href: "/submit", label: "Write a question" },

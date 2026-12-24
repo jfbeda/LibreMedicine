@@ -75,9 +75,8 @@ export default async function TopicPage({ params }: { params: Params }) {
 
   return (
     <main className="container">
-      <p className="row small">
-        <Link href="/topics">← Topics</Link>
-        <Link href="/tags">All tags</Link>
+      <p className="small">
+        <Link href="/tags">← Tags</Link>
       </p>
       <h1>
         {tagLabel(tag)}{" "}

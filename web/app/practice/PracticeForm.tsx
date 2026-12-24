@@ -247,9 +247,6 @@ export function PracticeForm({
               ""
             )}
           </p>
-          <p className="small">
-            <Link href="/tags">Browse all tags</Link>
-          </p>
         </div>
       </fieldset>
 
