@@ -31,6 +31,11 @@ export const RESOURCES: Resource[] = [
     description:
       "Practise scoring the cervix before induction of labour from examination findings, or score one finding by finding.",
   },
+  {
+    slug: "parity",
+    title: "Gravidity and parity (Beta)",
+    description: "Practise working out G and P from a short obstetric history, or list the pregnancies and work it out.",
+  },
 ];
 
 /** True when the page has something to show (and the footer links to it). */

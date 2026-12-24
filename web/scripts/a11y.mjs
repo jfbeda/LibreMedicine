@@ -27,7 +27,7 @@ const SERVE_PORT = Number(process.env.A11Y_SERVE_PORT ?? 3198);
 const ONLY = process.env.A11Y_ONLY;
 const PHONE_WIDTH = Number(process.env.A11Y_PHONE_WIDTH ?? 390);
 
-const PUBLIC_PAGES = ["/", "/manifesto", "/licences", "/privacy", "/terms", "/login", "/login?mode=signup", "/try", "/feedback", "/goodbye", "/behind-the-scenes", "/support", "/resources", "/resources/abg", "/resources/apgar", "/resources/bishop"];
+const PUBLIC_PAGES = ["/", "/manifesto", "/licences", "/privacy", "/terms", "/login", "/login?mode=signup", "/try", "/feedback", "/goodbye", "/behind-the-scenes", "/support", "/resources", "/resources/abg", "/resources/apgar", "/resources/bishop", "/resources/parity"];
 // Files a phone fetches without being signed in (28.2): they must not redirect to /login.
 const PUBLIC_FILES = ["/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png"];
 const PRERENDERED_PAGES = {
@@ -159,7 +159,7 @@ addEventListener("load", () => setTimeout(() => {
 }
 
 /** The practice tools (43.5), checked again after a case is started, answered and checked. */
-const TOOL_PAGES = ["/resources/abg", "/resources/apgar", "/resources/bishop"];
+const TOOL_PAGES = ["/resources/abg", "/resources/apgar", "/resources/bishop", "/resources/parity"];
 
 /**
  * A tool page driven to its explanation screen: start practising, choose the first answer
@@ -170,11 +170,13 @@ function withAnsweredTool(html) {
   const drive = `<script>
 window.__drive = new Promise((resolve) => {
   const typeScore = () => {
-    const box = document.querySelector("section:not([hidden]) input[inputmode=numeric]");
-    if (!box) return null;
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(box, "5");
-    box.dispatchEvent(new Event("input", { bubbles: true }));
-    return box;
+    const boxes = [...document.querySelectorAll("section:not([hidden]) input[inputmode=numeric]")];
+    if (boxes.length === 0) return null;
+    for (const box of boxes) {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(box, "1");
+      box.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    return boxes[0];
   };
   const button = (t) => [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === t && !b.disabled);
   const steps = [

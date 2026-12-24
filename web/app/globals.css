@@ -2253,6 +2253,13 @@ label.option:hover {
   gap: 0.5rem;
 }
 
+/* Gravida and parity boxes side by side (45.1), wrapping on a phone. */
+.parity-boxes {
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem 1.5rem;
+}
+
 /* The typed score in APGAR and Bishop's practice (44.1). */
 .field input.tool-score-input {
   width: 6rem;
