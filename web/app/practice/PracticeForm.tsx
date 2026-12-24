@@ -155,6 +155,27 @@ export function PracticeForm({
       {pending ? "Choosing questions…" : "Start questions"}
     </button>
   );
+  // Fewer questions match than asked for (51.1): the warning, and a button to go ahead with
+  // those. It submits the whole form, with acceptFewer set to the number shown.
+  const shortfall = state.shortfall && (
+    <div className="notice notice-warning stack-tight">
+      <p>
+        <strong>{state.shortfall.message}</strong> You asked for {state.shortfall.requested}.
+      </p>
+      <p className="row">
+        <button
+          type="submit"
+          name="acceptFewer"
+          value={state.shortfall.available}
+          className="button"
+          disabled={pending}
+        >
+          Continue with {state.shortfall.available === 1 ? "1 question" : `${state.shortfall.available} questions`}
+        </button>
+        <span className="muted small">or change your choices below.</span>
+      </p>
+    </div>
+  );
 
   return (
     <form
@@ -176,6 +197,7 @@ export function PracticeForm({
             {state.error}
           </p>
         )}
+        {shortfall}
       </div>
 
       <fieldset>
@@ -365,6 +387,9 @@ export function PracticeForm({
           {state.error}
         </p>
       )}
+      {/* Announced once, from here; the copy at the top is for people who started from there. */}
+      <div role="status">{state.shortfall && <span className="visually-hidden">{state.shortfall.message}</span>}</div>
+      {shortfall}
 
       {startButton}
     </form>

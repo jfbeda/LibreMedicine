@@ -4,7 +4,14 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/user";
 import { getDifficultyData } from "@/lib/difficulty/data";
 import { difficultyDisplay } from "@/lib/difficulty/elo";
-import { matchesTags, normalizeOptions, parseSessionCount, selectQuestions } from "@/lib/practice/select";
+import {
+  describeCriteria,
+  matchesTags,
+  normalizeOptions,
+  parseSessionCount,
+  selectQuestions,
+  shortfallMessage,
+} from "@/lib/practice/select";
 import { decodeSession, parseMode, sessionQuery } from "@/lib/practice/session";
 import { getMyAttempts } from "@/lib/progress/data";
 import { latestAttempts } from "@/lib/progress/summary";
@@ -16,7 +23,11 @@ import { stepTimer } from "@/lib/timing";
 import type { DifficultyData } from "@/lib/difficulty/data";
 import { ANY_EXAM, matchesExam } from "@/lib/questions/details";
 
-export type PracticeFormState = { error?: string };
+/**
+ * `shortfall` (51.1): fewer questions match than were asked for, so the form shows a warning
+ * and "Continue with 7 questions" instead of starting straight away.
+ */
+export type PracticeFormState = { error?: string; shortfall?: { available: number; requested: number; message: string } };
 
 /**
  * Chooses questions from the form's options and opens the first one. Only what the chosen
@@ -101,6 +112,19 @@ export async function startPractice(_prev: PracticeFormState, formData: FormData
             ? " You've answered every question that matches."
             : "";
     return { error: `No questions match those choices.${hint} Try widening them.` };
+  }
+
+  // Fewer match than asked for (51.1): say so, and start only once they choose to continue
+  // with that many ("Continue with 7 questions" sends acceptFewer=7). If the choices changed
+  // and a different number now matches, they're asked again.
+  if (ids.length < options.count && Number(formData.get("acceptFewer")) !== ids.length) {
+    return {
+      shortfall: {
+        available: ids.length,
+        requested: options.count,
+        message: shortfallMessage(ids.length, describeCriteria(options)),
+      },
+    };
   }
 
   // Incognito (39.4): carried in the address, so every question in the session knows.

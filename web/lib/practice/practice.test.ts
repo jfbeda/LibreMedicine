@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Question } from "@/lib/questions/types";
-import { parseSessionCount, MAX_SESSION,
+import { describeCriteria, shortfallMessage, parseSessionCount, MAX_SESSION,
   HIGH_RANKING_MIN_SCORE,
   compactTagSets,
   countMatching,
@@ -342,5 +342,44 @@ describe("a custom number of questions (50.1)", () => {
   it("falls back for anything else, as before", () => {
     expect(parseSessionCount("lots", undefined)).toEqual({ count: 10 });
     expect(parseSessionCount("999", undefined)).toEqual({ count: MAX_SESSION });
+  });
+});
+
+describe("fewer questions than asked for (51.1)", () => {
+  const base = {
+    topics: [] as string[],
+    match: "any" as const,
+    filter: "any" as const,
+    minLevel: 1,
+    maxLevel: 5,
+    count: 20,
+    order: "random" as const,
+    exam: "any",
+    includeGeneral: true,
+  };
+
+  it("lists the criteria in plain words", () => {
+    expect(describeCriteria(base)).toEqual([]);
+    expect(
+      describeCriteria({
+        ...base,
+        topics: ["asthma", "copd", "pneumonia"],
+        exam: "UKMLA",
+        minLevel: 2,
+        maxLevel: 4,
+        filter: "unanswered",
+      }),
+    ).toEqual(["tagged asthma, copd or pneumonia", "UKMLA exam or general", "difficulty 2 to 4", "ones you haven't answered"]);
+    expect(describeCriteria({ ...base, topics: ["asthma", "copd"], match: "all", exam: "UKMLA", includeGeneral: false, minLevel: 3, maxLevel: 3 })).toEqual([
+      "tagged asthma and copd",
+      "UKMLA exam only",
+      "difficulty 3",
+    ]);
+  });
+
+  it("says how many are available, with the criteria", () => {
+    expect(shortfallMessage(7, ["tagged asthma"])).toBe("Only 7 questions meeting your criteria (tagged asthma) are available.");
+    expect(shortfallMessage(1, ["tagged asthma"])).toBe("Only 1 question meeting your criteria (tagged asthma) is available.");
+    expect(shortfallMessage(12, [])).toBe("Only 12 questions are available in the bank.");
   });
 });

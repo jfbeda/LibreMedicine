@@ -605,6 +605,20 @@ a {
   background: color-mix(in srgb, var(--bad) 10%, var(--background));
 }
 
+/* A warning that isn't an error (51.1): fewer questions match than were asked for. */
+.notice-warning {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--background));
+}
+
+.notice-warning p {
+  margin: 0;
+}
+
+.stack-tight > * + * {
+  margin-top: 0.5rem;
+}
+
 .notice-correct {
   border-color: var(--good);
   background: color-mix(in srgb, var(--good) 10%, var(--background));

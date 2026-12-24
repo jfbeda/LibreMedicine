@@ -82,6 +82,44 @@ export function parseSessionCount(count: unknown, custom: unknown): { count: num
   return { count: n };
 }
 
+/**
+ * The chosen criteria in plain words (51.1), for "Only 7 questions meeting your criteria
+ * (…) are available": tags, exam, difficulty and which questions. Empty when nothing narrows the bank.
+ */
+export function describeCriteria(options: PracticeOptions): string[] {
+  const criteria: string[] = [];
+  if (options.topics.length > 0) {
+    const joined =
+      options.topics.length === 1
+        ? options.topics[0]
+        : `${options.topics.slice(0, -1).join(", ")} ${options.match === "all" ? "and" : "or"} ${options.topics.at(-1)}`;
+    criteria.push(`tagged ${joined}`);
+  }
+  if (options.exam && options.exam !== ANY_EXAM) {
+    criteria.push(`${options.exam} exam${options.includeGeneral ?? true ? " or general" : " only"}`);
+  }
+  if (options.minLevel > 1 || options.maxLevel < 5) {
+    criteria.push(
+      options.minLevel === options.maxLevel
+        ? `difficulty ${options.minLevel}`
+        : `difficulty ${options.minLevel} to ${options.maxLevel}`,
+    );
+  }
+  if (options.filter === "high-ranking") criteria.push("high-ranking only");
+  if (options.filter === "unanswered") criteria.push("ones you haven't answered");
+  if (options.filter === "wrong") criteria.push("ones you got wrong last time");
+  return criteria;
+}
+
+/** "Only 7 questions meeting your criteria (tagged asthma, UKMLA exam or general) are available." (51.1) */
+export function shortfallMessage(available: number, criteria: string[]): string {
+  const questions = available === 1 ? "1 question" : `${available} questions`;
+  const verb = available === 1 ? "is" : "are";
+  return criteria.length > 0
+    ? `Only ${questions} meeting your criteria (${criteria.join(", ")}) ${verb} available.`
+    : `Only ${questions} ${verb} available in the bank.`;
+}
+
 /** Checks and normalises options coming from a form. */
 export function normalizeOptions(
   input: Partial<Record<keyof PracticeOptions, unknown>>,
