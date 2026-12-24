@@ -67,6 +67,21 @@ export function shuffle<T>(items: T[], random: () => number): T[] {
   return out;
 }
 
+/**
+ * How many questions, from the form (50.1): one of the sizes offered, or "custom" with a
+ * typed number from 1 to MAX_SESSION. A bad typed number gets a plain message; anything
+ * else odd falls back as normalizeOptions does.
+ */
+export function parseSessionCount(count: unknown, custom: unknown): { count: number } | { error: string } {
+  if (count !== "custom") return { count: Math.min(MAX_SESSION, Math.max(1, Math.round(Number(count) || 10))) };
+  const text = String(custom ?? "").trim();
+  if (!text) return { error: `Type how many questions you'd like, from 1 to ${MAX_SESSION}.` };
+  if (!/^\d+$/.test(text)) return { error: `Type a whole number of questions, from 1 to ${MAX_SESSION}.` };
+  const n = Number(text);
+  if (n < 1 || n > MAX_SESSION) return { error: `Choose from 1 to ${MAX_SESSION} questions.` };
+  return { count: n };
+}
+
 /** Checks and normalises options coming from a form. */
 export function normalizeOptions(
   input: Partial<Record<keyof PracticeOptions, unknown>>,

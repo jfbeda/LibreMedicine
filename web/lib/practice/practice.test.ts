@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Question } from "@/lib/questions/types";
-import {
+import { parseSessionCount, MAX_SESSION,
   HIGH_RANKING_MIN_SCORE,
   compactTagSets,
   countMatching,
@@ -321,5 +321,26 @@ describe("choosing an exam (42.3)", () => {
     expect(normalizeOptions({ exam: "PLAB", includeGeneral: null }, [])).toMatchObject({ includeGeneral: false });
     expect(normalizeOptions({ exam: "bad exam" }, [])).toMatchObject({ exam: "UKMLA" });
     expect(normalizeOptions({}, [])).toMatchObject({ exam: "any" });
+  });
+});
+
+describe("a custom number of questions (50.1)", () => {
+  it("keeps the sizes offered and reads a typed number", () => {
+    expect(parseSessionCount("20", undefined)).toEqual({ count: 20 });
+    expect(parseSessionCount("custom", " 7 ")).toEqual({ count: 7 });
+    expect(parseSessionCount("custom", String(MAX_SESSION))).toEqual({ count: MAX_SESSION });
+  });
+
+  it("gives a plain message for a missing, odd or out-of-range number", () => {
+    expect(parseSessionCount("custom", "")).toEqual({ error: `Type how many questions you'd like, from 1 to ${MAX_SESSION}.` });
+    expect(parseSessionCount("custom", "2.5")).toEqual({ error: `Type a whole number of questions, from 1 to ${MAX_SESSION}.` });
+    expect(parseSessionCount("custom", "ten")).toEqual({ error: `Type a whole number of questions, from 1 to ${MAX_SESSION}.` });
+    expect(parseSessionCount("custom", "0")).toEqual({ error: `Choose from 1 to ${MAX_SESSION} questions.` });
+    expect(parseSessionCount("custom", String(MAX_SESSION + 1))).toEqual({ error: `Choose from 1 to ${MAX_SESSION} questions.` });
+  });
+
+  it("falls back for anything else, as before", () => {
+    expect(parseSessionCount("lots", undefined)).toEqual({ count: 10 });
+    expect(parseSessionCount("999", undefined)).toEqual({ count: MAX_SESSION });
   });
 });

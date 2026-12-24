@@ -1112,7 +1112,7 @@ The owner clarified 41.2: the Resources page should hold LibreMedicine's own sma
 
 ## Phase 50: Custom number of questions for an exam (owner, 24 Dec 2026)
 
-- [ ] **50.1 A "Custom" choice for how many questions**
+- [x] **50.1 A "Custom" choice for how many questions**
   Where an exam (and practice session) is set up, add "Custom" next to 5, 10, 20, 50 and 100: choosing it shows a number box for any count from 1 up to the session limit, checked on the server too.
   Done when: a custom count starts a session of that size (tested), out-of-range or non-numbers get a plain message, and the checks pass.
 

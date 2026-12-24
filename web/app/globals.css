@@ -1411,6 +1411,12 @@ label.option:hover {
   }
 }
 
+/* The typed number of questions when "Custom" is chosen (50.1). */
+.field input.session-count-input {
+  width: 6rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .history {
   list-style: none;
   padding: 0;

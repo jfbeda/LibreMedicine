@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/user";
 import { getDifficultyData } from "@/lib/difficulty/data";
 import { difficultyDisplay } from "@/lib/difficulty/elo";
-import { matchesTags, normalizeOptions, selectQuestions } from "@/lib/practice/select";
+import { matchesTags, normalizeOptions, parseSessionCount, selectQuestions } from "@/lib/practice/select";
 import { decodeSession, parseMode, sessionQuery } from "@/lib/practice/session";
 import { getMyAttempts } from "@/lib/progress/data";
 import { latestAttempts } from "@/lib/progress/summary";
@@ -30,6 +30,10 @@ export async function startPractice(_prev: PracticeFormState, formData: FormData
   if (!user) return { error: "Please log in again to practise." };
   time("user and tags");
 
+  // "Custom" with a typed number (50.1); checked here too, not only in the browser.
+  const size = parseSessionCount(formData.get("count"), formData.get("customCount"));
+  if ("error" in size) return { error: size.error };
+
   const options = normalizeOptions(
     {
       topics: formData.getAll("topics"),
@@ -37,7 +41,7 @@ export async function startPractice(_prev: PracticeFormState, formData: FormData
       filter: formData.get("filter"),
       minLevel: formData.get("minLevel"),
       maxLevel: formData.get("maxLevel"),
-      count: formData.get("count"),
+      count: size.count,
       order: formData.get("order"),
       exam: formData.get("examChoice"),
       includeGeneral: formData.get("includeGeneral"),

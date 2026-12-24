@@ -5,6 +5,7 @@ import { useActionState, useEffect, useId, useState } from "react";
 import {
   countMatching,
   liveTagCounts,
+  MAX_SESSION,
   PRACTICE_SIZES,
   practiceUrl,
   type TagMatch,
@@ -138,6 +139,8 @@ export function PracticeForm({
   const [chosen, setChosen] = useState<string[]>(ticked);
   const [match, setMatch] = useState<TagMatch>(initialMatch);
   const [touched, setTouched] = useState(false);
+  // "Custom" shows a box for any number of questions (50.1).
+  const [size, setSize] = useState("10");
   const matching = tagSets ? countMatching(tagSets, chosen, match) : null;
   // In "All of these tags" mode, each tag's number is what ticking it too would give (24.12).
   const counts = tagSets ? liveTagCounts(tagSets, chosen, match) : null;
@@ -304,14 +307,30 @@ export function PracticeForm({
         <div className="row">
           <label className="field">
             <span>Number of questions</span>
-            <select name="count" defaultValue="10">
+            <select name="count" value={size} onChange={(e) => setSize(e.target.value)}>
               {PRACTICE_SIZES.map((n) => (
                 <option key={n} value={n}>
                   {n}
                 </option>
               ))}
+              <option value="custom">Custom…</option>
             </select>
           </label>
+          {size === "custom" && (
+            <label className="field">
+              <span>
+                How many <span className="muted small">(1 to {MAX_SESSION})</span>
+              </span>
+              <input
+                name="customCount"
+                className="session-count-input"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                required
+                maxLength={3}
+              />
+            </label>
+          )}
           <label className="field">
             <span>Order</span>
             <select name="order" defaultValue="random">
