@@ -1067,6 +1067,15 @@ The owner clarified 41.2: the Resources page should hold LibreMedicine's own sma
 - [x] **44.4 Check everything and add follow-ups**
   Run every check (validator, pytest, lint, type-check, tests, build, a11y), update docs/STATUS.md, and add any follow-ups as new `- [ ]` tasks. Then tick this task.
 
+## Phase 45: Gravidity and parity tool (owner, 23 Dec 2026)
+
+- [ ] **45.1 Gravidity and parity tool**
+  A tool at /resources/parity, like the others: practise working out G and P from a short obstetric history (type gravida and both parts of parity, then see each pregnancy and how it counts), and a calculator where you list pregnancies and see G and P. UK notation, G P a+b, with 24 weeks as the line; twins count as one pregnancy and one birth. Marked "(Beta)" with the clinical review in BLOCKERS.md.
+  Done when: both parts work, practice answers match the explanation (tested), it's on Resources, public, in the sitemap and accessibility check (answered screen too), and the checks pass.
+
+- [ ] **45.2 Check everything and add follow-ups**
+  Run every check (validator, pytest, lint, type-check, tests, build, a11y), update docs/STATUS.md, and add any follow-ups as new `- [ ]` tasks. Then tick this task.
+
 ## Parked (not active: do not start these)
 
 When you are ready for the next stage, change a bullet to `- [ ]`.
