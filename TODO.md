@@ -1125,7 +1125,7 @@ The owner clarified 41.2: the Resources page should hold LibreMedicine's own sma
   When starting practice or an exam, if fewer questions match than the number asked for, don't start straight away: show a short warning, "Only x questions meeting your criteria (the criteria listed: tags, exam, difficulty, which questions) are available", with a "Continue with x questions" button, and keep the form so the choices can be changed instead.
   Done when: asking for more than match shows the warning with the right number and criteria (tested), the button starts a session of that size, asking for no more than match starts as before, and the checks pass.
 
-- [ ] **51.2 Check everything and add follow-ups**
+- [x] **51.2 Check everything and add follow-ups**
   Run every check (unit tests, type check, lint, build, accessibility, validator, pytest), refresh docs/STATUS.md, and add any follow-ups found as new tasks.
 
 ## Phase 52: One page for tags (owner, 24 Dec 2026)
