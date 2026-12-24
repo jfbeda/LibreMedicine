@@ -1143,7 +1143,7 @@ The owner clarified 41.2: the Resources page should hold LibreMedicine's own sma
   A setting on the Account page, off by default. When on, a question shows its stem with the options folded away behind a "Show the options" button with a down arrow, so you can think of the answer first. It works on question pages and in exam mode, with the keyboard and a screen reader (the button says whether the options are shown), and the choice is remembered for the account.
   Done when: off changes nothing, on hides the options until the button is pressed (tested), the setting saves, and the checks pass.
 
-- [ ] **53.2 Check everything and add follow-ups**
+- [x] **53.2 Check everything and add follow-ups**
   Run every check (unit tests, type check, lint, build, accessibility, validator, pytest), refresh docs/STATUS.md, and add any follow-ups found as new tasks.
 
 ## Phase 54: Exam results link to the answered question (owner, 24 Dec 2026)
