@@ -1116,7 +1116,7 @@ The owner clarified 41.2: the Resources page should hold LibreMedicine's own sma
   Where an exam (and practice session) is set up, add "Custom" next to 5, 10, 20, 50 and 100: choosing it shows a number box for any count from 1 up to the session limit, checked on the server too.
   Done when: a custom count starts a session of that size (tested), out-of-range or non-numbers get a plain message, and the checks pass.
 
-- [ ] **50.2 Check everything and add follow-ups**
+- [x] **50.2 Check everything and add follow-ups**
   Run every check (unit tests, type check, lint, build, accessibility, validator, pytest), refresh docs/STATUS.md, and add any follow-ups found as new tasks.
 
 ## Phase 51: Warn when fewer questions match than asked for (owner, 24 Dec 2026)
@@ -1144,6 +1144,15 @@ The owner clarified 41.2: the Resources page should hold LibreMedicine's own sma
   Done when: off changes nothing, on hides the options until the button is pressed (tested), the setting saves, and the checks pass.
 
 - [ ] **53.2 Check everything and add follow-ups**
+  Run every check (unit tests, type check, lint, build, accessibility, validator, pytest), refresh docs/STATUS.md, and add any follow-ups found as new tasks.
+
+## Phase 54: Exam results link to the answered question (owner, 24 Dec 2026)
+
+- [ ] **54.1 "Open this question" shows it already answered**
+  After an exam, each question's link opens the question page in its answered state: the option chosen in the exam marked, the right answer shown, with the explanation and references, without answering it again (and without saving a second attempt). Replace "answer it again there to see the explanation" with wording that fits.
+  Done when: the link from the results opens the answered view with the exam's choice (tested), nothing extra is saved, the question can still be answered afresh from there if wanted, and the checks pass.
+
+- [ ] **54.2 Check everything and add follow-ups**
   Run every check (unit tests, type check, lint, build, accessibility, validator, pytest), refresh docs/STATUS.md, and add any follow-ups found as new tasks.
 
 ## Parked (not active: do not start these)
