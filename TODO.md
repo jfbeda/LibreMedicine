@@ -1107,7 +1107,7 @@ The owner clarified 41.2: the Resources page should hold LibreMedicine's own sma
   Each line ("✓ Correct: …", "✗ Incorrect: …") uses the same right and wrong colours as elsewhere on the site (as after answering a question), in light and dark, keeping the tick, cross and words so it never relies on colour alone.
   Done when: both kinds of line are coloured with the site's existing styles, contrast passes in light and dark, and the checks pass.
 
-- [ ] **49.2 Check everything and add follow-ups**
+- [x] **49.2 Check everything and add follow-ups**
   Run every check (unit tests, type check, lint, build, accessibility, validator, pytest), refresh docs/STATUS.md, and add any follow-ups found as new tasks.
 
 ## Phase 50: Custom number of questions for an exam (owner, 24 Dec 2026)
@@ -1126,6 +1126,24 @@ The owner clarified 41.2: the Resources page should hold LibreMedicine's own sma
   Done when: asking for more than match shows the warning with the right number and criteria (tested), the button starts a session of that size, asking for no more than match starts as before, and the checks pass.
 
 - [ ] **51.2 Check everything and add follow-ups**
+  Run every check (unit tests, type check, lint, build, accessibility, validator, pytest), refresh docs/STATUS.md, and add any follow-ups found as new tasks.
+
+## Phase 52: One page for tags (owner, 24 Dec 2026)
+
+- [ ] **52.1 Combine the Topics page into the Tags page**
+  The Tags page is the only one needed: move anything useful from /topics into /tags, send /topics (and links to it, in the header, sitemap and elsewhere) to /tags, and remove the "Browse all tags" link from the Practise page. Individual tag pages (/topics/[tag]) keep working, so shared links don't break.
+  Done when: there's one tags page, /topics redirects to it, no link points at /topics, Practise has no "Browse all tags" link, and the checks pass.
+
+- [ ] **52.2 Check everything and add follow-ups**
+  Run every check (unit tests, type check, lint, build, accessibility, validator, pytest), refresh docs/STATUS.md, and add any follow-ups found as new tasks.
+
+## Phase 53: Hide the options until asked (owner, 24 Dec 2026)
+
+- [ ] **53.1 Account setting: "Hide the answer options until I click"**
+  A setting on the Account page, off by default. When on, a question shows its stem with the options folded away behind a "Show the options" button with a down arrow, so you can think of the answer first. It works on question pages and in exam mode, with the keyboard and a screen reader (the button says whether the options are shown), and the choice is remembered for the account.
+  Done when: off changes nothing, on hides the options until the button is pressed (tested), the setting saves, and the checks pass.
+
+- [ ] **53.2 Check everything and add follow-ups**
   Run every check (unit tests, type check, lint, build, accessibility, validator, pytest), refresh docs/STATUS.md, and add any follow-ups found as new tasks.
 
 ## Parked (not active: do not start these)

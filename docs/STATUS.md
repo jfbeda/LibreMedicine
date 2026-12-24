@@ -52,7 +52,7 @@ Everything waiting on you is also tracked in [BLOCKERS.md](../BLOCKERS.md).
 
 ## How to run each check
 
-Last run on 24 December 2026 (after Phase 48); all passed: 22 questions valid, 41 validator tests, lint, type-check, 803 unit tests, build, and axe with no serious issues on 28 pages, 4 answered tool screens and 3 offline app screens, in light, dark and phone width (the app shell's 5 tests weren't rerun: the apps are paused and unchanged). The SQL check script couldn't be run here (no database); the owner runs it.
+Last run on 24 December 2026 (after Phase 49); all passed: 22 questions valid, 41 validator tests, lint, type-check, 803 unit tests, build, and axe with no serious issues on 28 pages, 4 answered tool screens and 3 offline app screens, in light, dark and phone width (the app shell's 5 tests weren't rerun: the apps are paused and unchanged). The SQL check script couldn't be run here (no database); the owner runs it.
 
 ### Questions (Python 3, from the repository root)
 
