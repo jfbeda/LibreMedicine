@@ -13,12 +13,16 @@ import {
   ANONYMOUS,
   buildReferences,
   citationsAsSaved,
+  MAX_POINT_LABEL,
+  MAX_POINTS,
   MAX_QUOTE_LENGTH,
   MAX_REFERENCES,
   submissionProblems,
+  type PointRow,
   type SubmissionInput,
 } from "@/lib/submissions/build";
-import { citedNumbers, removalMapping, renumberCitations } from "@/lib/questions/citations";
+import { citedNotes, citedNumbers, removalMapping, renumberCitations } from "@/lib/questions/citations";
+import { pointKey } from "@/lib/questions/references";
 import { splitOptionLines } from "@/lib/questions/split-reasons";
 import { minorEditProblems } from "@/lib/submissions/minor";
 import type { TagCount, TagSynonym } from "@/lib/questions/tags";
@@ -40,7 +44,10 @@ const CONFIRMATION =
   "This question is my own original work. It is not copied or reworded from any question bank, textbook or past paper. I release it under the Creative Commons Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0).";
 
 
-const emptyReference = { title: "", publisher: "", year: "", url: "", quote: "" };
+const emptyReference = { title: "", publisher: "", year: "", url: "", quote: "", points: [] as PointRow[] };
+
+/** A note that names a page rather than a point ("p. 3", "pp. 4–5", "page 2"), so no box is offered for it (47.1). */
+const isPageNote = (note: string) => /^(p{1,2}\.?\s|pages?\b)/i.test(note.trim());
 
 const savedTime = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
 
@@ -229,11 +236,35 @@ export function SubmitForm({
   };
   const setReason = (letter: OptionLetter, value: string) =>
     setInput((prev) => ({ ...prev, optionExplanations: { ...prev.optionExplanations, [letter]: value } }));
-  const setReference = (i: number, key: keyof typeof emptyReference, value: string) =>
+  const setReference = (i: number, key: Exclude<keyof typeof emptyReference, "points">, value: string) =>
     setInput((prev) => ({
       ...prev,
       references: prev.references.map((r, j) => (j === i ? { ...r, [key]: value } : r)),
     }));
+  // A reference's points (47.1), such as NICE recommendation 1.3.4 and what it says.
+  const setPoints = (i: number, update: (points: PointRow[]) => PointRow[]) =>
+    setInput((prev) => ({
+      ...prev,
+      references: prev.references.map((r, j) => (j === i ? { ...r, points: update(r.points ?? []) } : r)),
+    }));
+  const addPoint = (i: number, label: string) => {
+    const k = (input.references[i]?.points ?? []).length;
+    setPoints(i, (points) => [...points, { label, text: "" }]);
+    // Straight to the box that still needs filling in.
+    requestAnimationFrame(() =>
+      document.getElementById(`reference-${i + 1}-point-${k + 1}-${label ? "text" : "label"}`)?.focus(),
+    );
+  };
+  const removePoint = (i: number, k: number) => setPoints(i, (points) => points.filter((_, j) => j !== k));
+  const setPoint = (i: number, k: number, key: keyof PointRow, value: string) =>
+    setPoints(i, (points) => points.map((p, j) => (j === k ? { ...p, [key]: value } : p)));
+  /** Notes cited with reference box `n` that don't have a point yet, such as "1.3.4" from \cite[1.3.4]{n}. */
+  const uncitedPoints = (n: number) => {
+    const texts = [input.explanation, ...Object.values(input.optionExplanations ?? {})];
+    const have = new Set((input.references[n - 1]?.points ?? []).map((p) => pointKey(p.label)));
+    const notes = texts.flatMap((t) => citedNotes(t ?? "", n)).filter((note) => !isPageNote(note));
+    return [...new Set(notes)].filter((note) => !have.has(pointKey(note)));
+  };
 
   if (submittedId) {
     return (
@@ -477,6 +508,61 @@ export function SubmitForm({
                     Paste the exact words from the source that back up the claim. Readers see them under the reference.
                   </span>
                 </label>
+                <div className="reference-points-input" role="group" aria-labelledby={`reference-points-${i + 1}`}>
+                  <p className="small" id={`reference-points-${i + 1}`}>
+                    <strong>Points in this source</strong>{" "}
+                    <span className="muted">(optional, such as NICE recommendation 1.3.4)</span>
+                  </p>
+                  {(r.points ?? []).map((p, k) => (
+                    <div key={k} className="reference-point-row">
+                      <label className="field point-label">
+                        <span>Point</span>
+                        <input
+                          id={`reference-${i + 1}-point-${k + 1}-label`}
+                          value={p.label}
+                          maxLength={MAX_POINT_LABEL}
+                          placeholder="1.3.4"
+                          onChange={(e) => setPoint(i, k, "label", e.target.value)}
+                        />
+                      </label>
+                      <label className="field grow">
+                        <span>What it says</span>
+                        <textarea
+                          id={`reference-${i + 1}-point-${k + 1}-text`}
+                          rows={2}
+                          maxLength={MAX_QUOTE_LENGTH}
+                          value={p.text}
+                          onChange={(e) => setPoint(i, k, "text", e.target.value)}
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        className="button button-secondary"
+                        onClick={() => removePoint(i, k)}
+                        aria-label={`Remove point ${p.label.trim() || k + 1} from reference ${i + 1}`}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ))}
+                  <p className="muted small">
+                    Cite a point as \cite[1.3.4]{"{"}
+                    {i + 1}
+                    {"}"}. Readers can click “1.3.4” in the citation to jump to what it says.
+                  </p>
+                  <p className="row">
+                    {uncitedPoints(i + 1).map((note) => (
+                      <button key={note} type="button" className="button button-secondary" onClick={() => addPoint(i, note)}>
+                        Add what {note} says
+                      </button>
+                    ))}
+                    {(r.points ?? []).length < MAX_POINTS && (
+                      <button type="button" className="button button-secondary" onClick={() => addPoint(i, "")}>
+                        Add a point
+                      </button>
+                    )}
+                  </p>
+                </div>
                 {input.references.length > 1 && (
                   <button
                     type="button"
@@ -696,7 +782,7 @@ export function SubmitForm({
                   {/* Under its option, as students see it after answering (26.5). */}
                   {previewReason(l) && (
                     <div className="option-reason small">
-                      <Paragraphs text={previewReason(l)} referenceCount={previewReferences.length} />
+                      <Paragraphs text={previewReason(l)} references={previewReferences} />
                     </div>
                   )}
                 </li>
@@ -706,7 +792,7 @@ export function SubmitForm({
           {input.explanation.trim() && (
             <div>
               <h3>Explanation</h3>
-              <Paragraphs text={previewExplanation} optionLines referenceCount={previewReferences.length} />
+              <Paragraphs text={previewExplanation} optionLines references={previewReferences} />
             </div>
           )}
           {previewReferences.length > 0 && (

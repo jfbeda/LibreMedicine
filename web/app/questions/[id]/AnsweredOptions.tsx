@@ -1,7 +1,7 @@
 import { Paragraphs } from "@/components/Paragraphs";
 import type { AnswerDistribution } from "@/lib/questions/distribution";
 import { MIN_RESPONSES } from "@/lib/questions/distribution";
-import type { OptionLetter } from "@/lib/questions/types";
+import type { OptionLetter, Reference } from "@/lib/questions/types";
 
 /**
  * The options after answering: the correct answer and a wrong choice are marked
@@ -16,7 +16,7 @@ export function AnsweredOptions({
   answer,
   distribution,
   reasons,
-  referenceCount = 0,
+  references = [],
 }: {
   options: [OptionLetter, string][];
   chosen: OptionLetter;
@@ -24,8 +24,8 @@ export function AnsweredOptions({
   distribution?: AnswerDistribution;
   /** Why each option is right or wrong (26.5), by letter; placeholders already filled in. */
   reasons?: Partial<Record<OptionLetter, string>>;
-  /** How many references the question has, so \cite{n} in a reason links to them (26.6). */
-  referenceCount?: number;
+  /** The question's references, so \cite{n} in a reason links to them (26.6), and to their points (47.1). */
+  references?: Reference[];
 }) {
   const showShares = distribution !== undefined && distribution.total >= MIN_RESPONSES;
   return (
@@ -69,7 +69,7 @@ export function AnsweredOptions({
                   <span className="visually-hidden">
                     Why {letter} is {isAnswer ? "right" : "wrong"}:{" "}
                   </span>
-                  <Paragraphs text={reason} referenceCount={referenceCount} />
+                  <Paragraphs text={reason} references={references} />
                 </div>
               )}
             </li>

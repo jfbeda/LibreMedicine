@@ -7,8 +7,7 @@ import {
   removalMapping,
   renumberCitations,
   CITATION_NEEDED,
-  splitCitations,
-} from "./citations";
+  splitCitations, citedNotes } from "./citations";
 import { fillPlaceholders } from "./placeholders";
 
 describe("splitCitations", () => {
@@ -167,5 +166,14 @@ describe("\\cite{1, 3} with a space, as in LaTeX (41.9)", () => {
 
   it("keeps the writer's spacing when renumbering", () => {
     expect(renumberCitations("\\cite{1, 3} \\cite{1,3}", removalMapping(2, 3))).toBe("\\cite{1, 2} \\cite{1,2}");
+  });
+});
+
+describe("citedNotes (47.1)", () => {
+  it("lists the notes cited with one reference, without repeats", () => {
+    const text = "A \\cite[1.3.4]{1}. B \\cite[p. 3]{1, 2}. C \\cite[1.3.4]{1}. D \\cite[2.1]{2}. E \\cite{1}.";
+    expect(citedNotes(text, 1)).toEqual(["1.3.4", "p. 3"]);
+    expect(citedNotes(text, 2)).toEqual(["p. 3", "2.1"]);
+    expect(citedNotes(text, 3)).toEqual([]);
   });
 });

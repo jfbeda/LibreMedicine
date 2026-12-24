@@ -24,8 +24,32 @@ describe("Paragraphs (46.1)", () => {
   });
 
   it("still links citations on each line", () => {
-    const html = render({ text: "Line one \\cite{1}\nLine two", referenceCount: 1 });
+    const html = render({ text: "Line one \\cite{1}\nLine two", references: [{ title: "A guideline" }] });
     expect(html).toContain('href="#reference-1"');
     expect(html).toContain("<br/>Line two");
+  });
+});
+
+describe("Citing a point of a reference (47.1)", () => {
+  const references = [
+    { title: "Guideline one", points: [{ label: "1.3.4", text: "Offer X." }, { label: "1.5.2", text: "Consider Y." }] },
+    { title: "Guideline two" },
+  ];
+
+  it("links a note that names a point to that point", () => {
+    const html = render({ text: "Offer X \\cite[1.5.2]{1}.", references });
+    expect(html).toContain('<a href="#reference-1" aria-label="Reference 1">1</a>');
+    expect(html).toContain('href="#reference-1-point-2" aria-label="Reference 1, point 1.5.2">1.5.2</a>');
+  });
+
+  it("matches loosely and finds the point among several cited references", () => {
+    const html = render({ text: "\\cite[ 1.3.4 ]{2, 1}", references });
+    expect(html).toContain('href="#reference-1-point-1"');
+  });
+
+  it("leaves other notes, such as a page, as plain text", () => {
+    const html = render({ text: "\\cite[p. 3]{1}", references });
+    expect(html).not.toContain("point");
+    expect(html).toContain(", p. 3");
   });
 });

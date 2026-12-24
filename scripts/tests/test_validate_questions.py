@@ -90,6 +90,27 @@ def test_reference_quote_is_optional_and_checked(tmp_path):
     assert _with_references(blank, "  - title: Example guideline\n    quote: \"  \"") != []
 
 
+def test_reference_points_are_optional_checked_and_unique(tmp_path):
+    """A reference's points, such as NICE recommendation 1.3.4 (task 47.1)."""
+    ok = "  - title: Example guideline\n    points:\n      - label: 1.3.4\n        text: Offer it first.\n"
+    assert _with_references(tmp_path, ok) == []
+    for name, refs in {
+        "no_text": "  - title: Example guideline\n    points:\n      - label: 1.3.4\n",
+        "blank_label": "  - title: Example guideline\n    points:\n      - label: \"  \"\n        text: Offer it.\n",
+        "extra_key": "  - title: Example guideline\n    points:\n      - label: 1.3.4\n        text: Offer it.\n        page: 3\n",
+    }.items():
+        d = tmp_path / name
+        d.mkdir()
+        assert _with_references(d, refs) != [], name
+    dup = tmp_path / "dup"
+    dup.mkdir()
+    errors = _with_references(
+        dup,
+        "  - title: Example guideline\n    points:\n      - label: 1.3.4\n        text: One.\n      - label: \" 1.3.4\"\n        text: Two.\n",
+    )
+    assert any("more than once" in e for e in errors), errors
+
+
 
 def test_reference_with_only_a_title_or_only_a_link_is_valid(tmp_path):
     """Title and publisher are optional (task 19.3); a title or a url is enough."""

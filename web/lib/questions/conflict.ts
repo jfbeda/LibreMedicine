@@ -72,10 +72,19 @@ export function inputAsText(input: SubmissionInput): string {
     if (text && reason) lines.push(`   Why: ${reason}`);
   });
   lines.push("", "Explanation:", input.explanation.trim());
-  const refs = input.references.filter((r) => Object.values(r).some((v) => String(v ?? "").trim()));
+  const refs = input.references
+    .map((r) =>
+      [
+        ...[r.title, r.publisher, r.year, r.url, r.quote].map((v) => (v ?? "").trim()),
+        ...(r.points ?? []).map((p) => [p.label.trim(), p.text.trim()].filter(Boolean).join(": ")),
+      ]
+        .filter(Boolean)
+        .join(", "),
+    )
+    .filter(Boolean);
   if (refs.length) {
     lines.push("", "References:");
-    for (const r of refs) lines.push(`- ${Object.values(r).map((v) => String(v ?? "").trim()).filter(Boolean).join(", ")}`);
+    for (const r of refs) lines.push(`- ${r}`);
   }
   return lines.join("\n") + "\n";
 }

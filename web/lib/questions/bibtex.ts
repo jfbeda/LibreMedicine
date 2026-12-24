@@ -218,12 +218,15 @@ export function parseBibtex(text: string): BibResult {
  * Puts read references into the editor's rows: empty rows are filled first, then new rows
  * are added up to `max`. Returns the new rows and how many didn't fit.
  */
-export function addToRows<R extends BibReference & { quote?: string }>(
+export function addToRows<R extends BibReference & { quote?: string; points?: { label: string; text: string }[] }>(
   rows: R[],
   found: BibReference[],
   max: number,
 ): { rows: (R | (BibReference & { quote: string }))[]; added: number; leftOver: number } {
-  const isEmpty = (r: R) => ![r.title, r.publisher, r.year, r.url, r.quote ?? ""].some((v) => v.trim());
+  const isEmpty = (r: R) =>
+    ![r.title, r.publisher, r.year, r.url, r.quote ?? "", ...(r.points ?? []).flatMap((p) => [p.label, p.text])].some((v) =>
+      v.trim(),
+    );
   const queue = [...found];
   const next: (R | (BibReference & { quote: string }))[] = rows.map((r) => {
     if (!isEmpty(r) || queue.length === 0) return r;

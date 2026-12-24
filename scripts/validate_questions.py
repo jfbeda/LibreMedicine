@@ -10,7 +10,8 @@ schema/question.schema.json plus extra rules the schema cannot express:
   - answer is one of the option letters
   - original_work is true
   - an empty references list requires the needs-reference tag
-  - each reference has a title or a url (publisher, year and quote are optional)
+  - each reference has a title or a url (publisher, year, quote and points are optional)
+  - a reference's points (such as NICE recommendation 1.3.4) have different labels
   - an image has its credit: source, author, licence (CC-BY-SA-4.0 for own work),
     a source_url for someone else's image, and the patient-privacy confirmation
   - an image's repository copy (image.file, written by export-questions) exists
@@ -193,6 +194,18 @@ def check_question(path: Path, data: dict, validator: Draft202012Validator) -> l
         for i, ref in enumerate(refs):
             if isinstance(ref, dict) and not ref.get("title") and not ref.get("url"):
                 errors.append(f"references[{i}] needs a title or a url")
+            # Points (task 47.1): \cite[1.3.4]{n} links to the one labelled 1.3.4, so labels differ.
+            points = ref.get("points") if isinstance(ref, dict) else None
+            if isinstance(points, list):
+                seen = set()
+                for point in points:
+                    label = point.get("label") if isinstance(point, dict) else None
+                    if not isinstance(label, str):
+                        continue
+                    key = " ".join(label.split()).lower()
+                    if key in seen:
+                        errors.append(f"references[{i}] has the point '{label.strip()}' more than once")
+                    seen.add(key)
 
     image = data.get("image")
     if isinstance(image, dict):

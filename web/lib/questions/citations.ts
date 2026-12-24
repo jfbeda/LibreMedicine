@@ -124,3 +124,13 @@ export function removalMapping(removed: number, count: number): Map<number, numb
   for (let n = 1; n <= count; n++) mapping.set(n, n === removed ? null : n > removed ? n - 1 : n);
   return mapping;
 }
+
+/**
+ * The notes cited with reference `n`, without repeats, in order: \cite[1.3.4]{1} and
+ * \cite[p. 3]{1, 2} give ["1.3.4", "p. 3"] for reference 1. The editor uses it to offer
+ * a box for each point (47.1).
+ */
+export function citedNotes(text: string, n: number): string[] {
+  const notes = splitCitations(text).flatMap((p) => (p.kind === "cite" && p.note && p.numbers.includes(n) ? [p.note] : []));
+  return [...new Set(notes)];
+}

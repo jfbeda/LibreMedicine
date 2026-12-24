@@ -9,6 +9,8 @@ export type QuestionStatus = "draft-needs-clinical-review" | "reviewed";
 /**
  * A reference needs a title or a url; publisher and year are optional (task 19.3).
  * `quote` is the exact sentence from the source that supports the claim (41.5), optional.
+ * `points` (47.1) are particular parts of the source, such as NICE recommendation 1.3.4,
+ * each with what it says; \cite[1.3.4]{1} in the text links to the point labelled "1.3.4".
  */
 export type Reference = {
   title?: string;
@@ -16,7 +18,11 @@ export type Reference = {
   year?: number;
   url?: string;
   quote?: string;
+  points?: ReferencePoint[];
 };
+
+/** One part of a source (47.1): its number or name, such as "1.3.4", and what it says. */
+export type ReferencePoint = { label: string; text: string };
 
 export type Question = {
   id: string;

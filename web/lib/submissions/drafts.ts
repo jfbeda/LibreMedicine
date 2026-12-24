@@ -6,7 +6,7 @@
  */
 import { newImageInput, type ImageInput } from "@/lib/images/credit";
 import { OPTION_LETTERS, type OptionLetter } from "@/lib/questions/types";
-import { MAX_REFERENCES, type SubmissionInput } from "./build";
+import { MAX_POINTS, MAX_REFERENCES, type SubmissionInput } from "./build";
 
 /** The most drafts one person can keep (the database enforces the same number, 0036). */
 export const MAX_DRAFTS = 50;
@@ -57,6 +57,9 @@ export function parseDraft(raw: unknown): SubmissionInput {
     year: str(r.year, 10),
     url: str(r.url, 2000),
     quote: str(r.quote, 1000),
+    points: (Array.isArray(r.points) ? r.points.slice(0, MAX_POINTS) : [])
+      .filter(isObject)
+      .map((p) => ({ label: str(p.label, 100), text: str(p.text, 2000) })),
   }));
   return {
     tags: Array.isArray(d.tags) ? d.tags.filter((t): t is string => typeof t === "string").slice(0, 10) : [],
@@ -67,7 +70,8 @@ export function parseDraft(raw: unknown): SubmissionInput {
     optionExplanations: letters(d.optionExplanations),
     location: str(d.location, 10),
     exam: str(d.exam, 40),
-    references: references.length > 0 ? references : [{ title: "", publisher: "", year: "", url: "", quote: "" }],
+    references:
+      references.length > 0 ? references : [{ title: "", publisher: "", year: "", url: "", quote: "", points: [] }],
     needsReference: d.needsReference === true,
     image: image(d.image),
     credit: d.credit === "username" ? "username" : "anonymous",
@@ -83,7 +87,14 @@ export function isEmptyDraft(input: SubmissionInput): boolean {
     input.explanation,
     ...Object.values(input.options),
     ...Object.values(input.optionExplanations ?? {}),
-    ...input.references.flatMap((r) => [r.title, r.publisher, r.year, r.url, r.quote ?? ""]),
+    ...input.references.flatMap((r) => [
+      r.title,
+      r.publisher,
+      r.year,
+      r.url,
+      r.quote ?? "",
+      ...(r.points ?? []).flatMap((p) => [p.label, p.text]),
+    ]),
   ];
   return input.tags.length === 0 && !input.image && texts.every((t) => !(t ?? "").trim());
 }

@@ -1,5 +1,6 @@
 import type { ValidateFunction } from "ajv";
 import { OPTION_LETTERS, type OptionLetter, type Question, type Reference } from "@/lib/questions/types";
+import { pointKey } from "@/lib/questions/references";
 import { sortOptions } from "@/lib/questions/order";
 import { editorPlaceholderProblems, toBoxNumbers, toFileLetters } from "@/lib/questions/placeholders";
 import { citationProblems, citedNumbers, renumberCitations } from "@/lib/questions/citations";
@@ -28,8 +29,11 @@ export type SubmissionInput = {
    * carried through when editing a question that already has one, so its value is kept.
    */
   difficulty?: string;
-  /** `quote`: the sentence being cited (41.5), optional so older callers needn't send it. */
-  references: { title: string; publisher: string; year: string; url: string; quote?: string }[];
+  /**
+   * `quote`: the sentence being cited (41.5); `points`: particular parts of the source, such as
+   * NICE recommendation 1.3.4, with what each says (47.1). Both optional so older callers needn't send them.
+   */
+  references: ReferenceRow[];
   needsReference: boolean;
   /** Optional image (uploaded to storage first) with its description, credit and confirmations (21.3). */
   image?: ImageInput | null;
@@ -45,6 +49,19 @@ export type SubmissionInput = {
   author: string;
   originalWork: boolean;
 };
+
+/** One reference's boxes in the editor. */
+export type ReferenceRow = {
+  title: string;
+  publisher: string;
+  year: string;
+  url: string;
+  quote?: string;
+  points?: PointRow[];
+};
+
+/** One point's boxes (47.1): its number or name ("1.3.4") and what it says. */
+export type PointRow = { label: string; text: string };
 
 /** The author shown for questions posted anonymously. */
 export const ANONYMOUS = "Anonymous";
@@ -98,9 +115,7 @@ export function submissionProblems(input: SubmissionInput): string[] {
     problems.push("The difficulty estimate must be from 1 to 5.");
 
   // A completely empty row is ignored. Anything else needs a title or a link (task 19.3).
-  const refs = input.references.filter(
-    (r) => r.title.trim() || r.publisher.trim() || r.year.trim() || r.url.trim() || (r.quote ?? "").trim(),
-  );
+  const refs = input.references.filter(rowHasContent);
   if (refs.some((r) => !r.title.trim() && !r.url.trim())) problems.push("Each reference needs a title or a link.");
   if (refs.length > MAX_REFERENCES) problems.push(`A question can have up to ${MAX_REFERENCES} references.`);
   if (refs.some((r) => r.url.trim() && !/^https:\/\/\S+$/.test(r.url.trim())))
@@ -109,6 +124,9 @@ export function submissionProblems(input: SubmissionInput): string[] {
     problems.push("Reference years must be four digits.");
   if (refs.some((r) => (r.quote ?? "").trim().length > MAX_QUOTE_LENGTH))
     problems.push(`A sentence being cited can be up to ${MAX_QUOTE_LENGTH} characters: quote just the part that supports the claim.`);
+  input.references.forEach((r, i) => {
+    if (rowHasContent(r)) problems.push(...pointProblems(r.points ?? [], i + 1));
+  });
   if (refs.length === 0 && !input.needsReference) {
     problems.push("Add at least one reference, or tick “I can't add a reference yet”.");
   }
@@ -133,6 +151,49 @@ export const MAX_REFERENCES = 50;
 
 /** The longest sentence being cited (41.5): a sentence or two, not a passage. */
 export const MAX_QUOTE_LENGTH = 1000;
+
+/** The most points one reference can have (47.1), and the longest label, such as "1.3.4". */
+export const MAX_POINTS = 30;
+export const MAX_POINT_LABEL = 40;
+
+/** A row with anything typed in it; a completely empty row is ignored. */
+function rowHasContent(r: ReferenceRow): boolean {
+  return Boolean(
+    r.title.trim() ||
+      r.publisher.trim() ||
+      r.year.trim() ||
+      r.url.trim() ||
+      (r.quote ?? "").trim() ||
+      (r.points ?? []).some((p) => p.label.trim() || p.text.trim()),
+  );
+}
+
+/** Problems with one reference's points (47.1). `n` is the reference's box number. */
+function pointProblems(points: PointRow[], n: number): string[] {
+  const problems: string[] = [];
+  const filled = points.filter((p) => p.label.trim() || p.text.trim());
+  if (filled.length > MAX_POINTS) problems.push(`Reference ${n} can have up to ${MAX_POINTS} points.`);
+  const seen = new Set<string>();
+  for (const p of filled) {
+    const label = p.label.trim();
+    if (!label) problems.push(`Reference ${n}: give each point its number, such as 1.3.4.`);
+    else if (!p.text.trim()) problems.push(`Reference ${n}: paste what ${label} says, or remove that point.`);
+    if (label.length > MAX_POINT_LABEL)
+      problems.push(`Reference ${n}: a point's number can be up to ${MAX_POINT_LABEL} characters.`);
+    if (quoteText(p.text).length > MAX_QUOTE_LENGTH)
+      problems.push(`Reference ${n}: what a point says can be up to ${MAX_QUOTE_LENGTH} characters.`);
+    if (label && seen.has(pointKey(label))) problems.push(`Reference ${n} has ${label} more than once.`);
+    if (label) seen.add(pointKey(label));
+  }
+  return [...new Set(problems)];
+}
+
+/** The points worth saving: both boxes filled in, tidied like the quote. */
+function buildPoints(points: PointRow[] | undefined): { label: string; text: string }[] {
+  return (points ?? [])
+    .map((p) => ({ label: p.label.trim().replace(/\s+/g, " "), text: quoteText(p.text) }))
+    .filter((p) => p.label && p.text);
+}
 
 /** A pasted quote, trimmed, with line breaks and runs of spaces made single spaces (PDFs break lines mid-sentence). */
 function quoteText(quote: string | undefined): string {
@@ -208,6 +269,7 @@ export function buildReferences(rows: SubmissionInput["references"]): Reference[
       ...(r.year.trim() ? { year: Number(r.year.trim()) } : {}),
       ...(r.url.trim() ? { url: r.url.trim() } : {}),
       ...(quoteText(r.quote) ? { quote: quoteText(r.quote) } : {}),
+      ...(buildPoints(r.points).length > 0 ? { points: buildPoints(r.points) } : {}),
     }));
 }
 
@@ -285,8 +347,9 @@ export function questionToInput(stored: Question): SubmissionInput {
             year: r.year ? String(r.year) : "",
             url: r.url ?? "",
             quote: r.quote ?? "",
+            points: (r.points ?? []).map((p) => ({ label: p.label, text: p.text })),
           }))
-        : [{ title: "", publisher: "", year: "", url: "", quote: "" }],
+        : [{ title: "", publisher: "", year: "", url: "", quote: "", points: [] }],
     needsReference: q.references.length === 0,
     image: q.image ? imageToInput(q.image) : null,
     credit: q.author === ANONYMOUS ? "anonymous" : "username",

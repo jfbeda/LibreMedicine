@@ -1086,6 +1086,21 @@ The owner clarified 41.2: the Resources page should hold LibreMedicine's own sma
   A stem like "Her observations are:" followed by BP, HR, RR and SpO₂ on their own lines showed as one run-on sentence, because single line breaks were turned into spaces. Now a single line break stays a line break (blank lines still start a new paragraph), in the stem, explanations and option explanations.
   Done when: the observations example shows one per line (tested), citations and option paragraphs still work, and the checks pass.
 
+## Phase 47: Points within a reference (owner, 24 Dec 2026)
+
+- [x] **47.1 Cite a particular point of a source, such as NICE recommendation 1.3.4**
+  Each reference can list points: a label such as "1.3.4" and what it says. In the text, \cite[1.3.4]{1} reads "[1, 1.3.4]" and "1.3.4" links down to that point under reference 1. The editor has "Add a point" under each reference, and offers "Add what 1.3.4 says" for each point already cited in the text. Points go in the schema, the validator (labels differ within a reference), drafts, edit history and the conflict copy.
+  Done when: points save, show and link (tested), the editor offers boxes for cited points, and the checks pass.
+
+## Phase 48: Sign-up prompt at the end of the taster (owner, 24 Dec 2026)
+
+- [ ] **48.1 "Create an account so we don't show you these again"**
+  At the end of the 10-question taster (/try), invite the visitor to create an account to save their progress, so they aren't shown these questions again, and say no email is needed. Today the taster saves nothing, so for that promise to be true the taster's questions should carry through sign-up (or sign-in) and count as seen, so Practise skips them. If that can't be done safely, use wording that doesn't promise it.
+  Done when: the end screen has the new wording, the promise it makes is true (tested), and the checks pass.
+
+- [ ] **48.2 Check everything and add follow-ups**
+  Run every check (unit tests, type check, lint, build, accessibility, validator, pytest), refresh docs/STATUS.md, and add any follow-ups found as new tasks.
+
 ## Parked (not active: do not start these)
 
 When you are ready for the next stage, change a bullet to `- [ ]`.

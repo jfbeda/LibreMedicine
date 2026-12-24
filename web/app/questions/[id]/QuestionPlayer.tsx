@@ -284,7 +284,7 @@ export function QuestionPlayer({
             answer={answer}
             distribution={distribution}
             reasons={optionExplanations}
-            referenceCount={reveal.references.length}
+            references={reveal.references}
           />
 
           {askRating && <RatingPrompt questionId={questionId} />}

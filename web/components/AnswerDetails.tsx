@@ -16,7 +16,7 @@ export function AnswerDetails({ reveal }: { reveal: AnswerReveal }) {
       {reveal.explanation.trim() && (
         <section aria-labelledby="explanation">
           <h2 id="explanation">Explanation</h2>
-          <Paragraphs text={reveal.explanation} optionLines referenceCount={reveal.references.length} />
+          <Paragraphs text={reveal.explanation} optionLines references={reveal.references} />
         </section>
       )}
 

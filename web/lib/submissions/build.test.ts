@@ -126,7 +126,7 @@ describe("optional reference title and publisher (19.3)", () => {
   it("round-trips a link-only reference through the edit form", () => {
     const q = buildQuestion(valid({ references: [ref({ url: "https://example.org/guide" })] }), "respiratory-abc123");
     const back = questionToInput(q);
-    expect(back.references).toEqual([ref({ url: "https://example.org/guide", quote: "" })]);
+    expect(back.references).toEqual([ref({ url: "https://example.org/guide", quote: "", points: [] })]);
     expect(buildQuestion({ ...back, originalWork: true }, q.id)).toEqual(q);
   });
 });
@@ -548,5 +548,58 @@ describe("no practical limit on references (41.8)", () => {
   it("stops at the ceiling", () => {
     const references = Array.from({ length: 51 }, (_, i) => ref(i + 1));
     expect(submissionProblems(valid({ references }))).toContain("A question can have up to 50 references.");
+  });
+});
+
+describe("points of a reference, such as NICE recommendation 1.3.4 (47.1)", () => {
+  const ref = (r: Partial<SubmissionInput["references"][number]>) => ({ title: "", publisher: "", year: "", url: "", ...r });
+  let validate: ValidateFunction;
+  beforeAll(async () => {
+    validate = await loadQuestionValidator();
+  });
+
+  it("are stored tidied, pass the schema and come back in the editor", () => {
+    const input = valid({
+      explanation: "Offer it first \\cite[1.3.4]{1}.",
+      references: [
+        ref({
+          title: "Some guideline",
+          points: [
+            { label: " 1.3.4 ", text: "  Offer it\nfirst.  " },
+            { label: "", text: "" },
+          ],
+        }),
+      ],
+    });
+    expect(submissionProblems(input)).toEqual([]);
+    const q = buildQuestion(input, "respiratory-abc123");
+    expect(q.references).toEqual([{ title: "Some guideline", points: [{ label: "1.3.4", text: "Offer it first." }] }]);
+    expect(schemaProblems(q, validate)).toEqual([]);
+    expect(questionToInput(q).references[0].points).toEqual([{ label: "1.3.4", text: "Offer it first." }]);
+  });
+
+  it("are left out when there are none", () => {
+    const q = buildQuestion(valid({ references: [ref({ title: "T", points: [] })] }), "respiratory-abc123");
+    expect(q.references).toEqual([{ title: "T" }]);
+  });
+
+  it("need a label and what it says, with labels that differ", () => {
+    const problems = (points: { label: string; text: string }[]) =>
+      submissionProblems(valid({ references: [ref({ title: "T", points })] }));
+    expect(problems([{ label: "", text: "Offer it." }])).toContain("Reference 1: give each point its number, such as 1.3.4.");
+    expect(problems([{ label: "1.3.4", text: " " }])).toContain("Reference 1: paste what 1.3.4 says, or remove that point.");
+    expect(
+      problems([
+        { label: "1.3.4", text: "One." },
+        { label: " 1.3.4", text: "Two." },
+      ]),
+    ).toContain("Reference 1 has 1.3.4 more than once.");
+    expect(problems([{ label: "1.3.4", text: "x".repeat(1001) }]).join(" ")).toMatch(/up to 1000 characters/);
+  });
+
+  it("count as something typed, so a row with only points still needs a title or a link", () => {
+    expect(submissionProblems(valid({ references: [ref({ points: [{ label: "1.3.4", text: "Offer it." }] })] }))).toContain(
+      "Each reference needs a title or a link.",
+    );
   });
 });
