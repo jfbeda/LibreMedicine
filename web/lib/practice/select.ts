@@ -7,7 +7,8 @@ export const PRACTICE_FILTERS = ["any", "high-ranking", "unanswered", "wrong"] a
 export type PracticeFilter = (typeof PRACTICE_FILTERS)[number];
 
 export const PRACTICE_SIZES = [5, 10, 20, 50] as const;
-export const MAX_SESSION = 50;
+/** The most questions in one session: any custom number below 1,000 (55.1, the owner's choice). */
+export const MAX_SESSION = 999;
 
 /** "High-ranking" means a quality score (Wilson lower bound, 0-1) of at least this. */
 export const HIGH_RANKING_MIN_SCORE = 0.5;

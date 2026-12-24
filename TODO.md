@@ -1155,6 +1155,12 @@ The owner clarified 41.2: the Resources page should hold LibreMedicine's own sma
 - [x] **54.2 Check everything and add follow-ups**
   Run every check (unit tests, type check, lint, build, accessibility, validator, pytest), refresh docs/STATUS.md, and add any follow-ups found as new tasks.
 
+## Phase 55: Custom sessions up to 999 questions (owner, 24 Dec 2026)
+
+- [x] **55.1 Allow any custom number of questions below 1,000**
+  The "Custom" box (50.1) takes any whole number from 1 to 999, for practice and exam mode; the server checks the same limit.
+  Done when: 999 is accepted, 1,000 gets a plain message (tested), and the checks pass.
+
 ## Parked (not active: do not start these)
 
 When you are ready for the next stage, change a bullet to `- [ ]`.
