@@ -17,8 +17,7 @@ format_version: 1
 # stem: the clinical vignette followed by the question being asked.
 # Keep the "|" so you can write several lines. Indent every line 2 spaces.
 stem: |
-  <Age, sex and setting. Presenting complaint and history. Key examination
-  findings and results, with units.>
+  <Age, sex and setting. Presenting complaint and history. Key examination findings and results, with units.>
 
   <What is the most appropriate / most likely ...?>
 

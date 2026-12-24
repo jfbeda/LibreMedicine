@@ -1080,6 +1080,12 @@ The owner clarified 41.2: the Resources page should hold LibreMedicine's own sma
   One run reported the footer links (Manifesto, Licences, Privacy) too close together on /support at 390 px; the next run passed with nothing changed. Find out whether it's the check measuring too early or a layout that really happens sometimes, and fix whichever it is.
   Done when: the cause is known and fixed, and several runs in a row pass.
 
+## Phase 46: Line breaks in question text (owner, 24 Dec 2026)
+
+- [x] **46.1 Keep single line breaks in questions**
+  A stem like "Her observations are:" followed by BP, HR, RR and SpO₂ on their own lines showed as one run-on sentence, because single line breaks were turned into spaces. Now a single line break stays a line break (blank lines still start a new paragraph), in the stem, explanations and option explanations.
+  Done when: the observations example shows one per line (tested), citations and option paragraphs still work, and the checks pass.
+
 ## Parked (not active: do not start these)
 
 When you are ready for the next stage, change a bullet to `- [ ]`.
