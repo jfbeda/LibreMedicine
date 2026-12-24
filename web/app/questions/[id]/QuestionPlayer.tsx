@@ -14,6 +14,7 @@ import { useShortcutsEnabled } from "@/lib/questions/shortcut-setting";
 import { letterRange, shortcutFor } from "@/lib/questions/shortcuts";
 import type { OptionLetter } from "@/lib/questions/types";
 import { useFoldedOptions } from "@/lib/questions/options-setting";
+import { parseReviewLetter } from "@/lib/questions/review";
 import { ShowOptionsButton } from "@/components/ShowOptionsButton";
 import { checkTryAnswer, getTryAnswerKey } from "@/app/try/actions";
 import { getAnswerExtras, getAnswerKey, submitAnswer } from "./actions";
@@ -54,6 +55,8 @@ export function QuestionPlayer({
   const [milestone, setMilestone] = useState<number | null>(null);
   const [addEmailReminder, setAddEmailReminder] = useState(false);
   const [answerTotal, setAnswerTotal] = useState<number | undefined>(undefined);
+  // Opened from exam results with ?review=B (54.1): shown answered, nothing saved.
+  const [reviewing, setReviewing] = useState(false);
   // No donation prompt inside the phone app (28.1): app store rules on payment links.
   // (The write-a-question nudge is fine there.)
   const inApp = useAppPlatform() !== null;
@@ -66,12 +69,22 @@ export function QuestionPlayer({
     let live = true;
     (trial ? getTryAnswerKey(questionId) : getAnswerKey(questionId))
       .then((key) => {
-        if (live) keyRef.current = key;
+        if (!live) return;
+        keyRef.current = key;
+        // ?review=B (54.1): show it answered with B, as chosen in an exam. Nothing is saved.
+        const review = trial ? null : parseReviewLetter(new URLSearchParams(window.location.search).get("review"), letters);
+        if (key && review) {
+          setSelected(review);
+          setReveal(revealFromKey(key, review));
+          setReviewing(true);
+        }
       })
       .catch(() => undefined);
     return () => {
       live = false;
     };
+    // `letters` is read once, when the key arrives; it only changes with the question.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [questionId, trial]);
 
   // Move keyboard and screen-reader focus to the result once answered (not again when
@@ -271,10 +284,28 @@ export function QuestionPlayer({
 
   const { correct, chosen, answer, distribution, optionExplanations } = reveal;
 
+  /** Back to the unanswered question (54.1), to try it afresh; that answer is saved as usual. */
+  function answerAgain() {
+    setReviewing(false);
+    setReveal(null);
+    setSelected(null);
+    const url = new URL(window.location.href);
+    url.searchParams.delete("review");
+    window.history.replaceState(null, "", url);
+  }
+
   return (
     <>
       <div className="answered-layout">
         <div className="stack">
+          {reviewing && (
+            <p className="row small muted review-note">
+              <span>Your answer from the exam. Nothing new has been saved.</span>
+              <button type="button" className="link-button" onClick={answerAgain}>
+                Answer it again
+              </button>
+            </p>
+          )}
           <p
             ref={resultRef}
             tabIndex={-1}

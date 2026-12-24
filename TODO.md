@@ -1148,7 +1148,7 @@ The owner clarified 41.2: the Resources page should hold LibreMedicine's own sma
 
 ## Phase 54: Exam results link to the answered question (owner, 24 Dec 2026)
 
-- [ ] **54.1 "Open this question" shows it already answered**
+- [x] **54.1 "Open this question" shows it already answered**
   After an exam, each question's link opens the question page in its answered state: the option chosen in the exam marked, the right answer shown, with the explanation and references, without answering it again (and without saving a second attempt). Replace "answer it again there to see the explanation" with wording that fits.
   Done when: the link from the results opens the answered view with the exam's choice (tested), nothing extra is saved, the question can still be answered afresh from there if wanted, and the checks pass.
 

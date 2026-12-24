@@ -29,6 +29,7 @@ import { useShortcutsEnabled } from "@/lib/questions/shortcut-setting";
 import { letterRange } from "@/lib/questions/shortcuts";
 import type { OptionLetter } from "@/lib/questions/types";
 import { useFoldedOptions } from "@/lib/questions/options-setting";
+import { reviewHref } from "@/lib/questions/review";
 import { ShowOptionsButton } from "@/components/ShowOptionsButton";
 import { restartPractice } from "../actions";
 import { submitExam } from "./actions";
@@ -451,8 +452,12 @@ function ExamResults({
                 </p>
               )}
               <p className="small">
-                <Link href={`/questions/${q.id}`}>Open this question</Link> (answer it again there to see the
-                explanation)
+                {q.chosen ? (
+                  // Opens it answered with the same choice (54.1): explanation and references, nothing saved.
+                  <Link href={reviewHref(q.id, q.chosen)}>See the explanation</Link>
+                ) : (
+                  <Link href={`/questions/${q.id}`}>Open this question to answer it</Link>
+                )}
               </p>
             </li>
           ))}
