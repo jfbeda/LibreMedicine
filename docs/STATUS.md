@@ -12,7 +12,7 @@ LibreMedicine is an **open question bank**: questions go straight into the bank,
 | Validator | Python checker (schema plus extra rules: option order, placeholders, per-option reasons, citations) with pytest tests | [scripts/](../scripts/) |
 | Questions | 20 question files in the repository, all exported from the live site (9 Dec 2026). The 20 seed questions Claude wrote were deleted on the site by the owner, so their files went too | [questions/](../questions/) |
 | Accounts and privacy | Email and password sign-in with separate "Sign in" and "Create an account" forms; a unique username chosen at sign-up (26.1, 33.6) and changeable on the Account page, with a quiet prompt for accounts without one; Google sign-in built but hidden; a plain-English privacy notice; self-service account deletion on the Account page (28.4; written questions stay, credited "Anonymous", however the account is deleted, 39.10); "Download my data" as a JSON file (39.11); sign-up without an email, sign-in by username, and adding an email later, once the service role key is set (39.13) | [web/app/login/](../web/app/login/), [web/app/account/](../web/app/account/), [web/app/privacy/](../web/app/privacy/) |
-| Trying it out | "Try 10 questions without signing up" on the home page: the 10 best-rated questions, checked on the server without saving anything, then a score and a sign-up prompt (26.2) | [web/app/try/](../web/app/try/) |
+| Trying it out | "Try 10 questions without signing up" on the home page: the 10 best-rated questions, checked on the server without saving anything, then a score and a sign-up prompt (26.2); signing up (no email needed) or in from there offers to save those answers, so "Ones I haven't answered" skips them (48.1, /practice/taster) | [web/app/try/](../web/app/try/) |
 | Practising | Practice sessions (any tags, all or any of them, high-ranking, unanswered, previously wrong, by difficulty) with results; your place is kept in the browser, and the header's "Practise · 3/10" link takes you back (26.4); question pages with instant results (the answer key loads while you read; the server still marks and saves every answer, 33.8) and the next question loaded in advance, keyboard shortcuts (A–E, Enter), "how others answered" bars once 5 people have, each option's reason under it, linked citations, and a note when you've answered before; incognito sessions that save nothing (39.4); exam mode with a timer, nothing revealed until the set is submitted, then the score, time and a curve of expected scores (39.14) | [web/app/practice/](../web/app/practice/), [web/app/questions/](../web/app/questions/) |
 | Tags | Stack Exchange style tags: Topics (most used), a Tags page with counts, descriptions anyone can edit, synonyms and merging (admins), "Practise these questions" from any tag page | [web/app/topics/](../web/app/topics/), [web/app/tags/](../web/app/tags/) |
 | Lists and progress | A Questions page (most answered first) with "Answered" marks; Progress ("You've answered 12 of 33 questions (36%)" with a bar, 26.3 and 33.2, history, accuracy by tag, revisit list); My questions (totals and top tags) | [web/app/questions/](../web/app/questions/), [web/app/progress/](../web/app/progress/), [web/app/my-questions/](../web/app/my-questions/) |
@@ -24,7 +24,7 @@ LibreMedicine is an **open question bank**: questions go straight into the bank,
 | Phone apps | A Capacitor shell for Android and iPhone that loads the live site, with an offline screen and offline practice (32.5), icon and splash, the share sheet, a daily practice reminder, swipe-back on iPhone and the back button on Android; the site has a web manifest, safe-area padding and app detection. Projects are ready; **not built yet** (needs Android Studio and Xcode). Build steps, signing and store listing drafts are written | [mobile/](../mobile/), [mobile/README.md](../mobile/README.md), [docs/store/](store/), [docs/MOBILE-PLAN.md](MOBILE-PLAN.md) |
 | Repository sync | `npm run export-questions` copies site questions into `questions/` (skipping any that would fail the validator, and removing deleted ones), with their images copied into `questions/images/` and unused copies removed (39.12) | [web/scripts/export-questions.mjs](../web/scripts/export-questions.mjs) |
 | Database | 37 migrations with row level security, and one SQL check script that rolls back | [supabase/migrations/](../supabase/migrations/), [supabase/tests/rls_check.sql](../supabase/tests/rls_check.sql) |
-| Quality checks | 783 web unit tests, 40 validator tests, 5 app shell tests, type-checking against the (hand-written) database types, an accessibility check (axe, light, dark and a 390 px phone width, 27 pages, the four practice tools after answering, and the app's offline screens), GitHub Actions on every push | [.github/workflows/ci.yml](../.github/workflows/ci.yml) |
+| Quality checks | 803 web unit tests, 41 validator tests, 5 app shell tests, type-checking against the (hand-written) database types, an accessibility check (axe, light, dark and a 390 px phone width, 28 pages, the four practice tools after answering, and the app's offline screens), GitHub Actions on every push | [.github/workflows/ci.yml](../.github/workflows/ci.yml) |
 
 ## What is not done
 
@@ -35,7 +35,7 @@ See the Parked list and Follow-ups in [TODO.md](../TODO.md). The main items:
 - Exams other than the UKMLA
 - Building, testing and publishing the phone apps (needs the owner's tools and store accounts)
 
-Signed-in pages are checked by build, unit tests and prerendered pages only (the a11y check can't sign in), so signed-in features still need a click-through on the live site: most recently drafts, the default exam on the Account page, the sentence being cited, BibTeX paste, "[citation needed]" and the editor's separate preview scrolling.
+Signed-in pages are checked by build, unit tests and prerendered pages only (the a11y check can't sign in), so signed-in features still need a click-through on the live site: most recently drafts, the default exam on the Account page, saving the taster's answers after signing up (48.1), points within a reference (47.1), the sentence being cited, BibTeX paste, "[citation needed]" and the editor's separate preview scrolling.
 
 ## What needs the owner
 
@@ -52,7 +52,7 @@ Everything waiting on you is also tracked in [BLOCKERS.md](../BLOCKERS.md).
 
 ## How to run each check
 
-Last run on 23 December 2026 (after Phase 45); all passed: 22 questions valid, 40 validator tests, lint, type-check, 783 unit tests, build, and axe with no serious issues on 27 pages, 4 answered tool screens and 3 offline app screens, in light, dark and phone width (the app shell's 5 tests weren't rerun: the apps are paused and unchanged). The SQL check script couldn't be run here (no database); the owner runs it.
+Last run on 24 December 2026 (after Phase 48); all passed: 22 questions valid, 41 validator tests, lint, type-check, 803 unit tests, build, and axe with no serious issues on 28 pages, 4 answered tool screens and 3 offline app screens, in light, dark and phone width (the app shell's 5 tests weren't rerun: the apps are paused and unchanged). The SQL check script couldn't be run here (no database); the owner runs it.
 
 ### Questions (Python 3, from the repository root)
 
@@ -69,7 +69,7 @@ python3 -m venv .venv                              # first time only
 cd web
 npm install              # first time only
 npm run lint             # ESLint
-npm test                 # Vitest unit tests (783 passed)
+npm test                 # Vitest unit tests (803 passed)
 npm run build            # production build (also re-checks every question file)
 npm run a11y             # accessibility check with axe (run after build; needs Chrome;
                          # set A11Y_APP_PORT and A11Y_SERVE_PORT if another copy is running it)

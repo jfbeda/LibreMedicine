@@ -111,6 +111,7 @@ export function PracticeForm({
   moreTags = [],
   ticked = [],
   initialMatch = "any",
+  initialFilter = "any",
   tagSets,
   exams = [DEFAULT_PRACTICE_EXAM],
   defaultExam = DEFAULT_PRACTICE_EXAM,
@@ -123,6 +124,8 @@ export function PracticeForm({
   ticked?: string[];
   /** Any or all of the ticked tags, from ?match= (23.3). */
   initialMatch?: TagMatch;
+  /** Which questions is chosen when the form loads, from ?filter= (48.1: "unanswered" after saving the taster). */
+  initialFilter?: string;
   /** Each listed question's tags, to count matches as boxes are ticked (23.3). */
   tagSets?: TagSets;
   /** Exams to choose from (42.3): every exam in the bank but GENERAL. */
@@ -256,7 +259,12 @@ export function PracticeForm({
         <div className="stack">
           {FILTERS.map((f, i) => (
             <label key={f.value} className="row">
-              <input type="radio" name="filter" value={f.value} defaultChecked={i === 0} />
+              <input
+                type="radio"
+                name="filter"
+                value={f.value}
+                defaultChecked={FILTERS.some((x) => x.value === initialFilter) ? f.value === initialFilter : i === 0}
+              />
               <span>
                 {f.label} {f.hint && <span className="muted small">({f.hint})</span>}
               </span>

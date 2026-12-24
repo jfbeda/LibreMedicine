@@ -16,15 +16,17 @@ export function TryPlayer({
   options: [OptionLetter, string][];
   state: TryState;
 }) {
-  const [correct, setCorrect] = useState<boolean | null>(null);
+  const [answer, setAnswer] = useState<{ correct: boolean; chosen: OptionLetter } | null>(null);
   const last = state.index === state.ids.length - 1;
   return (
     <>
-      <QuestionPlayer key={questionId} questionId={questionId} options={options} trial onAnswered={setCorrect} />
-      {correct !== null && (
+      <QuestionPlayer key={questionId} questionId={questionId} options={options} trial
+        onAnswered={(correct, chosen) => setAnswer({ correct, chosen })}
+      />
+      {answer !== null && (
         <p className="row spread">
           <span />
-          <Link href={nextTryHref(state, correct)} className="button" data-shortcut-next>
+          <Link href={nextTryHref(state, answer.correct, answer.chosen)} className="button" data-shortcut-next>
             {last ? "See your score →" : "Next question →"}
           </Link>
         </p>

@@ -40,7 +40,8 @@ export function QuestionPlayer({
   questionId: string;
   options: [OptionLetter, string][];
   trial?: boolean;
-  onAnswered?: (correct: boolean) => void;
+  /** Called once marked, with whether it was right and the letter chosen (the taster keeps both, 48.1). */
+  onAnswered?: (correct: boolean, chosen: OptionLetter) => void;
 }) {
   const [selected, setSelected] = useState<OptionLetter | null>(null);
   const [reveal, setReveal] = useState<AnswerReveal | null>(null);
@@ -140,7 +141,7 @@ export function QuestionPlayer({
       // Instant: show the result from the key, then save in the background.
       const instant = revealFromKey(key, selected);
       setReveal(instant);
-      onAnswered?.(instant.correct);
+      onAnswered?.(instant.correct, selected);
       if (incognito) rememberIncognitoAnswer(incognito.startedAt, questionId, instant.correct);
       if (!trial) void saveInBackground(selected, instant, incognito !== null);
       return;
@@ -152,7 +153,7 @@ export function QuestionPlayer({
           : await submitAnswer(questionId, selected, incognito !== null);
         if (result.ok) {
           setReveal(result.reveal);
-          onAnswered?.(result.reveal.correct);
+          onAnswered?.(result.reveal.correct, selected);
           if (incognito) rememberIncognitoAnswer(incognito.startedAt, questionId, result.reveal.correct);
           if (trial) return; // nothing saved, and no extras for logged-out visitors
           setSaved(result.saved);

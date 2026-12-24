@@ -1094,11 +1094,38 @@ The owner clarified 41.2: the Resources page should hold LibreMedicine's own sma
 
 ## Phase 48: Sign-up prompt at the end of the taster (owner, 24 Dec 2026)
 
-- [ ] **48.1 "Create an account so we don't show you these again"**
+- [x] **48.1 "Create an account so we don't show you these again"**
   At the end of the 10-question taster (/try), invite the visitor to create an account to save their progress, so they aren't shown these questions again, and say no email is needed. Today the taster saves nothing, so for that promise to be true the taster's questions should carry through sign-up (or sign-in) and count as seen, so Practise skips them. If that can't be done safely, use wording that doesn't promise it.
   Done when: the end screen has the new wording, the promise it makes is true (tested), and the checks pass.
 
-- [ ] **48.2 Check everything and add follow-ups**
+- [x] **48.2 Check everything and add follow-ups**
+  Run every check (unit tests, type check, lint, build, accessibility, validator, pytest), refresh docs/STATUS.md, and add any follow-ups found as new tasks.
+
+## Phase 49: Colours for right and wrong on My progress (owner, 24 Dec 2026)
+
+- [ ] **49.1 Colour-code "Recent answers" on the progress page**
+  Each line ("✓ Correct: …", "✗ Incorrect: …") uses the same right and wrong colours as elsewhere on the site (as after answering a question), in light and dark, keeping the tick, cross and words so it never relies on colour alone.
+  Done when: both kinds of line are coloured with the site's existing styles, contrast passes in light and dark, and the checks pass.
+
+- [ ] **49.2 Check everything and add follow-ups**
+  Run every check (unit tests, type check, lint, build, accessibility, validator, pytest), refresh docs/STATUS.md, and add any follow-ups found as new tasks.
+
+## Phase 50: Custom number of questions for an exam (owner, 24 Dec 2026)
+
+- [ ] **50.1 A "Custom" choice for how many questions**
+  Where an exam (and practice session) is set up, add "Custom" next to 5, 10, 20, 50 and 100: choosing it shows a number box for any count from 1 up to the session limit, checked on the server too.
+  Done when: a custom count starts a session of that size (tested), out-of-range or non-numbers get a plain message, and the checks pass.
+
+- [ ] **50.2 Check everything and add follow-ups**
+  Run every check (unit tests, type check, lint, build, accessibility, validator, pytest), refresh docs/STATUS.md, and add any follow-ups found as new tasks.
+
+## Phase 51: Warn when fewer questions match than asked for (owner, 24 Dec 2026)
+
+- [ ] **51.1 "Only x questions meet your criteria"**
+  When starting practice or an exam, if fewer questions match than the number asked for, don't start straight away: show a short warning, "Only x questions meeting your criteria (the criteria listed: tags, exam, difficulty, which questions) are available", with a "Continue with x questions" button, and keep the form so the choices can be changed instead.
+  Done when: asking for more than match shows the warning with the right number and criteria (tested), the button starts a session of that size, asking for no more than match starts as before, and the checks pass.
+
+- [ ] **51.2 Check everything and add follow-ups**
   Run every check (unit tests, type check, lint, build, accessibility, validator, pytest), refresh docs/STATUS.md, and add any follow-ups found as new tasks.
 
 ## Parked (not active: do not start these)

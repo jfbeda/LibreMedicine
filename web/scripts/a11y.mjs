@@ -32,6 +32,7 @@ const PUBLIC_PAGES = ["/", "/manifesto", "/licences", "/privacy", "/terms", "/lo
 const PUBLIC_FILES = ["/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png"];
 const PRERENDERED_PAGES = {
   "/practice": "practice.html",
+  "/practice/taster": "practice/taster.html",
   "/topics": "topics.html",
   "/tags": "tags.html",
   "/questions": "questions.html",
