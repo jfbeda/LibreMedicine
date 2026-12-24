@@ -1134,7 +1134,7 @@ The owner clarified 41.2: the Resources page should hold LibreMedicine's own sma
   The Tags page is the only one needed: move anything useful from /topics into /tags, send /topics (and links to it, in the header, sitemap and elsewhere) to /tags, and remove the "Browse all tags" link from the Practise page. Individual tag pages (/topics/[tag]) keep working, so shared links don't break.
   Done when: there's one tags page, /topics redirects to it, no link points at /topics, Practise has no "Browse all tags" link, and the checks pass.
 
-- [ ] **52.2 Check everything and add follow-ups**
+- [x] **52.2 Check everything and add follow-ups**
   Run every check (unit tests, type check, lint, build, accessibility, validator, pytest), refresh docs/STATUS.md, and add any follow-ups found as new tasks.
 
 ## Phase 53: Hide the options until asked (owner, 24 Dec 2026)

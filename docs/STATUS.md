@@ -24,7 +24,7 @@ LibreMedicine is an **open question bank**: questions go straight into the bank,
 | Phone apps | A Capacitor shell for Android and iPhone that loads the live site, with an offline screen and offline practice (32.5), icon and splash, the share sheet, a daily practice reminder, swipe-back on iPhone and the back button on Android; the site has a web manifest, safe-area padding and app detection. Projects are ready; **not built yet** (needs Android Studio and Xcode). Build steps, signing and store listing drafts are written | [mobile/](../mobile/), [mobile/README.md](../mobile/README.md), [docs/store/](store/), [docs/MOBILE-PLAN.md](MOBILE-PLAN.md) |
 | Repository sync | `npm run export-questions` copies site questions into `questions/` (skipping any that would fail the validator, and removing deleted ones), with their images copied into `questions/images/` and unused copies removed (39.12) | [web/scripts/export-questions.mjs](../web/scripts/export-questions.mjs) |
 | Database | 37 migrations with row level security, and one SQL check script that rolls back | [supabase/migrations/](../supabase/migrations/), [supabase/tests/rls_check.sql](../supabase/tests/rls_check.sql) |
-| Quality checks | 808 web unit tests, 41 validator tests, 5 app shell tests, type-checking against the (hand-written) database types, an accessibility check (axe, light, dark and a 390 px phone width, 28 pages, the four practice tools after answering, and the app's offline screens), GitHub Actions on every push | [.github/workflows/ci.yml](../.github/workflows/ci.yml) |
+| Quality checks | 808 web unit tests, 41 validator tests, 5 app shell tests, type-checking against the (hand-written) database types, an accessibility check (axe, light, dark and a 390 px phone width, 27 pages, the four practice tools after answering, and the app's offline screens), GitHub Actions on every push | [.github/workflows/ci.yml](../.github/workflows/ci.yml) |
 
 ## What is not done
 
@@ -52,7 +52,7 @@ Everything waiting on you is also tracked in [BLOCKERS.md](../BLOCKERS.md).
 
 ## How to run each check
 
-Last run on 24 December 2026 (after Phase 51); all passed: 22 questions valid, 41 validator tests, lint, type-check, 808 unit tests, build, and axe with no serious issues on 28 pages, 4 answered tool screens and 3 offline app screens, in light, dark and phone width (the app shell's 5 tests weren't rerun: the apps are paused and unchanged). The SQL check script couldn't be run here (no database); the owner runs it.
+Last run on 24 December 2026 (after Phase 52); all passed: 22 questions valid, 41 validator tests, lint, type-check, 808 unit tests, build, and axe with no serious issues on 27 pages, 4 answered tool screens and 3 offline app screens, in light, dark and phone width (the app shell's 5 tests weren't rerun: the apps are paused and unchanged). The SQL check script couldn't be run here (no database); the owner runs it.
 
 ### Questions (Python 3, from the repository root)
 
