@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 23 December 2026 (after Phase 45: a gravidity and parity tool on Resources; Phase 44: typed answers in APGAR and Bishop's practice, ABG practice with reference ranges and no patient stories, and the tools marked "(Beta)"; Phase 43 added our own ABG, APGAR and Bishop's score practice tools on the Resources page, and clearer edit history highlights; Phase 42 added exam choice and a default exam on the Practise page, a faster start and exam mode keyboard shortcuts; Phase 41 added support and resources pages, citation and reference improvements and drafts; the apps are paused until the site has users)_
+_Last updated: 24 December 2026 (after Phase 54: exam results open each question already answered; Phase 53: an Account setting to hide the answer options until clicked; Phase 52: one Tags page instead of Topics and Tags; Phase 51: a warning with "Continue with x questions" when fewer match; Phase 50: a custom number of questions; Phase 49: coloured Recent answers on My progress; Phase 48: the taster offers to save its answers to a new account; Phase 47: citing a point of a source, such as NICE recommendation 1.3.4; Phase 46: line breaks kept in question text; Phase 45: a gravidity and parity tool on Resources; Phase 44: typed answers in APGAR and Bishop's practice, ABG practice with reference ranges and no patient stories, and the tools marked "(Beta)"; Phase 43 added our own ABG, APGAR and Bishop's score practice tools on the Resources page, and clearer edit history highlights; Phase 42 added exam choice and a default exam on the Practise page, a faster start and exam mode keyboard shortcuts; Phase 41 added support and resources pages, citation and reference improvements and drafts; the apps are paused until the site has users)_
 
 LibreMedicine is an **open question bank**: questions go straight into the bank, anyone signed in can improve any question, and poor questions sink through ratings and error reports. There's no review step. The web app covers the whole loop (**write, answer, rate, improve**). It is **live on Vercel** (since 8 Dec 2026), with server functions in Frankfurt next to the Supabase project. Migrations 0001 to 0037 have been run on the live database, and `rls_check.sql` passes (23 Dec 2026).
 
@@ -24,7 +24,7 @@ LibreMedicine is an **open question bank**: questions go straight into the bank,
 | Phone apps | A Capacitor shell for Android and iPhone that loads the live site, with an offline screen and offline practice (32.5), icon and splash, the share sheet, a daily practice reminder, swipe-back on iPhone and the back button on Android; the site has a web manifest, safe-area padding and app detection. Projects are ready; **not built yet** (needs Android Studio and Xcode). Build steps, signing and store listing drafts are written | [mobile/](../mobile/), [mobile/README.md](../mobile/README.md), [docs/store/](store/), [docs/MOBILE-PLAN.md](MOBILE-PLAN.md) |
 | Repository sync | `npm run export-questions` copies site questions into `questions/` (skipping any that would fail the validator, and removing deleted ones), with their images copied into `questions/images/` and unused copies removed (39.12) | [web/scripts/export-questions.mjs](../web/scripts/export-questions.mjs) |
 | Database | 37 migrations with row level security, and one SQL check script that rolls back | [supabase/migrations/](../supabase/migrations/), [supabase/tests/rls_check.sql](../supabase/tests/rls_check.sql) |
-| Quality checks | 810 web unit tests, 41 validator tests, 5 app shell tests, type-checking against the (hand-written) database types, an accessibility check (axe, light, dark and a 390 px phone width, 27 pages, the four practice tools after answering, and the app's offline screens), GitHub Actions on every push | [.github/workflows/ci.yml](../.github/workflows/ci.yml) |
+| Quality checks | 812 web unit tests, 41 validator tests, 5 app shell tests, type-checking against the (hand-written) database types, an accessibility check (axe, light, dark and a 390 px phone width, 27 pages, the four practice tools after answering, and the app's offline screens), GitHub Actions on every push | [.github/workflows/ci.yml](../.github/workflows/ci.yml) |
 
 ## What is not done
 
@@ -35,7 +35,7 @@ See the Parked list and Follow-ups in [TODO.md](../TODO.md). The main items:
 - Exams other than the UKMLA
 - Building, testing and publishing the phone apps (needs the owner's tools and store accounts)
 
-Signed-in pages are checked by build, unit tests and prerendered pages only (the a11y check can't sign in), so signed-in features still need a click-through on the live site: most recently drafts, the default exam on the Account page, saving the taster's answers after signing up (48.1), points within a reference (47.1), the sentence being cited, BibTeX paste, "[citation needed]" and the editor's separate preview scrolling.
+Signed-in pages are checked by build, unit tests and prerendered pages only (the a11y check can't sign in), so signed-in features still need a click-through on the live site: most recently the exam results' "See the explanation" links (54.1), hiding the answer options until clicked (53.1, on the Account page), the warning when fewer questions match than asked for (51.1), a custom number of questions (50.1), the coloured Recent answers on My progress (49.1), saving the taster's answers after signing up (48.1), drafts, the default exam on the Account page, points within a reference (47.1), the sentence being cited, BibTeX paste, "[citation needed]" and the editor's separate preview scrolling.
 
 ## What needs the owner
 
@@ -52,7 +52,7 @@ Everything waiting on you is also tracked in [BLOCKERS.md](../BLOCKERS.md).
 
 ## How to run each check
 
-Last run on 24 December 2026 (after Phase 53); all passed: 22 questions valid, 41 validator tests, lint, type-check, 810 unit tests, build, and axe with no serious issues on 27 pages, 4 answered tool screens and 3 offline app screens, in light, dark and phone width (the app shell's 5 tests weren't rerun: the apps are paused and unchanged). The SQL check script couldn't be run here (no database); the owner runs it.
+Last run on 24 December 2026 (after Phase 54); all passed: 22 questions valid, 41 validator tests, lint, type-check, 812 unit tests, build, and axe with no serious issues on 27 pages, 4 answered tool screens and 3 offline app screens, in light, dark and phone width (the app shell's 5 tests weren't rerun: the apps are paused and unchanged). The SQL check script couldn't be run here (no database); the owner runs it.
 
 ### Questions (Python 3, from the repository root)
 
@@ -69,7 +69,7 @@ python3 -m venv .venv                              # first time only
 cd web
 npm install              # first time only
 npm run lint             # ESLint
-npm test                 # Vitest unit tests (810 passed)
+npm test                 # Vitest unit tests (812 passed)
 npm run build            # production build (also re-checks every question file)
 npm run a11y             # accessibility check with axe (run after build; needs Chrome;
                          # set A11Y_APP_PORT and A11Y_SERVE_PORT if another copy is running it)
