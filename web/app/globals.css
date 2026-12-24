@@ -1431,6 +1431,31 @@ label.option:hover {
   font-variant-numeric: tabular-nums;
 }
 
+/* 53.1: options folded away until "Show the answer options" is pressed. Before the page has
+   started in the browser, the layout's script marks <html> and the options are hidden here. */
+html[data-hide-options="on"] [data-fold-pending] {
+  display: none;
+}
+
+.options-folded {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+.options-folded p {
+  margin: 0;
+}
+
+.show-options-arrow {
+  display: inline-block;
+  margin-left: 0.25rem;
+}
+
 .history {
   list-style: none;
   padding: 0;

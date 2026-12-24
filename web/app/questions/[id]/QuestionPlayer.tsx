@@ -13,6 +13,8 @@ import { parseMode, parseStartedAt } from "@/lib/practice/session";
 import { useShortcutsEnabled } from "@/lib/questions/shortcut-setting";
 import { letterRange, shortcutFor } from "@/lib/questions/shortcuts";
 import type { OptionLetter } from "@/lib/questions/types";
+import { useFoldedOptions } from "@/lib/questions/options-setting";
+import { ShowOptionsButton } from "@/components/ShowOptionsButton";
 import { checkTryAnswer, getTryAnswerKey } from "@/app/try/actions";
 import { getAnswerExtras, getAnswerKey, submitAnswer } from "./actions";
 import { AnsweredOptions } from "./AnsweredOptions";
@@ -82,12 +84,15 @@ export function QuestionPlayer({
   // Keyboard shortcuts (25.4): A–E choose, Enter or Space submits, then goes to the next
   // question. The rules (what's ignored while typing, etc.) are in lib/questions/shortcuts.ts.
   const [shortcutsOn, setShortcutsOn] = useShortcutsEnabled();
+  // "Hide the answer options until I click" (53.1).
+  const fold = useFoldedOptions(questionId);
   const formRef = useRef<HTMLFormElement>(null);
   const letters = options.map(([l]) => l);
   useEffect(() => {
     if (!shortcutsOn) return;
     function onKey(e: KeyboardEvent) {
       if (document.querySelector("dialog[open]")) return; // e.g. the thank-you (27.1) is open
+      if (fold.folded && !answered) return; // options folded away (53.1): nothing to choose yet
       const el = e.target instanceof HTMLElement ? e.target : document.body;
       const action = shortcutFor(
         {
@@ -217,22 +222,26 @@ export function QuestionPlayer({
           submit();
         }}
       >
-        <fieldset className="options" disabled={pending}>
-          <legend className="visually-hidden">Choose one answer</legend>
-          {options.map(([letter, text]) => (
-            <label key={letter} className={`option${selected === letter ? " option-selected" : ""}`}>
-              <input
-                type="radio"
-                name="answer"
-                value={letter}
-                checked={selected === letter}
-                onChange={() => setSelected(letter)}
-              />
-              <span className="option-letter">{letter}</span>
-              <span>{text}</span>
-            </label>
-          ))}
-        </fieldset>
+        {fold.folded ? (
+          <ShowOptionsButton onShow={fold.show} optionsName="answer" />
+        ) : (
+          <fieldset className="options" disabled={pending} data-fold-pending={fold.serverRendered ? "" : undefined}>
+            <legend className="visually-hidden">Choose one answer</legend>
+            {options.map(([letter, text]) => (
+              <label key={letter} className={`option${selected === letter ? " option-selected" : ""}`}>
+                <input
+                  type="radio"
+                  name="answer"
+                  value={letter}
+                  checked={selected === letter}
+                  onChange={() => setSelected(letter)}
+                />
+                <span className="option-letter">{letter}</span>
+                <span>{text}</span>
+              </label>
+            ))}
+          </fieldset>
+        )}
         {error && (
           <p role="alert" className="notice notice-error">
             <strong>Error: </strong>

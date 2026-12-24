@@ -1139,7 +1139,7 @@ The owner clarified 41.2: the Resources page should hold LibreMedicine's own sma
 
 ## Phase 53: Hide the options until asked (owner, 24 Dec 2026)
 
-- [ ] **53.1 Account setting: "Hide the answer options until I click"**
+- [x] **53.1 Account setting: "Hide the answer options until I click"**
   A setting on the Account page, off by default. When on, a question shows its stem with the options folded away behind a "Show the options" button with a down arrow, so you can think of the answer first. It works on question pages and in exam mode, with the keyboard and a screen reader (the button says whether the options are shown), and the choice is remembered for the account.
   Done when: off changes nothing, on hides the options until the button is pressed (tested), the setting saves, and the checks pass.
 

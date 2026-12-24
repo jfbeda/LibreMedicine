@@ -28,6 +28,8 @@ import {
 import { useShortcutsEnabled } from "@/lib/questions/shortcut-setting";
 import { letterRange } from "@/lib/questions/shortcuts";
 import type { OptionLetter } from "@/lib/questions/types";
+import { useFoldedOptions } from "@/lib/questions/options-setting";
+import { ShowOptionsButton } from "@/components/ShowOptionsButton";
 import { restartPractice } from "../actions";
 import { submitExam } from "./actions";
 import { ScoreCurve } from "./ScoreCurve";
@@ -125,6 +127,8 @@ export function ExamRunner({
   // unflags it (40.2), A to E choose an option and Enter moves on (42.5). Re-attached on every
   // render, like the question page's, so it always sees the current question and choices.
   const showingQuestion = !result && !checking;
+  // "Hide the answer options until I click" (53.1): each question starts folded; once shown, it stays shown.
+  const fold = useFoldedOptions(questions[index]?.id ?? "");
   useEffect(() => {
     const current = questions[index];
     if (!shortcutsOn || !showingQuestion || !current) return;
@@ -145,6 +149,7 @@ export function ExamRunner({
         current.options.map(([l]) => l),
       );
       if (!action) return;
+      if (action.type === "select" && fold.folded) return; // options folded away (53.1)
       e.preventDefault();
       if (action.type === "flag") toggleFlag(current.id, index + 1);
       else if (action.type === "select") {
@@ -288,22 +293,28 @@ export function ExamRunner({
               </>
             )}
           </div>
-          <fieldset className="options reading">
-            <legend className="visually-hidden">Choose one answer</legend>
-            {q.options.map(([letter, text]) => (
-              <label key={letter} className={`option${choices[q.id] === letter ? " option-selected" : ""}`}>
-                <input
-                  type="radio"
-                  name={`exam-${q.id}`}
-                  value={letter}
-                  checked={choices[q.id] === letter}
-                  onChange={() => choose(letter)}
-                />
-                <span className="option-letter">{letter}</span>
-                <span>{text}</span>
-              </label>
-            ))}
-          </fieldset>
+          {fold.folded ? (
+            <div className="reading">
+              <ShowOptionsButton onShow={fold.show} optionsName={`exam-${q.id}`} />
+            </div>
+          ) : (
+            <fieldset className="options reading" data-fold-pending={fold.serverRendered ? "" : undefined}>
+              <legend className="visually-hidden">Choose one answer</legend>
+              {q.options.map(([letter, text]) => (
+                <label key={letter} className={`option${choices[q.id] === letter ? " option-selected" : ""}`}>
+                  <input
+                    type="radio"
+                    name={`exam-${q.id}`}
+                    value={letter}
+                    checked={choices[q.id] === letter}
+                    onChange={() => choose(letter)}
+                  />
+                  <span className="option-letter">{letter}</span>
+                  <span>{text}</span>
+                </label>
+              ))}
+            </fieldset>
+          )}
           <div className="row reading exam-nav">
             <button type="button" className="button button-secondary" onClick={() => go(index - 1)} disabled={index === 0}>
               Previous

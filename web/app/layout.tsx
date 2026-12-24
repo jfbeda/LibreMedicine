@@ -3,6 +3,7 @@ import { NotificationOpener } from "@/components/NotificationOpener";
 import { OfflineSync } from "@/components/OfflineSync";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { HIDE_OPTIONS_SCRIPT } from "@/lib/questions/options-fold";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -27,7 +28,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-GB">
+    <html lang="en-GB" suppressHydrationWarning>
+      <head>
+        {/* 53.1: hide answer options before the page is drawn, if that setting is on (no flash). */}
+        <script dangerouslySetInnerHTML={{ __html: HIDE_OPTIONS_SCRIPT }} />
+      </head>
       <body>
         <SiteHeader />
         <div className="site-main">{children}</div>

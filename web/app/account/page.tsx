@@ -15,6 +15,7 @@ import { ReminderSetting } from "./ReminderSetting";
 import { UsernameForm } from "./UsernameForm";
 import { WritePromptSetting } from "./WritePromptSetting";
 import { DefaultExamSetting } from "./DefaultExamSetting";
+import { HideOptionsSetting } from "./HideOptionsSetting";
 
 export const metadata: Metadata = { title: "Account · LibreMedicine" };
 
@@ -86,6 +87,7 @@ async function Account() {
           exams={practiceExams(details)}
         />
       )}
+      <HideOptionsSetting />
       <ReminderSetting />
       <KeyboardShortcuts />
 
