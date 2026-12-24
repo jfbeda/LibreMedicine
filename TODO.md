@@ -1076,7 +1076,7 @@ The owner clarified 41.2: the Resources page should hold LibreMedicine's own sma
 - [x] **45.2 Check everything and add follow-ups**
   Run every check (validator, pytest, lint, type-check, tests, build, a11y), update docs/STATUS.md, and add any follow-ups as new `- [ ]` tasks. Then tick this task.
 
-- [ ] **45.3 Find why the accessibility check once failed on /support at phone width**
+- [x] **45.3 Find why the accessibility check once failed on /support at phone width**
   One run reported the footer links (Manifesto, Licences, Privacy) too close together on /support at 390 px; the next run passed with nothing changed. Find out whether it's the check measuring too early or a layout that really happens sometimes, and fix whichever it is.
   Done when: the cause is known and fixed, and several runs in a row pass.
 

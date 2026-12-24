@@ -418,8 +418,11 @@ a {
   margin: 0;
 }
 
+/* A full line tall (about 26 px), so links on wrapped rows are big enough to tap (45.3). */
 .footer-bar .nav-links a {
   color: var(--muted);
+  display: inline-block;
+  min-height: 24px;
 }
 
 .footer-bar .nav-links a:hover {

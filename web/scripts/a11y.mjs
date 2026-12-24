@@ -77,6 +77,8 @@ const probe = () => `
 <script>
   addEventListener("load", () => setTimeout(async () => {
     await window.__drive;
+    // Measure with the real font: before it loads, lines wrap differently (45.3).
+    await document.fonts.ready;
     const phone = new URLSearchParams(location.search).has("phone");
     const r = await axe.run(document, {
       resultTypes: ["violations"],
